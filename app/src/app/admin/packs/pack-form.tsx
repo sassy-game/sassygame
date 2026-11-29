@@ -1,65 +1,93 @@
 import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
-import { AccentInput, CheckInput, I18nInput, SelectInput, TextInput } from "@/components/admin/fields";
+import { AccentInput, CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import type { Pack } from "@/domain/admin/packs";
 import { PACK_KINDS, WORLD_OF_KIND } from "@/domain/game-kinds";
-import { savePackAction } from "../_actions/packs";
+import { savePackPartAction } from "../_actions/packs";
 import { INTENSITY_LABEL, KIND_HINT, KIND_LABEL, WORLD_LABEL } from "./labels";
+
+// The pack editor's three forms (docs/design/admin.md 6.3). Each saves itself and only its own fields, so a slow save of
+// the settings never holds back the texts. The price is locked while the pack is on sale (the next buyer pays it), the
+// address once the pack has ever been published (shared links point at it).
 
 const euros = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
-/** Every field of a pack. `pack` null: a new one (saving opens its editor). */
-export function PackForm({ pack, hasContent = false }: { pack: Pack | null; hasContent?: boolean }) {
-  const kinds = PACK_KINDS.map((k) => ({ value: k, label: `${KIND_LABEL[k]} (${WORLD_LABEL[WORLD_OF_KIND[k]]})` }));
+/** Pealkiri, Lühikirjeldus, Kirjeldus, Millal mängida. */
+export function PackTexts({ pack }: { pack: Pack }) {
   return (
-    <AdminForm autosave={!!pack} action={savePackAction.bind(null, pack?.id ?? null)} langSwitch submitLabel={pack ? "Salvesta pakk" : "Loo pakk"}>
-      <div className={ui.grid}>
-        <TextInput saveOnBlur name="slug" label="Slug (aadress)" defaultValue={pack?.slug} required prefix="/packs/" hint="Väikesed tähed, numbrid ja sidekriipsud." />
-        <SelectInput
-          name="kind"
-          label="Tüüp ja maailm"
-          options={kinds}
-          defaultValue={pack?.kind ?? "questions"}
-          required
-          hint={pack ? `${KIND_HINT[pack.kind]}${hasContent ? " Tüüpi saab muuta ainult siis, kui sisu sobib uude tüüpi." : ""}` : "Tüüp määrab maailma ja kaarditüübid."}
-        />
-        <SelectInput
-          name="status"
-          label="Olek"
-          options={[
-            { value: "draft", label: "Mustand (peidus)" },
-            { value: "published", label: "Avaldatud" },
-            { value: "archived", label: "Arhiivis (peidus, ostnud näevad)" },
-          ]}
-          defaultValue={pack?.status ?? "draft"}
-        />
+    <AdminForm autosave action={savePackPartAction.bind(null, pack.id, "texts")} langSwitch>
+      <I18nInput name="title" label="Pealkiri" defaultValue={pack.title} required maxLength={120} autoFocus={!pack.title.et} placeholder="Nt Esimene säde" />
+      <I18nInput name="tagline" label="Lühikirjeldus" defaultValue={pack.tagline} maxLength={200} hint="Üks rida kaardi all." />
+      <I18nInput name="description" label="Kirjeldus" defaultValue={pack.description} multiline rows={4} maxLength={4000} />
+      <I18nInput name="usage" label="Millal mängida" defaultValue={pack.usage} maxLength={120} placeholder="Esimene kohtumine · 20–40 min" />
+    </AdminForm>
+  );
+}
+
+/** The inspector's settings: kind, intensity, price, preview, colour, featured, cover. */
+export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boolean }) {
+  const kinds = PACK_KINDS.map((k) => ({ value: k, label: `${KIND_LABEL[k]} (${WORLD_LABEL[WORLD_OF_KIND[k]]})` }));
+  // the price is locked while buyers can see it; a draft or archived pack takes a new price freely
+  const onSale = pack.status === "published";
+  return (
+    <AdminForm autosave action={savePackPartAction.bind(null, pack.id, "settings")}>
+      <SelectInput
+        name="kind"
+        label="Tüüp ja maailm"
+        options={kinds}
+        defaultValue={pack.kind}
+        hint={`${KIND_HINT[pack.kind]}${hasContent ? " Tüüpi saab muuta ainult siis, kui sisu sobib uude tüüpi." : ""}`}
+      />
+      <ScaleInput name="intensity" label="Intensiivsus" defaultValue={pack.intensity} words={INTENSITY_LABEL} />
+      <div className={onSale ? undefined : ui.pair}>
+        {onSale ? (
+          <LockedField
+            name="price"
+            label="Hind"
+            prefix="€"
+            inputMode="decimal"
+            defaultValue={euros(pack.priceCents)}
+            unlockLabel="Muuda hinda"
+            question="Pakk on poes. Uus hind kehtib järgmisele ostjale kohe. Muuta hinda?"
+          />
+        ) : (
+          <TextInput name="price" label="Hind" defaultValue={euros(pack.priceCents)} inputMode="decimal" prefix="€" hint="0 = tasuta." />
+        )}
+        <TextInput name="previewCount" label="Proovikaarte" defaultValue={pack.previewCount} inputMode="numeric" hint="Enne ostu proovida." />
       </div>
+      <AccentInput defaultValue={pack.accent} />
+      <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack.featured} />
+      <CoverUpload defaultValue={pack.coverKey} />
+    </AdminForm>
+  );
+}
 
-      <I18nInput name="title" label="Pealkiri" defaultValue={pack?.title} required maxLength={120} />
-      <I18nInput name="tagline" label="Lühikirjeldus" defaultValue={pack?.tagline} maxLength={200} hint="Üks rida kaardi all." />
-      <I18nInput name="description" label="Kirjeldus" defaultValue={pack?.description} multiline rows={4} maxLength={4000} />
-      <I18nInput name="usage" label="Millal mängida" defaultValue={pack?.usage} maxLength={120} placeholder="Esimene kohtumine · 20–40 min" />
-
-      <div className={ui.grid}>
-        <SelectInput
-          name="intensity"
-          label="Intensiivsus"
-          options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: INTENSITY_LABEL[n] }))}
-          defaultValue={String(pack?.intensity ?? 1)}
+/** The address. A draft's follows its Estonian title until edited by hand; a published one is locked. */
+export function PackAddress({ pack }: { pack: Pack }) {
+  const published = !!pack.publishedAt;
+  return (
+    // keyed by the address: when the title moves it, the field shows the new one after the page refreshes
+    <AdminForm key={pack.slug} autosave action={savePackPartAction.bind(null, pack.id, "address")}>
+      {published ? (
+        <LockedField
+          name="slug"
+          label="Aadress"
+          prefix="/packs/"
+          defaultValue={pack.slug}
+          unlockLabel="Muuda"
+          question="Vana aadress lakkab töötamast: jagatud lingid ja otsingumootorid viivad tühjale lehele. Muuta aadressi?"
         />
-        <TextInput name="price" label="Hind" defaultValue={pack ? euros(pack.priceCents) : "0,00"} inputMode="decimal" prefix="€" hint="0 = tasuta." />
+      ) : (
         <TextInput
-          name="previewCount"
-          label="Proovikaarte"
-          defaultValue={pack?.previewCount ?? 2}
-          inputMode="numeric"
-          hint="Mitu kaarti (või stsenaariumi) saab enne ostu proovida."
+          saveOnBlur
+          name="slug"
+          label="Aadress"
+          defaultValue={pack.slug}
+          prefix="/packs/"
+          hint={pack.slug.startsWith("uus-pakk-") ? "Tekib pealkirjast." : "Tuleb pealkirjast, kuni muudad seda käsitsi."}
         />
-        <AccentInput defaultValue={pack?.accent ?? null} />
-      </div>
-      <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack?.featured} />
-      <CoverUpload defaultValue={pack?.coverKey ?? null} />
+      )}
     </AdminForm>
   );
 }

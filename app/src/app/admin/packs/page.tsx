@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { listPacks, packFilterSchema } from "@/domain/admin/packs";
+import { deleteEmptyDraftPacks, listPacks, packFilterSchema } from "@/domain/admin/packs";
 import { ActionButton } from "@/components/admin/admin-form";
+import { NewPackButton } from "@/components/admin/kind-picker";
 import { Badge, Empty, euro, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { movePackAction } from "../_actions/packs";
@@ -15,16 +16,17 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   if (!(await adminPage("/admin/packs"))) return null;
   const sp = await searchParams;
   const filter = packFilterSchema.parse({ world: sp.world, kind: sp.kind, status: sp.status });
-  const rows = await listPacks(getDb(), filter);
+  const db = getDb();
+  // empty drafts left behind an hour ago go before the list is read (docs/design/admin.md 2.3)
+  await deleteEmptyDraftPacks(db);
+  const rows = await listPacks(db, filter);
   const filtered = !!(filter.world || filter.kind || filter.status);
   const filterArg = { world: filter.world, kind: filter.kind, status: filter.status };
 
   return (
     <>
       <PageHead title="Pakid">
-        <Link className="sg-btn sg-btn--primary" href="/admin/packs/new">
-          + Uus pakk
-        </Link>
+        <NewPackButton />
       </PageHead>
 
       <form className={ui.filters} method="get">
@@ -103,7 +105,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                   </td>
                   <td>
                     <Link href={`/admin/packs/${pack.id}`} style={{ fontWeight: 600 }}>
-                      {pick(pack.title, "et") || "(pealkirjata)"}
+                      {pick(pack.title, "et") || "Nimetu pakk"}
                     </Link>
                     <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>
                       {pack.slug}

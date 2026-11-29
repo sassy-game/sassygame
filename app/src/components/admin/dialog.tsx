@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import styles from "./admin.module.css";
+
+// The admin's modal: a native <dialog> (focus trap, Escape, backdrop), centred on a wide screen and a sheet from the
+// bottom on a phone. A click on the backdrop closes it. The actions sit at the bottom, the main one last.
+
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  actions,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {open ? (
+        <div className={styles.dialogBody}>
+          <h2 id={titleId}>{title}</h2>
+          {children}
+          {actions ? <div className={styles.dialogActions}>{actions}</div> : null}
+        </div>
+      ) : null}
+    </dialog>
+  );
+}

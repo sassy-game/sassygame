@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { useAdminForm } from "./form-context";
@@ -236,7 +236,10 @@ export function I18nInput({
   arrayName = false,
   autoFocusOnReset,
   placeholder,
+  autoFocus = false,
 }: Common & {
+  /** Focus the Estonian field when the page opens (a new draft's title). */
+  autoFocus?: boolean;
   defaultValue?: I18n | null;
   required?: boolean;
   multiline?: boolean;
@@ -293,6 +296,7 @@ export function I18nInput({
           lang: l,
           maxLength,
           placeholder: l === "et" ? placeholder : undefined,
+          autoFocus: autoFocus && l === "et",
           "aria-invalid": errorOf(l) ? true : undefined,
           "aria-label": `${typeof label === "string" ? label : "Tekst"} (${LANG_NAME[l]})`,
           onInput: (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -343,5 +347,108 @@ export function AccentInput({ defaultValue }: { defaultValue: string | null }) {
       <span className={styles.hint}>Ilma oma värvita kasutab pakk oma maailma värvi.</span>
       <FieldError name="accent" />
     </div>
+  );
+}
+
+/**
+ * A field that changes something outside the record when saved (a published pack's price or address): shown read-only
+ * with a button; the button asks first, then the field opens and saves when the focus leaves it.
+ */
+export function LockedField({
+  name,
+  label,
+  defaultValue,
+  prefix,
+  hint,
+  inputMode,
+  unlockLabel,
+  question,
+}: {
+  name: string;
+  label: ReactNode;
+  defaultValue: string;
+  prefix?: string;
+  hint?: ReactNode;
+  inputMode?: "decimal" | "text";
+  unlockLabel: string;
+  question: string;
+}) {
+  const id = useId();
+  const { errors } = useAdminForm();
+  const error = errors[name];
+  const [locked, setLocked] = useState(true);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (locked) return;
+    ref.current?.focus();
+    ref.current?.select();
+  }, [locked]);
+  const input = (
+    <input
+      id={id}
+      name={name}
+      type="text"
+      className={`sg-input ${error ? styles.invalid : ""}`}
+      defaultValue={defaultValue}
+      readOnly={locked}
+      data-locked={locked || undefined}
+      inputMode={inputMode}
+      autoComplete="off"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={hint ? `${id}-h` : undefined}
+      ref={ref}
+    />
+  );
+  return (
+    <div className="sg-field" data-save="blur">
+      <label htmlFor={id}>{label}</label>
+      <span className={styles.lockedRow}>
+        {prefix ? (
+          <span className={styles.prefixed}>
+            <span>{prefix}</span>
+            {input}
+          </span>
+        ) : (
+          input
+        )}
+        {locked ? (
+          <button
+            type="button"
+            className="sg-btn sg-btn--ghost sg-btn--sm"
+            onClick={() => {
+              if (window.confirm(question)) setLocked(false);
+            }}
+          >
+            {unlockLabel}
+          </button>
+        ) : null}
+      </span>
+      {hint ? (
+        <span id={`${id}-h`} className={styles.hint}>
+          {hint}
+        </span>
+      ) : null}
+      <FieldError name={name} />
+    </div>
+  );
+}
+
+/** Five buttons in a row for a 1–5 value (intensity), with the chosen one's words under them. */
+export function ScaleInput({ name, label, defaultValue, words }: { name: string; label: string; defaultValue: number; words: readonly string[] }) {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <fieldset className={`sg-field ${styles.scale}`}>
+      <legend>{label}</legend>
+      <span className={styles.seg}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n}>
+            <input type="radio" name={name} value={n} defaultChecked={n === defaultValue} onChange={() => setValue(n)} />
+            <span>{n}</span>
+          </label>
+        ))}
+      </span>
+      <span className={styles.hint}>{words[value]}</span>
+      <FieldError name={name} />
+    </fieldset>
   );
 }

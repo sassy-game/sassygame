@@ -1,4 +1,4 @@
-import { and, asc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { cards, orders, packs, scenarios } from "@/db/schema";
@@ -33,8 +33,7 @@ export const coverField = z.preprocess(
 /** Slugs that a route already uses next to /checkout/[slug]. */
 export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock"]);
 
-export const packSchema = z
-  .object({
+const packFields = z.object({
     // /checkout/return and /checkout/mock/… are pages of their own: a pack with such a slug could never be bought.
     slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "See slug on rakenduse enda jaoks, vali teine."),
     kind: z.enum(PACK_KINDS, { error: "Vali paki tüüp." }),
@@ -50,13 +49,16 @@ export const packSchema = z
     featured: checkField,
     status: statusField,
     coverKey: coverField,
-  })
-  .transform(({ ownAccent, accent, price, ...v }) => ({
-    ...v,
-    world: WORLD_OF_KIND[v.kind],
-    priceCents: price,
-    accent: ownAccent && accent ? accent : null,
-  }));
+  });
+
+const settingsOut = <T extends { kind: PackKind; ownAccent: boolean; accent?: string; price: number }>({ ownAccent, accent, price, ...v }: T) => ({
+  ...v,
+  world: WORLD_OF_KIND[v.kind],
+  priceCents: price,
+  accent: ownAccent && accent ? accent : null,
+});
+
+export const packSchema = packFields.transform(settingsOut);
 
 export type PackInput = z.output<typeof packSchema>;
 
@@ -189,4 +191,119 @@ export async function deletePack(db: Q, id: string): Promise<FormResult> {
   if (o) return fail({ _: "Pakil on tellimusi, seda ei saa kustutada. Arhiveeri see." });
   await db.delete(packs).where(eq(packs.id, id));
   return { ok: true, value: undefined };
+}
+
+// ---------------------------------------------------------------- the pack editor (docs/design/admin.md 2.3, 6.3)
+
+/** The editor saves a pack in three parts, each its own form: the texts, the settings (inspector), the address. */
+export const PACK_PARTS = ["texts", "settings", "address"] as const;
+export type PackPart = (typeof PACK_PARTS)[number];
+
+const partSchemas = {
+  texts: packFields.pick({ title: true, tagline: true, description: true, usage: true }),
+  settings: packFields.pick({ kind: true, intensity: true, price: true, previewCount: true, ownAccent: true, accent: true, featured: true, coverKey: true }).transform(settingsOut),
+  address: packFields.pick({ slug: true }),
+} as const;
+
+/** "Õhtu ääres" → "ohtu-aares": an address from an Estonian title ("" when nothing is left). */
+export function slugFromTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[õö]/g, "o")
+    .replace(/ä/g, "a")
+    .replace(/ü/g, "u")
+    .replace(/š/g, "s")
+    .replace(/ž/g, "z")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+}
+
+const DRAFT_PREFIX = "uus-pakk-";
+
+/** Does the address still follow the title (a new draft's placeholder, or made from the title as it was)? */
+function followsTitle(slug: string, titleEt: string | undefined) {
+  if (slug.startsWith(DRAFT_PREFIX)) return true;
+  const base = slugFromTitle(titleEt ?? "");
+  return !!base && (slug === base || new RegExp(`^${base}-\d+$`).test(slug));
+}
+
+/** `base`, or `base-2`, `base-3`… whichever no other pack has. */
+async function freeSlug(db: Q, base: string, exceptId: string): Promise<string | null> {
+  for (let n = 1; n <= 50; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    if (!RESERVED_PACK_SLUGS.has(slug) && !(await packSlugTaken(db, slug, exceptId))) return slug;
+  }
+  return null;
+}
+
+/** Makes an empty draft of `kind` (last in the order) and gives its id: "+ Uus pakk" opens it at once. */
+export async function createDraftPack(db: Q, kind: PackKind, now = new Date()): Promise<{ id: string }> {
+  const [{ max }] = await db.select({ max: sql<number>`coalesce(max(${packs.position}), -1)::int` }).from(packs);
+  for (;;) {
+    const slug = `${DRAFT_PREFIX}${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const [row] = await pg(db)
+        .insert(packs)
+        .values({ slug, kind, world: WORLD_OF_KIND[kind], status: "draft", position: max + 1, createdAt: now, updatedAt: now })
+        .returning({ id: packs.id });
+      return row;
+    } catch (e) {
+      if (!isUniqueViolation(e)) throw e;
+    }
+  }
+}
+
+/**
+ * Saves one part of a pack. The texts of a pack never published also move its address along with the Estonian title,
+ * until the address is edited by hand. Answers the address the pack has now.
+ */
+export async function updatePackPart(db: Q, id: string, part: PackPart, input: unknown, now = new Date()): Promise<FormResult<{ slug: string }>> {
+  const [current] = await db.select().from(packs).where(eq(packs.id, id)).limit(1);
+  if (!current) return fail({ _: "Pakki ei leitud." });
+  const parsed = parseWith(partSchemas[part] as z.ZodType<Record<string, unknown>>, input);
+  if (!parsed.ok) return parsed;
+  const set: Record<string, unknown> = { ...parsed.value, updatedAt: now };
+
+  if (part === "address") {
+    if (await packSlugTaken(db, set.slug as string, id)) return fail(SLUG_TAKEN);
+  } else if (part === "settings" && set.kind !== current.kind) {
+    const problem = await kindChangeProblem(db, id, set.kind as PackKind);
+    if (problem) return fail({ kind: problem });
+  } else if (part === "texts" && !current.publishedAt && followsTitle(current.slug, current.title.et)) {
+    const base = slugFromTitle((set.title as { et?: string }).et ?? "");
+    const slug = base.length >= 2 && base !== slugFromTitle(current.title.et ?? "") ? await freeSlug(db, base, id) : null;
+    if (slug) set.slug = slug;
+  }
+  try {
+    const [row] = await pg(db).update(packs).set(set).where(eq(packs.id, id)).returning({ slug: packs.slug });
+    return { ok: true, value: row };
+  } catch (e) {
+    if (isUniqueViolation(e)) return fail(SLUG_TAKEN);
+    throw e;
+  }
+}
+
+/** Empty drafts do not pile up: a never-published draft with no title, cover, cards, scenarios or orders, made over an hour ago. */
+export async function deleteEmptyDraftPacks(db: Q, now = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - 60 * 60 * 1000);
+  const gone = await pg(db)
+    .delete(packs)
+    .where(
+      and(
+        eq(packs.status, "draft"),
+        isNull(packs.publishedAt),
+        isNull(packs.coverKey),
+        lt(packs.createdAt, cutoff),
+        sql`coalesce(${packs.title}->>'et', '') = ''`,
+        sql`not exists (select 1 from ${cards} where ${cards.packId} = ${packs.id})`,
+        sql`not exists (select 1 from ${scenarios} where ${scenarios.packId} = ${packs.id})`,
+        sql`not exists (select 1 from ${orders} where ${orders.packId} = ${packs.id})`,
+      ),
+    )
+    .returning({ id: packs.id });
+  return gone.length;
 }

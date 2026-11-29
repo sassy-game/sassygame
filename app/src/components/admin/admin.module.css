@@ -461,3 +461,89 @@ a.stat:hover { border-color: var(--edge); }
 .dl dd { margin: 0; overflow-wrap: anywhere; }
 
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; }
+
+/* ------------------------------------------------------------ editor: content + inspector (6.3) */
+
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.editorMain { min-width: 0; display: grid; gap: 4px; }
+.headFacts { font-size: 13.5px; color: var(--ink-3); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+
+.inspector {
+  position: fixed; inset: 0 0 0 auto; z-index: 50; width: min(380px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 18px calc(24px + env(safe-area-inset-bottom)); border-left: 1px solid var(--rule); background: var(--card);
+  box-shadow: -20px 0 50px -20px rgba(27, 17, 24, 0.45); translate: 100% 0; visibility: hidden;
+  transition: translate 220ms ease-out, visibility 0s linear 220ms;
+}
+.inspector[data-open] { translate: 0 0; visibility: visible; transition: translate 220ms ease-out; }
+.inspector:focus { outline: 0; }
+.inspectorHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.inspectorHead h2 { margin: 0 !important; }
+.inspectorSection { padding: 14px 0; border-top: 1px solid var(--rule); }
+.inspectorSection:first-of-type { border-top: 0; }
+.inspectorSection h3 { margin: 0 0 10px !important; font-size: 13px !important; color: var(--ink-3) !important; }
+.inspectorSection :global(.sg-field) { margin-bottom: 12px; }
+.scrim { position: fixed; inset: 0; z-index: 45; background: rgba(27, 17, 24, 0.35); }
+/* in the drawer, its head already names the first block */
+@media (max-width: 1279px) { .inspectorSection:first-of-type h3 { display: none; } }
+@media (min-width: 1280px) {
+  .editor { grid-template-columns: minmax(0, 1fr) 344px; }
+  .inspector {
+    position: sticky; top: 72px; inset: auto; z-index: auto; width: auto; max-height: calc(100dvh - 88px); translate: none; visibility: visible;
+    padding: 6px 18px 10px; border: 1px solid var(--rule); border-radius: 14px; box-shadow: none; transition: none;
+  }
+  .inspectorHead, .inspectorToggle, .scrim { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .inspector, .inspector[data-open] { transition: none; } }
+
+.lockedRow { display: flex; align-items: center; gap: 8px; }
+.lockedRow > :first-child { flex: 1; min-width: 0; }
+.lockedRow input[data-locked] { background: var(--sunk); color: var(--ink-2); }
+
+.scale { margin: 0; padding: 0; border: 0; min-width: 0; }
+.scale legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.scale .seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.scale .seg label {
+  display: grid; place-items: center; min-height: 34px; border-radius: 7px; font: 600 14px var(--font-sans); color: var(--ink-2); cursor: pointer;
+}
+.scale .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.scale .seg label:has(input:checked) { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(27, 17, 24, 0.14); }
+.scale .seg label:has(input:focus-visible) { outline: 2px solid var(--iris); outline-offset: 1px; }
+@media (max-width: 767px) { .scale .seg label { min-height: 44px; } }
+
+/* ------------------------------------------------------------ dialog */
+
+.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 0; border-radius: 16px;
+  background: var(--card); color: var(--ink); box-shadow: 0 30px 70px -20px rgba(27, 17, 24, 0.55);
+}
+.dialog::backdrop { background: rgba(27, 17, 24, 0.45); }
+.dialogBody { display: grid; gap: 12px; padding: 20px 22px 18px; }
+.dialogBody h2 { margin: 0 !important; font-size: 1.15rem !important; }
+.dialogLead { margin: 0; color: var(--ink-2); }
+.dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+@media (max-width: 767px) {
+  .dialog { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  .dialogBody { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .dialogActions > * { flex: 1; }
+}
+
+.checks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; color: var(--red); }
+.checks li .icon { margin-top: 2px; }
+.checks li[data-ok] { color: var(--ink); }
+.checks li[data-ok] .icon { color: var(--ok); }
+.checks[data-warn] { padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); }
+.checks[data-warn] li { color: var(--warn); font-size: 14px; }
+
+.choices { display: grid; gap: 8px; }
+.choices button, .kinds button {
+  display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card);
+  font: 400 14px/1.4 var(--font-sans); color: var(--ink-2); text-align: left; cursor: pointer;
+}
+.choices button b, .kinds button b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.choices button:hover:not(:disabled), .kinds button:hover:not(:disabled) { border-color: var(--ink); }
+.choices button:disabled, .kinds button:disabled { opacity: 0.55; cursor: default; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; }
+.kinds button[aria-busy="true"] { border-color: var(--iris); box-shadow: inset 0 0 0 1px var(--iris); }
+.kindWorld { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-3); }
