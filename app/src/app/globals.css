@@ -1,0 +1,166 @@
+/*
+  SASSYGAME design tokens and base styles. Plain CSS: components use CSS modules (*.module.css) on top of these tokens.
+
+  Colour: velvet aubergine-black, not neutral black. Each world has its own colour:
+    QUESTIONS = rose, GAMES = crimson, GAME ROOM = lavender. A pack can override --accent with its own.
+  Type: Yeseva One (display, card text) + Onest (interface). Sentence case everywhere except the brand and the world names.
+  The one memorable element is the playing card (.sg-card): tall, rounded, with an inner frame.
+*/
+
+:root {
+  --velvet: #140b12;
+  --plum: #21141d;
+  --plum-2: #2c1b27;
+  --line: #3b2634;
+  --bone: #f4ece8;
+  --muted: #b3a2ab;
+  --faint: #7d6a75;
+
+  --crimson: #c8102e;
+  --crimson-hi: #e0162f;
+  --rose: #e8a0b4;
+  --lavender: #b9a6e8;
+  --ok: #8fd1a8;
+  --warn: #f0c27a;
+
+  --accent: var(--crimson);
+  --on-accent: #fff;
+
+  --font-display: "Yeseva One", Georgia, serif;
+  --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type scale (1.25, from 16px). */
+  --t-xs: 0.8rem;
+  --t-sm: 0.9rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.563rem;
+  --t-2xl: 1.953rem;
+  --t-3xl: 2.441rem;
+  --t-4xl: 3.052rem;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-card: 22px;
+  --r-pill: 999px;
+
+  --space: 1rem;
+  --page: min(1120px, 100% - 2rem);
+  --tabbar-h: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: dark;
+}
+
+[data-world="questions"] { --accent: var(--rose); --on-accent: #2a0f1a; }
+[data-world="games"] { --accent: var(--crimson); --on-accent: #fff; }
+[data-world="room"] { --accent: var(--lavender); --on-accent: #1d1530; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--velvet);
+  color: var(--bone);
+  font-family: var(--font-sans);
+  font-size: var(--t-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(var(--t-2xl), 6vw, var(--t-4xl)); }
+h2 { font-size: clamp(var(--t-xl), 4vw, var(--t-2xl)); }
+h3 { font-size: var(--t-lg); }
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a { color: inherit; text-underline-offset: 3px; }
+img { max-width: 100%; display: block; }
+
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 4px; }
+
+::selection { background: var(--crimson); color: #fff; }
+
+.sg-page { width: var(--page); margin-inline: auto; padding-block: 1.5rem 3rem; }
+.sg-narrow { width: min(560px, 100% - 2rem); margin-inline: auto; }
+.sg-muted { color: var(--muted); }
+.sg-lead { font-size: var(--t-lg); color: var(--muted); max-width: 60ch; }
+.sg-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Buttons */
+.sg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0.7rem 1.4rem;
+  border: 1px solid transparent; border-radius: var(--r-pill);
+  font: 600 var(--t-md)/1.2 var(--font-sans); text-decoration: none; cursor: pointer;
+  transition: transform 120ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sg-btn:active { transform: scale(0.98); }
+.sg-btn[disabled], .sg-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.sg-btn--primary { background: var(--accent); color: var(--on-accent); }
+.sg-btn--primary:hover { filter: brightness(1.08); }
+.sg-btn--ghost { background: transparent; color: var(--bone); border-color: var(--line); }
+.sg-btn--ghost:hover { border-color: var(--muted); }
+.sg-btn--quiet { background: var(--plum-2); color: var(--bone); }
+.sg-btn--block { width: 100%; }
+
+/* Form fields */
+.sg-field { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+.sg-field label { font-size: var(--t-sm); color: var(--muted); }
+.sg-input, .sg-select, .sg-textarea {
+  width: 100%; min-height: 48px; padding: 0.7rem 0.9rem;
+  background: var(--plum); color: var(--bone);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  font: inherit;
+}
+.sg-input:focus, .sg-select:focus, .sg-textarea:focus { outline: none; border-color: var(--rose); }
+.sg-check { display: flex; gap: 0.7rem; align-items: flex-start; font-size: var(--t-sm); color: var(--muted); }
+.sg-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--crimson); flex: none; }
+.sg-error { color: #ff8a9b; font-size: var(--t-sm); }
+.sg-note { padding: 0.8rem 1rem; border-radius: var(--r-sm); background: var(--plum-2); font-size: var(--t-sm); }
+
+/* Chips (intensity, price, kind) */
+.sg-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem;
+  border-radius: var(--r-pill); border: 1px solid var(--line);
+  font-size: var(--t-xs); color: var(--muted); white-space: nowrap;
+}
+.sg-chip--accent { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+
+/* Surfaces */
+.sg-panel { background: var(--plum); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.25rem; }
+
+/*
+  The playing card. Used for pack covers in lists and for the card in play.
+  Tall 5:7, rounded, a thin inner frame in the accent colour, a soft glow below.
+*/
+.sg-card {
+  position: relative; aspect-ratio: 5 / 7;
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--plum-2), var(--plum));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--accent) 45%, transparent);
+  overflow: hidden;
+}
+.sg-card::after {
+  content: ""; position: absolute; inset: 10px; pointer-events: none;
+  border-radius: calc(var(--r-card) - 8px);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

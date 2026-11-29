@@ -1,0 +1,14 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 1.5rem;
+  background: color-mix(in srgb, var(--velvet) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+.box {
+  width: min(420px, 100%); text-align: center;
+  display: grid; justify-items: center; gap: 0.25rem;
+  padding: 2rem 1.5rem; border-radius: var(--r-card);
+  background: var(--plum); border: 1px solid var(--line);
+}
+.box h2 { margin-top: 1rem; }
+.actions { display: grid; gap: 0.6rem; width: 100%; margin-top: 0.75rem; }

@@ -1,0 +1,20 @@
+# The repository is PUBLIC until launch. Nothing private goes in.
+
+# Offer, pricing, Maria's brief and moodboard: private, never committed.
+/materials/
+
+# Local Claude Code settings
+/.claude/settings.local.json
+/.claude/scheduled_tasks.lock
+
+# Secrets anywhere
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

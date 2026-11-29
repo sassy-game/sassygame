@@ -1,0 +1,375 @@
+// The whole database in one file. Texts shown to players are I18n jsonb ({ et, en, ru }); see src/i18n/field.ts.
+// Money is integer cents (EUR). Times are timestamptz.
+
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import type { I18n } from "@/i18n/field";
+
+const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+const i18n = (name: string) => jsonb(name).$type<I18n>().notNull().default({});
+
+// ---------------------------------------------------------------- accounts
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Always lowercased and trimmed (src/domain/email.ts). */
+    email: text("email").notNull(),
+    name: text("name"),
+    locale: text("locale").notNull().default("et"),
+    /** When the person confirmed they are 18 or older (self-declared). */
+    ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+    termsVersion: integer("terms_version"),
+    createdAt: created(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("users_email_key").on(t.email)],
+);
+
+/** One e-mail sign-in: a link token and a 6-digit code, both stored only as hashes. */
+export const loginTokens = pgTable(
+  "login_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("login_tokens_token_key").on(t.tokenHash), index("login_tokens_email_idx").on(t.email)],
+);
+
+/** A signed-in device. The cookie holds the session id; the table keeps only its hash. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    idHash: text("id_hash").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: created(),
+    renewedAt: timestamp("renewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/** Rate-limit counters and other short-lived values. */
+export const kvEntries = pgTable(
+  "kv_entries",
+  {
+    key: text("key").primaryKey(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("kv_entries_expires_idx").on(t.expiresAt)],
+);
+
+// ---------------------------------------------------------------- content
+
+/** The three game worlds on the home screen. */
+export const worldEnum = pgEnum("world", ["questions", "games", "room"]);
+
+/**
+ * How a pack is played (src/domain/game-kinds.ts):
+ * - questions: question cards from light to deep (QUESTIONS)
+ * - this_or_that: two options, both partners choose, then reveal (GAMES)
+ * - guess: one answers in secret, the other guesses (GAMES)
+ * - challenge: task cards, taking turns (GAMES)
+ * - surprise: draw a random task card (GAMES)
+ * - scenarios: a collection of guided scenarios (GAME ROOM)
+ */
+export const packKindEnum = pgEnum("pack_kind", ["questions", "this_or_that", "guess", "challenge", "surprise", "scenarios"]);
+export const statusEnum = pgEnum("content_status", ["draft", "published", "archived"]);
+
+/** A product: a question pack, a game pack or a GAME ROOM collection. Bought as a whole. */
+export const packs = pgTable(
+  "packs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    world: worldEnum("world").notNull(),
+    kind: packKindEnum("kind").notNull(),
+    title: i18n("title"),
+    tagline: i18n("tagline"),
+    description: i18n("description"),
+    /** Suggested situation or duration, e.g. "First date · 30–60 min". */
+    usage: i18n("usage"),
+    /** 1 (light) to 5 (most intense). */
+    intensity: integer("intensity").notNull().default(1),
+    /** 0 = free. */
+    priceCents: integer("price_cents").notNull().default(0),
+    coverKey: text("cover_key"),
+    /** The pack's own accent colour (#rrggbb), so each collection feels like its own world. */
+    accent: text("accent"),
+    status: statusEnum("status").notNull().default("draft"),
+    featured: boolean("featured").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    /** How many cards a visitor may try before buying (0 = none). */
+    previewCount: integer("preview_count").notNull().default(2),
+    createdAt: created(),
+    updatedAt: updated(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("packs_slug_key").on(t.slug),
+    check("packs_intensity_range", sql`${t.intensity} between 1 and 5`),
+    check("packs_price_nonneg", sql`${t.priceCents} >= 0`),
+  ],
+);
+
+export const cardTypeEnum = pgEnum("card_type", ["question", "choice", "task", "guess", "challenge"]);
+
+/**
+ * One card of a pack.
+ * - question: body
+ * - choice (THIS OR THAT): body (optional lead-in) + optionA + optionB
+ * - guess: body (the question) + optionA/optionB (or empty for an open answer)
+ * - task / challenge: body
+ * A this_or_that pack may mix "task" cards in: those are its SURPRISE CARDS.
+ */
+export const cards = pgTable(
+  "cards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    type: cardTypeEnum("type").notNull(),
+    position: integer("position").notNull().default(0),
+    /** 1 (light) to 5 (deep); question packs move from light to deep. */
+    level: integer("level").notNull().default(1),
+    body: i18n("body"),
+    optionA: i18n("option_a"),
+    optionB: i18n("option_b"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index("cards_pack_idx").on(t.packId, t.position)],
+);
+
+/** One guided scenario of a GAME ROOM collection. */
+export const scenarios = pgTable(
+  "scenarios",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    position: integer("position").notNull().default(0),
+    title: i18n("title"),
+    tagline: i18n("tagline"),
+    /** The story text that makes them want to try it. */
+    intro: i18n("intro"),
+    /** What you need: props, setting. */
+    setup: i18n("setup"),
+    /** The rules, one per line. */
+    rules: i18n("rules"),
+    /** Ordered steps: each step is an I18n text. */
+    steps: jsonb("steps").$type<I18n[]>().notNull().default([]),
+    /** A timer the players set, in minutes (STARTER: 10–30). Null = no timer. */
+    timerMinMinutes: integer("timer_min_minutes"),
+    timerMaxMinutes: integer("timer_max_minutes"),
+    coverKey: text("cover_key"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [uniqueIndex("scenarios_pack_slug_key").on(t.packId, t.slug), index("scenarios_pack_idx").on(t.packId, t.position)],
+);
+
+// ---------------------------------------------------------------- player data
+
+export const entitlementSourceEnum = pgEnum("entitlement_source", ["purchase", "free", "admin"]);
+
+/** A pack a person owns. */
+export const entitlements = pgTable(
+  "entitlements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    source: entitlementSourceEnum("source").notNull(),
+    orderId: uuid("order_id"),
+    createdAt: created(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] })],
+);
+
+/** Saved for later; may be packs the person has not bought. */
+export const favourites = pgTable(
+  "favourites",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    createdAt: created(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] })],
+);
+
+/** "Recently played" and where to continue. */
+export const plays = pgTable(
+  "plays",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    /** Index of the next card (or scenario) to show. */
+    position: integer("position").notNull().default(0),
+    lastPlayedAt: timestamp("last_played_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] }), index("plays_recent_idx").on(t.userId, t.lastPlayedAt)],
+);
+
+// ---------------------------------------------------------------- sales
+
+/** A creator (influencer, podcast) with a personal link and usually a discount code. Commissions are paid by hand. */
+export const creators = pgTable(
+  "creators",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** The link: https://<site>/r/<slug>. */
+    slug: text("slug").notNull(),
+    email: text("email"),
+    commissionPercent: integer("commission_percent").notNull().default(10),
+    active: boolean("active").notNull().default(true),
+    note: text("note"),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("creators_slug_key").on(t.slug), check("creators_commission_range", sql`${t.commissionPercent} between 0 and 100`)],
+);
+
+export const discountCodes = pgTable(
+  "discount_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Stored uppercase. */
+    code: text("code").notNull(),
+    /** Exactly one of percentOff / amountOffCents is set. */
+    percentOff: integer("percent_off"),
+    amountOffCents: integer("amount_off_cents"),
+    creatorId: uuid("creator_id").references(() => creators.id, { onDelete: "set null" }),
+    active: boolean("active").notNull().default(true),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    /** Null = unlimited. Counted from paid orders. */
+    maxUses: integer("max_uses"),
+    note: text("note"),
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex("discount_codes_code_key").on(t.code),
+    check(
+      "discount_codes_one_kind",
+      sql`(${t.percentOff} is not null and ${t.amountOffCents} is null and ${t.percentOff} between 1 and 100)
+        or (${t.percentOff} is null and ${t.amountOffCents} is not null and ${t.amountOffCents} > 0)`,
+    ),
+  ],
+);
+
+export const orderStatusEnum = pgEnum("order_status", ["pending", "paid", "failed", "cancelled", "refunded"]);
+
+/** One purchase attempt of one pack. */
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** What Montonio sees as merchant reference: <prefix><number>. */
+    reference: text("reference").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    /** Kept when the account is deleted: the books need it. */
+    email: text("email").notNull(),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "restrict" }),
+    priceCents: integer("price_cents").notNull(),
+    discountCents: integer("discount_cents").notNull().default(0),
+    amountCents: integer("amount_cents").notNull(),
+    discountCodeId: uuid("discount_code_id").references(() => discountCodes.id, { onDelete: "set null" }),
+    discountCode: text("discount_code"),
+    creatorId: uuid("creator_id").references(() => creators.id, { onDelete: "set null" }),
+    status: orderStatusEnum("status").notNull().default("pending"),
+    provider: text("provider").notNull(),
+    providerOrderId: text("provider_order_id"),
+    locale: text("locale").notNull().default("et"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    uniqueIndex("orders_reference_key").on(t.reference),
+    index("orders_user_idx").on(t.userId),
+    index("orders_creator_idx").on(t.creatorId, t.status),
+    check("orders_amount_nonneg", sql`${t.amountCents} >= 0`),
+  ],
+);
+
+// ---------------------------------------------------------------- journal and pages
+
+/** THE SASSY JOURNAL. */
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    title: i18n("title"),
+    excerpt: i18n("excerpt"),
+    /** Plain text, paragraphs split by a blank line; "## " starts a heading. */
+    body: i18n("body"),
+    coverKey: text("cover_key"),
+    authorName: text("author_name"),
+    /** Packs the article leads to. */
+    relatedPackIds: jsonb("related_pack_ids").$type<string[]>().notNull().default([]),
+    status: statusEnum("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [uniqueIndex("posts_slug_key").on(t.slug), index("posts_published_idx").on(t.status, t.publishedAt)],
+);
+
+/** Keyed text pages: terms, privacy, refunds. */
+export const pages = pgTable("pages", {
+  key: text("key").primaryKey(),
+  title: i18n("title"),
+  body: i18n("body"),
+  version: integer("version").notNull().default(1),
+  updatedAt: updated(),
+});
+
+/** Site-wide settings, one jsonb value per key. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: updated(),
+});

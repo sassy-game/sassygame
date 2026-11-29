@@ -1,0 +1,22 @@
+.header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--velvet) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.inner {
+  width: var(--page); margin-inline: auto; min-height: 60px;
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.brand { text-decoration: none; display: inline-flex; }
+.nav { display: none; gap: 1.25rem; font-size: var(--t-sm); }
+.nav a { text-decoration: none; color: var(--muted); padding-block: 0.4rem; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--bone); border-bottom-color: var(--accent); }
+.end { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+.end :global(.sg-btn) { min-height: 40px; padding: 0.45rem 1rem; font-size: var(--t-sm); }
+.desktopOnly { display: none !important; }
+
+@media (min-width: 900px) {
+  .nav { display: flex; }
+  .desktopOnly { display: inline-flex !important; }
+}

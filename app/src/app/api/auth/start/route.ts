@@ -1,0 +1,51 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { getDb } from "@/db/client";
+import { isEmail, normalizeEmail } from "@/domain/email";
+import { LOCALES } from "@/i18n/config";
+import { safeNext } from "@/lib/safe-next";
+import { issueLogin } from "@/server/auth";
+import { serverEnv } from "@/server/env";
+import { logFailure } from "@/server/log";
+import { loginMail } from "@/server/login-mail";
+import { mailConfigured, sendMail } from "@/server/mail";
+import { allow, clientIp } from "@/server/ratelimit";
+
+const Body = z.object({
+  email: z.string().max(254),
+  locale: z.enum(LOCALES),
+  /** "I am 18 or older and accept the terms": the form cannot be sent without it. */
+  consent: z.literal(true),
+  next: z.string().max(500).optional(),
+});
+
+/** Sends a sign-in e-mail (link + code). Answers the same whether or not the address has an account. */
+export async function POST(request: NextRequest) {
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success || !isEmail(parsed.data.email)) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  const { locale } = parsed.data;
+  const email = normalizeEmail(parsed.data.email);
+  const env = serverEnv();
+  try {
+    const db = getDb();
+    if (!(await allow(db, "loginStartIp", clientIp(request.headers))) || !(await allow(db, "loginStartEmail", email, { hash: true }))) {
+      return NextResponse.json({ error: "rate" }, { status: 429 });
+    }
+    const devMode = !env.production && !mailConfigured();
+    if (env.production && !mailConfigured()) return NextResponse.json({ error: "mail" }, { status: 503 });
+
+    const login = await issueLogin(db, email);
+    if (!login) return NextResponse.json({ error: "cap" }, { status: 429 });
+
+    const next = safeNext(parsed.data.next, `/${locale}/account`);
+    const link = `${env.SITE_URL}/api/auth/link?t=${encodeURIComponent(login.token)}&l=${locale}&n=${encodeURIComponent(next)}`;
+    if (devMode) return NextResponse.json({ ok: true, devCode: login.code, devLink: link });
+
+    const sent = await sendMail(db, loginMail(email, locale, link, login.code));
+    if (!sent.ok) return NextResponse.json({ error: "mail" }, { status: 503 });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    logFailure("[auth/start]", e);
+    return NextResponse.json({ error: "server" }, { status: 500 });
+  }
+}

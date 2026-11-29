@@ -1,0 +1,38 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { getDb } from "@/db/client";
+import { isEmail } from "@/domain/email";
+import { LOCALES } from "@/i18n/config";
+import { safeNext } from "@/lib/safe-next";
+import { redeemCode } from "@/server/auth";
+import { logFailure } from "@/server/log";
+import { allow, clientIp } from "@/server/ratelimit";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
+
+const Body = z.object({
+  email: z.string().max(254),
+  code: z.string().max(12),
+  locale: z.enum(LOCALES),
+  next: z.string().max(500).optional(),
+});
+
+/** The 6-digit code from the sign-in e-mail. */
+export async function POST(request: NextRequest) {
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success || !isEmail(parsed.data.email)) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  const { email, locale } = parsed.data;
+  const code = parsed.data.code.replace(/\D/g, "");
+  try {
+    const db = getDb();
+    if (!(await allow(db, "loginCodeIp", clientIp(request.headers)))) return NextResponse.json({ error: "rate" }, { status: 429 });
+    const result = await redeemCode(db, email, code, { locale, ageConfirmed: true, termsAccepted: true });
+    if (result === null) return NextResponse.json({ error: "expired" }, { status: 400 });
+    if (result === "wrong") return NextResponse.json({ error: "wrong" }, { status: 400 });
+    const res = NextResponse.json({ ok: true, next: safeNext(parsed.data.next, `/${locale}/account`) });
+    res.cookies.set(SESSION_COOKIE, result.sessionRaw, sessionCookieOptions());
+    return res;
+  } catch (e) {
+    logFailure("[auth/code]", e);
+    return NextResponse.json({ error: "server" }, { status: 500 });
+  }
+}

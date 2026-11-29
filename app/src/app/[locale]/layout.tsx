@@ -1,0 +1,63 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import "../globals.css";
+import { fontVars } from "../fonts";
+import { AgeGate } from "@/components/site/age-gate";
+import { ServiceWorker } from "@/components/site/service-worker";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { TabBar } from "@/components/site/tab-bar";
+import { isLocale, LOCALES } from "@/i18n/config";
+import { getDict } from "@/i18n/dict";
+import { serverEnv } from "@/server/env";
+import { ageConfirmed, currentUser } from "@/server/session";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = getDict(isLocale(locale) ? locale : "et");
+  return {
+    metadataBase: new URL(serverEnv().SITE_URL),
+    title: { default: "SASSYGAME", template: "%s · SASSYGAME" },
+    description: t.landing.meta.description,
+    applicationName: "SASSYGAME",
+    appleWebApp: { capable: true, title: "SASSYGAME", statusBarStyle: "black-translucent" },
+    icons: {
+      icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-48.png", sizes: "48x48" }],
+      apple: "/icons/apple-touch-icon.png",
+    },
+    // Until launch the site stays out of search engines (staging on sassygame.diipsolutions.eu).
+    robots: process.env.SITE_INDEX === "1" ? undefined : { index: false, follow: false },
+    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#140b12",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = getDict(locale);
+  const [user, adult] = await Promise.all([currentUser(), ageConfirmed()]);
+
+  return (
+    <html lang={locale} className={fontVars}>
+      <body>
+        <SiteHeader locale={locale} t={t.common} signedIn={!!user} />
+        <main>{children}</main>
+        <SiteFooter locale={locale} t={t.common} />
+        <TabBar locale={locale} t={{ home: t.common.nav.home, store: t.common.nav.store, myGames: t.common.nav.myGames, account: t.common.nav.account }} />
+        {!adult && <AgeGate t={t.common.ageGate} />}
+        <ServiceWorker />
+      </body>
+    </html>
+  );
+}

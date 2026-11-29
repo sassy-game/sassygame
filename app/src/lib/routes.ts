@@ -1,0 +1,21 @@
+import type { Locale } from "@/i18n/config";
+
+// Every public URL in one place, so pages link to each other the same way. Admin URLs are plain "/admin/…".
+
+export const routes = {
+  home: (l: Locale) => `/${l}`,
+  world: (l: Locale, world: "questions" | "games" | "room") => `/${l}/${world}`,
+  store: (l: Locale) => `/${l}/store`,
+  pack: (l: Locale, slug: string) => `/${l}/packs/${slug}`,
+  play: (l: Locale, slug: string) => `/${l}/play/${slug}`,
+  scenario: (l: Locale, slug: string, scenario: string) => `/${l}/play/${slug}/${scenario}`,
+  checkout: (l: Locale, slug: string) => `/${l}/checkout/${slug}`,
+  checkoutReturn: (l: Locale) => `/${l}/checkout/return`,
+  my: (l: Locale) => `/${l}/my`,
+  account: (l: Locale) => `/${l}/account`,
+  login: (l: Locale, next?: string) => `/${l}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+  journal: (l: Locale) => `/${l}/journal`,
+  post: (l: Locale, slug: string) => `/${l}/journal/${slug}`,
+  legal: (l: Locale, key: "terms" | "privacy" | "refunds") => `/${l}/legal/${key}`,
+  install: (l: Locale) => `/${l}/install`,
+} as const;
