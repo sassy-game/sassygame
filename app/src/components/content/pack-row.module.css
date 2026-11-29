@@ -1,0 +1,27 @@
+.head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.head h2 { margin: 0; }
+.lead { margin: 0.25rem 0 0; color: var(--muted); }
+.link { flex: none; color: var(--muted); font-size: var(--t-sm); padding-block: 0.4rem; }
+.link:hover { color: var(--bone); }
+
+/* Phones: one row that scrolls sideways, bleeding to the screen edge (the page has a 1rem gutter). */
+.row {
+  /* The bottom padding leaves room for the cards' glow, which the scroller would otherwise cut off. */
+  list-style: none; margin: 0 -1rem -1rem; padding: 0.5rem 1rem 2.75rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 58%); gap: 0.85rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar { display: none; }
+.row > li { scroll-snap-align: start; }
+
+@media (min-width: 720px) {
+  .row {
+    margin: 0; padding: 0.5rem 0 0;
+    grid-auto-flow: row; grid-auto-columns: auto;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1.25rem;
+    overflow: visible;
+  }
+}

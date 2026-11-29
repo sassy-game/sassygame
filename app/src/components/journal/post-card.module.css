@@ -1,0 +1,39 @@
+.card { min-width: 0; }
+.link {
+  display: grid; gap: 0.9rem; height: 100%;
+  text-decoration: none; color: var(--bone);
+}
+.link:hover .title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.link:hover .cover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+
+.cover {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  aspect-ratio: 16 / 10; border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background:
+    radial-gradient(90% 90% at 80% 110%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--plum-2), var(--velvet));
+  transition: border-color 180ms var(--ease);
+}
+.image { object-fit: cover; }
+.pip { color: color-mix(in srgb, var(--accent) 55%, transparent); height: 46%; width: auto; transform: rotate(-8deg); }
+
+.body { display: grid; gap: 0.35rem; }
+.date { color: var(--faint); font-size: var(--t-xs); }
+.title { font-size: var(--t-xl); margin: 0; }
+.excerpt { color: var(--muted); margin: 0; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; }
+@media (min-width: 720px) {
+  .list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}
+
+/* Compact (the home teaser on phones): a small portrait cover beside the text. */
+@media (max-width: 719.98px) {
+  .compact { gap: 1.5rem; }
+  .compact .link { grid-template-columns: 108px 1fr; align-items: start; gap: 1rem; }
+  .compact .cover { aspect-ratio: 4 / 5; border-radius: var(--r-sm); }
+  .compact .pip { height: 56%; }
+  .compact .title { font-size: var(--t-lg); }
+  .compact .excerpt { font-size: var(--t-sm); }
+}

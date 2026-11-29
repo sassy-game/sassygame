@@ -1,0 +1,44 @@
+.section { padding-block: 1rem 2.5rem; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+
+/* On phones a wide card (landscape) so all three fit the screen; from 720px tall playing cards side by side. */
+.grid .world {
+  aspect-ratio: auto;
+  min-height: 210px;
+  display: grid;
+  align-items: end;
+  padding: 1.5rem 1.4rem;
+  text-decoration: none;
+  color: var(--bone);
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+}
+.grid .world:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+
+.glyph {
+  position: absolute; top: 1.1rem; right: 1.1rem;
+  width: 88px; height: 88px;
+  fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0.55;
+}
+.text { position: relative; z-index: 1; display: grid; gap: 0.35rem; }
+.name {
+  font-family: var(--font-display);
+  font-size: clamp(var(--t-2xl), 7vw, var(--t-3xl));
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.tagline { font-size: var(--t-lg); line-height: 1.3; max-width: 22ch; }
+.more { color: var(--muted); font-size: var(--t-sm); max-width: 38ch; }
+.cta { margin-top: 0.6rem; font-weight: 600; font-size: var(--t-sm); color: var(--accent); }
+
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .grid .world { aspect-ratio: 4 / 5; min-height: 0; padding: 1.6rem; }
+  .glyph { width: 104px; height: 104px; top: 1.5rem; right: 1.5rem; }
+  .name { font-size: clamp(var(--t-xl), 3.2vw, var(--t-3xl)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid .world:hover { transform: none; }
+}

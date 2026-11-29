@@ -1,0 +1,78 @@
+.intro { padding-block: 1.5rem 0.5rem; }
+.title { font-size: clamp(2rem, 7.5vw, 3.4rem); line-height: 1.06; max-width: 18ch; }
+
+/* What an installed app gives you. */
+.benefits { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.benefit { display: grid; grid-template-columns: 44px 1fr; gap: 0.9rem; align-items: start; }
+.benefitIcon {
+  width: 44px; height: 44px; padding: 9px; border-radius: 12px;
+  background: var(--plum); border: 1px solid var(--line);
+  fill: none; stroke: var(--rose); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.benefitTitle { font-size: var(--t-lg); margin: 0.1rem 0 0.2rem; }
+.benefitText { margin: 0; color: var(--muted); }
+
+.guide { display: grid; gap: 1.25rem; margin-top: 2.25rem; }
+
+/* The browser's own one-step install. */
+.quick {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
+  padding: 1.1rem 1.25rem; border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--crimson) 14%, var(--plum));
+  border: 1px solid color-mix(in srgb, var(--crimson) 45%, var(--line));
+}
+.quick :global(.sg-btn) { --accent: var(--crimson); --on-accent: #fff; }
+.quickTitle { margin: 0; font-weight: 600; }
+.quickText { margin: 0.15rem 0 0; color: var(--muted); font-size: var(--t-sm); }
+.platform .quick { margin-bottom: 1.25rem; }
+
+/* One platform. */
+.platform {
+  padding: 1.25rem; border-radius: var(--r-card);
+  background: var(--plum); border: 1px solid var(--line);
+}
+.platform[data-mine] { border-color: color-mix(in srgb, var(--rose) 50%, var(--line)); }
+.platformHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; margin-bottom: 1.25rem; }
+.platformTitle { margin: 0; font-size: var(--t-xl); }
+.browser { color: var(--muted); font-size: var(--t-sm); }
+.platformHead :global(.sg-chip) { --accent: var(--rose); align-self: center; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; counter-reset: step; }
+.step { counter-increment: step; display: grid; grid-template-columns: 84px 1fr; gap: 1rem; align-items: center; }
+.stepText { margin: 0; }
+.stepText::before {
+  content: counter(step);
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: 0.55rem;
+  border-radius: 50%; border: 1px solid var(--line);
+  font-size: var(--t-xs); font-weight: 600; color: var(--muted);
+  vertical-align: 0.1em;
+}
+.hint { display: block; margin-top: 0.35rem; color: var(--faint); font-size: var(--t-sm); }
+.desktop { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+
+/* The phone drawings. */
+.phone { width: 100%; max-width: 120px; height: auto; display: block; }
+.frame { fill: var(--plum-2); stroke: var(--line); stroke-width: 1.5; }
+.screen { fill: var(--velvet); }
+.ink { fill: var(--line); }
+.inkStroke { stroke: var(--faint); }
+.soft { fill: var(--plum-2); }
+.dim { fill: color-mix(in srgb, var(--velvet) 55%, transparent); }
+.sheet { fill: var(--plum); stroke: var(--line); stroke-width: 1; }
+.hi { fill: var(--rose); }
+.onHi { stroke: #2a0f1a; }
+.onHiFill { fill: #2a0f1a; }
+.hiRow { fill: color-mix(in srgb, var(--rose) 18%, var(--plum)); stroke: var(--rose); stroke-width: 1.4; }
+.hiInk { fill: var(--rose); }
+.hiStroke { stroke: var(--rose); }
+.ring { fill: none; stroke: var(--rose); stroke-width: 1.6; }
+.appIcon { fill: var(--crimson); }
+.appMark { fill: #fff; }
+
+@media (min-width: 720px) {
+  .benefits { grid-template-columns: repeat(2, minmax(0, 340px)); gap: 1.5rem 2.5rem; }
+  .platform { padding: 1.75rem; }
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .step { grid-template-columns: 1fr; align-items: start; gap: 0.9rem; }
+  .phone { max-width: 132px; }
+}

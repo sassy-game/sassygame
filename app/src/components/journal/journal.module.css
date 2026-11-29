@@ -1,0 +1,21 @@
+/* The journal index. */
+.intro { padding-block: 1.5rem 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+.masthead { font-size: clamp(2.2rem, 9vw, 4.2rem); line-height: 1; margin-bottom: 0.35em; }
+.intro :global(.sg-lead) { margin: 0; }
+
+/* One article: a reading column. */
+.article { width: min(720px, 100%); margin-inline: auto; }
+.header { padding-block: 0.5rem 1.75rem; }
+.back { display: inline-flex; gap: 0.4rem; color: var(--muted); font-size: var(--t-sm); text-decoration: none; padding-block: 0.5rem; margin-bottom: 1rem; }
+.back:hover { color: var(--bone); }
+.meta { margin: 0 0 0.75rem; color: var(--faint); font-size: var(--t-sm); }
+.title { font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.08; margin-bottom: 0.5em; }
+.standfirst { margin: 0; font-size: var(--t-lg); line-height: 1.5; color: var(--muted); }
+.cover { margin-bottom: 2rem; }
+.body { padding-bottom: 1rem; }
+
+/* The packs at the end: where the article leads. */
+.related {
+  width: min(720px, 100%); margin: 2.5rem auto 0; padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
