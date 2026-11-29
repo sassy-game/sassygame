@@ -2,22 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { fmtDate } from "@/domain/admin/form";
-import { listPosts } from "@/domain/admin/posts";
+import { deleteEmptyDraftPosts, listPosts } from "@/domain/admin/posts";
+import { ActionButton } from "@/components/admin/admin-form";
 import { Empty, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
+import { createDraftPostAction } from "../_actions/content";
 import { adminPage } from "../_lib/guard";
 
 export const metadata: Metadata = { title: "Ajakiri" };
 
 export default async function PostsPage() {
   if (!(await adminPage("/admin/posts"))) return null;
-  const posts = await listPosts(getDb());
+  const db = getDb();
+  // drafts opened by "+ Uus artikkel" and left empty go away after an hour
+  await deleteEmptyDraftPosts(db);
+  const posts = await listPosts(db);
   return (
     <>
       <PageHead title="Ajakiri">
-        <Link className="sg-btn sg-btn--primary" href="/admin/posts/new">
+        <ActionButton action={createDraftPostAction} variant="primary">
           + Uus artikkel
-        </Link>
+        </ActionButton>
       </PageHead>
       <div className={ui.tableWrap}>
         {posts.length ? (
@@ -37,7 +42,7 @@ export default async function PostsPage() {
                 <tr key={p.id}>
                   <td>
                     <Link href={`/admin/posts/${p.id}`} style={{ fontWeight: 600 }}>
-                      {pick(p.title, "et") || "(pealkirjata)"}
+                      {pick(p.title, "et") || "Nimetu artikkel"}
                     </Link>
                     <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{p.slug}</div>
                   </td>

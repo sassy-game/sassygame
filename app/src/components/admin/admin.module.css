@@ -468,6 +468,10 @@ a.stat:hover { border-color: var(--edge); }
 .editorMain { min-width: 0; display: grid; gap: 4px; }
 .headFacts { font-size: 13.5px; color: var(--ink-3); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+/* the article's writing column (6.6): a readable line, the body text at reading size */
+.writing { max-width: 760px; width: 100%; }
+.writing textarea { font-size: 16px; line-height: 1.6; }
+.writing textarea[name^="body."] { min-height: 280px; max-height: none; }
 
 .inspector {
   position: fixed; inset: 0 0 0 auto; z-index: 50; width: min(380px, 100vw); overflow-y: auto; overscroll-behavior: contain;

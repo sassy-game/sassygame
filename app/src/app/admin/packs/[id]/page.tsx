@@ -11,10 +11,10 @@ import { listScenarios } from "@/domain/admin/scenarios";
 import { ActionButton } from "@/components/admin/admin-form";
 import { Disclosure } from "@/components/admin/disclosure";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
-import { PackStatusButton } from "@/components/admin/publish";
+import { StatusButton } from "@/components/admin/publish";
 import { euro, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
-import { deletePackAction } from "../../_actions/packs";
+import { deletePackAction, packChecksAction, setPackStatusAction } from "../../_actions/packs";
 import { adminPage } from "../../_lib/guard";
 import { KIND_LABEL, WORLD_LABEL } from "../labels";
 import { PackAddress, PackSettings, PackTexts } from "../pack-form";
@@ -51,7 +51,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
         <a className="sg-btn sg-btn--ghost" href={`/et/play/${pack.slug}`} target="_blank" rel="noreferrer">
           Eelvaade ↗
         </a>
-        <PackStatusButton packId={pack.id} status={pack.status} />
+        <StatusButton what="pack" status={pack.status} checks={packChecksAction.bind(null, pack.id)} setStatus={setPackStatusAction.bind(null, pack.id)} />
       </PageHead>
 
       <div className={ui.editor}>

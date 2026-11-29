@@ -225,8 +225,8 @@ export function slugFromTitle(title: string): string {
 const DRAFT_PREFIX = "uus-pakk-";
 
 /** Does the address still follow the title (a new draft's placeholder, or made from the title as it was)? */
-function followsTitle(slug: string, titleEt: string | undefined) {
-  if (slug.startsWith(DRAFT_PREFIX)) return true;
+export function followsTitle(slug: string, titleEt: string | undefined, placeholder = DRAFT_PREFIX) {
+  if (slug.startsWith(placeholder)) return true;
   const base = slugFromTitle(titleEt ?? "");
   return !!base && (slug === base || new RegExp(`^${base}-\d+$`).test(slug));
 }

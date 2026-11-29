@@ -2,16 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { fmtDate } from "@/domain/admin/form";
 import { packOptions } from "@/domain/admin/packs";
 import { getPost } from "@/domain/admin/posts";
 import { ActionButton } from "@/components/admin/admin-form";
-import { PageHead, StatusBadge, ui } from "@/components/admin/ui";
+import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
+import { StatusButton } from "@/components/admin/publish";
+import { Badge, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
-import { deletePostAction } from "../../_actions/content";
+import { deletePostAction, postChecksAction, setPostStatusAction } from "../../_actions/content";
 import { adminPage } from "../../_lib/guard";
-import { PostForm } from "../post-form";
+import { PostAddress, PostMeta, PostTexts } from "../post-form";
 
 export const metadata: Metadata = { title: "Artikkel" };
+
+/** Words, and minutes of reading at about 200 words a minute. */
+function reading(text: string | undefined) {
+  const words = (text ?? "").split(/\s+/).filter(Boolean).length;
+  return { words, minutes: Math.max(1, Math.round(words / 200)) };
+}
+
+// The article editor (docs/design/admin.md 6.6): the writing column, the details in the inspector, one status button.
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,21 +31,49 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const db = getDb();
   const [post, packs] = await Promise.all([getPost(db, id), packOptions(db)]);
   if (!post) notFound();
+  const title = pick(post.title, "et") || "Nimetu artikkel";
+  const { words, minutes } = reading(post.body.et);
+  // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
+  const scheduled = post.status === "published" && !!post.publishedAt && post.publishedAt.getTime() > Date.now();
+
   return (
     <>
-      <PageHead title={pick(post.title, "et") || post.slug} crumb={{ href: "/admin/posts", label: "Ajakiri" }} badge={<StatusBadge status={post.status} />}>
-        <a className="sg-btn sg-btn--ghost" href={`/et/journal/${post.slug}`} target="_blank" rel="noreferrer">
-          Vaata ↗
-        </a>
+      <PageHead
+        title={title}
+        crumb={{ href: "/admin/posts", label: "Ajakiri" }}
+        badge={scheduled ? <Badge tone="info">Ajastatud {fmtDate(post.publishedAt)}</Badge> : <StatusBadge status={post.status} />}
+      >
+        <span className={ui.headFacts}>{words ? `${words} sõna · ${minutes} min lugemist` : "Tekst on tühi"}</span>
+        <InspectorToggle />
+        {post.status === "published" ? (
+          <a className="sg-btn sg-btn--ghost" href={`/et/journal/${post.slug}`} target="_blank" rel="noreferrer">
+            Vaata ↗
+          </a>
+        ) : null}
+        <StatusButton what="post" status={post.status} checks={postChecksAction.bind(null, post.id)} setStatus={setPostStatusAction.bind(null, post.id)} />
       </PageHead>
-      <div className="sg-panel">
-        <PostForm post={post} packs={packs} />
+
+      <div className={ui.editor}>
+        <div className={ui.editorMain}>
+          <div className={`sg-panel ${ui.writing}`}>
+            <PostTexts post={post} />
+          </div>
+        </div>
+        <Inspector>
+          <InspectorSection title="Avaldamine">
+            <PostMeta post={post} packs={packs} />
+          </InspectorSection>
+          <InspectorSection title="Link">
+            <PostAddress post={post} />
+          </InspectorSection>
+          <InspectorSection title="Kustuta artikkel">
+            <p className={ui.hint}>Seda ei saa tagasi võtta.</p>
+            <ActionButton action={deletePostAction.bind(null, post.id)} variant="danger" confirm={`Kustutada artikkel „${title}“ jäädavalt?`}>
+              Kustuta jäädavalt
+            </ActionButton>
+          </InspectorSection>
+        </Inspector>
       </div>
-      <section className={ui.section}>
-        <ActionButton action={deletePostAction.bind(null, post.id)} variant="danger" confirm="Kustutada see artikkel jäädavalt?">
-          Kustuta artikkel
-        </ActionButton>
-      </section>
     </>
   );
 }

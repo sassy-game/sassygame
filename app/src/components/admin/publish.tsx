@@ -2,34 +2,47 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { packChecksAction, setPackStatusAction } from "@/app/admin/_actions/packs";
 import type { ContentStatus, PublishChecks } from "@/domain/admin/publish";
+import type { QuietResult } from "@/app/admin/_lib/action";
+import type { ActionResult } from "./action-result";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 import { useSaveHub } from "./save-hub";
 import styles from "./admin.module.css";
 
-// The one status button of a pack (docs/design/admin.md 6.3, 8): "Avalda" for a draft, "Peida poest" for a published
-// pack, "Avalda uuesti" for an archived one. Publishing shows what was checked first; hiding asks who keeps the pack.
+// The one status button of a pack or an article (docs/design/admin.md 6.3, 6.6, 8): "Avalda" for a draft, "Peida poest"
+// (a pack) or "Peida" (an article) when published, "Avalda uuesti" when archived. Publishing shows what was checked
+// first; hiding a pack asks who keeps it.
 
-export function PackStatusButton({ packId, status }: { packId: string; status: ContentStatus }) {
+type Checks = () => Promise<QuietResult<PublishChecks>>;
+type SetStatus = (status: ContentStatus) => Promise<ActionResult>;
+
+const WORDS = {
+  pack: { hide: "Peida poest", lead: "Avaldatud pakk on poes kõigile näha ja seda saab osta.", title: "Avalda pakk", again: "Avalda pakk uuesti" },
+  post: { hide: "Peida", lead: "Avaldatud artikkel on ajakirjas kõigile näha.", title: "Avalda artikkel", again: "Avalda artikkel uuesti" },
+} as const;
+
+export function StatusButton({ what, status, checks, setStatus }: { what: "pack" | "post"; status: ContentStatus; checks: Checks; setStatus: SetStatus }) {
   const [open, setOpen] = useState(false);
-  const label = status === "draft" ? "Avalda" : status === "published" ? "Peida poest" : "Avalda uuesti";
+  const w = WORDS[what];
+  const label = status === "draft" ? "Avalda" : status === "published" ? w.hide : "Avalda uuesti";
   return (
     <>
       <button type="button" className={`sg-btn ${status === "published" ? "sg-btn--ghost" : "sg-btn--primary"}`} onClick={() => setOpen(true)}>
         {label}
       </button>
-      {status === "published" ? (
-        <UnpublishDialog packId={packId} open={open} onClose={() => setOpen(false)} />
+      {status !== "published" ? (
+        <PublishDialog title={status === "archived" ? w.again : w.title} lead={w.lead} checks={checks} setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
+      ) : what === "pack" ? (
+        <UnpublishDialog setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
       ) : (
-        <PublishDialog packId={packId} open={open} onClose={() => setOpen(false)} again={status === "archived"} />
+        <HidePostDialog setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
       )}
     </>
   );
 }
 
-function useStatusChange(packId: string, onDone: () => void) {
+function useStatusChange(setStatus: SetStatus, onDone: () => void) {
   const router = useRouter();
   const hub = useSaveHub();
   const [pending, start] = useTransition();
@@ -39,7 +52,7 @@ function useStatusChange(packId: string, onDone: () => void) {
       setError(null);
       hub?.flushAll(); // the last typed change goes first
       try {
-        const r = await setPackStatusAction(packId, status);
+        const r = await setStatus(status);
         if (!r.ok) return setError(r.errors?._ ?? Object.values(r.errors ?? {})[0] ?? "Ei õnnestunud.");
         onDone();
         router.refresh();
@@ -50,10 +63,10 @@ function useStatusChange(packId: string, onDone: () => void) {
   return { pending, error, change };
 }
 
-function PublishDialog({ packId, open, onClose, again }: { packId: string; open: boolean; onClose: () => void; again: boolean }) {
+function PublishDialog({ title, lead, checks: load, setStatus, open, onClose }: { title: string; lead: string; checks: Checks; setStatus: SetStatus; open: boolean; onClose: () => void }) {
   const [checks, setChecks] = useState<PublishChecks | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const { pending, error, change } = useStatusChange(packId, onClose);
+  const { pending, error, change } = useStatusChange(setStatus, onClose);
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -67,7 +80,7 @@ function PublishDialog({ packId, open, onClose, again }: { packId: string; open:
     if (!open) return;
     let live = true;
     const t = setTimeout(async () => {
-      const r = await packChecksAction(packId).catch(() => null);
+      const r = await load().catch(() => null);
       if (!live) return;
       if (r?.ok) setChecks(r.value);
       else setLoadError("Kontrolli ei õnnestunud teha. Proovi uuesti.");
@@ -76,13 +89,13 @@ function PublishDialog({ packId, open, onClose, again }: { packId: string; open:
       live = false;
       clearTimeout(t);
     };
-  }, [open, packId]);
+  }, [open, load]);
   const ready = !!checks && checks.must.every((m) => m.ok);
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title={again ? "Avalda pakk uuesti" : "Avalda pakk"}
+      title={title}
       actions={
         <>
           <button type="button" className="sg-btn sg-btn--ghost" onClick={onClose}>
@@ -94,7 +107,7 @@ function PublishDialog({ packId, open, onClose, again }: { packId: string; open:
         </>
       }
     >
-      <p className={styles.dialogLead}>Avaldatud pakk on poes kõigile näha ja seda saab osta.</p>
+      <p className={styles.dialogLead}>{lead}</p>
       {!checks && !loadError ? <p className={styles.hint}>Kontrollin…</p> : null}
       {loadError ? <p className={styles.fieldError}>{loadError}</p> : null}
       {checks ? (
@@ -129,8 +142,8 @@ function PublishDialog({ packId, open, onClose, again }: { packId: string; open:
   );
 }
 
-function UnpublishDialog({ packId, open, onClose }: { packId: string; open: boolean; onClose: () => void }) {
-  const { pending, error, change } = useStatusChange(packId, onClose);
+function UnpublishDialog({ setStatus, open, onClose }: { setStatus: SetStatus; open: boolean; onClose: () => void }) {
+  const { pending, error, change } = useStatusChange(setStatus, onClose);
   return (
     <Dialog
       open={open}
@@ -153,6 +166,34 @@ function UnpublishDialog({ packId, open, onClose }: { packId: string; open: bool
           <span>Peidus kõigi eest, ka ostnute eest. Sobib, kui pakk pole veel valmis.</span>
         </button>
       </div>
+      {error ? (
+        <p className={styles.fieldError} role="alert">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
+  );
+}
+
+function HidePostDialog({ setStatus, open, onClose }: { setStatus: SetStatus; open: boolean; onClose: () => void }) {
+  const { pending, error, change } = useStatusChange(setStatus, onClose);
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Peida artikkel"
+      actions={
+        <>
+          <button type="button" className="sg-btn sg-btn--ghost" onClick={onClose}>
+            Loobu
+          </button>
+          <button type="button" className="sg-btn sg-btn--primary" disabled={pending} aria-busy={pending || undefined} onClick={() => change("draft")}>
+            Peida
+          </button>
+        </>
+      }
+    >
+      <p className={styles.dialogLead}>Artikkel kaob ajakirjast ja selle link lakkab töötamast, kuni avaldad selle uuesti.</p>
       {error ? (
         <p className={styles.fieldError} role="alert">
           {error}

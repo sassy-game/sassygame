@@ -3,19 +3,35 @@
 import { isAutosave, type ActionResult } from "@/components/admin/action-result";
 import { formObject } from "@/domain/admin/form";
 import { isPageKey, parsePage, savePage } from "@/domain/admin/pages";
-import { deletePost, parsePost, savePost } from "@/domain/admin/posts";
-import { adminAction, idOf, invalid } from "../_lib/action";
+import { createDraftPost, deletePost, POST_PARTS, updatePostPart } from "@/domain/admin/posts";
+import { postChecks, setPostStatus, type ContentStatus, type PublishChecks } from "@/domain/admin/publish";
+import { z } from "zod";
+import { adminAction, idOf, invalid, quietAction, toResult, type QuietResult } from "../_lib/action";
 
 // THE SASSY JOURNAL and the text pages.
 
-export async function savePostAction(postId: string | null, fd: FormData): Promise<ActionResult> {
-  return adminAction("save post", async (db) => {
-    const parsed = parsePost(formObject(fd));
-    if (!parsed.ok) return invalid(parsed.errors);
-    const r = await savePost(db, postId ? idOf(postId) : null, parsed.value);
-    if (!r.ok) return invalid(r.errors);
-    return postId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/posts/${r.value.id}` };
-  }, fd);
+/** "+ Uus artikkel": an empty draft, and its editor opens. */
+export async function createDraftPostAction(): Promise<ActionResult> {
+  return adminAction("create draft post", async (db) => {
+    const { id } = await createDraftPost(db);
+    return { ok: true, redirectTo: `/admin/posts/${id}` };
+  });
+}
+
+/** One part of the article editor (texts, meta, address): each is its own autosave form. */
+export async function savePostPartAction(postId: string, part: string, fd: FormData): Promise<ActionResult> {
+  return adminAction("save post part", async (db) => toResult(await updatePostPart(db, idOf(postId), z.enum(POST_PARTS).parse(part), formObject(fd))), fd);
+}
+
+export async function postChecksAction(postId: string): Promise<QuietResult<PublishChecks>> {
+  return quietAction("post checks", async (db) => {
+    const c = await postChecks(db, idOf(postId));
+    return c ? { ok: true, value: c } : { ok: false, errors: { _: "Artiklit ei leitud." } };
+  });
+}
+
+export async function setPostStatusAction(postId: string, status: ContentStatus): Promise<ActionResult> {
+  return adminAction("set post status", async (db) => toResult(await setPostStatus(db, idOf(postId), z.enum(["draft", "published", "archived"]).parse(status))));
 }
 
 export async function deletePostAction(postId: string): Promise<ActionResult> {

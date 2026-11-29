@@ -1,9 +1,10 @@
 import { asc, eq } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { cards, packs, scenarios } from "@/db/schema";
+import { cards, packs, posts, scenarios } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
-import { fail, slugField, type FormResult } from "./form";
+import { fail, fmtDate, slugField, type FormResult } from "./form";
 import { RESERVED_PACK_SLUGS } from "./packs";
+import { POST_DRAFT_PREFIX } from "./posts";
 
 // Publishing a pack (docs/design/admin.md, 8): what must hold before customers see it, and what is only worth a warning.
 // The dialog shows this list; the server checks it again when the status changes, so nothing half-made reaches the store.
@@ -79,5 +80,44 @@ export async function setPackStatus(db: Q, packId: string, status: ContentStatus
     .update(packs)
     .set({ status, publishedAt: pack.publishedAt ?? (status === "published" ? now : null), updatedAt: now })
     .where(eq(packs.id, pack.id));
+  return { ok: true, value: status };
+}
+
+// ---------------------------------------------------------------- articles
+
+/** What publishing this article would show readers, checked. Null: no such article. */
+export async function postChecks(db: Q, postId: string, now = new Date()): Promise<PublishChecks | null> {
+  const [post] = await db.select().from(posts).where(eq(posts.id, postId)).limit(1);
+  if (!post) return null;
+  const must: Check[] = [];
+  const warn: string[] = [];
+  must.push({ ok: has(post.title, "et"), text: has(post.title, "et") ? `Eestikeelne pealkiri: „${post.title.et}“` : "Eestikeelne pealkiri puudub" });
+  const slugOk = slugField.safeParse(post.slug).success && !post.slug.startsWith(POST_DRAFT_PREFIX);
+  must.push({ ok: slugOk, text: slugOk ? `Aadress: /journal/${post.slug}` : "Aadress tuleb pealkirjast: kirjuta enne pealkiri" });
+  must.push({ ok: has(post.body, "et"), text: has(post.body, "et") ? "Eestikeelne tekst on olemas" : "Eestikeelne tekst puudub" });
+  if (post.publishedAt && post.publishedAt > now) warn.push(`Kuupäev on tulevikus: artikkel ilmub ${fmtDate(post.publishedAt)}.`);
+  if (!post.coverKey) warn.push("Kaanepilti pole.");
+  for (const [l, name] of [
+    ["en", "Inglise"],
+    ["ru", "Vene"],
+  ] as const) {
+    const parts = [!has(post.title, l) ? "pealkiri" : null, !has(post.body, l) ? "tekst" : null].filter(Boolean);
+    if (parts.length) warn.push(`${name} ${parts.join(" ja ")} puudub. Neile näidatakse eesti teksti.`);
+  }
+  return { must, warn };
+}
+
+/** Publishes or hides an article. Publishing checks it first; the first publish (with no date set) dates it now. */
+export async function setPostStatus(db: Q, postId: string, status: ContentStatus, now = new Date()): Promise<FormResult<ContentStatus>> {
+  const [post] = await db.select({ id: posts.id, publishedAt: posts.publishedAt }).from(posts).where(eq(posts.id, postId)).limit(1);
+  if (!post) return fail({ _: "Artiklit ei leitud." });
+  if (status === "published") {
+    const first = (await postChecks(db, post.id, now))?.must.find((m) => !m.ok);
+    if (first) return fail({ _: `Ei saa avaldada: ${first.text.charAt(0).toLowerCase()}${first.text.slice(1)}.` });
+  }
+  await db
+    .update(posts)
+    .set({ status, publishedAt: post.publishedAt ?? (status === "published" ? now : null), updatedAt: now })
+    .where(eq(posts.id, post.id));
   return { ok: true, value: status };
 }

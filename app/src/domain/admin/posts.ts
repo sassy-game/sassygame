@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { packs, posts } from "@/db/schema";
@@ -16,7 +16,7 @@ import {
   tallinnDateString,
 } from "./form";
 import { pg } from "./db";
-import { coverField } from "./packs";
+import { coverField, followsTitle, slugFromTitle } from "./packs";
 
 // THE SASSY JOURNAL. The body is plain text: a blank line between paragraphs, "## " starts a heading.
 
@@ -94,4 +94,87 @@ export async function savePost(db: Q, id: string | null, input: PostInput, now =
 
 export async function deletePost(db: Q, id: string): Promise<void> {
   await db.delete(posts).where(eq(posts.id, id));
+}
+
+// ---------------------------------------------------------------- the article editor (docs/design/admin.md 2.3, 6.6)
+
+export const POST_PARTS = ["texts", "meta", "address"] as const;
+export type PostPart = (typeof POST_PARTS)[number];
+export const POST_DRAFT_PREFIX = "uus-artikkel-";
+
+const postPartSchemas = {
+  texts: postSchema.pick({ title: true, excerpt: true, body: true }),
+  meta: postSchema.pick({ authorName: true, coverKey: true, relatedPackIds: true, publishedOn: true }),
+  address: postSchema.pick({ slug: true }),
+} as const;
+
+/** "+ Uus artikkel": an empty draft, opened at once. */
+export async function createDraftPost(db: Q, now = new Date()): Promise<{ id: string }> {
+  for (;;) {
+    const slug = `${POST_DRAFT_PREFIX}${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const [row] = await pg(db).insert(posts).values({ slug, status: "draft", createdAt: now, updatedAt: now }).returning({ id: posts.id });
+      return row;
+    } catch (e) {
+      if (!isUniqueViolation(e)) throw e;
+    }
+  }
+}
+
+/**
+ * Saves one part of an article. While it is a draft with no date, its address follows the Estonian title until edited by
+ * hand. Answers the address it has now.
+ */
+export async function updatePostPart(db: Q, id: string, part: PostPart, input: unknown, now = new Date()): Promise<FormResult<{ slug: string }>> {
+  const current = await getPost(db, id);
+  if (!current) return fail({ _: "Artiklit ei leitud." });
+  const parsed = parseWith(postPartSchemas[part] as z.ZodType<Record<string, unknown>>, input);
+  if (!parsed.ok) return parsed;
+  const set: Record<string, unknown> = { ...parsed.value, updatedAt: now };
+
+  if (part === "address") {
+    if (await postSlugTaken(db, set.slug as string, id)) return fail(SLUG_TAKEN);
+  } else if (part === "meta") {
+    const publishedOn = set.publishedOn as Date | null;
+    delete set.publishedOn;
+    const sameDay = publishedOn && current.publishedAt && tallinnDateString(publishedOn) === tallinnDateString(current.publishedAt);
+    set.publishedAt = (sameDay ? current.publishedAt : publishedOn) ?? current.publishedAt;
+    set.relatedPackIds = await existingPackIds(db, set.relatedPackIds as string[]);
+  } else if (current.status === "draft" && !current.publishedAt && followsTitle(current.slug, current.title.et, POST_DRAFT_PREFIX)) {
+    const base = slugFromTitle((set.title as { et?: string }).et ?? "");
+    if (base.length >= 2 && base !== slugFromTitle(current.title.et ?? "")) {
+      for (let n = 1; n <= 50; n++) {
+        const slug = n === 1 ? base : `${base}-${n}`;
+        if (!(await postSlugTaken(db, slug, id))) {
+          set.slug = slug;
+          break;
+        }
+      }
+    }
+  }
+  try {
+    const [row] = await pg(db).update(posts).set(set).where(eq(posts.id, id)).returning({ slug: posts.slug });
+    return { ok: true, value: row };
+  } catch (e) {
+    if (isUniqueViolation(e)) return fail(SLUG_TAKEN);
+    throw e;
+  }
+}
+
+/** Empty article drafts (no title, text or cover) made over an hour ago go. */
+export async function deleteEmptyDraftPosts(db: Q, now = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - 60 * 60 * 1000);
+  const gone = await pg(db)
+    .delete(posts)
+    .where(
+      and(
+        eq(posts.status, "draft"),
+        isNull(posts.coverKey),
+        lt(posts.createdAt, cutoff),
+        sql`coalesce(${posts.title}->>'et', '') = ''`,
+        sql`coalesce(${posts.body}->>'et', '') = ''`,
+      ),
+    )
+    .returning({ id: posts.id });
+  return gone.length;
 }

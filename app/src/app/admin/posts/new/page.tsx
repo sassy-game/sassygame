@@ -1,21 +1,11 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
-import { packOptions } from "@/domain/admin/packs";
-import { PageHead } from "@/components/admin/ui";
+import { createDraftPost } from "@/domain/admin/posts";
 import { adminPage } from "../../_lib/guard";
-import { PostForm } from "../post-form";
 
-export const metadata: Metadata = { title: "Uus artikkel" };
-
+/** "+ Uus artikkel" as a plain link: the draft is made at once and its editor opens. */
 export default async function NewPostPage() {
   if (!(await adminPage("/admin/posts/new"))) return null;
-  const packs = await packOptions(getDb());
-  return (
-    <>
-      <PageHead title="Uus artikkel" crumb={{ href: "/admin/posts", label: "Ajakiri" }} />
-      <div className="sg-panel">
-        <PostForm post={null} packs={packs} />
-      </div>
-    </>
-  );
+  const { id } = await createDraftPost(getDb());
+  redirect(`/admin/posts/${id}`);
 }
