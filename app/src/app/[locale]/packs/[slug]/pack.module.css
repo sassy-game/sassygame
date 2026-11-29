@@ -1,0 +1,37 @@
+.back {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: 0.75rem;
+  color: var(--muted); font-size: var(--t-sm); text-decoration: none;
+}
+.back:hover { color: var(--bone); }
+
+.hero { display: grid; gap: 2rem; }
+@media (min-width: 820px) { .hero { grid-template-columns: minmax(280px, 380px) 1fr; gap: 3rem; align-items: start; } }
+
+/* The pack as one big playing card. */
+.cover {
+  display: grid; align-content: space-between; gap: 1rem; padding: 1.75rem;
+  width: min(100%, 340px); margin-inline: auto;
+}
+@media (min-width: 820px) { .cover { width: 100%; } }
+.coverTop, .coverBody { position: relative; z-index: 1; }
+.coverTop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.coverBody { display: grid; gap: 0.6rem; }
+.title { margin: 0; font-size: clamp(var(--t-2xl), 7vw, var(--t-3xl)); }
+.tagline { margin: 0; color: var(--muted); }
+
+.price { margin: 0 0 1rem; font-family: var(--font-display); font-size: var(--t-2xl); color: var(--accent); }
+.description { max-width: 62ch; }
+
+.facts { display: grid; gap: 0.75rem; margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); max-width: 62ch; }
+.fact { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.fact dt { color: var(--muted); font-size: var(--t-sm); }
+.fact dd { margin: 0; text-align: right; display: inline-flex; align-items: center; gap: 0.5rem; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i[data-on] { background: var(--accent); }
+
+.actions { display: grid; gap: 0.75rem; }
+@media (min-width: 520px) { .actions { display: flex; flex-wrap: wrap; } }
+
+.note { margin-top: 1rem; max-width: 62ch; }
+.fav { margin-top: 1.25rem; }

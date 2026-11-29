@@ -1,0 +1,28 @@
+.page { padding-block: 2rem 3rem; display: grid; gap: 1.25rem; }
+.page h1 { margin: 0; }
+.page h2 { font-size: var(--t-lg); margin: 0 0 0.75rem; }
+
+.email { margin: 0; font-size: var(--t-lg); word-break: break-all; }
+.label { display: block; margin-bottom: 0.25rem; color: var(--muted); font-size: var(--t-sm); }
+
+.langRow { display: flex; gap: 0.5rem; }
+.langRow select { flex: 1; min-width: 0; }
+.hint { margin: 0.5rem 0 0; color: var(--faint); font-size: var(--t-sm); }
+.saved { margin: 0.5rem 0 0; color: var(--ok); font-size: var(--t-sm); }
+
+.purchases { list-style: none; margin: 0; padding: 0; display: grid; }
+.purchase { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.purchase:first-child { border-top: 0; padding-top: 0; }
+.purchase a { text-decoration: none; }
+.purchase a:hover { text-decoration: underline; }
+.meta { display: block; color: var(--faint); font-size: var(--t-xs); }
+.none { margin: 0; }
+.amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.danger summary { list-style: none; }
+.danger summary::-webkit-details-marker { display: none; }
+.danger[open] summary { margin-bottom: 1rem; }
+.dangerForm { display: grid; gap: 1rem; }
+.dangerForm p { margin: 0; }
+.destroy { background: transparent; color: #ff8a9b; border-color: #ff8a9b; }
+.destroy:hover { background: color-mix(in srgb, #ff8a9b 12%, transparent); }
