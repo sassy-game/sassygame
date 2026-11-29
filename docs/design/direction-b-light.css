@@ -1,0 +1,83 @@
+/* SASSYGAME design direction B, "Low light": the light layer.
+   Reference CSS taken from the design canvas, for docs/design/direction-b.md. It is not wired into the app.
+
+   Markup: <div class="lt" aria-hidden="true"><i class="glow"></i></div> placed first inside a positioned screen.
+   Set left / top / width / height inline or from the component. Set data-world on the screen
+   and data-depth (1 to 5) where the level or intensity is known.
+   Give .lt enough height for the whole light: a light cut by the container shows a hard edge.
+   .sig--* are the six pack-kind lights, in percent, for windows with a 5:7 ratio.
+   Shared brand tokens (--velvet, --bone, --crimson, --rose, --lavender ...) already live in app/src/app/globals.css. */
+
+:root {
+  --night: #0b0509;        /* B: lights-off ground and the inside of windows */
+  --hair: rgba(244, 236, 232, .13);   /* B: dividers */
+  --edge: rgba(244, 236, 232, .5);    /* B: control borders, 4.7:1 on velvet */
+  --light: var(--crimson-hi);
+  --light-ink: var(--crimson-ink);
+  --lc: var(--light);
+  --lit-a: #c8102e; --lit-b: #a30d26; --lit-ink: #fff;
+  --r-ctl: 14px; --r-tile: 20px; --r-sheet: 28px;
+  --glide: cubic-bezier(.4, 0, .2, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+[data-world="questions"] { --light: var(--rose); --light-ink: var(--rose); --lc: var(--light); --lit-a: #e8a0b4; --lit-b: #d98aa1; --lit-ink: #2a0f1a; }
+[data-world="games"] { --light: var(--crimson-hi); --light-ink: var(--crimson-ink); --lc: var(--light); --lit-a: #c8102e; --lit-b: #a30d26; --lit-ink: #fff; }
+[data-world="room"] { --light: var(--lavender); --light-ink: var(--lavender); --lc: var(--light); --lit-a: #b9a6e8; --lit-b: #a48fdc; --lit-ink: #1d1530; }
+/* Depth and intensity 1 to 5: the light turns toward ember red as it goes deeper */
+[data-depth="1"] { --lc: var(--light); }
+[data-depth="2"] { --lc: color-mix(in srgb, var(--light), var(--crimson) 22%); }
+[data-depth="3"] { --lc: color-mix(in srgb, var(--light), var(--crimson) 45%); }
+[data-depth="4"] { --lc: color-mix(in srgb, var(--light), var(--crimson) 68%); }
+[data-depth="5"] { --lc: color-mix(in srgb, var(--light), var(--crimson) 90%); }
+
+/* Grain: one tile over the light layer. It also hides banding in the dark gradients. */
+.screen::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--grain); opacity: .5; mix-blend-mode: overlay; }
+
+/* The light. Every light is a plain gradient: no blur filters, so it is cheap to paint and safe to move. */
+.lt { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.lt > i { position: absolute; display: block; }
+.lt > i, .sig { --c: var(--lc); --s0: color-mix(in srgb, var(--c) 88%, #fff); --s1: color-mix(in srgb, var(--c) 70%, transparent); --s2: color-mix(in srgb, var(--c) 22%, transparent); }
+.glow { left: 50%; top: 30%; width: 400px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--s0) 0, var(--s1) 30%, var(--s2) 64%, transparent 100%);
+  transition: top .7s var(--glide), width .7s var(--glide); }
+.glow--soft { background: radial-gradient(closest-side, var(--s1) 0, var(--s2) 55%, transparent 100%); }
+.limb { left: 50%; top: 180px; width: 660px; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--velvet);
+  box-shadow: 0 -1px 0 1px var(--s0), 0 -6px 28px 2px var(--s1), 0 -20px 120px 20px var(--s2), inset 0 22px 60px -20px var(--s1); }
+.moon { left: 50%; top: 30%; width: 240px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--night);
+  box-shadow: 0 0 0 1px var(--s1), 0 0 34px 6px var(--s1); }
+.cone { left: 0; right: 0; top: 0; height: 320px;
+  background: conic-gradient(from -30deg at 50% 100%, transparent 0deg, var(--s2) 10deg, var(--s1) 30deg, var(--s2) 50deg, transparent 60deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .55) 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .55) 60%, transparent 100%); }
+.cone--b { top: auto; bottom: 0; transform: scaleY(-1); }
+.beam { left: 0; right: 0; top: 0; height: 640px;
+  background: conic-gradient(from 166deg at 50% -6%, transparent 0deg, var(--s2) 4deg, var(--s1) 14deg, var(--s2) 24deg, transparent 28deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); mask-image: linear-gradient(180deg, #000 30%, transparent 100%); }
+.door { left: 240px; top: 100px; width: 76px; height: 230px; border-radius: 2px; background: linear-gradient(180deg, var(--s0), var(--s1));
+  box-shadow: 0 0 44px 8px var(--s1), 0 0 150px 50px var(--s2); transition: width .7s var(--glide); }
+.spill { left: 240px; top: 330px; width: 260px; height: 110px; transform: translateX(-36%); border-radius: 50%; background: radial-gradient(closest-side, var(--s1), transparent); }
+.ghost { left: 240px; top: 100px; width: 120px; height: 230px; border: 1px solid var(--hair); border-radius: 2px; }
+.ember { left: 50%; top: 30%; width: 6px; height: 6px; border-radius: 50%; background: var(--crimson-hi); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--crimson-hi) 60%, transparent); }
+/* Text never sits on a bare light: the shade guarantees contrast in the lower part of a screen */
+/* Where the light sits behind the text, small text turns bone: muted and faint only pass on the bare ground */
+.on-light .cap, .on-light .sub { color: var(--bone); opacity: .88; }
+.shade { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; z-index: 0; pointer-events: none; background: linear-gradient(180deg, transparent 0, rgba(20, 11, 18, .84) 52%, var(--velvet) 100%); }
+.shade--soft { background: linear-gradient(180deg, transparent 0, rgba(20, 11, 18, .46) 55%, rgba(20, 11, 18, .7) 100%); }
+
+/* Six lights: one signature per pack kind, drawn in percent so it works at any window size (5:7) */
+.sig { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sig--glow { background: radial-gradient(74% 53% at 62% 30%, var(--s0) 0, var(--s1) 30%, var(--s2) 64%, transparent 100%); }
+.sig--pair { background: conic-gradient(from -32deg at 50% 50%, transparent 0deg, var(--s2) 12deg, var(--s0) 32deg, var(--s2) 52deg, transparent 64deg, transparent 180deg, var(--s2) 192deg, var(--s0) 212deg, var(--s2) 232deg, transparent 244deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, transparent 46%, transparent 54%, #000 100%); mask-image: linear-gradient(180deg, #000 0, transparent 46%, transparent 54%, #000 100%); }
+.sig--eclipse { background: radial-gradient(33% 23.6% at 50% 37%, var(--night) 0, var(--night) 94%, transparent 100%), radial-gradient(58% 41.4% at 53% 34%, var(--s0) 0, var(--s0) 56%, var(--s1) 68%, var(--s2) 86%, transparent 100%); }
+.sig--beam { background: conic-gradient(from 164deg at 50% -8%, transparent 0deg, var(--s2) 5deg, var(--s0) 16deg, var(--s2) 27deg, transparent 32deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 96%); mask-image: linear-gradient(180deg, #000 20%, transparent 96%); }
+.sig--bokeh { background:
+  radial-gradient(22% 15.7% at 30% 24%, var(--s0) 0, var(--s1) 55%, transparent 100%),
+  radial-gradient(32% 22.9% at 72% 40%, var(--s1) 0, var(--s2) 62%, transparent 100%),
+  radial-gradient(13% 9.3% at 60% 16%, var(--s1) 0, transparent 100%),
+  radial-gradient(18% 12.9% at 24% 54%, var(--s1) 0, var(--s2) 60%, transparent 100%),
+  radial-gradient(9% 6.4% at 82% 66%, var(--s0) 0, transparent 100%); }
+.sig--door { background:
+  linear-gradient(180deg, var(--s0), var(--s1)) 68% 24% / 15% 44% no-repeat,
+  radial-gradient(42% 9% at 62% 60%, var(--s1) 0, transparent 100%),
+  radial-gradient(50% 42% at 62% 36%, var(--s2) 0, transparent 100%); }

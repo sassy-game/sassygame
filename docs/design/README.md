@@ -2,7 +2,11 @@
 
 **Design canvas:** a private Claude artifact. Its link is in the private handover notes, not in this repository. Do not post it anywhere public.
 
-The canvas has three pages:
+The canvas holds two directions. This file describes direction A, the velvet card table, which the app follows. Direction B, "Low light", is an alternative on two more canvas pages; it is described in [direction-b.md](direction-b.md).
+
+The admin has its own redesign on the canvas pages "Admin: desktop" and "Admin: phone"; its interaction spec is [admin.md](admin.md). It replaces the admin frame of direction A.
+
+Direction A has three pages, named "A: ..." on the canvas:
 
 - **phone**: 390 px frames in seven rows.
   1. Age gate, home, world page, pack detail.

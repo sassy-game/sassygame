@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { LOCALES } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
+import { SetCrumbs } from "./shell";
 import styles from "./admin.module.css";
 
 // Small pieces the admin pages share (server components).
@@ -56,14 +56,27 @@ export function Langs({ values }: { values: I18n[] }) {
   );
 }
 
-export function PageHead({ title, crumb, badge, children }: { title: ReactNode; crumb?: { href: string; label: string }; badge?: ReactNode; children?: ReactNode }) {
+/**
+ * The head of a page: its title, a status tag and its actions. `crumb` (and `trail`, for deeper pages) go to the top bar's
+ * breadcrumbs, together with the title when it is plain text.
+ */
+export function PageHead({
+  title,
+  crumb,
+  trail,
+  badge,
+  children,
+}: {
+  title: ReactNode;
+  crumb?: { href: string; label: string };
+  trail?: { href: string; label: string }[];
+  badge?: ReactNode;
+  children?: ReactNode;
+}) {
+  const crumbs = trail ?? (crumb ? [crumb] : []);
   return (
     <div>
-      {crumb ? (
-        <Link className={styles.crumb} href={crumb.href}>
-          ← {crumb.label}
-        </Link>
-      ) : null}
+      <SetCrumbs trail={crumbs} title={typeof title === "string" ? title : undefined} />
       <div className={styles.head}>
         <div className={styles.headTitle}>
           <h1>{title}</h1>

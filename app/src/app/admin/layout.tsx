@@ -1,44 +1,46 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import "../globals.css";
 import { fontVars } from "../fonts";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { getDb } from "@/db/client";
+import { navCounts } from "@/domain/admin/dashboard";
+import { AdminShell, type Theme } from "@/components/admin/shell";
 import styles from "@/components/admin/admin.module.css";
 import { currentUser } from "@/server/session";
 
 export const metadata: Metadata = { title: { default: "Haldus", template: "%s · Haldus · SASSYGAME" }, robots: { index: false, follow: false } };
-export const viewport: Viewport = { themeColor: "#0f080d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f1ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#140b12" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
 
 /**
  * The admin (Estonian only). Signed-in users whose address is in ADMIN_EMAILS. Every page, action and route handler
  * checks that again itself (app/admin/_lib/guard.ts): this layout is not rendered again on client-side navigation.
+ * The look is "the desk" (light by default, night on request or by the system setting): see docs/design/admin.md.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) redirect("/et/login?next=/admin");
+  const saved = (await cookies()).get("sg-admin-theme")?.value;
+  const theme: Theme = saved === "light" || saved === "night" ? saved : "auto";
   return (
     <html lang="et" className={fontVars}>
-      <body>
+      <body className={styles.desk} data-theme={theme === "auto" ? undefined : theme}>
         {user.isAdmin ? (
-          <div className={styles.shell}>
-            <aside className={styles.side}>
-              <Link href="/admin" className={styles.brand}>
-                <strong>SASSYGAME</strong>
-                <span>Haldus</span>
-              </Link>
-              <AdminNav />
-              <div className={styles.sideFoot}>
-                <span>{user.email}</span>
-                <Link href="/et">Avalehele</Link>
-              </div>
-            </aside>
-            <main className={styles.main}>{children}</main>
-          </div>
+          <AdminShell email={user.email} counts={await navCounts(getDb())} theme={theme}>
+            {children}
+          </AdminShell>
         ) : (
-          <main className="sg-narrow" style={{ paddingBlock: "4rem" }}>
+          <main className={styles.denied}>
             <h1>Ligipääs puudub</h1>
-            <p className="sg-muted">See konto ei ole haldaja. Haldajate aadressid on Verceli muutujas ADMIN_EMAILS.</p>
+            <p>See konto ei ole haldaja. Haldajate aadressid on Verceli muutujas ADMIN_EMAILS.</p>
             <Link className="sg-btn sg-btn--ghost" href="/">
               Avalehele
             </Link>
