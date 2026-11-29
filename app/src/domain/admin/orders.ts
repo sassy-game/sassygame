@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { creators, entitlements, orderStatusEnum, orders, packs, users } from "@/db/schema";
@@ -52,7 +52,34 @@ export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
     .orderBy(desc(orders.createdAt), desc(orders.id))
     .limit(ORDERS_PER_PAGE + 1)
     .offset((page - 1) * ORDERS_PER_PAGE);
-  return { rows: rows.slice(0, ORDERS_PER_PAGE), more: rows.length > ORDERS_PER_PAGE, page };
+  const shown = rows.slice(0, ORDERS_PER_PAGE);
+  return { rows: await withAccounts(db, shown), more: rows.length > ORDERS_PER_PAGE, page };
+}
+
+/**
+ * Each order with its account (as `orderOwner` finds it) and that account's hold on the order's pack, for the row that
+ * opens in place: two queries for the whole page.
+ */
+async function withAccounts<T extends { order: Order }>(db: Q, rows: T[]) {
+  const ids = [...new Set(rows.flatMap((r) => (r.order.userId ? [r.order.userId] : [])))];
+  const emails = [...new Set(rows.flatMap((r) => (r.order.userId ? [] : [r.order.email])))];
+  const who = [...(ids.length ? [inArray(users.id, ids)] : []), ...(emails.length ? [inArray(users.email, emails)] : [])];
+  const found = who.length ? await db.select({ id: users.id, email: users.email }).from(users).where(or(...who)) : [];
+  const byId = new Map(found.map((u) => [u.id, u]));
+  const byEmail = new Map(found.map((u) => [u.email, u]));
+  const ownerOf = (o: Order) => (o.userId ? byId.get(o.userId) : byEmail.get(o.email)) ?? null;
+  const owners = [...new Set(rows.flatMap((r) => ownerOf(r.order)?.id ?? []))];
+  const held = owners.length
+    ? await db
+        .select({ userId: entitlements.userId, packId: entitlements.packId, source: entitlements.source })
+        .from(entitlements)
+        .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, [...new Set(rows.map((r) => r.order.packId))])))
+    : [];
+  const holds = new Map(held.map((e) => [`${e.userId}:${e.packId}`, e.source]));
+  return rows.map((r) => {
+    const owner = ownerOf(r.order);
+    return { ...r, owner, owned: owner ? (holds.get(`${owner.id}:${r.order.packId}`) ?? null) : null };
+  });
 }
 
 export async function getOrder(db: Q, id: string) {

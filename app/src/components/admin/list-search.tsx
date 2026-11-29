@@ -8,6 +8,21 @@ import styles from "./admin.module.css";
 // creators. Rows carry data-search (lower case); the ones that do not match are hidden. No results names the search.
 // "/" focuses the field when nothing else has the focus.
 
+/** "/" focuses the field `id` when the focus is not in a field already. */
+export function useSlashFocus(id: string) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      document.getElementById(id)?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [id]);
+}
+
 export function ListSearch({ listId, label, placeholder, clearHref }: { listId: string; label: string; placeholder?: string; clearHref?: string }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState<number | null>(null);
@@ -41,17 +56,7 @@ export function ListSearch({ listId, label, placeholder, clearHref }: { listId: 
     return () => watch.disconnect();
   }, [listId, apply]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      e.preventDefault();
-      document.getElementById(id)?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [id]);
+  useSlashFocus(id);
 
   return (
     <div className={styles.listSearch}>

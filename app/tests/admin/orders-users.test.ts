@@ -58,6 +58,23 @@ describe("orders", () => {
     expect((await listOrders(db, { q: "sg-7700" })).rows).toHaveLength(2);
     expect((await listOrders(db, { q: "sg-7700", status: "failed" })).rows).toHaveLength(1);
   });
+
+  test("each listed order carries its account and whether the pack is on it", async () => {
+    const pack = await makePack(db);
+    const linked = await makeUser(db, "linked@example.com");
+    const later = await makeUser(db, "later@example.com");
+    await makeOrder(db, { packId: pack.id, userId: linked.id, email: linked.email, reference: "SG-78001" });
+    // no user on the order: the account made later with the same e-mail is its account
+    await makeOrder(db, { packId: pack.id, email: later.email, reference: "SG-78002" });
+    await makeOrder(db, { packId: pack.id, email: "nobody@example.com", reference: "SG-78003" });
+    await grantPack(db, later.id, pack.id, "admin");
+
+    const rows = (await listOrders(db, { q: "SG-780" })).rows;
+    const by = (ref: string) => rows.find((r) => r.order.reference === ref)!;
+    expect([by("SG-78001").owner?.email, by("SG-78001").owned]).toEqual(["linked@example.com", null]);
+    expect([by("SG-78002").owner?.email, by("SG-78002").owned]).toEqual(["later@example.com", "admin"]);
+    expect([by("SG-78003").owner, by("SG-78003").owned]).toEqual([null, null]);
+  });
 });
 
 describe("users", () => {

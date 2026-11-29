@@ -71,7 +71,7 @@ export default async function AdminHome() {
                   <tr key={order.id}>
                     <td className={ui.nowrap}>{fmtDateTime(order.createdAt)}</td>
                     <td className={ui.mono}>
-                      <Link href={`/admin/orders/${order.id}`}>{order.reference}</Link>
+                      <Link href={`/admin/orders?q=${encodeURIComponent(order.reference)}#tellimus-${order.id}`}>{order.reference}</Link>
                     </td>
                     <td className={ui.clip}>{order.email}</td>
                     <td className={ui.clip}>{pick(packTitle, "et")}</td>

@@ -352,6 +352,8 @@ a.stat:hover { border-color: var(--edge); }
 .linkCell { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .linkCell :global(.sg-btn) { min-height: 32px; padding: 0 10px; font-size: 13px; }
 .linkBlock { display: grid; gap: 6px; max-width: 560px; margin-bottom: 14px; }
+.rowFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px 32px; }
+.rowNote { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); }
 .rowHeading { margin: 18px 0 8px !important; font-size: 14px !important; color: var(--ink-2) !important; }
 .monthNav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
 .monthNav b { min-width: 9.5rem; text-align: center; font-weight: 600; }
@@ -363,13 +365,15 @@ a.stat:hover { border-color: var(--edge); }
   .rowHead { display: none; }
   .rowLine { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 10px 4px 10px 14px; }
   .rowLine > * { display: none; }
-  .rowLine > [data-main] { display: block; flex: 1 0 52%; order: 0; }
+  .rowLine > [data-main] { display: block; flex: 1 1 0; min-width: 0; order: 0; }
   .rowLine > [data-tag] { display: block; order: 1; }
   .rowLine > .rowToggle { display: inline-grid; order: 2; width: 44px; height: 44px; }
+  .rowLine::after { content: ""; order: 2; flex-basis: 100%; }
   .rowLine > [data-detail] { display: block; order: 3; font-size: 13px; color: var(--ink-3); }
   .rowLine > [data-detail] ~ [data-detail]::before { content: "· "; }
-  .chipLink { min-height: 44px; padding: 0 14px; }
+  :is(.chips, .monthNav) .chipLink { min-height: 44px; padding: 0 14px; }
   .rowLine > [data-detail][data-label]::after { content: " " attr(data-label); }
+  .rowLine > [data-detail] .rowSub { display: none; }
   .rowBody { padding: 14px 14px 16px; }
 }
 
@@ -392,6 +396,8 @@ a.stat:hover { border-color: var(--edge); }
 .searchBox { position: relative; display: block; }
 .searchBox > span:first-child { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--ink-3); pointer-events: none; }
 .searchBox :global(.sg-input) { padding-left: 38px; }
+.searchBusy { position: absolute; right: 12px; top: 50%; translate: 0 -50%; font-size: 13px; color: var(--ink-3); pointer-events: none; }
+.searchBox:has(.searchBusy) :global(.sg-input) { padding-right: 76px; }
 .noResults { margin: 0; color: var(--ink-2); font-size: 14px; }
 .linkBtn { padding: 0; border: 0; background: none; color: var(--iris); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: start; gap: 10px 14px; margin-bottom: 12px; }
