@@ -16,6 +16,7 @@ import type { I18n } from "@/i18n/field";
 import { CardComposer } from "./card-composer";
 import { publishCardCount } from "./card-count";
 import { Icon } from "./icons";
+import { useFlip } from "./motion";
 import { usePhoneLayout } from "./phone-layout";
 import { useSaveHub } from "./save-hub";
 import { dropUnsaved, keepUnsaved, readUnsaved } from "./unsaved-store";
@@ -184,6 +185,12 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     rowsRef.current = next;
     setRows(next);
   };
+  // a change that moves, adds or removes cards: they glide to their new places (motion.ts)
+  const snap = useFlip(wrapRef);
+  const reorder = (next: Row[]) => {
+    snap();
+    commit(next);
+  };
   const update = (key: string, fn: (r: Row) => Row) => commit(rowsRef.current.map((r) => (r.key === key ? fn(r) : r)));
   const clearTimer = (key: string) => {
     const t = timers.current.get(key);
@@ -349,13 +356,13 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     const order = [...storedRows];
     order.splice(from, 1);
     order.splice(target, 0, row);
-    commit([...order, ...rest]);
+    reorder([...order, ...rest]);
     void moveCardToAction(packId, row.id, target)
       .then((r) => {
         if (!r.ok) throw new Error();
       })
       .catch(() => {
-        commit(before);
+        reorder(before);
         showToast("Järjekorda ei õnnestunud muuta. Proovi uuesti.");
       });
   };
@@ -369,7 +376,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     if (!row.id) {
       // a card not made yet: the last row is emptied, another one is dropped
       if (i === list.length - 1) update(key, (r) => ({ ...r, texts: { body: {}, optionA: {}, optionB: {} }, status: "idle", errors: {} }));
-      else commit(list.filter((r) => r.key !== key));
+      else reorder(list.filter((r) => r.key !== key));
       return;
     }
     const no = list.filter((r) => r.id).indexOf(row) + 1;
@@ -382,20 +389,20 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       optionA: row.saved?.texts.optionA ?? {},
       optionB: row.saved?.texts.optionB ?? {},
     };
-    commit(list.filter((r) => r.key !== key));
+    reorder(list.filter((r) => r.key !== key));
     const neighbour = rowsRef.current[Math.min(i, rowsRef.current.length - 1)];
     if (neighbour) focusCell(neighbour.key, firstPart(neighbour, "et"), "et");
     const gone = removeCardAction(packId, row.id).then((r) => {
       if (!r.ok) throw new Error();
     });
     gone.catch(() => {
-      commit(insertAt(rowsRef.current, i, fromCard(snapshot)));
+      reorder(insertAt(rowsRef.current, i, fromCard(snapshot)));
       showToast("Kustutamine ei õnnestunud.");
     });
     showToast(`Kaart ${no} kustutatud`, async () => {
       await gone.catch(() => undefined);
       const r = await restoreCardAction(packId, snapshot).catch(() => null);
-      if (r?.ok) commit(insertAt(rowsRef.current, Math.min(i, rowsRef.current.filter((x) => x.id).length), fromCard(r.value)));
+      if (r?.ok) reorder(insertAt(rowsRef.current, Math.min(i, rowsRef.current.filter((x) => x.id).length), fromCard(r.value)));
       else showToast("Tagasi võtmine ei õnnestunud.");
     });
   };
@@ -406,7 +413,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     const r = await duplicateCardAction(packId, row.id).catch(() => null);
     if (!r?.ok) return showToast("Dubleerimine ei õnnestunud.");
     const copy = fromCard(r.value);
-    commit(insertAt(rowsRef.current, rowIndex(key) + 1, copy));
+    reorder(insertAt(rowsRef.current, rowIndex(key) + 1, copy));
     focusCell(copy.key, firstPart(copy, "et"), "et");
   };
 
@@ -854,6 +861,7 @@ const CardRow = memo(function CardRow({
     <div
       ref={self}
       className={styles.row}
+      data-flip={row.key}
       data-status={row.status}
       data-new={!row.id || undefined}
       data-dragging={dragging || undefined}

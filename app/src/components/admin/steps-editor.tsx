@@ -5,6 +5,8 @@ import { LOCALES } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { I18nInput, PrefixErrors } from "./fields";
 import { markFormChanged } from "./form-change";
+import { Icon } from "./icons";
+import { useFlip } from "./motion";
 import styles from "./admin.module.css";
 import table from "./card-table.module.css";
 
@@ -14,7 +16,8 @@ import table from "./card-table.module.css";
 //
 // The card table's keys (docs/design/admin.md 4): Enter goes to the same language in the next step (on the last one it
 // starts a new step), Shift+Enter is a line break, ↑ ↓ on the first or last line go to the step above or below,
-// Alt+↑ / Alt+↓ move the step, Ctrl/Cmd+Backspace removes it, with 7 s to take it back (Ctrl/Cmd+Z).
+// Alt+↑ / Alt+↓ move the step, Ctrl/Cmd+Backspace removes it, with 7 s to take it back (Ctrl/Cmd+Z). Steps glide to their
+// new places (motion.ts).
 
 type Row = { key: number; value: I18n };
 type Removed = { id: number; row: Row; at: number; no: number };
@@ -29,6 +32,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   const [removed, setRemoved] = useState<Removed | null>(null);
   const removedSeq = useRef(0);
   const list = useRef<HTMLDivElement>(null);
+  const snap = useFlip(list);
 
   // adding, removing or moving a step fires no input event: tell an autosave form (compared, so a re-run does nothing)
   const lastRows = useRef(rows);
@@ -65,6 +69,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
       clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `undo` is the same work every render; only `removed` matters
   }, [removed]);
 
   /** What is typed in a step now (the inputs are not controlled). */
@@ -75,6 +80,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
 
   const add = (at: number, lang: string | null = null) => {
     const key = next.current++;
+    snap();
     setRows((r) => [...r.slice(0, at), { key, value: {} }, ...r.slice(at)]);
     setFocus({ key, lang });
   };
@@ -84,6 +90,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
     if (j < 0 || j >= rows.length) return;
     const copy = [...rows];
     [copy[i], copy[j]] = [copy[j], copy[i]];
+    snap();
     setRows(copy);
     // moving the inputs in the page can take the focus away: give it back
     setFocus({ key: rows[i].key, lang, end: true });
@@ -92,6 +99,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   const remove = (i: number, lang: string | null = null) => {
     const row = rows[i];
     const kept: Row = { key: next.current++, value: current(row) };
+    snap();
     setRows((r) => r.filter((x) => x.key !== row.key));
     const neighbour = rows[i + 1] ?? rows[i - 1];
     if (neighbour) setFocus({ key: neighbour.key, lang, end: true });
@@ -99,6 +107,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   };
 
   function undo(r: Removed) {
+    snap();
     setRows((x) => [...x.slice(0, r.no - 1), r.row, ...x.slice(r.no - 1)]);
     setFocus({ key: r.row.key, lang: null, end: true });
     setRemoved(null);
@@ -138,12 +147,14 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
       <legend>Sammud ({rows.length})</legend>
       <div className={styles.steps} ref={list}>
         {rows.map((row, i) => (
-          <div key={row.key} className={styles.step} data-step={row.key} onKeyDown={(e) => onKey(e, i)}>
-            <span className={styles.itemNo}>{i + 1}.</span>
+          <div key={row.key} className={styles.step} data-step={row.key} data-flip={row.key} onKeyDown={(e) => onKey(e, i)}>
+            <span className={styles.itemNo} aria-hidden="true">
+              {i + 1}
+            </span>
             <I18nInput name="steps" arrayName label={`Samm ${i + 1}`} defaultValue={row.value} multiline rows={2} />
             <div className={styles.stepTools}>
               <button type="button" className={styles.iconBtn} title="Üles (Alt+↑)" aria-label={`Samm ${i + 1} üles`} disabled={i === 0} onClick={() => move(i, -1)}>
-                ↑
+                <Icon name="up" size={16} />
               </button>
               <button
                 type="button"
@@ -153,10 +164,10 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
                 disabled={i === rows.length - 1}
                 onClick={() => move(i, 1)}
               >
-                ↓
+                <Icon name="down" size={16} />
               </button>
               <button type="button" className={styles.iconBtn} data-danger title="Eemalda (Ctrl+Backspace)" aria-label={`Eemalda samm ${i + 1}`} onClick={() => remove(i)}>
-                ✕
+                <Icon name="x" size={15} />
               </button>
             </div>
           </div>

@@ -50,6 +50,24 @@ Existing records already autosave (900 ms, retries, a status bar at the bottom).
 
 Sizes: controls 40px tall on desktop and 44–46px on phones; radius 8 for inputs, 10 for buttons, 14 for panels; table rows 52px.
 
+### 1.1 Motion
+
+Motion only answers what the person did: it shows where something came from and where it went. Nothing moves on its own.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--dur-fast` | 120ms | hover, press, colour changes; anything leaving |
+| `--dur-mid` | 200ms | fades, a dialog settling, a row opening, a disclosure growing |
+| `--dur-slow` | 280ms | travel: a sheet sliding up, rows gliding to a new place |
+| `--ease` / `--ease-in` | out / in | arriving / leaving (leaving is always quicker) |
+| `--lift`, `--zoom`, `--slide`, `--press` | 8px, 0.97, 100%, 0.96 | how far things travel; all zero with "less motion" |
+
+- **Dialogs** fade in and settle from 97%; **sheets** (phone) slide up from the bottom edge and can be dragged down to close from their handle or head (`sheet-drag.ts`). Closing is the same, quicker; the content stays until it has left (`useLinger`).
+- **Lists that change order** (the card table, scenario steps) glide: each row moves from where it was to where it is (`useFlip` in `motion.ts`); a new row fades in. Rows off screen do not animate.
+- **A row opening in place** and a **row menu** fade in from a few pixels above. **Disclosures** grow to their height where the browser can.
+- **Waiting for a page:** `app/admin/loading.tsx` shows the page's outline, only if it takes longer than ~150ms.
+- **Less motion** (`prefers-reduced-motion`): nothing slides, glides or scales; fades stay, so changes are still visible.
+
 ## 2. Save model
 
 There is no Save button anywhere in the admin.

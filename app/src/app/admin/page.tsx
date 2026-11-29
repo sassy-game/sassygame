@@ -225,6 +225,15 @@ function SalesBars({ days }: { days: { day: string; cents: number; orders: numbe
           "Viimase 14 päeva jooksul makstud tellimusi pole."
         )}
       </p>
+      {/* no sales yet: the sentence alone, not an empty chart */}
+      {total ? <SalesChart days={days} max={max} /> : null}
+    </div>
+  );
+}
+
+function SalesChart({ days, max }: { days: { day: string; cents: number; orders: number }[]; max: number }) {
+  return (
+    <>
       <div className={ui.bars} role="list" aria-label="Müük päevade kaupa">
         {days.map((x) => {
           const label = SHORT_DAY.format(noon(x.day));
@@ -266,6 +275,6 @@ function SalesBars({ days }: { days: { day: string; cents: number; orders: numbe
           </tbody>
         </table>
       </details>
-    </div>
+    </>
   );
 }

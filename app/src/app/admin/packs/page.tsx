@@ -108,7 +108,11 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                     </span>
                     <span data-main className={ui.thumbCell}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- a 40 px thumbnail from our own /media */}
-                      {cover ? <img className={ui.thumb} src={cover} alt="" width={40} height={40} loading="lazy" /> : <span className={ui.thumb} />}
+                      {cover ? <img className={ui.thumb} src={cover} alt="" width={40} height={40} loading="lazy" /> : (
+                        <span className={ui.thumb} title="Kaanepilt puudub">
+                          <Icon name="packs" size={18} />
+                        </span>
+                      )}
                       <span style={{ minWidth: 0 }}>
                         <Link href={`/admin/packs/${pack.id}`} className={ui.rowLink} aria-describedby="packs-sort-help">
                           {title}

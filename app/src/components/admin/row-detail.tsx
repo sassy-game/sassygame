@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
+import { useLinger } from "./motion";
 import { usePhoneLayout } from "./phone-layout";
+import { useSheetDrag } from "./sheet-drag";
 import styles from "./admin.module.css";
 
 // A list row that opens in place (docs/design/admin.md 5, `RowDetail`): a click on the row, or its chevron, shows the
@@ -38,6 +40,8 @@ export function RowDetail({
   const dialog = useRef<HTMLDialogElement>(null);
   const phone = usePhoneLayout();
   const inSheet = sheet && phone;
+  // a closing sheet keeps its content while it slides away
+  const sheetShown = useLinger(open && inSheet);
 
   useEffect(() => {
     const sync = () => {
@@ -56,6 +60,7 @@ export function RowDetail({
     window.history.replaceState(window.history.state, "", url.hash ? url : url.pathname + url.search);
   };
   const toggle = () => show(!open);
+  const drag = useSheetDrag(dialog, () => show(false));
 
   // the sheet is a native modal <dialog>: focus kept in it, Escape and a tap on the backdrop close it
   useEffect(() => {
@@ -104,9 +109,9 @@ export function RowDetail({
             if (e.target === e.currentTarget) show(false);
           }}
         >
-          {open && inSheet ? (
+          {sheetShown ? (
             <div className={styles.sheetBody}>
-              <div className={styles.rowSheetHead}>
+              <div className={styles.rowSheetHead} {...drag}>
                 <span className={styles.grab} aria-hidden="true" />
                 <h2 id={titleId}>{label}</h2>
                 <button type="button" className={styles.iconBtn} aria-label="Sulge" onClick={() => show(false)}>

@@ -8,6 +8,7 @@ import type { Hit } from "@/domain/admin/search";
 import { CommandSearch } from "./command-search";
 import { Icon, type IconName } from "./icons";
 import { SaveBanner, SaveHubProvider, SaveStatus } from "./save-hub";
+import { useSheetDrag } from "./sheet-drag";
 import styles from "./admin.module.css";
 
 // The frame around every admin screen ("the desk"): the sidebar (desktop), the top bar with the breadcrumbs, the one
@@ -207,6 +208,7 @@ export function AdminShell({
 
 function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: boolean; onClose: () => void; current: string; theme: Theme; onTheme: (t: Theme) => void; email: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const drag = useSheetDrag(ref, onClose);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -225,7 +227,9 @@ function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: bo
       }}
     >
       <div className={styles.sheetBody}>
-        <span className={styles.grab} aria-hidden="true" />
+        <div className={styles.grabZone} {...drag}>
+          <span className={styles.grab} aria-hidden="true" />
+        </div>
         <nav className={styles.sheetNav}>
           {SECTIONS.filter((s) => !PHONE_TABS.includes(s.href)).map((s) => (
             <Link key={s.href} href={s.href} aria-current={current === s.href ? "page" : undefined} onClick={onClose}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useLinger } from "./motion";
 import styles from "./admin.module.css";
 
 // The admin's modal: a native <dialog> (focus trap, Escape, backdrop), centred on a wide screen and a sheet from the
@@ -21,6 +22,8 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // closing: the content stays while the dialog fades (or the sheet slides) away
+  const shown = useLinger(open);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -37,7 +40,7 @@ export function Dialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {open ? (
+      {shown ? (
         <div className={styles.dialogBody}>
           <h2 id={titleId}>{title}</h2>
           {children}

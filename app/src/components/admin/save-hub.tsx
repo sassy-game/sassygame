@@ -141,8 +141,10 @@ export function SaveStatus() {
   };
   return (
     <span className={styles.save} data-tone={view.tone} role={view.tone === "bad" ? "alert" : "status"} aria-live="polite">
-      {view.icon === "spin" ? <span className={styles.spin} aria-hidden="true" /> : <Icon name={view.icon} size={17} />}
-      <span className={styles.saveText}>{view.text}</span>
+      {view.icon === "spin" ? <span className={styles.spin} aria-hidden="true" /> : <Icon key={view.icon} name={view.icon} size={17} />}
+      <span key={view.text} className={styles.saveText}>
+        {view.text}
+      </span>
       {view.action === "retry" ? (
         <button type="button" onClick={() => hub?.retryAll()}>
           Proovi uuesti

@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Dialog } from "./dialog";
+import { EXIT_MS } from "./motion";
 import styles from "./admin.module.css";
 
 // Destructive actions ask here (docs/design/admin.md 2.2), never with the browser's own confirm box: the same look as the
@@ -19,14 +20,23 @@ export type Question = {
   typed?: { label: string; value: string };
 };
 
-export function ConfirmDialog({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean, typed: string) => void }) {
+export function ConfirmDialog({
+  question,
+  onAnswer,
+  open = true,
+}: {
+  question: Question;
+  onAnswer: (yes: boolean, typed: string) => void;
+  /** False while it closes: the question stays on screen as it fades away. */
+  open?: boolean;
+}) {
   const [text, setText] = useState("");
   const fieldId = useId();
   const { title, body, confirmLabel = "Jah", danger = false, typed } = question;
   const ready = !typed || text.trim().toLowerCase() === typed.value.trim().toLowerCase();
   return createPortal(
     <Dialog
-      open
+      open={open}
       onClose={() => onAnswer(false, "")}
       title={title}
       actions={
@@ -72,14 +82,22 @@ export function ConfirmDialog({ question, onAnswer }: { question: Question; onAn
  * `dialog` anywhere in the component.
  */
 export function useConfirm() {
-  const [pending, setPending] = useState<{ question: Question; resolve: (a: { yes: boolean; typed: string }) => void } | null>(null);
-  const ask = (question: Question) => new Promise<{ yes: boolean; typed: string }>((resolve) => setPending({ question, resolve }));
+  const [pending, setPending] = useState<{
+    question: Question;
+    resolve: (a: { yes: boolean; typed: string }) => void;
+    /** false once answered: it stays a moment while it closes */
+    open: boolean;
+  } | null>(null);
+  const ask = (question: Question) => new Promise<{ yes: boolean; typed: string }>((resolve) => setPending({ question, resolve, open: true }));
   const dialog = pending ? (
     <ConfirmDialog
       question={pending.question}
+      open={pending.open}
       onAnswer={(yes, typed) => {
+        if (!pending.open) return;
         pending.resolve({ yes, typed });
-        setPending(null);
+        setPending({ ...pending, open: false });
+        setTimeout(() => setPending((p) => (p && !p.open ? null : p)), EXIT_MS);
       }}
     />
   ) : null;

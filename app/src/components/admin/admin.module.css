@@ -48,11 +48,29 @@
   --error: var(--red); --crimson-ink: var(--red); --rose: var(--iris); --lavender: var(--iris);
   --accent: var(--ink); --accent-ink: var(--ink); --on-accent: var(--on-ink);
   --admin-danger: var(--red);
+  /* motion (admin.md 1.1): quick and quiet. Things arrive on --ease and leave faster on --ease-in. --lift, --zoom and
+     --slide are how far they travel; with "less motion" asked for they are zero and only fades remain. */
+  --dur-fast: 120ms; --dur-mid: 200ms; --dur-slow: 280ms;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --lift: 8px; --zoom: 0.97; --slide: 100%; --press: 0.96;
   background: var(--paper); color: var(--ink);
   font-size: 15px; line-height: 1.45;
 }
+@media (prefers-reduced-motion: reduce) {
+  .desk { --lift: 0px; --zoom: 1; --slide: 0%; --press: 1; }
+}
 .desk ::selection { background: var(--iris); color: #fff; }
 .desk :focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 calc(var(--lift) * -0.5); } }
+
+/* hover, press and selection change over a moment instead of snapping */
+.desk :is(.rowLine, .nav a, .sideFoot a, .sheetNav a, .chipLink, .iconBtn, .rowToggle, .seg button, .tab, .cmdItem, .cmdOpen,
+  .menuPanel > *, .recent a, a.stat, .choices button, .kinds button, .bannerBtn, .linkBtn, .step, .scale .seg label) {
+  transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out,
+    box-shadow var(--dur-fast) ease-out, scale var(--dur-fast) ease-out;
+}
+.desk :is(.iconBtn:not(:disabled), .rowToggle, .chipLink, .seg button, .tab, .cmdOpen, .bannerBtn):active { scale: var(--press); }
 
 .shell {
   display: grid;
@@ -159,6 +177,8 @@
   display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 10px; border-radius: 999px;
   font-size: 13.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; flex: none;
 }
+.save { transition: background-color var(--dur-mid) ease-out, color var(--dur-mid) ease-out; }
+.save > :is(.icon, .spin, .saveText) { animation: fade-in var(--dur-mid) var(--ease); }
 .save[data-tone="ok"] { color: var(--ok); }
 .save[data-tone="off"] { background: var(--warn-bg); color: var(--warn); }
 .save[data-tone="bad"] { background: var(--red-bg); color: var(--red); }
@@ -194,8 +214,12 @@
   background: var(--card); color: var(--ink); box-shadow: 0 -20px 50px -20px rgba(27, 17, 24, 0.5);
 }
 .sheet::backdrop { background: rgba(27, 17, 24, 0.45); }
+/* the grab handle and a sheet's head: drag down to close (sheet-drag.ts) */
+.sheet [data-drag-handle] { touch-action: none; cursor: grab; }
+.sheet[data-dragging] { transition: none !important; }
 .sheetBody { display: grid; gap: 14px; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); }
 .grab { width: 38px; height: 4px; margin: 0 auto; border-radius: 4px; background: var(--edge); }
+.grabZone { display: grid; place-items: center; min-height: 32px; margin: -10px -16px -10px; }
 .sheetNav { display: grid; }
 .sheetNav a {
   display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 6px;
@@ -254,6 +278,25 @@
   .shell :global(.sg-btn) { min-height: 44px; }
   .seg button { min-height: 38px; }
 }
+
+/* while the next page is on its way (app/admin/loading.tsx): its outline, shown only if it takes a moment */
+.loading { display: grid; gap: 22px; animation: fade-in var(--dur-mid) var(--ease) 160ms both; }
+.skel { display: block; border-radius: 10px; background: var(--sunk); }
+.skelHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.skelHead > .skel:first-child { width: min(260px, 60%); height: 30px; }
+.skelHead > .skel:last-child { width: 120px; height: 40px; }
+.skelList { display: grid; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); overflow: hidden; }
+.skelList > div { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 16px; border-bottom: 1px solid var(--rule); }
+.skelList > div:last-child { border-bottom: 0; }
+.skelList .skel { height: 12px; }
+.skelList .skel:first-child { flex: 0 1 38%; }
+.skelList .skel:nth-child(2) { flex: 0 1 18%; margin-left: auto; }
+.skelList .skel:nth-child(3) { flex: 0 0 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  .skel { animation: skel-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes skel-pulse { 50% { opacity: 0.55; } }
+@media (max-width: 767px) { .skelList .skel:nth-child(2) { display: none; } }
 
 .denied { width: min(560px, 100% - 2rem); margin: 0 auto; padding-block: 4rem; }
 .denied h1 { font: 600 1.5rem/1.2 var(--font-sans); }
@@ -386,12 +429,16 @@ a.stat:hover { border-color: var(--edge); }
 .rowLine:has(.rowLink) .rowMenu:has([aria-expanded="true"]), .rowMenu:has([aria-expanded="true"]) { z-index: 30; }
 .thumbCell { display: flex; align-items: center; gap: 12px; }
 .thumb { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--sunk); border: 1px solid var(--rule); }
+/* no cover yet: the pack's mark, quiet */
+span.thumb { display: grid; place-items: center; color: var(--ink-3); border-style: dashed; border-color: var(--edge); }
 /* a row's menu (⋯) */
 .rowMenu { position: relative; display: inline-flex; justify-content: flex-end; }
 .menuPanel {
   position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: grid; min-width: 200px; padding: 6px;
   border: 1px solid var(--rule); border-radius: 12px; background: var(--card); box-shadow: 0 30px 70px -20px rgba(27, 17, 24, 0.55);
+  transform-origin: top right; animation: menu-in var(--dur-mid) var(--ease);
 }
+@keyframes menu-in { from { opacity: 0; scale: var(--zoom); translate: 0 calc(var(--lift) * -0.5); } }
 .menuPanel > :is(a, button, span) {
   display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none;
   font: inherit; font-size: 14.5px; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer;
@@ -411,7 +458,7 @@ a.stat:hover { border-color: var(--edge); }
 .rowToggle:hover { color: var(--ink); background: var(--card); }
 .rowToggle > span { transition: rotate 160ms ease-out; }
 .rowItem[data-open] .rowToggle > span { rotate: 180deg; }
-.rowBody { padding: 16px 18px 18px; border-top: 1px dashed var(--rule); background: var(--card); }
+.rowBody { padding: 16px 18px 18px; border-top: 1px dashed var(--rule); background: var(--card); animation: rise-in var(--dur-mid) var(--ease); }
 .rowItem:last-child .rowBody { border-radius: 0 0 14px 14px; }
 /* an order or a user on a phone: the details in a sheet over the list (row-detail.tsx) */
 .rowSheet { max-width: none; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
@@ -603,15 +650,39 @@ a.stat:hover { border-color: var(--edge); }
 .inlineForm { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .inlineError { font-size: 13px; color: var(--red); max-width: 28ch; }
 
-.steps { display: grid; gap: 8px; margin-bottom: 10px; }
-.step { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
-.step .itemNo { padding-top: 0.45rem; }
+/* a scenario's steps (steps-editor.tsx): one list, the step being written marked like an open card; its number, its
+   language tabs and its tools on one line above the text */
+.steps { display: grid; margin-bottom: 10px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.steps:empty { display: none; }
+.step {
+  position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; align-items: start;
+  padding: 10px 12px 12px 10px; border-bottom: 1px solid var(--rule);
+}
+.step:first-child { border-radius: 12px 12px 0 0; }
+.step:last-child { border-bottom: 0; border-radius: 0 0 12px 12px; }
+.step:only-child { border-radius: 12px; }
+.step:focus-within { background: color-mix(in srgb, var(--iris-bg) 55%, var(--card)); box-shadow: inset 3px 0 0 var(--iris); }
+.step .itemNo {
+  display: grid; place-items: center; width: 26px; height: 26px; margin-top: 3px; border-radius: 50%;
+  background: var(--sunk); color: var(--ink-2); font-weight: 600; text-align: center;
+}
+.step:focus-within .itemNo { background: var(--iris); color: var(--card); }
 .step :global(.sg-field) { margin-bottom: 0; }
-.stepTools { display: flex; flex-direction: column; gap: 4px; }
-@media (max-width: 620px) {
-  .step { grid-template-columns: minmax(0, 1fr); }
-  .step .itemNo { display: none; }
-  .stepTools { flex-direction: row; }
+/* the number says which step it is: the field's own label is for screen readers only, its language tabs come first */
+.step .labelRow { justify-content: flex-start; min-height: 32px; padding-right: 116px; }
+.step .labelRow > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stepTools { position: absolute; top: 10px; right: 12px; display: flex; gap: 2px; transition: opacity var(--dur-fast) ease-out; }
+.stepTools .iconBtn { border-color: transparent; background: none; }
+.stepTools .iconBtn:hover:not(:disabled) { background: var(--sunk); border-color: transparent; }
+@media (hover: hover) {
+  .step:not(:hover, :focus-within) .stepTools { opacity: 0.5; }
+}
+/* a phone has no room for the tools beside the tabs: they sit under the text, on the right, at full touch size */
+@media (max-width: 767px) {
+  .step { padding: 8px 8px 6px 6px; gap: 2px 8px; }
+  .step .labelRow { min-height: 44px; padding-right: 0; }
+  .step .itemNo { margin-top: 9px; }
+  .stepTools { position: static; grid-column: 2; justify-content: flex-end; margin-top: 2px; }
 }
 
 /* disclosure (add a card, bulk paste) */
@@ -622,6 +693,17 @@ a.stat:hover { border-color: var(--edge); }
 .details[open] > summary::after { content: "–"; }
 .details[open] > summary { border-bottom: 1px solid var(--rule); }
 .details > div { padding: 14px 16px; }
+/* opening grows to its height where the browser can (otherwise it opens at once) */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .details { interpolate-size: allow-keywords; }
+    .details::details-content {
+      block-size: 0; overflow-y: clip;
+      transition: block-size var(--dur-mid) var(--ease), content-visibility var(--dur-mid) allow-discrete;
+    }
+    .details[open]::details-content { block-size: auto; }
+  }
+}
 .preview { max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 12px; background: var(--paper); }
 .preview ol { margin: 0; padding: 8px 10px 8px 2.4rem; font-size: 13.5px; display: grid; gap: 3px; }
 .preview li::marker { color: var(--ink-3); }
@@ -710,6 +792,37 @@ a.stat:hover { border-color: var(--edge); }
   .dialog { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
   .dialogBody { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .dialogActions > * { flex: 1; }
+}
+
+/* Opening and closing (admin.md 1.1): a modal fades in and settles from a touch smaller; a sheet slides up from the
+   bottom edge. Leaving is quicker. The dialog stays in the top layer while it leaves (overlay, display); a browser
+   without that closes it at once. */
+.dialog, .cmd, .sheet {
+  transition: opacity var(--dur-mid) var(--ease), scale var(--dur-mid) var(--ease), translate var(--dur-slow) var(--ease),
+    overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete;
+}
+:is(.dialog, .cmd, .sheet)::backdrop {
+  transition: opacity var(--dur-mid) var(--ease), overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete;
+}
+:is(.dialog, .cmd, .sheet):not([open]) { transition-duration: var(--dur-fast); transition-timing-function: var(--ease-in); }
+:is(.dialog, .cmd, .sheet):not([open])::backdrop { opacity: 0; transition-duration: var(--dur-fast); }
+.dialog:not([open]), .cmd:not([open]) { opacity: 0; scale: var(--zoom); }
+.sheet:not([open]) { opacity: 0; translate: 0 var(--slide); }
+@starting-style {
+  .dialog[open], .cmd[open] { opacity: 0; scale: var(--zoom); }
+  .sheet[open] { opacity: 0; translate: 0 var(--slide); }
+  :is(.dialog, .cmd, .sheet)[open]::backdrop { opacity: 0; }
+}
+/* a sheet arrives without fading: it is the same paper sliding in (with less motion it only fades) */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet:not([open]) { opacity: 1; }
+  @starting-style { .sheet[open] { opacity: 1; } }
+}
+@media (max-width: 767px) {
+  .dialog:not([open]) { scale: 1; translate: 0 var(--slide); }
+  @starting-style { .dialog[open] { scale: 1; translate: 0 var(--slide); } }
+  .cmd:not([open]) { scale: 1; translate: 0 var(--lift); }
+  @starting-style { .cmd[open] { scale: 1; translate: 0 var(--lift); } }
 }
 
 /* ------------------------------------------------------------ search everywhere (Ctrl/Cmd+K) and the keyboard list */
