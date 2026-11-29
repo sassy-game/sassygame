@@ -2,7 +2,7 @@ import { and, count, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-o
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Db } from "@/db/client";
 import type * as schema from "@/db/schema";
-import { loginTokens, sessions, users } from "@/db/schema";
+import { loginTokens, pages, sessions, users } from "@/db/schema";
 import { normalizeEmail } from "@/domain/email";
 import type { Locale } from "@/i18n/config";
 import { isTokenShape, newToken, sha256 } from "./token";
@@ -17,8 +17,18 @@ export const CODE_ATTEMPTS = 5;
 export const LOGIN_CAP = 3;
 /** Renew a session's expiry at most once a day. */
 const RENEW_AFTER_MS = 86_400_000;
-/** The version of the terms a new sign-in accepts. Raise it when the terms change materially. */
+/** The terms version a sign-in accepts while the terms page does not exist yet. */
 export const TERMS_VERSION = 1;
+
+/**
+ * The version of the terms a sign-in accepts now: the `terms` page's version, which the admin raises with "materiaalne
+ * muudatus". Every sign-in ticks the consent box, so a person with an older version accepts the current one on their next
+ * sign-in.
+ */
+export async function currentTermsVersion(db: Db): Promise<number> {
+  const [row] = await db.select({ version: pages.version }).from(pages).where(eq(pages.key, "terms")).limit(1);
+  return row?.version ?? TERMS_VERSION;
+}
 
 /** What a sign-in records about the person on the way in. */
 export type Consent = { locale: Locale; ageConfirmed: true; termsAccepted: true };
@@ -71,12 +81,13 @@ export async function issueLogin(db: Db, email: string, now = new Date()): Promi
 /** Creates the user if new, records consent, starts a session. */
 async function startSession(t: Db, address: string, now: Date, consent: Consent): Promise<Login> {
   const [existing] = await t.select().from(users).where(eq(users.email, address)).limit(1);
+  const termsVersion = await currentTermsVersion(t);
   const user =
     existing ??
     (
       await t
         .insert(users)
-        .values({ email: address, locale: consent.locale, ageConfirmedAt: now, termsAcceptedAt: now, termsVersion: TERMS_VERSION })
+        .values({ email: address, locale: consent.locale, ageConfirmedAt: now, termsAcceptedAt: now, termsVersion })
         .returning()
     )[0];
   if (existing) {
@@ -85,7 +96,7 @@ async function startSession(t: Db, address: string, now: Date, consent: Consent)
       .set({
         lastSeenAt: now,
         ageConfirmedAt: existing.ageConfirmedAt ?? now,
-        ...(existing.termsVersion !== TERMS_VERSION ? { termsAcceptedAt: now, termsVersion: TERMS_VERSION } : {}),
+        ...(existing.termsVersion !== termsVersion ? { termsAcceptedAt: now, termsVersion } : {}),
       })
       .where(eq(users.id, existing.id));
   }

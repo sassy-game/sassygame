@@ -30,9 +30,13 @@ export const coverField = z.preprocess(
   z.string().refine((v) => v === "" || isMediaKey(v), "Vigane pilt, laadi see uuesti üles."),
 ).transform((v) => v || null);
 
+/** Slugs that a route already uses next to /checkout/[slug]. */
+export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock"]);
+
 export const packSchema = z
   .object({
-    slug: slugField,
+    // /checkout/return and /checkout/mock/… are pages of their own: a pack with such a slug could never be bought.
+    slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "See slug on rakenduse enda jaoks, vali teine."),
     kind: z.enum(PACK_KINDS, { error: "Vali paki tüüp." }),
     title: i18nField({ required: true, max: 120 }),
     tagline: i18nField({ max: 200 }),

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
-import { loginTokens, sessions, users } from "@/db/schema";
+import { loginTokens, pages, sessions, users } from "@/db/schema";
 import { CODE_ATTEMPTS, issueLogin, LOGIN_CAP, readSession, redeemCode, redeemLink, SESSION_TTL_MS, TERMS_VERSION, endSession } from "@/server/auth";
 import { makeTestDb } from "./helpers/db";
 
@@ -33,6 +33,20 @@ describe("e-mail sign-in", () => {
     expect(session?.userId).toBe(user.id);
     const [s] = await db.select().from(sessions).where(eq(sessions.userId, user.id));
     expect(s.idHash).not.toBe(first!.sessionRaw);
+  });
+
+  test("a sign-in accepts the terms page's current version", async () => {
+    const first = await issueLogin(db, "terms-reader@example.com");
+    await redeemLink(db, first!.token, consent);
+    await db.insert(pages).values({ key: "terms", title: { et: "Tingimused" }, body: { et: "…" }, version: 3 });
+    try {
+      const again = await issueLogin(db, "terms-reader@example.com");
+      await redeemLink(db, again!.token, consent);
+      const [user] = await db.select().from(users).where(eq(users.email, "terms-reader@example.com"));
+      expect(user.termsVersion).toBe(3);
+    } finally {
+      await db.delete(pages).where(eq(pages.key, "terms"));
+    }
   });
 
   test("a code signs in; wrong codes are counted and end the sign-in after the limit", async () => {

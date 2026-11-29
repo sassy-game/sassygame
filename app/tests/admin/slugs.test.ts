@@ -43,6 +43,12 @@ describe("pack form", () => {
     expect(parsePack(packForm({ price: "6,999" }))).toMatchObject({ ok: false, errors: { price: expect.any(String) } });
     expect(parsePack(packForm({ coverKey: "https://elsewhere.example/x.jpg" }))).toMatchObject({ ok: false, errors: { coverKey: expect.any(String) } });
   });
+
+  test("slugs that checkout pages use are refused", () => {
+    for (const slug of ["return", "mock", " Return "]) {
+      expect(parsePack(packForm({ slug })), slug).toMatchObject({ ok: false, errors: { slug: expect.any(String) } });
+    }
+  });
 });
 
 describe("pack slugs are unique", () => {
