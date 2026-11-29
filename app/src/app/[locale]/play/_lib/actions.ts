@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { getPackBySlug, savePlay } from "@/domain/packs";
+import { getPlayablePack, savePlay } from "@/domain/packs";
 import { logFailure } from "@/server/log";
 import { currentUser } from "@/server/session";
 
@@ -22,7 +22,7 @@ export async function savePosition(slug: string, position: number): Promise<void
   if (!user) return;
   try {
     const db = getDb();
-    const pack = await getPackBySlug(db, input.data.slug, { includeHidden: user.isAdmin });
+    const pack = await getPlayablePack(db, input.data.slug, user);
     if (!pack) return;
     await savePlay(db, user.id, pack.id, input.data.position);
   } catch (e) {

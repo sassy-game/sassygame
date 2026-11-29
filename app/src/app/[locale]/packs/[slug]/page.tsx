@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getDb, type Q } from "@/db/client";
 import { cards, scenarios } from "@/db/schema";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { favouritePackIds, getPackBySlug, ownedPackIds, type Pack } from "@/domain/packs";
+import { favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, type Pack } from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -44,9 +44,10 @@ export default async function PackPage({ params }: { params: Params }) {
   const { slug } = await params;
   const locale = await pageLocale(params);
   const db = getDb();
-  const pack = await getPackBySlug(db, slug);
-  if (!pack) notFound();
   const user = await currentUser();
+  // archived packs stay open to those who bought them
+  const pack = await getPlayablePack(db, slug, user);
+  if (!pack) notFound();
   const [owned, favs, n] = await Promise.all([ownedPackIds(db, user?.id), favouritePackIds(db, user?.id), contentCount(db, pack)]);
 
   const t = getDict(locale);

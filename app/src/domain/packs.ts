@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { cards, entitlements, favourites, packs, plays, scenarios } from "@/db/schema";
 import { KINDS_OF_WORLD, type World } from "./game-kinds";
@@ -23,6 +23,30 @@ export async function getPackBySlug(db: Q, slug: string, opts: { includeHidden?:
   if (!row) return null;
   if (row.status !== "published" && !opts.includeHidden) return null;
   return row;
+}
+
+/**
+ * A pack someone may open: published ones for everyone, archived ones for those who own them (archiving hides a pack
+ * from the store, not from its buyers), drafts only for admins.
+ */
+export async function getPlayablePack(db: Q, slug: string, user: { id: string; isAdmin?: boolean } | null | undefined): Promise<Pack | null> {
+  const pack = await getPackBySlug(db, slug, { includeHidden: true });
+  if (!pack) return null;
+  if (pack.status === "published" || user?.isAdmin) return pack;
+  if (pack.status === "archived" && user && (await ownedPackIds(db, user.id)).has(pack.id)) return pack;
+  return null;
+}
+
+/** The packs a person owns that they can still play (published, or archived after they bought it), in store order. */
+export async function ownedPacks(db: Q, userId: string): Promise<Pack[]> {
+  return (
+    await db
+      .select({ pack: packs })
+      .from(entitlements)
+      .innerJoin(packs, eq(entitlements.packId, packs.id))
+      .where(and(eq(entitlements.userId, userId), inArray(packs.status, ["published", "archived"])))
+      .orderBy(desc(packs.featured), asc(packs.position), asc(packs.createdAt))
+  ).map((r) => r.pack);
 }
 
 export async function cardsOf(db: Q, packId: string): Promise<Card[]> {
@@ -75,7 +99,15 @@ export async function recentPlays(db: Q, userId: string, limit = 6) {
     .select({ pack: packs, position: plays.position, lastPlayedAt: plays.lastPlayedAt })
     .from(plays)
     .innerJoin(packs, eq(plays.packId, packs.id))
-    .where(and(eq(plays.userId, userId), eq(packs.status, "published")))
+    .where(
+      and(
+        eq(plays.userId, userId),
+        or(
+          eq(packs.status, "published"),
+          and(eq(packs.status, "archived"), sql`exists (select 1 from ${entitlements} where ${entitlements.userId} = ${userId} and ${entitlements.packId} = ${packs.id})`),
+        ),
+      ),
+    )
     .orderBy(desc(plays.lastPlayedAt))
     .limit(limit);
 }

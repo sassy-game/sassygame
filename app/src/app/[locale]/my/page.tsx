@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
-import { favouritePackIds, listPublishedPacks, ownedPackIds, recentPlays } from "@/domain/packs";
+import { favouritePackIds, listPublishedPacks, ownedPackIds, ownedPacks, recentPlays } from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
@@ -22,10 +22,16 @@ export default async function MyGames({ params }: { params: Promise<{ locale: st
   const user = await currentUser();
   if (!user) redirect(routes.login(locale, routes.my(locale)));
   const db = getDb();
-  const [all, owned, favs, recent] = await Promise.all([listPublishedPacks(db), ownedPackIds(db, user.id), favouritePackIds(db, user.id), recentPlays(db, user.id)]);
+  // what they bought stays here even after a pack leaves the store (archived)
+  const [all, mine, owned, favs, recent] = await Promise.all([
+    listPublishedPacks(db),
+    ownedPacks(db, user.id),
+    ownedPackIds(db, user.id),
+    favouritePackIds(db, user.id),
+    recentPlays(db, user.id),
+  ]);
   const t = getDict(locale);
   const m = t.account.my;
-  const ownedPacks = all.filter((p) => owned.has(p.id));
   const favouritePacks = all.filter((p) => favs.has(p.id));
   const store = routes.store(locale);
 
@@ -59,8 +65,8 @@ export default async function MyGames({ params }: { params: Promise<{ locale: st
         <div className={styles.sectionHead}>
           <h2 id="my-owned">{m.owned}</h2>
         </div>
-        {ownedPacks.length > 0 ? (
-          <PackGrid packs={ownedPacks} locale={locale} t={t.common} owned={owned} />
+        {mine.length > 0 ? (
+          <PackGrid packs={mine} locale={locale} t={t.common} owned={owned} />
         ) : (
           <EmptyState text={m.ownedEmpty} href={store} cta={m.toStore} />
         )}
