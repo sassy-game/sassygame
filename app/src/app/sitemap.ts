@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getDb } from "@/db/client";
 import { WORLDS } from "@/domain/game-kinds";
+import { listPublishedPacks } from "@/domain/packs";
 import { legalPageList } from "@/domain/pages";
 import { publishedPostSlugs } from "@/domain/posts";
 import { LOCALES, type Locale } from "@/i18n/config";
@@ -26,12 +27,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const db = getDb();
-    const [posts, legal] = await Promise.all([publishedPostSlugs(db), legalPageList(db)]);
+    const [packs, posts, legal] = await Promise.all([listPublishedPacks(db), publishedPostSlugs(db), legalPageList(db)]);
+    pages.push(...packs.map((p) => ({ path: (l: Locale) => routes.pack(l, p.slug), lastModified: p.updatedAt })));
     pages.push(...posts.map((p) => ({ path: (l: Locale) => routes.post(l, p.slug), lastModified: p.updatedAt })));
     pages.push(...legal.map((p) => ({ path: (l: Locale) => routes.legal(l, p.key), lastModified: p.updatedAt })));
   } catch (e) {
     // The fixed pages are still worth listing.
-    logFailure("[sitemap] reading posts and pages failed", e);
+    logFailure("[sitemap] reading packs, posts and pages failed", e);
   }
 
   return pages.flatMap((page) => {
