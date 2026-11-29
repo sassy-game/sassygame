@@ -10,7 +10,10 @@ export function safeNext(value: unknown, fallback: string): string {
   try {
     const url = new URL(value, BASE);
     if (url.origin !== BASE) return fallback;
-    return `${url.pathname}${url.search}${url.hash}`;
+    const result = `${url.pathname}${url.search}${url.hash}`;
+    // Dot segments can normalise into a protocol-relative path ("/.//evil.com" → "//evil.com"): check the result again.
+    if (!result.startsWith("/") || result.startsWith("//") || new URL(result, BASE).origin !== BASE) return fallback;
+    return result;
   } catch {
     return fallback;
   }

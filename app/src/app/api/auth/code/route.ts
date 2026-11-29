@@ -26,7 +26,12 @@ export async function POST(request: NextRequest) {
   const code = parsed.data.code.replace(/\D/g, "");
   try {
     const db = getDb();
-    if (!(await allow(db, "loginCodeIp", clientIp(request.headers))) || !(await allow(db, "loginCodeEmail", normalizeEmail(email), { hash: true }))) {
+    const address = normalizeEmail(email);
+    if (
+      !(await allow(db, "loginCodeIp", clientIp(request.headers))) ||
+      !(await allow(db, "loginCodeEmail", address, { hash: true })) ||
+      !(await allow(db, "loginCodeEmailDay", address, { hash: true }))
+    ) {
       return NextResponse.json({ error: "rate" }, { status: 429 });
     }
     const result = await redeemCode(db, email, code, { locale, ageConfirmed: true, termsAccepted: true });

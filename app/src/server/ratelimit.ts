@@ -47,6 +47,8 @@ export const LIMITS = {
   loginStartEmail: [4, 10 * 60],
   loginCodeIp: [20, 10 * 60],
   loginCodeEmail: [10, 10 * 60],
+  /** Code checks per address per day, whatever the IP: bounds guessing even as new sign-ins are issued. */
+  loginCodeEmailDay: [30, 24 * 60 * 60],
   checkoutIp: [20, 10 * 60],
   codeCheckIp: [30, 10 * 60],
 } as const satisfies Record<string, readonly [number, number]>;
