@@ -11,19 +11,24 @@
   --velvet: #140b12;
   --plum: #21141d;
   --plum-2: #2c1b27;
-  --line: #3b2634;
+  --plum-3: #3a2433;           /* selected / pressed surfaces */
+  --line: #3b2634;             /* dividers only */
+  --line-2: #7a5a6e;           /* borders that must be seen (3:1): inputs, ghost buttons, checkboxes */
   --bone: #f4ece8;
   --muted: #b3a2ab;
-  --faint: #7d6a75;
+  --faint: #9a8794;            /* smallest readable text, AA on velvet and plum-2 */
 
   --crimson: #c8102e;
   --crimson-hi: #e0162f;
+  --crimson-ink: #f25a70;      /* crimson as text or thin icons; --crimson is for fills */
+  --error: #ff8a9b;
   --rose: #e8a0b4;
   --lavender: #b9a6e8;
   --ok: #8fd1a8;
   --warn: #f0c27a;
 
   --accent: var(--crimson);
+  --accent-ink: var(--crimson-ink); /* text-safe accent */
   --on-accent: #fff;
 
   --font-display: "Yeseva One", Georgia, serif;
@@ -39,12 +44,15 @@
   --t-3xl: 2.441rem;
   --t-4xl: 3.052rem;
 
+  --r-xs: 6px;
   --r-sm: 10px;
   --r-md: 16px;
   --r-card: 22px;
+  --r-lg: 24px;
   --r-pill: 999px;
 
   --space: 1rem;
+  --gutter: 20px;
   --page: min(1120px, 100% - 2rem);
   --tabbar-h: 64px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -52,9 +60,10 @@
   color-scheme: dark;
 }
 
-[data-world="questions"] { --accent: var(--rose); --on-accent: #2a0f1a; }
-[data-world="games"] { --accent: var(--crimson); --on-accent: #fff; }
-[data-world="room"] { --accent: var(--lavender); --on-accent: #1d1530; }
+/* A pack with its own --accent must set --accent-ink and --on-accent with it (4.5:1). */
+[data-world="questions"] { --accent: var(--rose); --accent-ink: var(--rose); --on-accent: #2a0f1a; }
+[data-world="games"] { --accent: var(--crimson); --accent-ink: var(--crimson-ink); --on-accent: #fff; }
+[data-world="room"] { --accent: var(--lavender); --accent-ink: var(--lavender); --on-accent: #1d1530; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -104,30 +113,46 @@ img { max-width: 100%; display: block; }
   min-height: 48px; padding: 0.7rem 1.4rem;
   border: 1px solid transparent; border-radius: var(--r-pill);
   font: 600 var(--t-md)/1.2 var(--font-sans); text-decoration: none; cursor: pointer;
-  transition: transform 120ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease);
+  transition: transform 140ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), filter 150ms var(--ease);
 }
-.sg-btn:active { transform: scale(0.98); }
-.sg-btn[disabled], .sg-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.sg-btn:hover { filter: brightness(1.1); }
+.sg-btn:active { transform: scale(0.98); filter: brightness(0.94); transition-duration: 90ms; }
+.sg-btn[disabled], .sg-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+.sg-btn[aria-busy="true"]::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; animation: sg-spin 700ms linear infinite;
+}
+@keyframes sg-spin { to { transform: rotate(360deg); } }
 .sg-btn--primary { background: var(--accent); color: var(--on-accent); }
-.sg-btn--primary:hover { filter: brightness(1.08); }
-.sg-btn--ghost { background: transparent; color: var(--bone); border-color: var(--line); }
-.sg-btn--ghost:hover { border-color: var(--muted); }
+.sg-btn--ghost { background: transparent; color: var(--bone); border-color: var(--line-2); }
+.sg-btn--ghost:hover { border-color: var(--muted); filter: none; }
 .sg-btn--quiet { background: var(--plum-2); color: var(--bone); }
+.sg-btn--quiet:hover { background: var(--plum-3); filter: none; }
+.sg-btn--text { background: none; color: var(--bone); padding-inline: 0.5rem; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.sg-btn--danger { background: none; color: var(--error); border-color: color-mix(in srgb, var(--error) 50%, transparent); }
+.sg-btn--lg { min-height: 56px; font-size: 1.0625rem; }
+.sg-btn--sm { min-height: 44px; padding: 0.5rem 1.1rem; font-size: var(--t-sm); }
 .sg-btn--block { width: 100%; }
 
 /* Form fields */
 .sg-field { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
 .sg-field label { font-size: var(--t-sm); color: var(--muted); }
+/* 17px text: under 16px iOS zooms the page when the field gets focus. */
 .sg-input, .sg-select, .sg-textarea {
-  width: 100%; min-height: 48px; padding: 0.7rem 0.9rem;
+  width: 100%; min-height: 52px; padding: 0.75rem 0.95rem;
   background: var(--plum); color: var(--bone);
-  border: 1px solid var(--line); border-radius: var(--r-sm);
-  font: inherit;
+  border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  font: 400 1.0625rem/1.4 var(--font-sans);
 }
-.sg-input:focus, .sg-select:focus, .sg-textarea:focus { outline: none; border-color: var(--rose); }
-.sg-check { display: flex; gap: 0.7rem; align-items: flex-start; font-size: var(--t-sm); color: var(--muted); }
-.sg-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--crimson); flex: none; }
-.sg-error { color: #ff8a9b; font-size: var(--t-sm); }
+.sg-textarea { min-height: 96px; resize: vertical; }
+.sg-input:focus, .sg-select:focus, .sg-textarea:focus {
+  outline: none; border-color: var(--rose); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 22%, transparent);
+}
+.sg-input[aria-invalid="true"], .sg-textarea[aria-invalid="true"] { border-color: var(--error); }
+.sg-input[data-state="ok"] { border-color: var(--ok); }
+.sg-check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: var(--t-sm); color: var(--muted); }
+.sg-check input { width: 24px; height: 24px; margin: 0; accent-color: var(--crimson); flex: none; border-radius: 7px; }
+.sg-error { color: var(--error); font-size: var(--t-sm); }
 .sg-note { padding: 0.8rem 1rem; border-radius: var(--r-sm); background: var(--plum-2); font-size: var(--t-sm); }
 
 /* Chips (intensity, price, kind) */
@@ -136,7 +161,7 @@ img { max-width: 100%; display: block; }
   border-radius: var(--r-pill); border: 1px solid var(--line);
   font-size: var(--t-xs); color: var(--muted); white-space: nowrap;
 }
-.sg-chip--accent { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+.sg-chip--accent { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent-ink); }
 
 /* Surfaces */
 .sg-panel { background: var(--plum); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.25rem; }
@@ -158,9 +183,20 @@ img { max-width: 100%; display: block; }
 .sg-card::after {
   content: ""; position: absolute; inset: 10px; pointer-events: none;
   border-radius: calc(var(--r-card) - 8px);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
+/* Back of a card: locked preview cards and the deck. */
+.sg-card--back {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 15%, transparent) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 15%, transparent) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, var(--plum-2), var(--plum));
+}
+/* Inverse: only task cards (surprise cards in This or that, every card of Surprise draw). */
+.sg-card--inverse { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sg-card--inverse::after { border-color: color-mix(in srgb, var(--on-accent) 30%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .sg-btn[aria-busy="true"]::before { animation-duration: 1400ms !important; }
 }
