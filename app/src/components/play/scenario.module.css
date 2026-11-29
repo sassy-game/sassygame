@@ -1,0 +1,61 @@
+/* One GAME ROOM scenario: the story, setup and rules, the steps (cards from play.module.css) and the timer. */
+
+.head { display: grid; gap: 0.4rem; justify-items: center; text-align: center; }
+.number { font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
+
+.story {
+  aspect-ratio: auto;
+  overflow: visible;
+  display: grid; gap: 0.75rem;
+  padding: 1.75rem 1.5rem;
+}
+.story > * { position: relative; z-index: 1; }
+.storyText { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.45; }
+
+.label { margin: 0; font-family: var(--font-sans); font-size: var(--t-sm); font-weight: 600; color: var(--accent-text); }
+
+.section {
+  display: grid; gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--plum);
+}
+.section p { margin: 0; }
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.rules li { display: grid; grid-template-columns: auto 1fr; gap: 0.65rem; }
+.rules li::before { content: ""; width: 6px; height: 6px; margin-top: 0.65em; border-radius: 50%; background: var(--accent); }
+
+.stepTitle { margin: 0; text-align: center; color: var(--muted); font-size: var(--t-sm); }
+
+/* ---------------------------------------------------------------- timer */
+
+.timer {
+  display: grid; gap: 0.75rem; justify-items: center;
+  padding: 1.25rem;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--plum);
+}
+.timer[data-state="done"] {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), var(--plum);
+  box-shadow: 0 0 0 1px var(--accent), 0 18px 50px -20px var(--accent);
+}
+.timerTitle { margin: 0; font-family: var(--font-sans); font-size: var(--t-sm); font-weight: 600; color: var(--muted); }
+
+.clock { position: relative; width: 168px; aspect-ratio: 1; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ringTrack { fill: none; stroke: var(--line); stroke-width: 6; }
+.ringFill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.clockText { font-family: var(--font-display); font-size: var(--t-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+
+.timerStatus { margin: 0; min-height: 1.5em; color: var(--muted); font-size: var(--t-sm); }
+.timer[data-state="done"] .timerStatus { color: var(--accent-text); font-size: var(--t-lg); font-weight: 600; }
+
+.minutes { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; }
+.step { min-width: 48px; padding: 0; font-size: var(--t-xl); }
+.slider { display: grid; gap: 0.25rem; justify-items: center; }
+.slider input { width: 100%; min-height: 28px; accent-color: var(--accent); }
+.minutesValue { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.timerActions { width: 100%; display: flex; justify-content: center; gap: 0.75rem; }
+.timerActions > * { flex: 1; }
