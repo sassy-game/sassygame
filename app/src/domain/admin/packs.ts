@@ -18,7 +18,7 @@ import {
   statusField,
 } from "./form";
 import { pg } from "./db";
-import { moveInOrder } from "./order";
+import { moveInOrder, moveOnto } from "./order";
 
 // The packs of the admin: the list with its filters and order, and creating and saving a pack.
 
@@ -155,6 +155,7 @@ export async function listPacks(db: Q, filter: PackFilter = {}) {
       // (written out: drizzle leaves the table name off columns in a one-table select, see codes.ts)
       cardCount: sql<number>`(select count(*)::int from "cards" c where c."pack_id" = "packs"."id")`,
       scenarioCount: sql<number>`(select count(*)::int from "scenarios" s where s."pack_id" = "packs"."id")`,
+      hasOrders: sql<boolean>`exists (select 1 from "orders" o where o."pack_id" = "packs"."id")`,
     })
     .from(packs)
     .where(filterWhere(filter))
@@ -183,6 +184,27 @@ export async function movePack(db: Q, id: string, dir: "up" | "down", filter: Pa
     if (!order) return;
     for (const [position, packId] of order.entries()) await tx.update(packs).set({ position }).where(eq(packs.id, packId));
   });
+}
+
+/** Drag and drop in the packs list: `id` takes the place of `target` in the store order; every pack is numbered again. */
+export async function movePackOnto(db: Q, id: string, target: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const all = await tx.select({ id: packs.id }).from(packs).orderBy(...ORDER).for("update");
+    const order = moveOnto(
+      all.map((r) => r.id),
+      id,
+      target,
+    );
+    if (!order) return false;
+    for (const [position, packId] of order.entries()) await tx.update(packs).set({ position }).where(eq(packs.id, packId));
+    return true;
+  });
+}
+
+/** "Esile" in the packs list. */
+export async function setPackFeatured(db: Q, id: string, featured: boolean): Promise<boolean> {
+  const rows = await pg(db).update(packs).set({ featured, updatedAt: new Date() }).where(eq(packs.id, id)).returning({ id: packs.id });
+  return rows.length > 0;
 }
 
 /** A pack may be deleted only while no order points at it (the books keep orders). Cards and scenarios go with it. */

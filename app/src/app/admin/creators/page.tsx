@@ -23,6 +23,8 @@ export const metadata: Metadata = { title: "Loojad" };
 // sales report for all creators sits under the list. "+ Uus looja" adds a row at the top.
 
 const COLS = "minmax(130px, 1.2fr) minmax(150px, 1.3fr) 96px minmax(90px, 1fr) 84px 92px 40px";
+// a middle-sized screen leaves out Koodid (they are in the open row)
+const COLS_MID = "minmax(120px, 1.2fr) minmax(140px, 1.3fr) 84px 72px 92px 40px";
 
 /** One creator's rows from the all-months report, with their own total. */
 function only(report: Report, creatorId: string): Report {
@@ -60,12 +62,13 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
       <RowList
         id="creators"
         cols={COLS}
+        colsMid={COLS_MID}
         head={
           <>
             <span>Nimi</span>
             <span>Link</span>
             <span className={ui.num}>Vahendustasu</span>
-            <span>Koodid</span>
+            <span data-wide>Koodid</span>
             <span className={ui.num}>Makstud</span>
             <span>Link töötab</span>
             <span />
@@ -94,7 +97,7 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
                   <span data-detail className={ui.num}>
                     {creator.commissionPercent}%
                   </span>
-                  <span data-detail={codes.length ? "" : undefined} className={`${ui.mono} ${ui.small}`}>
+                  <span data-wide data-detail={codes.length ? "" : undefined} className={`${ui.mono} ${ui.small}`}>
                     {codes.length ? codes.join(", ") : <span className={ui.faint}>–</span>}
                   </span>
                   <span data-detail className={ui.num} data-label="makstud">

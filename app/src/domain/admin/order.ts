@@ -16,3 +16,16 @@ export function moveInOrder(ids: string[], id: string, dir: "up" | "down", visib
   [next[from], next[to]] = [next[to], next[from]];
   return next;
 }
+
+/**
+ * The ids in their new order after `id` was dragged onto `target`: it takes the target's place, before it when it came
+ * from below and after it when it came from above. Null when either is missing or they are the same.
+ */
+export function moveOnto(ids: string[], id: string, target: string): string[] | null {
+  const from = ids.indexOf(id);
+  const to = ids.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return null;
+  const next = ids.filter((x) => x !== id);
+  next.splice(next.indexOf(target) + (from < to ? 1 : 0), 0, id);
+  return next;
+}

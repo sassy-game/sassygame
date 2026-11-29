@@ -7,10 +7,13 @@ import styles from "./admin.module.css";
 // in bold, the status tag on the right and a line of detail under them: a cell marked `data-main`, `data-tag` or
 // `data-detail` shows there, any other cell only on a wide screen. Nothing scrolls sideways.
 
-/** The list's frame and its head. `cols` is the CSS grid template shared by the head and the rows. */
-export function RowList({ cols, head, id, children }: { cols: string; head: ReactNode; id?: string; children: ReactNode }) {
+/**
+ * The list's frame and its head. `cols` is the CSS grid template shared by the head and the rows; `colsMid` the one
+ * for a middle-sized screen (768–1199 px), where the cells marked `data-wide` (in the head too) are left out.
+ */
+export function RowList({ cols, colsMid, head, id, children }: { cols: string; colsMid?: string; head: ReactNode; id?: string; children: ReactNode }) {
   return (
-    <div className={styles.rowList} id={id} style={{ "--cols": cols } as CSSProperties}>
+    <div className={styles.rowList} id={id} style={{ "--cols": cols, ...(colsMid ? { "--cols-mid": colsMid } : {}) } as CSSProperties}>
       <div className={styles.rowHead} aria-hidden="true">
         {head}
       </div>

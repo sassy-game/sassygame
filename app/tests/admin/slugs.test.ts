@@ -4,10 +4,11 @@ import type { Db } from "@/db/client";
 import { cards, packs } from "@/db/schema";
 import { listCreators, parseCreator, saveCreator } from "@/domain/admin/creators";
 import { slugField } from "@/domain/admin/form";
-import { createPack, listPacks, movePack, parsePack, updatePack } from "@/domain/admin/packs";
+import { moveOnto } from "@/domain/admin/order";
+import { createPack, listPacks, movePack, movePackOnto, parsePack, setPackFeatured, updatePack } from "@/domain/admin/packs";
 import { parsePost, savePost } from "@/domain/admin/posts";
 import { makePack, makeTestDb } from "../helpers/db";
-import { packForm } from "./helpers";
+import { makeOrder, packForm } from "./helpers";
 
 let db: Db;
 beforeAll(async () => {
@@ -103,6 +104,32 @@ describe("pack order", () => {
     // the first cannot go up
     await movePack(fresh, ids[0], "up");
     expect((await listPacks(fresh))[0].pack.id).toBe(ids[0]);
+  });
+
+  test("dragged onto another: before it from below, after it from above", () => {
+    expect(moveOnto(["a", "b", "c", "d"], "d", "b")).toEqual(["a", "d", "b", "c"]);
+    expect(moveOnto(["a", "b", "c", "d"], "a", "c")).toEqual(["b", "c", "a", "d"]);
+    expect(moveOnto(["a", "b"], "a", "a")).toBeNull();
+    expect(moveOnto(["a", "b"], "a", "x")).toBeNull();
+  });
+
+  test("drag in the list renumbers every pack; the switch and the orders flag", async () => {
+    const fresh = await makeTestDb();
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) ids.push((await makePack(fresh, { position: i * 10 })).id);
+    expect(await movePackOnto(fresh, ids[2], ids[0])).toBe(true);
+    const rows = await listPacks(fresh);
+    expect(rows.map((r) => [r.pack.id, r.pack.position])).toEqual([
+      [ids[2], 0],
+      [ids[0], 1],
+      [ids[1], 2],
+    ]);
+    expect(await movePackOnto(fresh, ids[1], ids[1])).toBe(false);
+
+    expect(await setPackFeatured(fresh, ids[1], true)).toBe(true);
+    await makeOrder(fresh, { packId: ids[0] });
+    const after = new Map((await listPacks(fresh)).map((r) => [r.pack.id, r]));
+    expect([after.get(ids[1])!.pack.featured, after.get(ids[0])!.hasOrders, after.get(ids[1])!.hasOrders]).toEqual([true, true, false]);
   });
 });
 

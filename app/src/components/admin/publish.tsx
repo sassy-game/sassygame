@@ -24,22 +24,40 @@ const WORDS = {
 
 export function StatusButton({ what, status, checks, setStatus }: { what: "pack" | "post"; status: ContentStatus; checks: Checks; setStatus: SetStatus }) {
   const [open, setOpen] = useState(false);
-  const w = WORDS[what];
-  const label = status === "draft" ? "Avalda" : status === "published" ? w.hide : "Avalda uuesti";
+  const label = statusLabel(what, status);
   return (
     <>
       <button type="button" className={`sg-btn ${status === "published" ? "sg-btn--ghost" : "sg-btn--primary"}`} onClick={() => setOpen(true)}>
         {label}
       </button>
-      {status !== "published" ? (
-        <PublishDialog title={status === "archived" ? w.again : w.title} lead={w.lead} checks={checks} setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
-      ) : what === "pack" ? (
-        <UnpublishDialog setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
-      ) : (
-        <HidePostDialog setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
-      )}
+      <StatusDialogs what={what} status={status} checks={checks} setStatus={setStatus} open={open} onClose={() => setOpen(false)} />
     </>
   );
+}
+
+/** The words of the status button for a pack or an article in this status. */
+export const statusLabel = (what: "pack" | "post", status: ContentStatus) => (status === "draft" ? "Avalda" : status === "published" ? WORDS[what].hide : "Avalda uuesti");
+
+/** The dialog the status button opens, for a caller with its own button (a list row's menu). */
+export function StatusDialogs({
+  what,
+  status,
+  checks,
+  setStatus,
+  open,
+  onClose,
+}: {
+  what: "pack" | "post";
+  status: ContentStatus;
+  checks: Checks;
+  setStatus: SetStatus;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const w = WORDS[what];
+  if (status !== "published") return <PublishDialog title={status === "archived" ? w.again : w.title} lead={w.lead} checks={checks} setStatus={setStatus} open={open} onClose={onClose} />;
+  if (what === "pack") return <UnpublishDialog setStatus={setStatus} open={open} onClose={onClose} />;
+  return <HidePostDialog setStatus={setStatus} open={open} onClose={onClose} />;
 }
 
 function useStatusChange(setStatus: SetStatus, onDone: () => void) {

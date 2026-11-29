@@ -2,15 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { deleteEmptyDraftPacks, listPacks, packFilterSchema } from "@/domain/admin/packs";
-import { ActionButton } from "@/components/admin/admin-form";
+import { WORLDS } from "@/domain/game-kinds";
+import { Icon } from "@/components/admin/icons";
+import { InlineSwitch } from "@/components/admin/inline-switch";
 import { NewPackButton } from "@/components/admin/kind-picker";
-import { Badge, Empty, euro, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
+import { ListSearch } from "@/components/admin/list-search";
+import { FilterChips, RowList, withParams } from "@/components/admin/lists";
+import { SortRows } from "@/components/admin/sort-rows";
+import { Badge, CONTENT_STATUS_LABEL, Empty, euro, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
-import { movePackAction } from "../_actions/packs";
+import { mediaUrl } from "@/server/media-url";
+import { deletePackAction, movePackOntoAction, packChecksAction, setPackFeaturedAction, setPackStatusAction } from "../_actions/packs";
 import { adminPage } from "../_lib/guard";
 import { KIND_LABEL, WORLD_LABEL } from "./labels";
+import { PackRowMenu } from "./pack-row-menu";
 
 export const metadata: Metadata = { title: "Pakid" };
+
+// Pakid (docs/design/admin.md 6.2): one list in store order. Drag the handle (or Alt+↑/↓) to change the order, a row
+// click opens the editor, "Esile" switches in the row, the row menu has the rest. Filters by world and status, search
+// by title or address.
+
+const COLS = "28px minmax(180px, 2fr) minmax(100px, 1fr) 84px 84px 72px 64px 104px 44px";
+const COLS_MID = "28px minmax(160px, 2fr) 84px 72px 64px 104px 44px";
+const STATUSES = ["draft", "published", "archived"] as const;
+const NO_DELETE = "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi.";
 
 export default async function PacksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/packs"))) return null;
@@ -19,9 +35,20 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   const db = getDb();
   // empty drafts left behind an hour ago go before the list is read (docs/design/admin.md 2.3)
   await deleteEmptyDraftPacks(db);
-  const rows = await listPacks(db, filter);
+  const all = await listPacks(db);
+  const rows = all.filter(
+    ({ pack }) => (!filter.world || pack.world === filter.world) && (!filter.kind || pack.kind === filter.kind) && (!filter.status || pack.status === filter.status),
+  );
   const filtered = !!(filter.world || filter.kind || filter.status);
-  const filterArg = { world: filter.world, kind: filter.kind, status: filter.status };
+  const href = (over: { world?: string | null; status?: string | null }) =>
+    withParams("/admin/packs", {
+      world: over.world === undefined ? filter.world : over.world,
+      kind: filter.kind,
+      status: over.status === undefined ? filter.status : over.status,
+    });
+  // counts for one group are taken within the other group's choice
+  const inWorld = all.filter(({ pack }) => !filter.world || pack.world === filter.world);
+  const inStatus = all.filter(({ pack }) => !filter.status || pack.status === filter.status);
 
   return (
     <>
@@ -29,108 +56,117 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
         <NewPackButton />
       </PageHead>
 
-      <form className={ui.filters} method="get">
-        <div className="sg-field" style={{ marginBottom: 0 }}>
-          <label htmlFor="f-world">Maailm</label>
-          <select id="f-world" name="world" className="sg-select" defaultValue={filter.world ?? ""}>
-            <option value="">Kõik</option>
-            {Object.entries(WORLD_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sg-field" style={{ marginBottom: 0 }}>
-          <label htmlFor="f-kind">Tüüp</label>
-          <select id="f-kind" name="kind" className="sg-select" defaultValue={filter.kind ?? ""}>
-            <option value="">Kõik</option>
-            {Object.entries(KIND_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sg-field" style={{ marginBottom: 0 }}>
-          <label htmlFor="f-status">Olek</label>
-          <select id="f-status" name="status" className="sg-select" defaultValue={filter.status ?? ""}>
-            <option value="">Kõik</option>
-            <option value="draft">Mustand</option>
-            <option value="published">Avaldatud</option>
-            <option value="archived">Arhiivis</option>
-          </select>
-        </div>
-        <button className="sg-btn sg-btn--ghost" type="submit">
-          Näita
-        </button>
-        {filtered ? (
-          <Link className={ui.small} href="/admin/packs">
-            Tühista filter
-          </Link>
-        ) : null}
-      </form>
-
-      <p className={`${ui.hint}`} style={{ marginBottom: "0.6rem" }}>
-        Järjekord on sama, mis poes ja maailmade lehtedel (esile tõstetud pakid tulevad seal ette). Nooled liigutavad pakki
-        {filtered ? " nähtavate pakkide seas" : ""}.
-      </p>
-
-      <div className={ui.tableWrap}>
-        {rows.length ? (
-          <table className={ui.table}>
-            <thead>
-              <tr>
-                <th>Järjekord</th>
-                <th>Pealkiri</th>
-                <th>Maailm / tüüp</th>
-                <th>Olek</th>
-                <th className={ui.num}>Hind</th>
-                <th className={ui.num}>Sisu</th>
-                <th>Keeled</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ pack, cardCount, scenarioCount }, i) => (
-                <tr key={pack.id}>
-                  <td className={ui.nowrap}>
-                    <span className={ui.row} style={{ gap: "0.25rem", flexWrap: "nowrap" }}>
-                      <ActionButton action={movePackAction.bind(null, pack.id, "up", filterArg)} title="Üles" disabled={i === 0}>
-                        ↑
-                      </ActionButton>
-                      <ActionButton action={movePackAction.bind(null, pack.id, "down", filterArg)} title="Alla" disabled={i === rows.length - 1}>
-                        ↓
-                      </ActionButton>
-                    </span>
-                  </td>
-                  <td>
-                    <Link href={`/admin/packs/${pack.id}`} style={{ fontWeight: 600 }}>
-                      {pick(pack.title, "et") || "Nimetu pakk"}
-                    </Link>
-                    <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>
-                      {pack.slug}
-                      {pack.featured ? " · esile tõstetud" : ""}
-                    </div>
-                  </td>
-                  <td className={ui.nowrap}>
-                    <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span> · {KIND_LABEL[pack.kind]}
-                  </td>
-                  <td>
-                    <StatusBadge status={pack.status} />
-                  </td>
-                  <td className={ui.num}>{pack.priceCents === 0 ? <Badge tone="info">Tasuta</Badge> : euro(pack.priceCents)}</td>
-                  <td className={ui.num}>{pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`}</td>
-                  <td>
-                    <Langs values={[pack.title, pack.tagline, pack.description]} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <Empty>{filtered ? "Selle filtriga pakke pole." : "Pakke veel pole."}</Empty>
-        )}
+      <div className={ui.toolbar}>
+        <FilterChips
+          label="Maailm"
+          current={filter.world ?? null}
+          href={(v) => href({ world: v })}
+          chips={[{ value: null, label: "Kõik maailmad", count: inStatus.length }, ...WORLDS.map((w) => ({ value: w, label: WORLD_LABEL[w], count: inStatus.filter((r) => r.pack.world === w).length }))]}
+        />
+        <FilterChips
+          label="Olek"
+          current={filter.status ?? null}
+          href={(v) => href({ status: v })}
+          chips={[{ value: null, label: "Kõik", count: inWorld.length }, ...STATUSES.map((s) => ({ value: s, label: CONTENT_STATUS_LABEL[s], count: inWorld.filter((r) => r.pack.status === s).length }))]}
+        />
+        {all.length ? <ListSearch listId="packs" label="Otsi pealkirja või aadressi järgi" clearHref={filtered ? "/admin/packs" : undefined} /> : null}
       </div>
+
+      {rows.length ? (
+        <>
+          <RowList
+            id="packs"
+            cols={COLS}
+            colsMid={COLS_MID}
+            head={
+              <>
+                <span />
+                <span>Pakk</span>
+                <span data-wide>Maailm · tüüp</span>
+                <span className={ui.num}>Sisu</span>
+                <span data-wide>Keeled</span>
+                <span className={ui.num}>Hind</span>
+                <span>Esile</span>
+                <span>Olek</span>
+                <span />
+              </>
+            }
+          >
+            {rows.map(({ pack, cardCount, scenarioCount, hasOrders }) => {
+              const title = pick(pack.title, "et") || "Nimetu pakk";
+              const cover = mediaUrl(pack.coverKey);
+              return (
+                <div
+                  key={pack.id}
+                  className={ui.rowItem}
+                  data-sort-id={pack.id}
+                  data-search={`${pick(pack.title, "et")} ${pick(pack.title, "en")} ${pick(pack.title, "ru")} ${pack.slug}`.toLowerCase()}
+                >
+                  <div className={ui.rowLine}>
+                    <span data-grip className={ui.grip} title="Lohista, et liigutada (või Alt+↑/↓)" aria-hidden="true">
+                      <Icon name="grip" size={16} />
+                    </span>
+                    <span data-main className={ui.thumbCell}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a 40 px thumbnail from our own /media */}
+                      {cover ? <img className={ui.thumb} src={cover} alt="" width={40} height={40} loading="lazy" /> : <span className={ui.thumb} />}
+                      <span style={{ minWidth: 0 }}>
+                        <Link href={`/admin/packs/${pack.id}`} className={ui.rowLink} aria-describedby="packs-sort-help">
+                          {title}
+                        </Link>
+                        <span className={`${ui.rowSub} ${ui.mono} ${ui.clip}`}>/{pack.slug}</span>
+                      </span>
+                    </span>
+                    <span data-wide className={`${ui.small} ${ui.clip}`}>
+                      <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span> · {KIND_LABEL[pack.kind]}
+                    </span>
+                    <span data-detail className={`${ui.num} ${ui.small}`}>
+                      {pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`}
+                    </span>
+                    <span data-wide>
+                      <Langs values={[pack.title, pack.tagline, pack.description]} />
+                    </span>
+                    <span data-detail className={`${ui.num} ${ui.small}`}>
+                      {pack.priceCents === 0 ? <Badge tone="info">Tasuta</Badge> : euro(pack.priceCents)}
+                    </span>
+                    <span>
+                      <InlineSwitch checked={pack.featured} label={`${title}: esile`} action={setPackFeaturedAction.bind(null, pack.id)} />
+                    </span>
+                    <span data-tag>
+                      <StatusBadge status={pack.status} />
+                    </span>
+                    <span data-tag>
+                      <PackRowMenu
+                        title={title}
+                        status={pack.status}
+                        previewHref={`/et/play/${pack.slug}`}
+                        storeHref={pack.status === "published" ? `/et/packs/${pack.slug}` : null}
+                        deleteBlocked={hasOrders ? NO_DELETE : null}
+                        checks={packChecksAction.bind(null, pack.id)}
+                        setStatus={setPackStatusAction.bind(null, pack.id)}
+                        remove={deletePackAction.bind(null, pack.id, false)}
+                      />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </RowList>
+          <SortRows listId="packs" move={movePackOntoAction} label="Pakid" />
+          <p className={ui.hint} style={{ marginTop: "0.6rem" }}>
+            Järjekord on sama, mis poes ja maailmade lehtedel; esile tõstetud pakid tulevad seal ette. Lohista käepidemest või vajuta Alt+↑/↓.
+          </p>
+        </>
+      ) : (
+        <Empty>
+          {filtered ? (
+            <>
+              Selle valikuga pakke pole. <Link href="/admin/packs">Tühista filter</Link>
+            </>
+          ) : (
+            "Pakke veel pole. „Uus pakk“ teeb esimese."
+          )}
+        </Empty>
+      )}
     </>
   );
 }

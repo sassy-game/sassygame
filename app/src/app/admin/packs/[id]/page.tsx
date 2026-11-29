@@ -82,7 +82,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             ) : (
               <>
                 <p className={ui.hint}>Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta.</p>
-                <ActionButton action={deletePackAction.bind(null, pack.id)} variant="danger" confirm={`Kustutada pakk „${title}“ jäädavalt?`}>
+                <ActionButton action={deletePackAction.bind(null, pack.id, true)} variant="danger" confirm={`Kustutada pakk „${title}“ jäädavalt?`}>
                   Kustuta jäädavalt
                 </ActionButton>
               </>

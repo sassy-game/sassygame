@@ -29,6 +29,8 @@ function period(startsAt: Date | null, endsAt: Date | null) {
 }
 
 const COLS = "minmax(120px, 1.2fr) 84px minmax(100px, 1fr) minmax(150px, 1.2fr) 84px 64px 100px 40px";
+// a middle-sized screen leaves out Looja and Kehtib (they are in the open row)
+const COLS_MID = "minmax(110px, 1.2fr) 84px 84px 64px 100px 40px";
 
 export default async function CodesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/codes"))) return null;
@@ -60,12 +62,13 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
       <RowList
         id="codes"
         cols={COLS}
+        colsMid={COLS_MID}
         head={
           <>
             <span>Kood</span>
             <span className={ui.num}>Soodustus</span>
-            <span>Looja</span>
-            <span>Kehtib</span>
+            <span data-wide>Looja</span>
+            <span data-wide>Kehtib</span>
             <span className={ui.num}>Kasutusi</span>
             <span>Aktiivne</span>
             <span>Olek</span>
@@ -89,8 +92,10 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
                 <span data-detail className={ui.num}>
                   {codeValueLabel(code)}
                 </span>
-                <span data-detail={creatorName ? "" : undefined}>{creatorName ?? <span className={ui.faint}>–</span>}</span>
-                <span className={ui.small}>{period(code.startsAt, code.endsAt)}</span>
+                <span data-wide data-detail={creatorName ? "" : undefined}>{creatorName ?? <span className={ui.faint}>–</span>}</span>
+                <span data-wide className={ui.small}>
+                  {period(code.startsAt, code.endsAt)}
+                </span>
                 <span data-detail className={ui.num} data-label="kasutust">
                   {uses}
                   {code.maxUses !== null ? ` / ${code.maxUses}` : ""}

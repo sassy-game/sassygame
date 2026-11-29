@@ -3,7 +3,7 @@
 import type { ActionResult } from "@/components/admin/action-result";
 import { bulkCards, bulkSchema, packKindOf } from "@/domain/admin/cards";
 import { formObject } from "@/domain/admin/form";
-import { createDraftPack, deletePack, movePack, PACK_PARTS, packFilterSchema, updatePackPart } from "@/domain/admin/packs";
+import { createDraftPack, deletePack, movePack, movePackOnto, PACK_PARTS, packFilterSchema, setPackFeatured, updatePackPart } from "@/domain/admin/packs";
 import { packChecks, setPackStatus, type ContentStatus, type PublishChecks } from "@/domain/admin/publish";
 import { PACK_KINDS } from "@/domain/game-kinds";
 import { createDraftScenario, deleteScenario, moveScenario, SCENARIO_PARTS, updateScenarioPart } from "@/domain/admin/scenarios";
@@ -47,10 +47,25 @@ export async function movePackAction(packId: string, dir: string, filter: Record
   });
 }
 
-export async function deletePackAction(packId: string): Promise<ActionResult> {
+/** Drag and drop (or Alt+↑/↓) in the packs list: the pack takes the place of `targetId`. */
+export async function movePackOntoAction(packId: string, targetId: string): Promise<ActionResult> {
+  return adminAction("move pack onto", async (db) => {
+    await movePackOnto(db, idOf(packId), idOf(targetId));
+    return { ok: true };
+  });
+}
+
+/** "Esile" switch in the packs list. */
+export async function setPackFeaturedAction(packId: string, on: boolean): Promise<ActionResult> {
+  return adminAction("feature pack", async (db) => ((await setPackFeatured(db, idOf(packId), on === true)) ? { ok: true } : invalid({ _: "Pakki ei leitud." })));
+}
+
+/** From the editor it goes back to the list (`back`); from the list's row menu the list just loses the row. */
+export async function deletePackAction(packId: string, back = true): Promise<ActionResult> {
   return adminAction("delete pack", async (db) => {
     const r = await deletePack(db, idOf(packId));
-    return r.ok ? { ok: true, redirectTo: "/admin/packs" } : invalid(r.errors);
+    if (!r.ok) return invalid(r.errors);
+    return back === false ? { ok: true, message: "Pakk kustutatud." } : { ok: true, redirectTo: "/admin/packs" };
   });
 }
 

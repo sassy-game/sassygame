@@ -18,6 +18,8 @@ export const metadata: Metadata = { title: "Tellimused" };
 // with everything about the order and the two things that can be done to it. 50 rows a page.
 
 const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 84px minmax(90px, 0.9fr) 116px 40px";
+// a middle-sized screen leaves out Viide and "Kood · looja" (they are in the open row)
+const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 80px 112px 40px";
 const SOURCE: Record<string, string> = { purchase: "ostetud", free: "tasuta", admin: "haldaja andis" };
 
 /** Why "Märgi tagastatuks" does not apply, or null when it does. */
@@ -56,14 +58,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <RowList
           id="orders"
           cols={COLS}
+          colsMid={COLS_MID}
           head={
             <>
               <span>Aeg</span>
-              <span>Viide</span>
+              <span data-wide>Viide</span>
               <span>E-post</span>
               <span>Pakk</span>
               <span className={ui.num}>Summa</span>
-              <span>Kood · looja</span>
+              <span data-wide>Kood · looja</span>
               <span>Olek</span>
               <span />
             </>
@@ -119,7 +122,9 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
           <span data-detail className={`${ui.small} ${ui.nowrap}`}>
             {fmtDateTime(order.createdAt)}
           </span>
-          <span className={`${ui.mono} ${ui.small}`}>{order.reference}</span>
+          <span data-wide className={`${ui.mono} ${ui.small}`}>
+            {order.reference}
+          </span>
           <span data-main className={`${ui.rowMain} ${ui.clip}`}>
             {order.email}
           </span>
@@ -130,7 +135,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
             {euro(order.amountCents)}
             {order.discountCents ? <span className={ui.rowSub}>−{euro(order.discountCents)}</span> : null}
           </span>
-          <span className={`${ui.small} ${ui.clip}`}>
+          <span data-wide className={`${ui.small} ${ui.clip}`}>
             <CodeAndCreator order={order} creatorName={creatorName} />
           </span>
           <span data-tag>
