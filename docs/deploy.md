@@ -39,7 +39,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 
 ## Database (Railway)
 
-1. In the Postgres service, open **Variables** and copy `DATABASE_PUBLIC_URL`.
+1. In the Postgres service, open **Variables** and copy `DATABASE_PUBLIC_URL` (host `…proxy.rlwy.net`). Not `DATABASE_URL`: that one points at Railway's private network (`postgres.railway.internal`), which Vercel cannot reach, and the build stops with a message saying so. If there is no public URL, turn on **Settings → Networking → Public networking (TCP proxy)** first.
 2. Add `?sslmode=require` to the end and save it as `DATABASE_URL` in Vercel.
 3. The next deploy applies the migrations by itself.
 4. To load the demo content once, run this locally with the same URL:
@@ -50,9 +50,9 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 
 ## Media (Cloudflare R2)
 
-1. In R2, create the bucket `sassygame-media`. Location: EU.
-2. Create an **API token** with *Object Read & Write* on that bucket only.
-3. Put the account ID, access key ID, secret access key and bucket name into the `R2_*` variables.
+1. In R2, create the bucket `sassygame-media`. Location: *Automatic*, or the location hint *Western Europe*. Do **not** set a jurisdiction (EU): the app talks to the default endpoint `https://<account id>.r2.cloudflarestorage.com`, which does not serve jurisdiction buckets. The bucket stays private; the app serves the files itself under `/media/…`.
+2. R2 → **Manage API tokens** → **Create API token**: permission *Object Read & Write*, applied to `sassygame-media` only. Copy the **Access Key ID** and **Secret Access Key** (the secret is shown once).
+3. Add `R2_ACCOUNT_ID` (on the R2 overview page), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (Sensitive) and `R2_BUCKET=sassygame-media` for Production and Preview, then redeploy.
 
 ## Git deploys
 
