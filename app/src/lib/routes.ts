@@ -11,6 +11,8 @@ export const routes = {
   scenario: (l: Locale, slug: string, scenario: string) => `/${l}/play/${slug}/${scenario}`,
   checkout: (l: Locale, slug: string) => `/${l}/checkout/${slug}`,
   checkoutReturn: (l: Locale) => `/${l}/checkout/return`,
+  /** The test payment page (PAYMENT_PROVIDER=mock only). */
+  checkoutMock: (l: Locale, reference: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}`,
   my: (l: Locale) => `/${l}/my`,
   account: (l: Locale) => `/${l}/account`,
   login: (l: Locale, next?: string) => `/${l}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
