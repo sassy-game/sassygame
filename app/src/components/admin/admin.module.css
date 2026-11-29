@@ -736,6 +736,10 @@ a.stat:hover { border-color: var(--edge); }
 .cmdFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3); }
 .cmdFoot button { margin-left: auto; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
 .cmdFoot button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* changes kept on this device from an earlier visit (autosave-form.tsx) */
+.kept { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+.kept > span { flex: 1 1 18rem; }
+
 .keyList { display: grid; gap: 14px; }
 .keyList h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .keyList dl { display: grid; gap: 6px; margin: 0; }

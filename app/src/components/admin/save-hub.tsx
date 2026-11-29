@@ -170,7 +170,7 @@ export function SaveBanner() {
     view.action === "login"
       ? "Sessioon on aegunud. Logi uues vahelehes uuesti sisse: muudatused on selles aknas alles ja salvestuvad pärast seda (vajuta „Proovi uuesti“)."
       : view.tone === "off"
-        ? `Ühendus puudub. Võid edasi kirjutada: ${waiting} ${waiting === 1 ? "muudatus on" : "muudatust on"} selles aknas ja salvestuvad, kui ühendus taastub. Ära sulge seda akent.`
+        ? `Ühendus puudub. Võid edasi kirjutada: ${waiting} ${waiting === 1 ? "muudatus on" : "muudatust on"} selles seadmes alles ja salvestuvad, kui ühendus taastub.`
         : "Muudatusi ei õnnestunud salvestada. Need on selles aknas alles; proovin edasi.";
   return (
     <div className={styles.banner} data-tone={view.tone} role="alert">

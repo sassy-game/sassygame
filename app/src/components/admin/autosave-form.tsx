@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { AUTOSAVE_FIELD, type ActionResult, type FormAction } from "./action-result";
 import { FormCtx, FormLangSwitch } from "./form-context";
 import { useSaveHub, type SaveKind } from "./save-hub";
+import { dropUnsaved, fillForm, formEntries, formSignature, keepUnsaved, readUnsaved, type Unsaved } from "./unsaved-store";
 import styles from "./admin.module.css";
 
 // A form that saves itself. Every change is sent to the server action a moment after the typing stops (DEBOUNCE_MS), when
@@ -17,12 +18,15 @@ import styles from "./admin.module.css";
 // form has the focus. When the focus leaves the form after a save, the page is refreshed once (titles, lists, badges).
 // A failed connection is retried by itself (and when the browser is back online); leaving the page with unsaved changes
 // asks first, and a form that goes away with a change still waiting (a link was followed) sends it on its way out.
+// Changes that could not be sent are also kept on this device (unsaved-store.ts): the form offers them back next time.
 // A submit button with a name (e.g. the legal pages' "material change") sends a normal, explicit save.
 //
 // Components that change the form without an input event (a cover upload, adding or moving a step) call
 // markFormChanged(element) from ./form-change.
 
 const DEBOUNCE_MS = 800;
+const NOT_KEPT = [AUTOSAVE_FIELD];
+const KEPT_AT = new Intl.DateTimeFormat("et-EE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 const RETRY_MS = [2000, 5000, 10000, 20000];
 
 type Save =
@@ -60,6 +64,8 @@ export function AutosaveForm({
   const [langVersion, setLangVersion] = useState(0);
   const hub = useSaveHub();
   const hubId = useId();
+  /** changes kept on this device from an earlier visit, offered back */
+  const [kept, setKept] = useState<Unsaved | null>(null);
 
   // Refs, not state: the timers and event handlers must always see the latest values.
   const dirty = useRef(false);
@@ -69,6 +75,8 @@ export function AutosaveForm({
   const savedSinceRefresh = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshAfter = useRef(false);
+  const store = useRef<{ key: string; sig: string } | null>(null);
   const actionRef = useRef(action);
   useEffect(() => {
     actionRef.current = action;
@@ -80,6 +88,12 @@ export function AutosaveForm({
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
+
+  /** Keeps the form's current values on this device (nothing could be sent). */
+  const keep = useCallback(() => {
+    const form = formRef.current;
+    if (form && store.current) keepUnsaved(store.current.key, { at: Date.now(), sig: store.current.sig, entries: formEntries(form, NOT_KEPT) });
+  }, []);
 
   const send = useCallback(
     async (submitter?: HTMLButtonElement | null) => {
@@ -118,6 +132,7 @@ export function AutosaveForm({
         failedRef.current = true;
         attempts.current += 1;
         setSave(problem);
+        keep();
         if (!(problem.kind === "failed" && problem.session)) {
           const wait = RETRY_MS[Math.min(attempts.current - 1, RETRY_MS.length - 1)];
           timer.current = setTimeout(() => void sendRef.current(), wait);
@@ -131,7 +146,9 @@ export function AutosaveForm({
       setErrors(res.ok ? {} : (res.errors ?? {}));
       if (res.ok) {
         savedSinceRefresh.current = true;
-        if (explicit) router.refresh();
+        if (!dirty.current && store.current) dropUnsaved(store.current.key);
+        if (explicit || refreshAfter.current) router.refresh();
+        refreshAfter.current = false;
         setSave(dirty.current ? { kind: "dirty" } : { kind: "saved", at: Date.now() });
       } else {
         const fieldCount = Object.keys(res.errors ?? {}).filter((k) => k !== "_").length;
@@ -143,11 +160,41 @@ export function AutosaveForm({
         timer.current = setTimeout(() => void sendRef.current(), 300);
       }
     },
-    [router],
+    [router, keep],
   );
   useEffect(() => {
     sendRef.current = send;
   }, [send]);
+
+  // Where this form's changes are kept on the device: the page, the row it sits in, its place there. Changes kept from
+  // an earlier visit are offered back (the record may have changed since, so the person decides).
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const rowOf = (f: Element) => f.closest<HTMLElement>(`.${styles.rowItem}[id]`);
+    const scope = rowOf(form);
+    const siblings = [...(scope ?? document).querySelectorAll<HTMLFormElement>("form[data-autosave-state]")].filter((f) => rowOf(f) === scope);
+    const key = `${window.location.pathname}|${id ?? `${scope?.id ?? ""}|${siblings.indexOf(form)}`}`;
+    store.current = { key, sig: formSignature(form, NOT_KEPT) };
+    const found = readUnsaved(key, store.current.sig);
+    if (found) setKept(found);
+  }, [id]);
+
+  const restore = () => {
+    const form = formRef.current;
+    if (!form || !kept) return;
+    fillForm(form, kept.entries);
+    setKept(null);
+    // the fields now hold the kept values; parts that keep their own state catch up after the save
+    refreshAfter.current = true;
+    dirty.current = true;
+    attempts.current = 0;
+    void send();
+  };
+  const discard = () => {
+    if (store.current) dropUnsaved(store.current.key);
+    setKept(null);
+  };
 
   // Tell the admin's one status where this form stands.
   useEffect(() => {
@@ -219,12 +266,17 @@ export function AutosaveForm({
       if (dirty.current && !busy.current) {
         dirty.current = false;
         clearTimer();
+        keep();
         const fd = new FormData(form);
         fd.set(AUTOSAVE_FIELD, "1");
-        void actionRef.current(fd).catch(() => {});
+        const where = store.current?.key;
+        void actionRef.current(fd).then(
+          (r) => r.ok && where && dropUnsaved(where),
+          () => {},
+        );
       }
     };
-  }, [changed, send, refreshSoon]);
+  }, [changed, send, refreshSoon, keep]);
 
   useEffect(() => {
     const onOnline = () => {
@@ -234,9 +286,12 @@ export function AutosaveForm({
       }
     };
     const onHide = () => {
-      if (document.visibilityState === "hidden" && dirty.current) void send();
+      if (document.visibilityState !== "hidden" || !dirty.current) return;
+      keep();
+      void send();
     };
     const onLeave = (e: BeforeUnloadEvent) => {
+      if (dirty.current || failedRef.current) keep();
       if (dirty.current || busy.current || failedRef.current) e.preventDefault();
     };
     window.addEventListener("online", onOnline);
@@ -249,7 +304,7 @@ export function AutosaveForm({
       clearTimer();
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
     };
-  }, [send]);
+  }, [send, keep]);
 
   const formError = save.kind === "invalid" && errors._ ? errors._ : null;
 
@@ -270,6 +325,17 @@ export function AutosaveForm({
           void send(named);
         }}
       >
+        {kept ? (
+          <div className={styles.kept} role="status">
+            <span>Selles seadmes on muudatused, mis ei jõudnud salvestuda ({KEPT_AT.format(kept.at)}).</span>
+            <button type="button" className="sg-btn sg-btn--primary sg-btn--sm" onClick={restore}>
+              Taasta ja salvesta
+            </button>
+            <button type="button" className="sg-btn sg-btn--ghost sg-btn--sm" onClick={discard}>
+              Loobu
+            </button>
+          </div>
+        ) : null}
         {langSwitch ? (
           <FormLangSwitch
             lang={lang}
