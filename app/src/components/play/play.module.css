@@ -1,0 +1,266 @@
+/*
+  The players. Phone first: one column, the card in the middle, the buttons under the thumb.
+  The card is sized from the viewport height so card and buttons fit one screen above the tab bar.
+  The one motion moment: the deal of a new card (.deal), or the flip of a drawn card in SURPRISE (.flip).
+*/
+
+.screen {
+  /* The accent as text: lifted towards bone so crimson stays readable (≥ 4.5:1) on the dark card. */
+  --accent-text: color-mix(in srgb, var(--accent) 55%, var(--bone));
+  width: min(520px, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 0.5rem 2rem;
+  display: grid;
+  /* minmax(0, …): a card's intrinsic width must never widen the column past the phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+.screen[data-wide] { width: var(--page); }
+
+/* ---------------------------------------------------------------- the bar: exit and progress */
+
+.barWrap { display: grid; gap: 0.35rem; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
+.exit {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  min-height: 44px; margin-left: -0.4rem; padding: 0 0.8rem 0 0.4rem;
+  border-radius: var(--r-pill);
+  color: var(--muted); font-size: var(--t-sm); text-decoration: none;
+}
+.exit:hover { color: var(--bone); background: var(--plum); }
+.count { color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.track { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fill { height: 100%; border-radius: inherit; background: var(--accent); }
+
+/* ---------------------------------------------------------------- the card */
+
+/* --room: the height the rest of the screen needs (header, bar, prompts, buttons, tab bar), so the card leaves it free. */
+.stage {
+  --room: 370px;
+  --card-w: min(100%, 340px, max(232px, calc((100dvh - var(--room)) * 5 / 7)));
+  display: grid;
+  justify-items: center;
+}
+.stage[data-room="m"] { --room: 440px; }
+.stage[data-room="l"] { --room: 510px; }
+
+.card {
+  width: var(--card-w);
+  /* Grows past 5:7 instead of clipping a long card. */
+  overflow: visible;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.75rem;
+  padding: 1.6rem 1.4rem 1.4rem;
+  text-align: center;
+}
+.card > * { position: relative; z-index: 1; }
+
+.cardTop {
+  min-height: 1.5rem;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  color: var(--muted); font-size: var(--t-xs);
+}
+.cardBody { align-self: center; display: grid; gap: 1rem; justify-items: center; }
+.cardText { margin: 0; font-family: var(--font-display); line-height: 1.22; text-wrap: balance; }
+.cardText[data-size="l"] { font-size: clamp(var(--t-xl), 7vw, var(--t-2xl)); }
+.cardText[data-size="m"] { font-size: clamp(var(--t-lg), 5.6vw, var(--t-xl)); }
+.cardText[data-size="s"] { font-size: var(--t-lg); line-height: 1.3; }
+.cardFoot { min-height: 1.25rem; color: var(--muted); font-size: var(--t-xs); }
+
+.level { display: inline-flex; align-items: center; gap: 0.5rem; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.dots i[data-on] { background: var(--accent); }
+
+/* THIS OR THAT: the lead-in and the two options on the card */
+.lead { font-family: var(--font-display); font-size: var(--t-lg); color: var(--accent-text); }
+.options { display: grid; gap: 0.4rem; justify-items: center; }
+.optionText { font-family: var(--font-display); font-size: clamp(var(--t-xl), 6.5vw, var(--t-2xl)); line-height: 1.15; text-wrap: balance; }
+.or { color: var(--muted); font-size: var(--t-sm); font-style: italic; }
+
+/* A surprise card among the choices: gold, with a dashed frame. */
+.card[data-variant="surprise"] {
+  border-color: color-mix(in srgb, var(--warn) 60%, var(--line));
+  background:
+    radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--warn) 30%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--plum-2), var(--plum));
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.card[data-variant="surprise"]::after { border-style: dashed; border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.surpriseLabel { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--warn); font-size: var(--t-sm); font-weight: 600; }
+.surpriseLabel::before { content: "✦"; }
+
+/* Reveals: both choices, the answer and the guess */
+.reveal { margin: 0; width: 100%; display: grid; gap: 0.6rem; }
+.revealRow {
+  display: grid; gap: 0.1rem; padding: 0.55rem 0.8rem;
+  border-radius: var(--r-sm); background: color-mix(in srgb, var(--velvet) 55%, transparent);
+}
+.revealRow dt { color: var(--muted); font-size: var(--t-xs); }
+.revealRow dd { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.2; }
+.verdict {
+  display: inline-block; padding: 0.25rem 0.85rem;
+  border: 1px solid var(--line); border-radius: var(--r-pill);
+  color: var(--muted); font-size: var(--t-sm);
+}
+.verdict[data-good] { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
+
+/* The back of a card: pass the phone, the deck */
+.back {
+  grid-template-rows: 1fr;
+  place-items: center;
+  background:
+    radial-gradient(70% 45% at 50% 50%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 9%, transparent) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 9%, transparent) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, var(--plum-2), var(--plum));
+}
+.backInner { display: grid; gap: 0.6rem; justify-items: center; padding: 1rem; }
+.backMark { width: 52px; height: auto; fill: var(--accent); }
+.backTitle { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.15; text-wrap: balance; }
+.backText { margin: 0; font-size: var(--t-lg); font-weight: 600; }
+.backHint { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+
+/* SURPRISE: the cards still in the deck peek out under the top card. */
+.pile { isolation: isolate; }
+.pile > * { grid-area: 1 / 1; }
+.pile::before,
+.pile::after {
+  content: "";
+  grid-area: 1 / 1;
+  z-index: -1;
+  width: var(--card-w);
+  height: 100%;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: var(--plum);
+  transform-origin: 50% 100%;
+}
+.pile::before { transform: translateY(8px) scale(0.96); }
+.pile::after { transform: translateY(16px) scale(0.92); opacity: 0.6; }
+.pile[data-left="0"]::before,
+.pile[data-left="0"]::after,
+.pile[data-left="1"]::after { display: none; }
+
+/* ---------------------------------------------------------------- motion */
+
+.deal { animation: deal 460ms var(--ease) both; }
+@keyframes deal {
+  from { opacity: 0; transform: translate3d(0, 32px, 0) rotate(-5deg) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+.flip { animation: flip 640ms var(--ease) both; }
+@keyframes flip {
+  0% { opacity: 0.3; transform: perspective(1100px) translate3d(0, -14px, 0) rotateY(90deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: perspective(1100px) rotateY(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal, .flip { animation: none; }
+}
+
+/* ---------------------------------------------------------------- actions and prompts */
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.actions > :only-child { grid-column: 1 / -1; }
+.stack { display: grid; gap: 0.75rem; }
+.prompt { margin: 0; text-align: center; font-weight: 600; }
+.hint { margin: 0; text-align: center; color: var(--muted); font-size: var(--t-sm); }
+
+.choiceButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.choice {
+  min-height: 64px; white-space: normal; text-wrap: balance;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.choice:hover { border-color: var(--accent); }
+.skip { justify-self: center; min-height: 44px; border-color: transparent; color: var(--muted); font-weight: 500; }
+.skip:hover { color: var(--bone); }
+
+/* CHALLENGE: whose turn. Partner 1 a filled dot, partner 2 a ring. */
+.turn { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-weight: 600; }
+.turnDot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.turn[data-partner="1"] .turnDot { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* GUESS: the score of both */
+.scores { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.score {
+  min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-pill);
+}
+.score dt { overflow: hidden; color: var(--muted); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+.score dd { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- start screen */
+
+.intro {
+  aspect-ratio: auto;
+  overflow: visible;
+  display: grid; gap: 0.5rem; justify-items: center;
+  padding: 2rem 1.5rem 1.75rem;
+  text-align: center;
+}
+.intro > * { position: relative; z-index: 1; }
+.introTitle { margin: 0; font-size: clamp(var(--t-2xl), 8vw, var(--t-3xl)); }
+.introTagline { margin: 0; color: var(--accent-text); }
+.howTo { margin: 0.4rem 0 0; max-width: 40ch; color: var(--muted); font-size: var(--t-sm); }
+
+.consent { margin: 0; color: var(--muted); font-size: var(--t-sm); text-align: center; text-wrap: balance; }
+.consent svg { display: inline; margin-right: 0.4rem; vertical-align: -4px; color: var(--accent); }
+
+.names { margin: 0; padding: 0; border: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.namesTitle { padding: 0; font-weight: 600; }
+.namesHint { margin: 0; color: var(--muted); font-size: var(--t-xs); }
+.nameRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.nameField { display: grid; gap: 0.3rem; min-width: 0; }
+.nameField label { color: var(--muted); font-size: var(--t-xs); }
+
+/* ---------------------------------------------------------------- end and locked */
+
+.endCard { grid-template-rows: auto 1fr auto; }
+.endTitle { margin: 0; font-size: var(--t-2xl); }
+.endText { margin: 0; color: var(--muted); }
+.endActions { display: grid; gap: 0.6rem; }
+.result { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
+.lock { color: var(--accent-text); }
+.card[data-variant="locked"]::after { border-style: dashed; }
+
+.lockedNote {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-md);
+  background: var(--plum);
+}
+.lockedNote > :global(.sg-btn) { grid-column: 1 / -1; }
+.lockedNoteTitle { margin: 0; font-weight: 600; }
+.lockedNoteText { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+
+/* ---------------------------------------------------------------- GAME ROOM collection */
+
+.collectionHead { display: grid; gap: 0.5rem; justify-items: center; padding-block: 0.25rem 0.5rem; text-align: center; }
+.tiles {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;
+}
+.tile {
+  height: 100%;
+  display: grid; grid-template-rows: auto 1fr;
+  padding: 1.1rem;
+  color: var(--bone); text-decoration: none;
+  transition: border-color 160ms var(--ease);
+}
+.tile:hover { border-color: var(--accent); }
+.tile[data-locked] { border-style: dashed; }
+.tileTop { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tileNumber { font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
+.tileBody { position: relative; z-index: 1; align-self: end; display: grid; gap: 0.4rem; justify-items: start; }
+.tileTitle { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.1; }
+.tileTagline { color: var(--muted); font-size: var(--t-sm); line-height: 1.4; }
+.tileCta { color: var(--accent-text); font-size: var(--t-sm); font-weight: 600; }
+
+@media (min-width: 700px) {
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
+}
