@@ -1,5 +1,5 @@
 import type { Q } from "@/db/client";
-import { takeSlot } from "./kv";
+import { countOf, takeSlot } from "./kv";
 import { sha256 } from "./token";
 
 /** The eight 16-bit groups of an IPv6 address (handles "::" and a trailing dotted IPv4); null when it is not one. */
@@ -47,7 +47,10 @@ export const LIMITS = {
   loginStartEmail: [4, 10 * 60],
   loginCodeIp: [20, 10 * 60],
   loginCodeEmail: [10, 10 * 60],
-  /** Code checks per address per day, whatever the IP: bounds guessing even as new sign-ins are issued. */
+  /**
+   * WRONG codes per address per day, whatever the IP: bounds guessing even as new sign-ins are issued. Someone else can use it up;
+   * the owner then still signs in with the e-mail's link, which never checks it.
+   */
   loginCodeEmailDay: [30, 24 * 60 * 60],
   checkoutIp: [20, 10 * 60],
   codeCheckIp: [30, 10 * 60],
@@ -55,9 +58,15 @@ export const LIMITS = {
 
 export type LimitName = keyof typeof LIMITS;
 
+const keyOf = async (name: LimitName, subject: string, hash?: boolean) => `rl:${name}:${hash ? await sha256(subject) : subject}`;
+
 /** true = allowed (and counted). Keys never hold an address as it is: e-mails are hashed. */
 export async function allow(db: Q, name: LimitName, subject: string, opts: { hash?: boolean } = {}): Promise<boolean> {
   const [limit, windowSec] = LIMITS[name];
-  const id = opts.hash ? await sha256(subject) : subject;
-  return takeSlot(db, `rl:${name}:${id}`, limit, windowSec);
+  return takeSlot(db, await keyOf(name, subject, opts.hash), limit, windowSec);
+}
+
+/** Is `name` used up for `subject`? Counts nothing: for limits that count only failures (see allow to count one). */
+export async function usedUp(db: Q, name: LimitName, subject: string, opts: { hash?: boolean } = {}): Promise<boolean> {
+  return (await countOf(db, await keyOf(name, subject, opts.hash))) >= LIMITS[name][0];
 }

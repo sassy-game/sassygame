@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/safe-next";
 import { redeemCode } from "@/server/auth";
 import { logFailure } from "@/server/log";
 import { sameOrigin } from "@/server/origin";
-import { allow, clientIp } from "@/server/ratelimit";
+import { allow, clientIp, usedUp } from "@/server/ratelimit";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
 
 const Body = z.object({
@@ -30,13 +30,16 @@ export async function POST(request: NextRequest) {
     if (
       !(await allow(db, "loginCodeIp", clientIp(request.headers))) ||
       !(await allow(db, "loginCodeEmail", address, { hash: true })) ||
-      !(await allow(db, "loginCodeEmailDay", address, { hash: true }))
+      (await usedUp(db, "loginCodeEmailDay", address, { hash: true }))
     ) {
       return NextResponse.json({ error: "rate" }, { status: 429 });
     }
     const result = await redeemCode(db, email, code, { locale, ageConfirmed: true, termsAccepted: true });
     if (result === null) return NextResponse.json({ error: "expired" }, { status: 400 });
-    if (result === "wrong") return NextResponse.json({ error: "wrong" }, { status: 400 });
+    if (result === "wrong") {
+      await allow(db, "loginCodeEmailDay", address, { hash: true });
+      return NextResponse.json({ error: "wrong" }, { status: 400 });
+    }
     const res = NextResponse.json({ ok: true, next: safeNext(parsed.data.next, `/${locale}/account`) });
     res.cookies.set(SESSION_COOKIE, result.sessionRaw, sessionCookieOptions());
     return res;
