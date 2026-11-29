@@ -61,6 +61,18 @@ export function AdminForm({
     formRef.current?.querySelector<HTMLElement>("[data-autofocus] textarea, [data-autofocus] input, textarea[data-autofocus], input[data-autofocus]")?.focus();
   }, [reset, state.saved]);
 
+  // a failed save: bring the first marked field into view (it may be far above the button)
+  useEffect(() => {
+    if (state.result?.ok !== false) return;
+    const form = formRef.current;
+    const field = form?.querySelector<HTMLElement>("[aria-invalid='true']:not([hidden])");
+    const message = form?.querySelector<HTMLElement>(`.${styles.fieldError}`);
+    const target = field ?? message;
+    if (!target) return;
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    field?.focus({ preventScroll: true });
+  }, [state.result]);
+
   const errors = state.result?.ok === false ? (state.result.errors ?? {}) : {};
   const fieldErrors = Object.keys(errors).filter((k) => k !== "_").length;
   const note = state.result?.ok ? state.result.message : (errors._ ?? (fieldErrors ? "Ei salvestatud: vaata punaselt märgitud välju." : null));

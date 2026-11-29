@@ -30,7 +30,7 @@
   min-height: 36px; padding: 0.4rem 0.6rem; border-radius: 8px; font-size: var(--t-sm);
 }
 .shell :global(.sg-textarea) { min-height: 4.6em; resize: vertical; field-sizing: content; max-height: 60vh; line-height: 1.5; }
-.shell :global(.sg-field) { gap: 0.3rem; margin-bottom: 0.8rem; min-width: 0; }
+.shell :global(.sg-field) { gap: 0.3rem; margin-bottom: 0.8rem; min-width: 0; align-content: start; }
 .shell :global(.sg-field) > label, .label { font-size: var(--t-xs); color: var(--muted); font-weight: 500; }
 .shell :global(.sg-check) { align-items: center; color: var(--bone); font-size: var(--t-sm); }
 .shell :global(.sg-check) input { width: 18px; height: 18px; margin-top: 0; }
@@ -61,7 +61,8 @@
 .main { padding: 1.25rem 1.6rem 5rem; min-width: 0; }
 
 @media (max-width: 860px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  /* the bar keeps its height on a short page; the main area takes the rest */
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .side {
     position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; align-items: center;
     gap: 0.6rem; padding: 0.45rem 0.6rem; border-right: 0; border-bottom: 1px solid var(--line);

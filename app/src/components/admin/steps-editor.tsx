@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { I18n } from "@/i18n/field";
 import { I18nInput, PrefixErrors } from "./fields";
 import styles from "./admin.module.css";
@@ -14,6 +14,14 @@ type Row = { key: number; value: I18n };
 export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   const [rows, setRows] = useState<Row[]>(() => defaultValue.map((value, i) => ({ key: i, value })));
   const [next, setNext] = useState(defaultValue.length);
+  const [added, setAdded] = useState<number | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  // a new step gets the focus, so its text can be typed right away
+  useEffect(() => {
+    if (added === null) return;
+    list.current?.querySelector<HTMLElement>(`[data-step="${added}"] textarea:not([hidden])`)?.focus();
+  }, [added]);
 
   const move = (i: number, d: -1 | 1) =>
     setRows((r) => {
@@ -27,9 +35,9 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   return (
     <fieldset className={styles.fieldset}>
       <legend>Sammud ({rows.length})</legend>
-      <div className={styles.steps}>
+      <div className={styles.steps} ref={list}>
         {rows.map((row, i) => (
-          <div key={row.key} className={styles.step}>
+          <div key={row.key} className={styles.step} data-step={row.key}>
             <span className={styles.itemNo}>{i + 1}.</span>
             <I18nInput name="steps" arrayName label={`Samm ${i + 1}`} defaultValue={row.value} multiline rows={2} />
             <div className={styles.stepTools}>
@@ -59,6 +67,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
           className="sg-btn sg-btn--ghost"
           onClick={() => {
             setRows((r) => [...r, { key: next, value: {} }]);
+            setAdded(next);
             setNext((n) => n + 1);
           }}
         >

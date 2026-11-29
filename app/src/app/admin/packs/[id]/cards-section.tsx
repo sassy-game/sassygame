@@ -1,6 +1,7 @@
 import { ActionButton, AdminForm } from "@/components/admin/admin-form";
 import { BulkPasteFields } from "@/components/admin/bulk-paste";
 import { CardFields } from "@/components/admin/card-fields";
+import { Disclosure } from "@/components/admin/disclosure";
 import { ListItem } from "@/components/admin/list-item";
 import { Badge, Langs, ui } from "@/components/admin/ui";
 import { cardTypeLabel, type Card } from "@/domain/admin/cards";
@@ -34,28 +35,22 @@ export function CardsSection({ pack, cards }: { pack: Pack; cards: Card[] }) {
       </div>
       {note ? <p className="sg-note">{note}</p> : null}
 
-      <details className={ui.details} open={cards.length === 0}>
-        <summary>Lisa kaart</summary>
-        <div>
-          <AdminForm action={addCardAction.bind(null, pack.id)} reset submitLabel="Lisa kaart" inlineBar>
-            <CardFields types={types} defaultType={allowed[0] as CardType} surpriseNote={note} autoFocus />
-          </AdminForm>
-        </div>
-      </details>
+      <Disclosure summary="Lisa kaart" defaultOpen={cards.length === 0}>
+        <AdminForm action={addCardAction.bind(null, pack.id)} reset submitLabel="Lisa kaart" inlineBar>
+          <CardFields types={types} defaultType={allowed[0] as CardType} surpriseNote={note} autoFocus />
+        </AdminForm>
+      </Disclosure>
 
-      <details className={ui.details}>
-        <summary>Kiirsisestus: palju kaarte korraga</summary>
-        <div>
-          <AdminForm action={bulkCardsAction.bind(null, pack.id)} reset submitLabel="Salvesta read" inlineBar>
-            <BulkPasteFields types={types} existing={cards.map((c) => ({ id: c.id, type: c.type }))} />
-          </AdminForm>
-        </div>
-      </details>
+      <Disclosure summary="Kiirsisestus: palju kaarte korraga">
+        <AdminForm action={bulkCardsAction.bind(null, pack.id)} reset submitLabel="Salvesta read" inlineBar>
+          <BulkPasteFields types={types} existing={cards.map((c) => ({ id: c.id, type: c.type }))} />
+        </AdminForm>
+      </Disclosure>
 
       {cards.length ? (
         <ol className={ui.list}>
           {cards.map((c, i) => {
-            const text = c.type === "choice" ? [c.body.et, `${c.optionA.et ?? "?"} / ${c.optionB.et ?? "?"}`].filter(Boolean).join(": ") : (c.body.et ?? "");
+            const text = c.type === "choice" ? [c.body.et, `${c.optionA.et ?? "?"} / ${c.optionB.et ?? "?"}`].filter(Boolean).join(" — ") : (c.body.et ?? "");
             return (
               <ListItem
                 key={c.id}

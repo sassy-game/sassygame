@@ -7,7 +7,8 @@ import { pick } from "@/i18n/field";
 import { Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { adminPage } from "./_lib/guard";
 
-export const metadata: Metadata = { title: "Ülevaade" };
+// the layout's title template reaches only the pages below it, not this one next to it
+export const metadata: Metadata = { title: { absolute: "Ülevaade · Haldus · SASSYGAME" } };
 
 const MONTHS = ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"];
 

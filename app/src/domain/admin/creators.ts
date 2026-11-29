@@ -32,7 +32,10 @@ export async function listCreators(db: Q) {
     .select({
       creator: creators,
       // (written out: drizzle leaves the table name off columns in a one-table select, see codes.ts)
-      codes: sql<string[]>`coalesce((select array_agg(d."code" order by d."code") from "discount_codes" d where d."creator_id" = "creators"."id"), '{}')`,
+      // a joined string, not array_agg: the driver hands a text[] back as "{A,B}" (codes never hold a comma)
+      codes: sql`coalesce((select string_agg(d."code", ',' order by d."code") from "discount_codes" d where d."creator_id" = "creators"."id"), '')`.mapWith(
+        (v: string) => (v ? v.split(",") : []),
+      ),
       paidOrders: sql<number>`(select count(*)::int from "orders" o where o."creator_id" = "creators"."id" and o."status" = 'paid')`,
     })
     .from(creators)

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { getCode, listCodes, parseCode, saveCode } from "@/domain/admin/codes";
+import { listCreators } from "@/domain/admin/creators";
 import { makePack, makeTestDb } from "../helpers/db";
 import { makeCreator, makeOrder } from "./helpers";
 
@@ -73,6 +74,10 @@ describe("saving codes", () => {
     expect((await getCode(db, saved.value.id))?.uses).toBe(2);
     const listed = (await listCodes(db)).find((c) => c.code.id === saved.value.id);
     expect(listed).toMatchObject({ uses: 2, creatorName: creator.name });
+    const second = parseCode(form({ code: "ABC2", creatorId: creator.id }));
+    if (!second.ok) throw new Error("form");
+    expect(await saveCode(db, null, second.value)).toMatchObject({ ok: true });
+    expect((await listCreators(db)).find((c) => c.creator.id === creator.id)?.codes).toEqual(["ABC2", "USES1"]);
   });
 
   test("switching a code from percent to euros clears the other value", async () => {
