@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { entitlements, loginTokens, orders, users } from "@/db/schema";
 import { grantOrderPack, listOrders, refundOrder } from "@/domain/admin/orders";
-import { deleteUser, grantToUser, revokeFromUser, searchUsers } from "@/domain/admin/users";
+import { deleteUser, grantToUser, revokeFromUser, searchUsers, usersDetails } from "@/domain/admin/users";
 import { grantPack } from "@/domain/packs";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
 import { makeOrder } from "./helpers";
@@ -104,5 +104,28 @@ describe("users", () => {
     expect(await db.select().from(loginTokens).where(eq(loginTokens.email, user.email))).toEqual([]);
     const [kept] = await db.select().from(orders).where(eq(orders.id, order.id));
     expect(kept).toMatchObject({ userId: null, email: "leaving@example.com", status: "paid" });
+  });
+
+  test("without a search, the accounts seen last come first", async () => {
+    const seen = await makeUser(db, "seen.recently@example.com");
+    const never = await makeUser(db, "never.seen@example.com");
+    await db.update(users).set({ lastSeenAt: new Date(Date.now() + 60_000) }).where(eq(users.id, seen.id));
+    const ids = (await searchUsers(db)).map((r) => r.user.id);
+    expect(ids[0]).toBe(seen.id);
+    expect(ids.indexOf(never.id)).toBeGreaterThan(0);
+  });
+
+  test("a page of accounts gets each one's packs and orders at once", async () => {
+    const a = await makeUser(db, "details.a@example.com");
+    const b = await makeUser(db, "details.b@example.com");
+    const pack = await makePack(db);
+    const order = await makeOrder(db, { packId: pack.id, userId: a.id, email: a.email });
+    await grantPack(db, a.id, pack.id, "purchase", order.id);
+
+    const d = await usersDetails(db, [a.id, b.id]);
+    expect(d.get(a.id)!.owned.map((o) => o.entitlement.packId)).toEqual([pack.id]);
+    expect(d.get(a.id)!.orders.map((o) => o.order.id)).toEqual([order.id]);
+    expect(d.get(b.id)).toEqual({ owned: [], orders: [] });
+    expect((await usersDetails(db, [])).size).toBe(0);
   });
 });

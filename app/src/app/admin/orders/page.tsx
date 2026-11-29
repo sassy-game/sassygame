@@ -144,7 +144,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
           <dt>Viide</dt>
           <dd className={ui.mono}>{order.reference}</dd>
           <dt>Konto</dt>
-          <dd>{owner ? <Link href={`/admin/users/${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
+          <dd>{owner ? <Link href={`${withParams("/admin/users", { q: owner.email })}#konto-${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
           <dt>Pakk</dt>
           <dd>
             <Link href={`/admin/packs/${order.packId}`}>{pick(packTitle, "et")}</Link>

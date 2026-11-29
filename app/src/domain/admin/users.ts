@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { entitlements, loginTokens, orders, packs, users } from "@/db/schema";
 import { grantPack } from "@/domain/packs";
@@ -9,7 +9,7 @@ import { containsPattern } from "./orders";
 
 export type User = typeof users.$inferSelect;
 
-/** Users whose e-mail contains `q` (any case), newest first; the newest ones without a search. */
+/** Users whose e-mail contains `q` (any case), newest first; without a search, the ones seen last (docs/design/admin.md 6.11). */
 export async function searchUsers(db: Q, q?: string, limit = 50) {
   return db
     .select({
@@ -19,27 +19,39 @@ export async function searchUsers(db: Q, q?: string, limit = 50) {
     })
     .from(users)
     .where(q ? ilike(users.email, containsPattern(q)) : undefined)
-    .orderBy(desc(users.createdAt))
+    .orderBy(...(q ? [] : [sql`${users.lastSeenAt} desc nulls last`]), desc(users.createdAt))
     .limit(limit);
 }
 
-export async function getUserDetail(db: Q, id: string) {
+type Owned = { entitlement: typeof entitlements.$inferSelect; packTitle: typeof packs.$inferSelect.title; packSlug: string };
+type UserOrder = { order: typeof orders.$inferSelect; packTitle: typeof packs.$inferSelect.title };
+
+/** For a page of users at once (the rows that open in place): each one's packs and orders, newest first. Two queries. */
+export async function usersDetails(db: Q, ids: string[]): Promise<Map<string, { owned: Owned[]; orders: UserOrder[] }>> {
+  const out = new Map(ids.map((id) => [id, { owned: [] as Owned[], orders: [] as UserOrder[] }]));
+  if (!ids.length) return out;
+  const [owned, userOrders] = await Promise.all([
+    db
+      .select({ entitlement: entitlements, packTitle: packs.title, packSlug: packs.slug })
+      .from(entitlements)
+      .innerJoin(packs, eq(entitlements.packId, packs.id))
+      .where(inArray(entitlements.userId, ids))
+      .orderBy(desc(entitlements.createdAt)),
+    db
+      .select({ order: orders, packTitle: packs.title })
+      .from(orders)
+      .innerJoin(packs, eq(orders.packId, packs.id))
+      .where(inArray(orders.userId, ids))
+      .orderBy(desc(orders.createdAt), desc(orders.id)),
+  ]);
+  for (const o of owned) out.get(o.entitlement.userId)?.owned.push(o);
+  for (const o of userOrders) if (o.order.userId) out.get(o.order.userId)?.orders.push(o);
+  return out;
+}
+
+export async function getUser(db: Q, id: string): Promise<User | null> {
   const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!user) return null;
-  const owned = await db
-    .select({ entitlement: entitlements, packTitle: packs.title, packSlug: packs.slug })
-    .from(entitlements)
-    .innerJoin(packs, eq(entitlements.packId, packs.id))
-    .where(eq(entitlements.userId, id))
-    .orderBy(desc(entitlements.createdAt));
-  const userOrders = await db
-    .select({ order: orders, packTitle: packs.title })
-    .from(orders)
-    .innerJoin(packs, eq(orders.packId, packs.id))
-    .where(eq(orders.userId, id))
-    .orderBy(desc(orders.createdAt))
-    .limit(100);
-  return { user, owned, orders: userOrders };
+  return user ?? null;
 }
 
 export async function grantToUser(db: Q, userId: string, packId: string): Promise<FormResult> {
