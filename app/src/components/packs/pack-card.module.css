@@ -1,0 +1,18 @@
+.card {
+  display: grid; grid-template-rows: auto 1fr; padding: 1.1rem;
+  text-decoration: none; color: var(--bone);
+  transition: transform 180ms var(--ease);
+}
+.card:hover { transform: translateY(-3px) rotate(-0.6deg); }
+.top { display: flex; justify-content: flex-end; position: relative; z-index: 1; }
+.body { align-self: end; display: grid; gap: 0.35rem; position: relative; z-index: 1; }
+.title { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.1; }
+.tagline { color: var(--muted); font-size: var(--t-sm); line-height: 1.4; }
+.meta { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-xs); color: var(--muted); margin-top: 0.25rem; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.dots i[data-on] { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover { transform: none; }
+}
