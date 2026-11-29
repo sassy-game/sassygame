@@ -6,7 +6,7 @@ import { emptyScores, leader, scoreGuess, type Choice, type Scores } from "@/dom
 import { guessRoles } from "@/domain/play/turns";
 import type { BoardProps } from "./board";
 import { EndScreen } from "./end-screen";
-import { CardBack, PlayCard } from "./play-card";
+import { CardBack, ChoiceButtons, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
 import { fill } from "./texts";
@@ -75,16 +75,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
       {children}
     </PlayCard>
   );
-  const optionButtons = (onPick: (c: Choice) => void) => (
-    <div className={styles.choiceButtons}>
-      <button type="button" className={`sg-btn sg-btn--quiet ${styles.choice}`} onClick={() => onPick("a")} data-main="">
-        {card.a}
-      </button>
-      <button type="button" className={`sg-btn sg-btn--quiet ${styles.choice}`} onClick={() => onPick("b")}>
-        {card.b}
-      </button>
-    </div>
-  );
+  const optionButtons = (onPick: (c: Choice) => void) => <ChoiceButtons a={card.a} b={card.b} onPick={onPick} />;
   const skip = (
     <button type="button" className={`sg-btn sg-btn--ghost ${styles.skip}`} onClick={() => advance(scores)}>
       {t.skip}

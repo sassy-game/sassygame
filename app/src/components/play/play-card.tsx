@@ -1,5 +1,5 @@
 import { S_PATH } from "@/components/brand/logo";
-import { textSize } from "@/domain/play/text";
+import { fitStyle, longestWord, textSize } from "@/domain/play/text";
 import styles from "./play.module.css";
 
 /**
@@ -32,7 +32,7 @@ export function PlayCard({
       <div className={styles.cardTop}>{eyebrow}</div>
       <div className={styles.cardBody}>
         {text && (
-          <p className={styles.cardText} data-size={textSize(text)}>
+          <p className={styles.cardText} data-size={textSize(text)} style={fitStyle(text)}>
             {text}
           </p>
         )}
@@ -40,6 +40,34 @@ export function PlayCard({
       </div>
       <div className={styles.cardFoot}>{foot}</div>
     </article>
+  );
+}
+
+/** Above this many letters in one word, two answers side by side would not fit at a readable size: they go one under the other. */
+const STACK_AFTER_LETTERS = 13;
+
+/**
+ * The two answer buttons of THIS OR THAT and GUESS. Side by side, or one under the other when an answer has a long word
+ * ("Küünlavalgusõhtusöök"); a label still too long for its button is set smaller instead of breaking in the middle.
+ */
+export function ChoiceButtons({ a, b, onPick }: { a: string; b: string; onPick: (choice: "a" | "b") => void }) {
+  const stack = longestWord(`${a} ${b}`) > STACK_AFTER_LETTERS;
+  return (
+    <div className={styles.choiceButtons} data-stack={stack ? "" : undefined}>
+      {(["a", "b"] as const).map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          className={`sg-btn sg-btn--quiet ${styles.choice}`}
+          onClick={() => onPick(choice)}
+          data-main={choice === "a" ? "" : undefined}
+        >
+          <span className={styles.choiceLabel} style={fitStyle(choice === "a" ? a : b, "button")}>
+            {choice === "a" ? a : b}
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -51,7 +79,11 @@ export function CardBack({ title, text, hint, label }: { title?: string; text?: 
         <svg className={styles.backMark} viewBox="0 0 104 140" aria-hidden="true">
           <path d={S_PATH} />
         </svg>
-        {title && <p className={styles.backTitle}>{title}</p>}
+        {title && (
+          <p className={styles.backTitle} style={fitStyle(title)}>
+            {title}
+          </p>
+        )}
         {text && <p className={styles.backText}>{text}</p>}
         {hint && <p className={styles.backHint}>{hint}</p>}
       </div>

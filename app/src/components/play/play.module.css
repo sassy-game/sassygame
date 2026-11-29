@@ -47,9 +47,13 @@
 
 .card {
   width: var(--card-w);
+  /* The card is the size container for its text: --fit (set per text, in cqi) caps a font size so the longest word fits. */
+  container-type: inline-size;
   /* Grows past 5:7 instead of clipping a long card. */
   overflow: visible;
   display: grid;
+  /* minmax(0, …): a long word must never widen the card's column (it pushed the top line off centre). */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   gap: 0.75rem;
   padding: 1.6rem 1.4rem 1.4rem;
@@ -64,9 +68,11 @@
 }
 .cardBody { align-self: center; display: grid; gap: 1rem; justify-items: center; }
 .cardText { margin: 0; font-family: var(--font-display); line-height: 1.22; text-wrap: balance; }
-.cardText[data-size="l"] { font-size: clamp(var(--t-xl), 7vw, var(--t-2xl)); }
-.cardText[data-size="m"] { font-size: clamp(var(--t-lg), 5.6vw, var(--t-xl)); }
-.cardText[data-size="s"] { font-size: var(--t-lg); line-height: 1.3; }
+.cardText[data-size="l"] { font-size: min(clamp(var(--t-xl), 7vw, var(--t-2xl)), var(--fit, 100cqi)); }
+.cardText[data-size="m"] { font-size: min(clamp(var(--t-lg), 5.6vw, var(--t-xl)), var(--fit, 100cqi)); }
+.cardText[data-size="s"] { font-size: min(var(--t-lg), var(--fit, 100cqi)); line-height: 1.3; }
+/* The last resort for a word longer than any font size can fit. */
+.cardText, .optionText, .lead, .backTitle { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .cardFoot { min-height: 1.25rem; color: var(--muted); font-size: var(--t-xs); }
 
 .level { display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -75,9 +81,9 @@
 .dots i[data-on] { background: var(--accent); }
 
 /* THIS OR THAT: the lead-in and the two options on the card */
-.lead { font-family: var(--font-display); font-size: var(--t-lg); color: var(--accent-text); }
-.options { display: grid; gap: 0.4rem; justify-items: center; }
-.optionText { font-family: var(--font-display); font-size: clamp(var(--t-xl), 6.5vw, var(--t-2xl)); line-height: 1.15; text-wrap: balance; }
+.lead { font-family: var(--font-display); font-size: min(var(--t-lg), var(--fit, 100cqi)); color: var(--accent-text); }
+.options { display: grid; gap: 0.4rem; justify-items: center; max-width: 100%; }
+.optionText { font-family: var(--font-display); font-size: min(clamp(var(--t-xl), 6.5vw, var(--t-2xl)), var(--fit, 100cqi)); line-height: 1.15; text-wrap: balance; }
 .or { color: var(--muted); font-size: var(--t-sm); font-style: italic; }
 
 /* A surprise card among the choices: gold, with a dashed frame. */
@@ -119,7 +125,7 @@
 }
 .backInner { display: grid; gap: 0.6rem; justify-items: center; padding: 1rem; }
 .backMark { width: 52px; height: auto; fill: var(--accent); }
-.backTitle { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.15; text-wrap: balance; }
+.backTitle { margin: 0; font-family: var(--font-display); font-size: min(var(--t-2xl), var(--fit, 100cqi)); line-height: 1.15; text-wrap: balance; }
 .backText { margin: 0; font-size: var(--t-lg); font-weight: 600; }
 .backHint { margin: 0; color: var(--muted); font-size: var(--t-sm); }
 
@@ -165,15 +171,24 @@
 
 /* ---------------------------------------------------------------- actions and prompts */
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .actions > :only-child { grid-column: 1 / -1; }
 .stack { display: grid; gap: 0.75rem; }
 .prompt { margin: 0; text-align: center; font-weight: 600; }
 .hint { margin: 0; text-align: center; color: var(--muted); font-size: var(--t-sm); }
 
-.choiceButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+/* minmax(0, …): a long one-word answer must not push the other button off the screen; it wraps inside its own button. */
+.choiceButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.choiceButtons[data-stack] { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.choiceButtons[data-stack] .choice { min-height: 52px; }
 .choice {
-  min-height: 64px; white-space: normal; text-wrap: balance;
+  min-height: 64px; min-width: 0; white-space: normal; text-wrap: balance; padding-inline: 0.9rem;
+  /* The button is the size container of its label: --fit caps the label's size so its longest word fits. */
+  container-type: inline-size;
+}
+.choiceLabel {
+  font-size: min(1rem, var(--fit, 100cqi)); line-height: 1.25;
+  max-width: 100%; overflow-wrap: break-word; hyphens: auto;
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 .choice:hover { border-color: var(--accent); }

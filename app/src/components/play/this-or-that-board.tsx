@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { isSurpriseCard, type PlayCard as Card } from "@/domain/play/cards";
 import { addRound, emptyTally, isMatch, type Choice, type Tally } from "@/domain/play/scoring";
+import { fitStyle } from "@/domain/play/text";
 import type { BoardProps } from "./board";
 import { EndScreen } from "./end-screen";
-import { CardBack, PlayCard } from "./play-card";
+import { CardBack, ChoiceButtons, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
 import { fill } from "./texts";
@@ -70,11 +71,17 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
     );
   }
 
+  // One size for both options (the one that fits the longer word), so neither looks like the lesser choice.
+  const optionsFit = fitStyle(`${card.a} ${card.b}`);
   const choices = (
     <span className={styles.options}>
-      <span className={styles.optionText}>{card.a}</span>
+      <span className={styles.optionText} style={optionsFit}>
+        {card.a}
+      </span>
       <span className={styles.or}>{tt.or}</span>
-      <span className={styles.optionText}>{card.b}</span>
+      <span className={styles.optionText} style={optionsFit}>
+        {card.b}
+      </span>
     </span>
   );
 
@@ -85,21 +92,14 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
     const who = step.step === "first" ? 0 : 1;
     const pick = (c: Choice) => (step.step === "first" ? setStep({ step: "pass", first: c }) : setStep({ step: "both", first: step.first, second: c }));
     stage = (
-      <PlayCard key={`${card.id}:${who}`} eyebrow={card.body ? <span className={styles.lead}>{card.body}</span> : undefined}>
+      <PlayCard key={`${card.id}:${who}`} eyebrow={card.body ? <span className={styles.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined}>
         {choices}
       </PlayCard>
     );
     buttons = (
       <>
         <p className={styles.prompt}>{fill(tt.pick, { name: name(who) })}</p>
-        <div className={styles.choiceButtons}>
-          <button type="button" className={`sg-btn sg-btn--quiet ${styles.choice}`} onClick={() => pick("a")} data-main="">
-            {card.a}
-          </button>
-          <button type="button" className={`sg-btn sg-btn--quiet ${styles.choice}`} onClick={() => pick("b")}>
-            {card.b}
-          </button>
-        </div>
+        <ChoiceButtons a={card.a} b={card.b} onPick={pick} />
         {step.step === "first" && (
           <button type="button" className={`sg-btn sg-btn--ghost ${styles.skip}`} onClick={() => advance(tally)}>
             {t.skip}
@@ -127,7 +127,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
       <PlayCard
         key={`${card.id}:reveal`}
         motion="none"
-        eyebrow={card.body ? <span className={styles.lead}>{card.body}</span> : undefined}
+        eyebrow={card.body ? <span className={styles.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined}
         foot={<span className={styles.verdict} data-good={match ? "" : undefined}>{match ? tt.match : tt.differ}</span>}
       >
         <dl className={styles.reveal}>
