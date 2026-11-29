@@ -1,17 +1,17 @@
-import { and, count, eq, gte, ne, or } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { discountCodes, orders } from "@/db/schema";
 
 // Discount codes: a percentage or a fixed amount off one pack. All money is integer cents and a total never goes below 0.
 // A code works while it is active and inside its start/end dates. For `maxUses`, the code check on the checkout page counts
-// paid orders; placing an order also counts other people's checkouts still pending (see heldUses), under the code's lock, so
-// payments that arrive close together cannot take a limited code past its limit. The checkout validates again on every
+// paid orders; placing an order also counts other people's checkouts still pending (see limitProblem), under the code's lock,
+// so payments that arrive close together cannot take a limited code past its limit. The checkout validates again on every
 // attempt: what the browser showed is never trusted.
 
 export type DiscountCode = typeof discountCodes.$inferSelect;
 
 /** Why a code does not work. `unknown` also covers input that cannot be a code at all. */
-export type CodeProblem = "unknown" | "inactive" | "notStarted" | "expired" | "usedUp";
+export type CodeProblem = "unknown" | "inactive" | "notStarted" | "expired" | "usedUp" | "held";
 
 export type CodeCheck = { ok: true; code: DiscountCode } | { ok: false; problem: CodeProblem };
 
@@ -54,22 +54,27 @@ export async function paidUses(db: Q, codeId: string): Promise<number> {
 export const CODE_HOLD_MINUTES = 30;
 
 /**
- * Uses that count against `maxUses` when an order is placed: paid orders, plus checkouts still pending from the last
- * CODE_HOLD_MINUTES by anyone but `exceptUserId` (the person's own earlier attempt must not lock them out). A payment that
- * arrives after its hold ran out still counts: the money is in, so the limit can be passed then, and only then.
+ * Can `userId` place an order with this code now? The code's own rules, and for a limited code: paid orders, plus the people
+ * (not orders) with a checkout still pending from the last CODE_HOLD_MINUTES, the asking person left out. So one person holds
+ * at most one use however often they start a checkout, and their own earlier attempt never locks them out. Uses taken only by
+ * holds answer "held" (try again later), not "usedUp". A payment that arrives after its hold ran out still counts: the money
+ * is in, so the limit can be passed then, and only then. Run it under the code's lock (orders.ts).
  */
-export async function heldUses(db: Q, codeId: string, now: Date, exceptUserId: string): Promise<number> {
-  const since = new Date(now.getTime() - CODE_HOLD_MINUTES * 60_000);
+export async function limitProblem(db: Q, code: DiscountCode, now: Date, userId: string): Promise<CodeProblem | null> {
+  const own = codeProblem(code, 0, now);
+  if (own || code.maxUses == null) return own;
+  const since = new Date(now.getTime() - CODE_HOLD_MINUTES * 60_000).toISOString();
   const [row] = await db
-    .select({ n: count() })
+    .select({
+      paid: sql<number>`count(*) filter (where ${orders.status} = 'paid')`.mapWith(Number),
+      held: sql<number>`count(distinct ${orders.userId}) filter (where ${orders.status} = 'pending' and ${orders.createdAt} >= ${since}::timestamptz and ${orders.userId} <> ${userId})`.mapWith(Number),
+    })
     .from(orders)
-    .where(
-      and(
-        eq(orders.discountCodeId, codeId),
-        or(eq(orders.status, "paid"), and(eq(orders.status, "pending"), gte(orders.createdAt, since), ne(orders.userId, exceptUserId))),
-      ),
-    );
-  return row?.n ?? 0;
+    .where(eq(orders.discountCodeId, code.id));
+  const paid = row?.paid ?? 0;
+  if (paid >= code.maxUses) return "usedUp";
+  if (paid + (row?.held ?? 0) >= code.maxUses) return "held";
+  return null;
 }
 
 /** Can this code be used right now? Only the code row's own rules (dates are inclusive of the start, exclusive of the end). */

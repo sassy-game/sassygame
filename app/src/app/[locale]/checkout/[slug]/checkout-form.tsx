@@ -12,7 +12,7 @@ type T = Dict["store"]["checkout"];
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
 /** The errors that are about the code itself (the field is marked invalid). */
-const CODE_ERRORS: ReadonlySet<string> = new Set(["unknown", "inactive", "notStarted", "expired", "usedUp"]);
+const CODE_ERRORS: ReadonlySet<string> = new Set(["unknown", "inactive", "notStarted", "expired", "usedUp", "held"]);
 
 /** The code field, the totals and the pay button. One form: "Apply" and "Pay" are its two submit buttons (intent check / pay). */
 export function CheckoutForm({
