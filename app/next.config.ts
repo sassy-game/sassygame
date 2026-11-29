@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     // One 404 page for URLs no route matches (the app has several root layouts: site, admin, gate).
     globalNotFound: true,
   },
+  async rewrites() {
+    // Browsers ask for /favicon.ico on their own; serve the PNG icon (the proxy does not touch this path).
+    return [{ source: "/favicon.ico", destination: "/icons/favicon-48.png" }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -2,7 +2,7 @@
 // other two must have exactly the same keys (checked by tests/i18n.test.ts and by the `Area` type).
 // Admin screens are Estonian only and keep their texts next to the components.
 
-import type { Locale } from "./config";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "./config";
 import { common } from "./dict/common";
 import { game } from "./dict/game";
 import { store } from "./dict/store";
@@ -17,7 +17,9 @@ export type Dict = { [K in keyof Areas]: Areas[K]["et"] };
 
 const cache = new Map<Locale, Dict>();
 
-export function getDict(locale: Locale): Dict {
+export function getDict(requested: Locale): Dict {
+  // A value that is not a locale (a cast somewhere upstream) gets the default dictionary and never a cache entry of its own.
+  const locale = isLocale(requested) ? requested : DEFAULT_LOCALE;
   let dict = cache.get(locale);
   if (!dict) {
     dict = Object.fromEntries(Object.entries(AREAS).map(([k, area]) => [k, area[locale]])) as Dict;

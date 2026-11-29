@@ -29,3 +29,7 @@ next-env.d.ts
 
 # uploaded images of local development (src/server/media-local.ts)
 /.media-local/
+
+# Written by `next dev` (Next 16.3 agent rules); local only
+/AGENTS.md
+/CLAUDE.md

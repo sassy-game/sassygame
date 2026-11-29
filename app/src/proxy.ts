@@ -7,7 +7,7 @@ import { GATE_COOKIE, gateValue } from "@/lib/site-gate";
 // 2. Languages: public pages live under /<locale>/… . A page path without a locale gets one: the saved choice (cookie), else
 //    the browser's language, else Estonian. /admin, /api, /media, /r/<slug> and /gate are not localised.
 
-const GATE_FREE = [/^\/gate$/, /^\/api\/gate$/, /^\/api\/cron\//, /^\/api\/payments\/notify$/, /^\/manifest\.webmanifest$/];
+const GATE_FREE = [/^\/gate$/, /^\/api\/gate$/, /^\/api\/cron\//, /^\/api\/payments\/notify$/];
 const NOT_LOCALISED = /^\/(api|admin|media|r|gate)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
@@ -36,6 +36,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own files and files with an extension (icons, images, the service worker).
-  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Everything except Next's own files and the few public files the browser or the PWA asks for without a locale.
+  // Any other path ("/foo.php" too) gets a locale and ends in the localised 404, so [locale] only ever sees a real locale.
+  matcher: ["/((?!_next/|icons/|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$).*)"],
 };
