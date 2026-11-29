@@ -5,7 +5,7 @@ import type * as schema from "@/db/schema";
 import { entitlements, orders, packs } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { creatorForOrder } from "./attribution";
-import { applyDiscount, checkCode, codeProblem, normalizeCode, paidUses, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
+import { applyDiscount, checkCode, codeProblem, heldUses, normalizeCode, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
 import { grantPack, type Pack } from "./packs";
 
 // Orders: one purchase attempt of one pack. The price always comes from the pack row and the discount from the code row, never from
@@ -104,8 +104,9 @@ export type PlaceResult =
 
 /**
  * Starts the purchase of one pack. The price is the pack's, the discount the code's (checked again here), the creator from
- * attribution.ts. A free pack is granted at once; a total of 0 is recorded as a paid order and granted in one transaction
- * (under the code's lock, so a code's last use cannot be taken twice this way); anything else is a pending order.
+ * attribution.ts. A free pack is granted at once; a total of 0 is recorded as a paid order and granted in one transaction;
+ * anything else is a pending order. With a code, the order is written under the code's lock, and a limited code is checked
+ * against heldUses there, so its last use cannot be taken twice.
  */
 export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult> {
   const now = input.now ?? new Date();
@@ -142,14 +143,15 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
     updatedAt: now,
   };
 
-  if (totals.totalCents > 0) return { kind: "pending", order: await insertOrder(db, input.prefix, values) };
+  if (totals.totalCents > 0 && code?.maxUses == null) return { kind: "pending", order: await insertOrder(db, input.prefix, values) };
 
   return inTx(db, async (t) => {
     if (code) {
       await lockCode(t, code.id);
-      const problem = codeProblem(code, code.maxUses != null ? await paidUses(t, code.id) : 0, now);
+      const problem = codeProblem(code, code.maxUses != null ? await heldUses(t, code.id, now, user.id) : 0, now);
       if (problem) return { kind: "code", problem } as const;
     }
+    if (totals.totalCents > 0) return { kind: "pending", order: await insertOrder(t, input.prefix, values) } as const;
     const order = await insertOrder(t, input.prefix, { ...values, provider: FREE_PROVIDER, status: "paid", paidAt: now });
     await grantPack(t, user.id, pack.id, "purchase", order.id);
     return { kind: "granted", order } as const;

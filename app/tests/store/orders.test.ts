@@ -74,6 +74,29 @@ describe("placing an order", () => {
     expect(results.map((r) => r.kind).sort()).toEqual(["code", "granted"]);
   });
 
+  test("a pending checkout holds a limited code's last use, but not against the same person", async () => {
+    const code = await makeCode(db, { percentOff: 10, maxUses: 1 });
+    const pack = await makePack(db, { priceCents: 690 });
+    const [a, b] = await Promise.all([makeUser(db), makeUser(db)]);
+    const at = new Date("2026-11-29T10:00:00Z");
+    const place = (user: { id: string; email: string }, now: Date) =>
+      placeOrder(db, { user, pack, codeInput: code.code, provider: "mock", locale: "et", prefix: "SG-", now });
+
+    expect((await place(a, at)).kind).toBe("pending");
+    expect(await place(b, new Date("2026-11-29T10:10:00Z"))).toEqual({ kind: "code", problem: "usedUp" });
+    expect((await place(a, new Date("2026-11-29T10:10:00Z"))).kind).toBe("pending");
+    // After the hold, an unpaid checkout no longer blocks anyone.
+    expect((await place(b, new Date("2026-11-29T10:45:00Z"))).kind).toBe("pending");
+  });
+
+  test("checkouts placed at the same time cannot both hold a code's last use", async () => {
+    const code = await makeCode(db, { percentOff: 10, maxUses: 1 });
+    const pack = await makePack(db, { priceCents: 690 });
+    const users = await Promise.all([makeUser(db), makeUser(db), makeUser(db)]);
+    const results = await Promise.all(users.map((user) => placeOrder(db, { user, pack, codeInput: code.code, provider: "mock", locale: "et", prefix: "SG-" })));
+    expect(results.map((r) => r.kind).sort()).toEqual(["code", "code", "pending"]);
+  });
+
   test("an owned pack is not sold again", async () => {
     const { user, pack, order } = await pending();
     await markPaid(db, order.reference, { amountCents: order.amountCents, currency: "EUR" });

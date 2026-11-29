@@ -1,10 +1,12 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, gte, ne, or } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { discountCodes, orders } from "@/db/schema";
 
 // Discount codes: a percentage or a fixed amount off one pack. All money is integer cents and a total never goes below 0.
-// A code works while it is active and inside its start/end dates; `maxUses` counts PAID orders only (a pending checkout does
-// not use a code up). The checkout validates again on every attempt: what the browser showed is never trusted.
+// A code works while it is active and inside its start/end dates. For `maxUses`, the code check on the checkout page counts
+// paid orders; placing an order also counts other people's checkouts still pending (see heldUses), under the code's lock, so
+// payments that arrive close together cannot take a limited code past its limit. The checkout validates again on every
+// attempt: what the browser showed is never trusted.
 
 export type DiscountCode = typeof discountCodes.$inferSelect;
 
@@ -45,6 +47,28 @@ export async function paidUses(db: Q, codeId: string): Promise<number> {
     .select({ n: count() })
     .from(orders)
     .where(and(eq(orders.discountCodeId, codeId), eq(orders.status, "paid")));
+  return row?.n ?? 0;
+}
+
+/** How long a pending checkout holds one use of a limited code. A payment is made within minutes of the checkout. */
+export const CODE_HOLD_MINUTES = 30;
+
+/**
+ * Uses that count against `maxUses` when an order is placed: paid orders, plus checkouts still pending from the last
+ * CODE_HOLD_MINUTES by anyone but `exceptUserId` (the person's own earlier attempt must not lock them out). A payment that
+ * arrives after its hold ran out still counts: the money is in, so the limit can be passed then, and only then.
+ */
+export async function heldUses(db: Q, codeId: string, now: Date, exceptUserId: string): Promise<number> {
+  const since = new Date(now.getTime() - CODE_HOLD_MINUTES * 60_000);
+  const [row] = await db
+    .select({ n: count() })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.discountCodeId, codeId),
+        or(eq(orders.status, "paid"), and(eq(orders.status, "pending"), gte(orders.createdAt, since), ne(orders.userId, exceptUserId))),
+      ),
+    );
   return row?.n ?? 0;
 }
 
