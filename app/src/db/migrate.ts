@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { LOCAL_DATABASE_URL } from "../server/env";
+import { errorSummary } from "../server/log";
 
 async function main() {
   const url = process.env.DATABASE_URL?.trim() || (process.env.VERCEL ? "" : LOCAL_DATABASE_URL);
@@ -14,18 +15,37 @@ async function main() {
     console.warn("db:migrate: DATABASE_URL is not set in this Vercel environment; migrations skipped. Add it under Settings → Environment Variables.");
     return;
   }
+  host = hostOf(url);
+  if (process.env.VERCEL && host.endsWith(".railway.internal")) {
+    throw new Setup(
+      `DATABASE_URL points at Railway's private network (${host}), which Vercel cannot reach. ` +
+        "Use the Postgres service's DATABASE_PUBLIC_URL (host …proxy.rlwy.net) with ?sslmode=require at the end.",
+    );
+  }
   const client = postgres(url, { max: 1, connect_timeout: 10, onnotice: () => {} });
   try {
     await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
-    console.log("db:migrate: up to date");
+    console.log(`db:migrate: up to date (${host})`);
   } finally {
     await client.end();
   }
 }
 
+/** A setup mistake with a message that is safe to print (it never contains the connection string). */
+class Setup extends Error {}
+
+/** The host of a connection string, or "?" (the host is not secret; the user name and password are never printed). */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname || "?";
+  } catch {
+    return "?";
+  }
+}
+
+let host = "?";
 main().catch((e: unknown) => {
-  // The message can contain the connection string: print only the class and code.
-  const err = e as { name?: string; code?: string };
-  console.error(`db:migrate failed: ${err?.name ?? "Error"}${err?.code ? ` (code ${err.code})` : ""}`);
+  // Other errors' messages can contain the connection string: print only the class and codes, and the host.
+  console.error(e instanceof Setup ? `db:migrate failed: ${e.message}` : `db:migrate failed: ${errorSummary(e)} at host ${host}`);
   process.exit(1);
 });
