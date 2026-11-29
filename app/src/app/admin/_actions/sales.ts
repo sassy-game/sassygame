@@ -1,0 +1,74 @@
+"use server";
+
+import { z } from "zod";
+import type { ActionResult } from "@/components/admin/action-result";
+import { deleteCode, parseCode, saveCode } from "@/domain/admin/codes";
+import { parseCreator, saveCreator } from "@/domain/admin/creators";
+import { formObject } from "@/domain/admin/form";
+import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
+import { deleteUser, grantToUser, revokeFromUser } from "@/domain/admin/users";
+import { currentUser } from "@/server/session";
+import { adminAction, idOf, invalid, toResult } from "../_lib/action";
+
+// Discount codes, creators, orders and people.
+
+export async function saveCodeAction(codeId: string | null, fd: FormData): Promise<ActionResult> {
+  return adminAction("save code", async (db) => {
+    const parsed = parseCode(formObject(fd));
+    if (!parsed.ok) return invalid(parsed.errors);
+    const r = await saveCode(db, codeId ? idOf(codeId) : null, parsed.value);
+    if (!r.ok) return invalid(r.errors);
+    return codeId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/codes/${r.value.id}` };
+  });
+}
+
+export async function deleteCodeAction(codeId: string): Promise<ActionResult> {
+  return adminAction("delete code", async (db) => {
+    await deleteCode(db, idOf(codeId));
+    return { ok: true, redirectTo: "/admin/codes" };
+  });
+}
+
+export async function saveCreatorAction(creatorId: string | null, fd: FormData): Promise<ActionResult> {
+  return adminAction("save creator", async (db) => {
+    const parsed = parseCreator(formObject(fd));
+    if (!parsed.ok) return invalid(parsed.errors);
+    const r = await saveCreator(db, creatorId ? idOf(creatorId) : null, parsed.value);
+    if (!r.ok) return invalid(r.errors);
+    return creatorId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/creators/${r.value.id}` };
+  });
+}
+
+export async function refundOrderAction(orderId: string): Promise<ActionResult> {
+  return adminAction("refund order", async (db) => toResult(await refundOrder(db, idOf(orderId))));
+}
+
+export async function grantOrderAction(orderId: string): Promise<ActionResult> {
+  return adminAction("grant order pack", async (db) => toResult(await grantOrderPack(db, idOf(orderId))));
+}
+
+export async function grantUserPackAction(userId: string, fd: FormData): Promise<ActionResult> {
+  return adminAction("grant pack", async (db) => {
+    const packId = z.uuid().safeParse(fd.get("packId"));
+    if (!packId.success) return invalid({ packId: "Vali pakk." });
+    return toResult(await grantToUser(db, idOf(userId), packId.data));
+  });
+}
+
+export async function revokeUserPackAction(userId: string, packId: string): Promise<ActionResult> {
+  return adminAction("revoke pack", async (db) => {
+    await revokeFromUser(db, idOf(userId), idOf(packId));
+    return { ok: true };
+  });
+}
+
+export async function deleteUserAction(userId: string, fd: FormData): Promise<ActionResult> {
+  return adminAction("delete user", async (db) => {
+    const id = idOf(userId);
+    const me = await currentUser();
+    if (me?.id === id) return invalid({ _: "Oma kontot ei saa siit kustutada." });
+    const confirmEmail = z.string().max(254).catch("").parse(fd.get("confirmEmail"));
+    const r = await deleteUser(db, id, confirmEmail);
+    return r.ok ? { ok: true, redirectTo: "/admin/users?deleted=1" } : invalid(r.errors);
+  });
+}

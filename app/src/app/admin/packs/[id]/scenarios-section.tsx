@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { ActionButton } from "@/components/admin/admin-form";
+import { Empty, Langs, ui } from "@/components/admin/ui";
+import type { Scenario } from "@/domain/admin/scenarios";
+import { pick } from "@/i18n/field";
+import { deleteScenarioAction, moveScenarioAction } from "../../_actions/packs";
+
+/** The scenarios of a GAME ROOM pack, in order. */
+export function ScenariosSection({ packId, scenarios }: { packId: string; scenarios: Scenario[] }) {
+  return (
+    <section className={ui.section} id="stsenaariumid">
+      <div className={ui.sectionHead}>
+        <h2>Stsenaariumid ({scenarios.length})</h2>
+        <Link className="sg-btn sg-btn--primary" href={`/admin/packs/${packId}/scenarios/new`}>
+          + Lisa stsenaarium
+        </Link>
+      </div>
+      <div className={ui.tableWrap}>
+        {scenarios.length ? (
+          <table className={ui.table}>
+            <thead>
+              <tr>
+                <th>Järjekord</th>
+                <th>Pealkiri</th>
+                <th className={ui.num}>Samme</th>
+                <th>Taimer</th>
+                <th>Keeled</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {scenarios.map((s, i) => (
+                <tr key={s.id}>
+                  <td className={ui.nowrap}>
+                    <span className={ui.row} style={{ gap: "0.25rem", flexWrap: "nowrap" }}>
+                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "up")} title="Üles" disabled={i === 0}>
+                        ↑
+                      </ActionButton>
+                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "down")} title="Alla" disabled={i === scenarios.length - 1}>
+                        ↓
+                      </ActionButton>
+                    </span>
+                  </td>
+                  <td>
+                    <Link href={`/admin/packs/${packId}/scenarios/${s.id}`} style={{ fontWeight: 600 }}>
+                      {pick(s.title, "et") || s.slug}
+                    </Link>
+                    <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{s.slug}</div>
+                  </td>
+                  <td className={ui.num}>{s.steps.length}</td>
+                  <td className={ui.nowrap}>{s.timerMinMinutes !== null ? `${s.timerMinMinutes}–${s.timerMaxMinutes} min` : "–"}</td>
+                  <td>
+                    <Langs values={[s.title, s.intro, ...s.steps]} />
+                  </td>
+                  <td className={ui.num}>
+                    <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et")}“?`}>
+                      ✕
+                    </ActionButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Empty>Stsenaariume veel pole.</Empty>
+        )}
+      </div>
+    </section>
+  );
+}
