@@ -4,29 +4,30 @@ import { ui } from "@/components/admin/ui";
 import type { DiscountCode } from "@/domain/admin/codes";
 import { tallinnDateString } from "@/domain/admin/form";
 import { saveCodeAction } from "../_actions/sales";
+import { DiscountInput } from "./discount-input";
 
-const euros = (cents: number | null) => (cents === null ? "" : (cents / 100).toFixed(2).replace(".", ","));
+// A code's fields, opened in its row in the list. Saves itself; the code's text only when its field is left (it changes
+// what people type at checkout).
 
-export function CodeForm({ code, creators }: { code: DiscountCode | null; creators: { id: string; name: string; active: boolean }[] }) {
+export function CodeForm({ code, creators }: { code: DiscountCode; creators: { id: string; name: string; active: boolean }[] }) {
   return (
-    <AdminForm autosave={!!code} action={saveCodeAction.bind(null, code?.id ?? null)} submitLabel={code ? "Salvesta kood" : "Loo kood"}>
+    <AdminForm autosave action={saveCodeAction.bind(null, code.id)}>
       <div className={ui.grid}>
-        <TextInput saveOnBlur name="code" label="Kood" defaultValue={code?.code} required maxLength={32} hint="Salvestatakse suurtähtedega, nt MARIA10." />
-        <TextInput name="percentOff" label="Allahindlus %" defaultValue={code?.percentOff} inputMode="numeric" hint="1–100. Täida see või summa." />
-        <TextInput name="amountOff" label="Allahindlus €" defaultValue={euros(code?.amountOffCents ?? null)} inputMode="decimal" prefix="€" hint="Täida see või protsent, mitte mõlemad." />
+        <TextInput saveOnBlur name="code" label="Kood" defaultValue={code.code} required maxLength={32} hint="Suurtähtedega, nt MARIA10." />
+        <DiscountInput percentOff={code.percentOff} amountOffCents={code.amountOffCents} />
         <SelectInput
           name="creatorId"
           label="Looja"
           options={[{ value: "", label: "– pole –" }, ...creators.map((c) => ({ value: c.id, label: `${c.name}${c.active ? "" : " (mitteaktiivne)"}` }))]}
-          defaultValue={code?.creatorId ?? ""}
+          defaultValue={code.creatorId ?? ""}
           hint="Koodiga ostud lähevad selle looja arvele."
         />
-        <TextInput name="startsAt" type="date" label="Kehtib alates" defaultValue={tallinnDateString(code?.startsAt)} hint="Tühi: kohe." />
-        <TextInput name="endsAt" type="date" label="Kehtib kuni (kaasa arvatud)" defaultValue={tallinnDateString(code?.endsAt)} hint="Tühi: tähtajatu." />
-        <TextInput name="maxUses" label="Kasutusi kokku" defaultValue={code?.maxUses} inputMode="numeric" hint="Tühi: piiramatu. Loetakse makstud tellimusi." />
+        <TextInput name="startsAt" type="date" label="Kehtib alates" defaultValue={tallinnDateString(code.startsAt)} hint="Tühi: kohe." />
+        <TextInput name="endsAt" type="date" label="Kehtib kuni (kaasa arvatud)" defaultValue={tallinnDateString(code.endsAt)} hint="Tühi: tähtajatu." />
+        <TextInput name="maxUses" label="Kasutusi kokku" defaultValue={code.maxUses} inputMode="numeric" hint="Tühi: piiramatu. Loetakse makstud tellimusi." />
       </div>
-      <CheckInput name="active" label="Aktiivne" defaultChecked={code?.active ?? true} />
-      <TextArea name="note" label="Märkus (ainult haldusele)" defaultValue={code?.note} rows={2} />
+      <CheckInput name="active" label="Aktiivne (kood töötab kassas)" defaultChecked={code.active} />
+      <TextArea name="note" label="Märkus (ainult haldusele)" defaultValue={code.note} rows={2} />
     </AdminForm>
   );
 }

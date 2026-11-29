@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
-import { getCode, listCodes, parseCode, saveCode } from "@/domain/admin/codes";
+import { codeState, createQuickCode, getCode, listCodes, parseCode, saveCode, setCodeActive } from "@/domain/admin/codes";
 import { listCreators } from "@/domain/admin/creators";
 import { makePack, makeTestDb } from "../helpers/db";
 import { makeCreator, makeOrder } from "./helpers";
@@ -89,5 +89,42 @@ describe("saving codes", () => {
     if (!e.ok) throw new Error("form");
     expect(await saveCode(db, saved.value.id, e.value)).toMatchObject({ ok: true });
     expect((await getCode(db, saved.value.id))?.code).toMatchObject({ percentOff: null, amountOffCents: 300 });
+  });
+});
+
+describe("the codes list", () => {
+  const now = new Date("2026-11-29T12:00:00Z");
+  const c = (over: Partial<{ active: boolean; startsAt: Date | null; endsAt: Date | null; maxUses: number | null }> = {}) => ({
+    active: true,
+    startsAt: null,
+    endsAt: null,
+    maxUses: null,
+    ...over,
+  });
+
+  test("the computed status: switched off first, then the dates, then the uses", () => {
+    expect(codeState(c(), 0, now)).toBe("live");
+    expect(codeState(c({ active: false, endsAt: new Date("2026-01-01") }), 0, now)).toBe("off");
+    expect(codeState(c({ endsAt: new Date("2026-11-01"), maxUses: 1 }), 5, now)).toBe("expired");
+    expect(codeState(c({ maxUses: 3 }), 3, now)).toBe("full");
+    expect(codeState(c({ maxUses: 3 }), 2, now)).toBe("live");
+    expect(codeState(c({ startsAt: new Date("2026-12-24") }), 0, now)).toBe("future");
+  });
+
+  test("a new code from its text alone: 10 % off and switched off; the same text twice is refused", async () => {
+    const r = await createQuickCode(db, " joulud26 ");
+    expect(r.ok).toBe(true);
+    const row = (await getCode(db, r.ok ? r.value.id : ""))!;
+    expect([row.code.code, row.code.percentOff, row.code.amountOffCents, row.code.active]).toEqual(["JOULUD26", 10, null, false]);
+    expect(await createQuickCode(db, "JOULUD26")).toMatchObject({ ok: false, errors: { code: expect.any(String) } });
+    expect(await createQuickCode(db, "x")).toMatchObject({ ok: false, errors: { code: expect.any(String) } });
+  });
+
+  test("the switch turns a code on and off", async () => {
+    const r = await createQuickCode(db, "LULITI");
+    const id = r.ok ? r.value.id : "";
+    expect(await setCodeActive(db, id, true)).toBe(true);
+    expect((await getCode(db, id))!.code.active).toBe(true);
+    expect(await setCodeActive(db, "00000000-0000-4000-8000-000000000000", true)).toBe(false);
   });
 });

@@ -11,7 +11,7 @@ export { styles as ui };
 
 export const euro = (cents: number) => formatPrice(cents, "et");
 
-type Tone = "ok" | "warn" | "bad" | "info" | "off";
+export type Tone = "ok" | "warn" | "bad" | "info" | "off";
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (

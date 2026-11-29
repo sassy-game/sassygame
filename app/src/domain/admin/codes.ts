@@ -111,3 +111,30 @@ export function codeValueLabel(c: Pick<DiscountCode, "percentOff" | "amountOffCe
   if (c.amountOffCents !== null) return `${(c.amountOffCents / 100).toFixed(2).replace(".", ",")} €`;
   return "–";
 }
+
+// ---------------------------------------------------------------- the list (docs/design/admin.md 6.8)
+
+export const CODE_STATES = ["live", "future", "full", "expired", "off"] as const;
+export type CodeState = (typeof CODE_STATES)[number];
+export const CODE_STATE_LABEL: Record<CodeState, string> = { live: "Kehtib", future: "Tulekul", full: "Täis", expired: "Aegunud", off: "Väljas" };
+
+/** What a code does at checkout now: switched off first, then its dates, then its uses. */
+export function codeState(c: Pick<DiscountCode, "active" | "startsAt" | "endsAt" | "maxUses">, uses: number, now = new Date()): CodeState {
+  if (!c.active) return "off";
+  if (c.endsAt && c.endsAt < now) return "expired";
+  if (c.maxUses !== null && uses >= c.maxUses) return "full";
+  if (c.startsAt && c.startsAt > now) return "future";
+  return "live";
+}
+
+/** "+ Uus kood": made from its text alone, 10 % off and switched off until it is ready. */
+export async function createQuickCode(db: Q, text: string): Promise<FormResult<{ id: string }>> {
+  const parsed = parseCode({ code: text, percentOff: "10" });
+  if (!parsed.ok) return fail({ code: parsed.errors.code ?? Object.values(parsed.errors)[0] ?? "Vigane kood." });
+  return saveCode(db, null, parsed.value);
+}
+
+export async function setCodeActive(db: Q, id: string, active: boolean): Promise<boolean> {
+  const rows = await pg(db).update(discountCodes).set({ active }).where(eq(discountCodes.id, id)).returning({ id: discountCodes.id });
+  return rows.length > 0;
+}

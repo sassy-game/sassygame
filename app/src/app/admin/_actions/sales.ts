@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import type { ActionResult } from "@/components/admin/action-result";
-import { deleteCode, parseCode, saveCode } from "@/domain/admin/codes";
+import { createQuickCode, deleteCode, parseCode, saveCode, setCodeActive } from "@/domain/admin/codes";
 import { parseCreator, saveCreator } from "@/domain/admin/creators";
 import { formObject } from "@/domain/admin/form";
 import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
@@ -20,6 +20,21 @@ export async function saveCodeAction(codeId: string | null, fd: FormData): Promi
     if (!r.ok) return invalid(r.errors);
     return codeId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/codes/${r.value.id}` };
   }, fd);
+}
+
+/** "+ Uus kood" in the list: the code exists as soon as its text is valid; its row opens. */
+export async function createCodeAction(text: string): Promise<ActionResult> {
+  return adminAction("create code", async (db) => {
+    const r = await createQuickCode(db, z.string().max(64).parse(text));
+    return r.ok ? { ok: true, redirectTo: `/admin/codes#kood-${r.value.id}` } : invalid(r.errors);
+  });
+}
+
+/** The list's "Aktiivne" switch. */
+export async function setCodeActiveAction(codeId: string, on: boolean): Promise<ActionResult> {
+  return adminAction("set code active", async (db) =>
+    (await setCodeActive(db, idOf(codeId), z.boolean().parse(on))) ? { ok: true } : invalid({ _: "Koodi ei leitud." }),
+  );
 }
 
 export async function deleteCodeAction(codeId: string): Promise<ActionResult> {
