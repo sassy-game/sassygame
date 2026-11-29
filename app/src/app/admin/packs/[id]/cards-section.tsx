@@ -86,7 +86,7 @@ export function CardsSection({ pack, cards }: { pack: Pack; cards: Card[] }) {
                   </>
                 }
                 editor={
-                  <AdminForm action={saveCardAction.bind(null, pack.id, c.id)} submitLabel="Salvesta kaart" inlineBar>
+                  <AdminForm autosave action={saveCardAction.bind(null, pack.id, c.id)} inlineBar>
                     <CardFields
                       types={types}
                       defaultType={c.type}

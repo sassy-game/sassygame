@@ -13,9 +13,9 @@ const euros = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 export function PackForm({ pack, hasContent = false }: { pack: Pack | null; hasContent?: boolean }) {
   const kinds = PACK_KINDS.map((k) => ({ value: k, label: `${KIND_LABEL[k]} (${WORLD_LABEL[WORLD_OF_KIND[k]]})` }));
   return (
-    <AdminForm action={savePackAction.bind(null, pack?.id ?? null)} langSwitch submitLabel={pack ? "Salvesta pakk" : "Loo pakk"}>
+    <AdminForm autosave={!!pack} action={savePackAction.bind(null, pack?.id ?? null)} langSwitch submitLabel={pack ? "Salvesta pakk" : "Loo pakk"}>
       <div className={ui.grid}>
-        <TextInput name="slug" label="Slug (aadress)" defaultValue={pack?.slug} required prefix="/packs/" hint="Väikesed tähed, numbrid ja sidekriipsud." />
+        <TextInput saveOnBlur name="slug" label="Slug (aadress)" defaultValue={pack?.slug} required prefix="/packs/" hint="Väikesed tähed, numbrid ja sidekriipsud." />
         <SelectInput
           name="kind"
           label="Tüüp ja maailm"

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getDb, type Db } from "@/db/client";
 import type { FieldErrors, FormResult } from "@/domain/admin/form";
 import { logFailure } from "@/server/log";
-import type { ActionResult } from "@/components/admin/action-result";
+import { isAutosave, type ActionResult } from "@/components/admin/action-result";
 import { requireAdmin } from "./guard";
 
 // The frame of every admin server action: the admin check first, then the work; a failure is logged (never the data)
@@ -13,7 +13,7 @@ import { requireAdmin } from "./guard";
 
 type Outcome = ActionResult & { redirectTo?: string };
 
-export async function adminAction(where: string, work: (db: Db) => Promise<Outcome>): Promise<ActionResult> {
+export async function adminAction(where: string, work: (db: Db) => Promise<Outcome>, fd?: FormData): Promise<ActionResult> {
   await requireAdmin();
   let outcome: Outcome;
   try {
@@ -22,7 +22,9 @@ export async function adminAction(where: string, work: (db: Db) => Promise<Outco
     logFailure(`[admin] ${where}`, e);
     return { ok: false, errors: { _: "Salvestamine ebaõnnestus. Proovi uuesti." } };
   }
-  if (outcome.ok) revalidatePath("/", "layout");
+  // An autosave (`fd` carries AUTOSAVE_FIELD) renders nothing again: no page reads cached data, so only the admin's own
+  // screen would be refreshed, and the form already shows what was saved.
+  if (outcome.ok && !isAutosave(fd)) revalidatePath("/", "layout");
   if (outcome.ok && outcome.redirectTo) redirect(outcome.redirectTo);
   return { ok: outcome.ok, message: outcome.message, errors: outcome.errors };
 }

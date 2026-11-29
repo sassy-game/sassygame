@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
-import { useAdminForm } from "./admin-form";
+import { useAdminForm } from "./form-context";
 import styles from "./admin.module.css";
 
 // The fields of an AdminForm. Each shows its own message from the form's last answer ("slug", "title.et", …).
@@ -51,7 +51,10 @@ export function TextInput({
   min,
   max,
   autoFocusOnReset,
+  saveOnBlur,
 }: Common & {
+  /** In an autosave form, send this field only when the focus leaves it (a slug: every save would change an address). */
+  saveOnBlur?: boolean;
   defaultValue?: string | number | null;
   type?: "text" | "email" | "date" | "month" | "number" | "search" | "url";
   required?: boolean;
@@ -87,7 +90,7 @@ export function TextInput({
     />
   );
   return (
-    <div className={`sg-field ${className ?? ""}`} data-autofocus={autoFocusOnReset || undefined}>
+    <div className={`sg-field ${className ?? ""}`} data-autofocus={autoFocusOnReset || undefined} data-save={saveOnBlur ? "blur" : undefined}>
       <label htmlFor={id}>
         {label}
         {required ? " *" : ""}

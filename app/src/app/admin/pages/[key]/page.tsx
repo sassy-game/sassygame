@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { fmtDateTime } from "@/domain/admin/form";
 import { getPage, isPageKey, PAGE_LABEL } from "@/domain/admin/pages";
-import { AdminForm } from "@/components/admin/admin-form";
-import { CheckInput, I18nInput } from "@/components/admin/fields";
+import { AdminForm, ExplicitSaveButton } from "@/components/admin/admin-form";
+import { I18nInput } from "@/components/admin/fields";
 import { PageHead, ui } from "@/components/admin/ui";
 import { savePageAction } from "../../_actions/content";
 import { adminPage } from "../../_lib/guard";
@@ -27,8 +27,20 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
         </a>
       </PageHead>
       <div className="sg-panel">
-        {/* reset: after a save the fields start again from what was saved, so "material change" is never ticked twice */}
-        <AdminForm action={savePageAction.bind(null, key)} langSwitch reset>
+        {/* Text changes save themselves and keep the version; only the button raises it (a material change). */}
+        <AdminForm
+          autosave
+          action={savePageAction.bind(null, key)}
+          langSwitch
+          extra={
+            <ExplicitSaveButton
+              name="material"
+              confirm={`Salvestada materiaalse muudatusena? Versioon tõuseb (${(page?.version ?? 1) + 1}) ja inimesed nõustuvad uue versiooniga järgmisel sisselogimisel.`}
+            >
+              Materiaalne muudatus: tõsta versiooni
+            </ExplicitSaveButton>
+          }
+        >
           <I18nInput name="title" label="Pealkiri" defaultValue={page?.title} required maxLength={160} />
           <I18nInput
             name="body"
@@ -43,11 +55,10 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
               </>
             }
           />
-          <CheckInput
-            name="material"
-            label="Materiaalne muudatus (tõstab versiooni)"
-            hint="Märgi, kui muutus sisuliselt see, millega inimesed nõustusid. Kirjavigade parandus ei ole materiaalne muudatus."
-          />
+          <p className={ui.hint}>
+            Muudatused salvestuvad ise ja versioon jääb samaks. Kui muutus sisuliselt see, millega inimesed nõustusid, vajuta all „Materiaalne
+            muudatus“. Kirjavigade parandus ei ole materiaalne muudatus.
+          </p>
         </AdminForm>
       </div>
     </>

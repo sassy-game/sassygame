@@ -1,32 +1,25 @@
 "use client";
 
-import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { LOCALES, type Locale } from "@/i18n/config";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
 import type { ActionResult, FormAction } from "./action-result";
+import { AutosaveForm } from "./autosave-form";
+import { FormCtx, FormLangSwitch } from "./form-context";
 import styles from "./admin.module.css";
 
-// The admin's forms. An AdminForm sends its fields to a server action and shows what came back: a note next to the
-// button, and each field's own message under it (fields.tsx reads them from the context). The submit is handled here
-// (not by <form action>), so React does not empty the fields after a save, and a failed save keeps what was typed.
-// `reset`: after a successful save the fields start over and the first [data-autofocus] field gets the focus (fast
-// entry of cards). `langSwitch`: one switch moves every translatable field of the form to ET, EN or RU.
+export { useAdminForm } from "./form-context";
 
-type FormCtx = { errors: Record<string, string>; lang: Locale; langVersion: number; pending: boolean };
-const Ctx = createContext<FormCtx>({ errors: {}, lang: "et", langVersion: 0, pending: false });
-export const useAdminForm = () => useContext(Ctx);
+// The admin's forms. With `autosave`, an AdminForm saves itself (autosave-form.tsx): every form that edits something
+// that already exists. Without it, the form sends its fields when its button is pressed and shows what came back: a note
+// next to the button, and each field's own message under it (fields.tsx reads them from the context) — forms that create
+// something, or do something that cannot be taken back. The submit is handled here (not by <form action>), so React does
+// not empty the fields after a save, and a failed save keeps what was typed. `reset`: after a successful save the fields
+// start over and the first [data-autofocus] field gets the focus (fast entry of cards). `langSwitch`: one switch moves
+// every translatable field of the form to ET, EN or RU.
 
 type State = { result: ActionResult | null; saved: number };
 
-export function AdminForm({
-  action,
-  children,
-  submitLabel = "Salvesta",
-  reset = false,
-  langSwitch = false,
-  inlineBar = false,
-  extra,
-  id,
-}: {
+type Props = {
   action: FormAction;
   children: ReactNode;
   submitLabel?: string;
@@ -37,7 +30,19 @@ export function AdminForm({
   /** More buttons or links in the bar. */
   extra?: ReactNode;
   id?: string;
-}) {
+  /** Save every change by itself (edit forms). */
+  autosave?: boolean;
+};
+
+export function AdminForm(props: Props) {
+  if (props.autosave) {
+    const { action, children, langSwitch, inlineBar, extra, id } = props;
+    return <AutosaveForm {...{ action, langSwitch, inlineBar, extra, id }}>{children}</AutosaveForm>;
+  }
+  return <ExplicitForm {...props} />;
+}
+
+function ExplicitForm({ action, children, submitLabel = "Salvesta", reset = false, langSwitch = false, inlineBar = false, extra, id }: Props) {
   const [state, dispatch, pending] = useActionState<State, FormData>(
     async (prev, fd) => {
       let result: ActionResult;
@@ -78,7 +83,7 @@ export function AdminForm({
   const note = state.result?.ok ? state.result.message : (errors._ ?? (fieldErrors ? "Ei salvestatud: vaata punaselt märgitud välju." : null));
 
   return (
-    <Ctx.Provider value={{ errors, lang, langVersion, pending }}>
+    <FormCtx.Provider value={{ errors, lang, langVersion, pending }}>
       <form
         id={id}
         ref={formRef}
@@ -92,28 +97,13 @@ export function AdminForm({
         }}
       >
         {langSwitch ? (
-          <div className={styles.labelRow} style={{ marginBottom: "0.6rem", justifyContent: "flex-end" }}>
-            <span className={styles.langSwitch}>
-              Tõlked:
-              <span className={styles.tabs} role="tablist" aria-label="Kõigi väljade keel">
-                {LOCALES.map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    role="tab"
-                    className={styles.tab}
-                    aria-selected={lang === l}
-                    onClick={() => {
-                      setLang(l);
-                      setLangVersion((v) => v + 1);
-                    }}
-                  >
-                    {l.toUpperCase()}
-                  </button>
-                ))}
-              </span>
-            </span>
-          </div>
+          <FormLangSwitch
+            lang={lang}
+            onChange={(l) => {
+              setLang(l);
+              setLangVersion((v) => v + 1);
+            }}
+          />
         ) : null}
         {/* a new key after each successful save with `reset`: every field (and its own state) starts over */}
         <div key={reset ? state.saved : 0}>{children}</div>
@@ -127,7 +117,27 @@ export function AdminForm({
           </span>
         </div>
       </form>
-    </Ctx.Provider>
+    </FormCtx.Provider>
+  );
+}
+
+/**
+ * A named submit button inside an autosave form: an explicit save that sends its own name and value too (e.g. the legal
+ * pages' "material change", which raises the version). Asks first when `confirm` is given.
+ */
+export function ExplicitSaveButton({ name, value = "on", confirm: question, children }: { name: string; value?: string; confirm?: string; children: ReactNode }) {
+  return (
+    <button
+      type="submit"
+      name={name}
+      value={value}
+      className="sg-btn sg-btn--ghost"
+      onClick={(e) => {
+        if (question && !window.confirm(question)) e.preventDefault();
+      }}
+    >
+      {children}
+    </button>
   );
 }
 

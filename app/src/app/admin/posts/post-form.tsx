@@ -11,9 +11,9 @@ const STATUS_NOTE: Record<string, string> = { draft: " (mustand)", archived: " (
 
 export function PostForm({ post, packs }: { post: Post | null; packs: { id: string; slug: string; title: I18n; status: string }[] }) {
   return (
-    <AdminForm action={savePostAction.bind(null, post?.id ?? null)} langSwitch submitLabel={post ? "Salvesta artikkel" : "Loo artikkel"}>
+    <AdminForm autosave={!!post} action={savePostAction.bind(null, post?.id ?? null)} langSwitch submitLabel={post ? "Salvesta artikkel" : "Loo artikkel"}>
       <div className={ui.grid}>
-        <TextInput name="slug" label="Slug (aadress)" defaultValue={post?.slug} required prefix="/journal/" />
+        <TextInput saveOnBlur name="slug" label="Slug (aadress)" defaultValue={post?.slug} required prefix="/journal/" />
         <SelectInput
           name="status"
           label="Olek"

@@ -20,7 +20,7 @@ export async function savePackAction(packId: string | null, fd: FormData): Promi
       return r.ok ? { ok: true, redirectTo: `/admin/packs/${r.value.id}` } : invalid(r.errors);
     }
     return toResult(await updatePack(db, idOf(packId), parsed.value));
-  });
+  }, fd);
 }
 
 export async function movePackAction(packId: string, dir: string, filter: Record<string, string | undefined>): Promise<ActionResult> {
@@ -58,7 +58,7 @@ export async function saveCardAction(packId: string, cardId: string, fd: FormDat
     if (!parsed.ok) return invalid(parsed.errors);
     const found = await updateCard(db, pack.id, idOf(cardId), parsed.value);
     return found ? { ok: true, message: "Salvestatud." } : invalid({ _: "Kaarti ei leitud." });
-  });
+  }, fd);
 }
 
 export async function moveCardAction(packId: string, cardId: string, dir: string): Promise<ActionResult> {
@@ -97,7 +97,7 @@ export async function saveScenarioAction(packId: string, scenarioId: string | nu
       return r.ok ? { ok: true, redirectTo: `/admin/packs/${pack.id}/scenarios/${r.value.id}` } : invalid(r.errors);
     }
     return toResult(await updateScenario(db, pack.id, idOf(scenarioId), parsed.value));
-  });
+  }, fd);
 }
 
 export async function moveScenarioAction(packId: string, scenarioId: string, dir: string): Promise<ActionResult> {

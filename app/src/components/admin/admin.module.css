@@ -181,6 +181,18 @@
 }
 .formBarInline { position: static; background: none; margin: 0; padding: 0.2rem 0 0; }
 .status { font-size: var(--t-sm); }
+
+/* Autosave: where the form stands, always in the same place (the bar). The dot carries the state at a glance; the words
+   say it (colour is never the only sign). */
+.saveStatus { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--t-sm); color: var(--muted); white-space: pre-line; }
+.saveStatus[data-tone="ok"] { color: var(--ok); }
+.saveStatus[data-tone="bad"] { color: var(--admin-danger); }
+.saveDot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--line-2); }
+.saveStatus[data-kind="dirty"] .saveDot { background: var(--warn); }
+.saveStatus[data-kind="saving"] .saveDot { background: var(--warn); animation: sg-save-pulse 900ms ease-in-out infinite alternate; }
+.saveStatus[data-tone="ok"] .saveDot { background: var(--ok); }
+.saveStatus[data-tone="bad"] .saveDot { background: var(--admin-danger); }
+@keyframes sg-save-pulse { from { opacity: 1; } to { opacity: 0.35; } }
 .status[data-tone="ok"] { color: var(--ok); }
 .status[data-tone="bad"] { color: var(--admin-danger); white-space: pre-line; }
 

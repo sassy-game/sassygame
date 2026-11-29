@@ -9,9 +9,9 @@ const euros = (cents: number | null) => (cents === null ? "" : (cents / 100).toF
 
 export function CodeForm({ code, creators }: { code: DiscountCode | null; creators: { id: string; name: string; active: boolean }[] }) {
   return (
-    <AdminForm action={saveCodeAction.bind(null, code?.id ?? null)} submitLabel={code ? "Salvesta kood" : "Loo kood"}>
+    <AdminForm autosave={!!code} action={saveCodeAction.bind(null, code?.id ?? null)} submitLabel={code ? "Salvesta kood" : "Loo kood"}>
       <div className={ui.grid}>
-        <TextInput name="code" label="Kood" defaultValue={code?.code} required maxLength={32} hint="Salvestatakse suurtähtedega, nt MARIA10." />
+        <TextInput saveOnBlur name="code" label="Kood" defaultValue={code?.code} required maxLength={32} hint="Salvestatakse suurtähtedega, nt MARIA10." />
         <TextInput name="percentOff" label="Allahindlus %" defaultValue={code?.percentOff} inputMode="numeric" hint="1–100. Täida see või summa." />
         <TextInput name="amountOff" label="Allahindlus €" defaultValue={euros(code?.amountOffCents ?? null)} inputMode="decimal" prefix="€" hint="Täida see või protsent, mitte mõlemad." />
         <SelectInput

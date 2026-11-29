@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { I18n } from "@/i18n/field";
 import { I18nInput, PrefixErrors } from "./fields";
+import { markFormChanged } from "./form-change";
 import styles from "./admin.module.css";
 
 // The ordered steps of a scenario: add, remove, move. Each step is a translatable text; the inputs are named
@@ -16,6 +17,14 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
   const [next, setNext] = useState(defaultValue.length);
   const [added, setAdded] = useState<number | null>(null);
   const list = useRef<HTMLDivElement>(null);
+
+  // adding, removing or moving a step fires no input event: tell an autosave form (compared, so a re-run does nothing)
+  const lastRows = useRef(rows);
+  useEffect(() => {
+    if (lastRows.current === rows) return;
+    lastRows.current = rows;
+    markFormChanged(list.current);
+  }, [rows]);
 
   // a new step gets the focus, so its text can be typed right away
   useEffect(() => {

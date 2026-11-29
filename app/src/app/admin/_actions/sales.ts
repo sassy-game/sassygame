@@ -19,7 +19,7 @@ export async function saveCodeAction(codeId: string | null, fd: FormData): Promi
     const r = await saveCode(db, codeId ? idOf(codeId) : null, parsed.value);
     if (!r.ok) return invalid(r.errors);
     return codeId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/codes/${r.value.id}` };
-  });
+  }, fd);
 }
 
 export async function deleteCodeAction(codeId: string): Promise<ActionResult> {
@@ -36,7 +36,7 @@ export async function saveCreatorAction(creatorId: string | null, fd: FormData):
     const r = await saveCreator(db, creatorId ? idOf(creatorId) : null, parsed.value);
     if (!r.ok) return invalid(r.errors);
     return creatorId ? { ok: true, message: "Salvestatud." } : { ok: true, redirectTo: `/admin/creators/${r.value.id}` };
-  });
+  }, fd);
 }
 
 export async function refundOrderAction(orderId: string): Promise<ActionResult> {

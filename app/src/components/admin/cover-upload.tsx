@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { mediaUrl } from "@/server/media-url";
 import { FieldError } from "./fields";
+import { markFormChanged } from "./form-change";
 import styles from "./admin.module.css";
 
 // A cover image: pick a file, it is uploaded at once (POST /admin/api/upload) and its key goes into the hidden field
@@ -59,6 +60,14 @@ export function CoverUpload({ name = "coverKey", label = "Kaanepilt", defaultVal
   const [key, setKey] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hidden = useRef<HTMLInputElement>(null);
+  // a new or removed picture changes only the hidden field: tell an autosave form (compared, so a re-run does nothing)
+  const lastKey = useRef(key);
+  useEffect(() => {
+    if (lastKey.current === key) return;
+    lastKey.current = key;
+    markFormChanged(hidden.current);
+  }, [key]);
 
   async function upload(picked: File) {
     setError(null);
@@ -90,10 +99,11 @@ export function CoverUpload({ name = "coverKey", label = "Kaanepilt", defaultVal
           {url ? <img src={url} alt="" /> : <span>Pilti pole</span>}
         </div>
         <div className={styles.stack} style={{ gap: "0.4rem" }}>
-          <input type="hidden" name={name} value={key} />
+          <input ref={hidden} type="hidden" name={name} value={key} />
           <input
             id={id}
             type="file"
+            data-autosave="off"
             accept={ACCEPT.join(",")}
             className={styles.fileInput}
             onChange={(e) => {
@@ -112,7 +122,7 @@ export function CoverUpload({ name = "coverKey", label = "Kaanepilt", defaultVal
               </button>
             ) : null}
           </span>
-          <span className={styles.hint}>JPEG, PNG või WebP, kuni 5 MB. Suur foto tehakse enne saatmist väiksemaks. Muudatus jääb kehtima pärast „Salvesta“.</span>
+          <span className={styles.hint}>JPEG, PNG või WebP, kuni 5 MB. Suur foto tehakse enne saatmist väiksemaks.</span>
           {error ? (
             <span className={styles.fieldError} role="alert">
               {error}

@@ -8,9 +8,9 @@ import { saveScenarioAction } from "../../../_actions/packs";
 
 export function ScenarioForm({ packId, scenario }: { packId: string; scenario: Scenario | null }) {
   return (
-    <AdminForm action={saveScenarioAction.bind(null, packId, scenario?.id ?? null)} langSwitch submitLabel={scenario ? "Salvesta stsenaarium" : "Loo stsenaarium"}>
+    <AdminForm autosave={!!scenario} action={saveScenarioAction.bind(null, packId, scenario?.id ?? null)} langSwitch submitLabel={scenario ? "Salvesta stsenaarium" : "Loo stsenaarium"}>
       <div className={ui.grid}>
-        <TextInput name="slug" label="Slug (aadress)" defaultValue={scenario?.slug} required hint="Unikaalne selle paki sees." />
+        <TextInput saveOnBlur name="slug" label="Slug (aadress)" defaultValue={scenario?.slug} required hint="Unikaalne selle paki sees." />
         <TextInput name="timerMin" label="Taimer: vähemalt (min)" defaultValue={scenario?.timerMinMinutes} inputMode="numeric" hint="Tühi = taimerit pole." />
         <TextInput name="timerMax" label="Taimer: kõige rohkem (min)" defaultValue={scenario?.timerMaxMinutes} inputMode="numeric" hint="Mõlemad tühjad või 1 ≤ min ≤ max." />
       </div>
