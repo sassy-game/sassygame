@@ -54,20 +54,24 @@ export async function paidUses(db: Q, codeId: string): Promise<number> {
 export const CODE_HOLD_MINUTES = 30;
 
 /**
- * Can `userId` place an order with this code now? The code's own rules, and for a limited code: paid orders, plus the people
- * (not orders) with a checkout still pending from the last CODE_HOLD_MINUTES, the asking person left out. So one person holds
- * at most one use however often they start a checkout, and their own earlier attempt never locks them out. Uses taken only by
+ * Can `userId` place an order for `packId` with this code now? The code's own rules, and for a limited code: paid orders, plus
+ * the purchases still pending from the last CODE_HOLD_MINUTES, one per person and pack (each could still be paid, but paying
+ * for a pack twice is paying once too many, not a second use worth holding). The asking person's own earlier attempt at this
+ * pack is left out, so a retry never locks them out; their pending checkouts for other packs do count. Uses taken only by
  * holds answer "held" (try again later), not "usedUp". A payment that arrives after its hold ran out still counts: the money
  * is in, so the limit can be passed then, and only then. Run it under the code's lock (orders.ts).
  */
-export async function limitProblem(db: Q, code: DiscountCode, now: Date, userId: string): Promise<CodeProblem | null> {
+export async function limitProblem(db: Q, code: DiscountCode, now: Date, userId: string, packId: string): Promise<CodeProblem | null> {
   const own = codeProblem(code, 0, now);
   if (own || code.maxUses == null) return own;
   const since = new Date(now.getTime() - CODE_HOLD_MINUTES * 60_000).toISOString();
   const [row] = await db
     .select({
       paid: sql<number>`count(*) filter (where ${orders.status} = 'paid')`.mapWith(Number),
-      held: sql<number>`count(distinct ${orders.userId}) filter (where ${orders.status} = 'pending' and ${orders.createdAt} >= ${since}::timestamptz and ${orders.userId} <> ${userId})`.mapWith(Number),
+      held: sql<number>`count(distinct (${orders.userId}, ${orders.packId})) filter (
+        where ${orders.status} = 'pending' and ${orders.createdAt} >= ${since}::timestamptz
+          and ${orders.userId} is not null and not (${orders.userId} = ${userId} and ${orders.packId} = ${packId})
+      )`.mapWith(Number),
     })
     .from(orders)
     .where(eq(orders.discountCodeId, code.id));

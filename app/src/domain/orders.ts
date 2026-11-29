@@ -148,7 +148,7 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
   return inTx(db, async (t) => {
     if (code) {
       await lockCode(t, code.id);
-      const problem = await limitProblem(t, code, now, user.id);
+      const problem = await limitProblem(t, code, now, user.id, pack.id);
       if (problem) return { kind: "code", problem } as const;
     }
     if (totals.totalCents > 0) return { kind: "pending", order: await insertOrder(t, input.prefix, values) } as const;

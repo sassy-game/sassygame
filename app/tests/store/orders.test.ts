@@ -89,7 +89,7 @@ describe("placing an order", () => {
     expect((await place(b, new Date("2026-11-29T10:45:00Z"))).kind).toBe("pending");
   });
 
-  test("one person holds at most one use, however often they start a checkout", async () => {
+  test("retrying the same pack holds one use, however often", async () => {
     const code = await makeCode(db, { percentOff: 10, maxUses: 2 });
     const pack = await makePack(db, { priceCents: 690 });
     const [a, b, c] = await Promise.all([makeUser(db), makeUser(db), makeUser(db)]);
@@ -97,6 +97,20 @@ describe("placing an order", () => {
     for (let i = 0; i < 3; i++) expect((await place(a)).kind).toBe("pending");
     expect((await place(b)).kind).toBe("pending");
     expect(await place(c)).toEqual({ kind: "code", problem: "held" });
+  });
+
+  test("one person's pending checkouts for different packs each hold a use", async () => {
+    const code = await makeCode(db, { percentOff: 10, maxUses: 2 });
+    const [p1, p2, p3] = await Promise.all([1, 2, 3].map(() => makePack(db, { priceCents: 690 })));
+    const [a, b] = await Promise.all([makeUser(db), makeUser(db)]);
+    const place = (user: { id: string; email: string }, pack: { id: string; priceCents: number }) =>
+      placeOrder(db, { user, pack, codeInput: code.code, provider: "mock", locale: "et", prefix: "SG-" });
+    expect((await place(a, p1)).kind).toBe("pending");
+    expect((await place(a, p2)).kind).toBe("pending");
+    expect(await place(a, p3)).toEqual({ kind: "code", problem: "held" });
+    expect(await place(b, p1)).toEqual({ kind: "code", problem: "held" });
+    // A retry of a pack the person is already paying for is not refused.
+    expect((await place(a, p1)).kind).toBe("pending");
   });
 
   test("a code used up by payments says so, not held", async () => {
