@@ -1,64 +1,127 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getDb } from "@/db/client";
 import { creatorLink, listCreators } from "@/domain/admin/creators";
-import { CopyText } from "@/components/admin/copy-text";
-import { Badge, Empty, PageHead, ui } from "@/components/admin/ui";
+import { creatorSalesReport, type Report } from "@/domain/admin/reports";
+import { CopyButton, CopyText } from "@/components/admin/copy-text";
+import { InlineSwitch } from "@/components/admin/inline-switch";
+import { ListSearch } from "@/components/admin/list-search";
+import { RowList } from "@/components/admin/lists";
+import { NewRowButton } from "@/components/admin/new-row";
+import { RowDetail } from "@/components/admin/row-detail";
+import { Empty, PageHead, ui } from "@/components/admin/ui";
 import { serverEnv } from "@/server/env";
+import { setCreatorActiveAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
+import { CreatorForm } from "./creator-form";
+import { NewCreatorRow } from "./new-creator-row";
+import { ReportTable } from "./report-table";
+import { reportMonth, SalesReport } from "./sales-report";
 
 export const metadata: Metadata = { title: "Loojad" };
 
-export default async function CreatorsPage() {
+// Loojad (docs/design/admin.md 6.9): one list, a row opens in place with the creator's fields and sales by month; the
+// sales report for all creators sits under the list. "+ Uus looja" adds a row at the top.
+
+const COLS = "minmax(130px, 1.2fr) minmax(150px, 1.3fr) 96px minmax(90px, 1fr) 84px 92px 40px";
+
+/** One creator's rows from the all-months report, with their own total. */
+function only(report: Report, creatorId: string): Report {
+  const rows = report.rows.filter((r) => r.creatorId === creatorId);
+  return {
+    rows,
+    totals: rows.reduce((t, r) => ({ orders: t.orders + r.orders, revenueCents: t.revenueCents + r.revenueCents, commissionCents: t.commissionCents + r.commissionCents }), {
+      orders: 0,
+      revenueCents: 0,
+      commissionCents: 0,
+    }),
+  };
+}
+
+export default async function CreatorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/creators"))) return null;
-  const rows = await listCreators(getDb());
+  const sp = await searchParams;
+  const { all, month } = reportMonth(sp.month);
+  const db = getDb();
+  const [rows, everything, report] = await Promise.all([listCreators(db), creatorSalesReport(db), creatorSalesReport(db, { month: all ? null : month })]);
   const site = serverEnv().SITE_URL;
+
   return (
     <>
       <PageHead title="Loojad">
-        <Link className="sg-btn sg-btn--ghost" href="/admin/creators/report">
-          Müügiaruanne
-        </Link>
-        <Link className="sg-btn sg-btn--primary" href="/admin/creators/new">
-          + Uus looja
-        </Link>
+        <NewRowButton list="creators">+ Uus looja</NewRowButton>
       </PageHead>
-      <div className={ui.tableWrap}>
-        {rows.length ? (
-          <table className={ui.table}>
-            <thead>
-              <tr>
-                <th>Nimi</th>
-                <th style={{ minWidth: "18rem" }}>Link</th>
-                <th className={ui.num}>Vahendustasu</th>
-                <th>Koodid</th>
-                <th className={ui.num}>Makstud tellimusi</th>
-                <th>Olek</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ creator, codes, paidOrders }) => (
-                <tr key={creator.id}>
-                  <td>
-                    <Link href={`/admin/creators/${creator.id}`} style={{ fontWeight: 600 }}>
-                      {creator.name}
-                    </Link>
-                  </td>
-                  <td>
-                    <CopyText value={creatorLink(site, creator.slug)} />
-                  </td>
-                  <td className={ui.num}>{creator.commissionPercent}%</td>
-                  <td className={ui.mono}>{codes.length ? codes.join(", ") : <span className={ui.faint}>–</span>}</td>
-                  <td className={ui.num}>{paidOrders}</td>
-                  <td>{creator.active ? <Badge tone="ok">Aktiivne</Badge> : <Badge tone="off">Väljas</Badge>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <Empty>Loojaid veel pole.</Empty>
-        )}
-      </div>
+
+      {rows.length ? (
+        <div className={ui.toolbar}>
+          <ListSearch listId="creators" label="Otsi nime, lingi või koodi järgi" />
+        </div>
+      ) : null}
+
+      <RowList
+        id="creators"
+        cols={COLS}
+        head={
+          <>
+            <span>Nimi</span>
+            <span>Link</span>
+            <span className={ui.num}>Vahendustasu</span>
+            <span>Koodid</span>
+            <span className={ui.num}>Makstud</span>
+            <span>Link töötab</span>
+            <span />
+          </>
+        }
+      >
+        <NewCreatorRow />
+        {rows.map(({ creator, codes, paidOrders }) => {
+          const link = creatorLink(site, creator.slug);
+          return (
+            <RowDetail
+              key={creator.id}
+              id={`looja-${creator.id}`}
+              label={`Looja ${creator.name}`}
+              search={`${creator.name} ${creator.slug} ${codes.join(" ")} ${creator.email ?? ""}`}
+              summary={
+                <>
+                  <span data-main className={ui.rowMain}>
+                    {creator.name}
+                    {creator.note ? <span className={`${ui.rowSub} ${ui.clip}`}>{creator.note}</span> : null}
+                  </span>
+                  <span className={ui.linkCell}>
+                    <span className={`${ui.mono} ${ui.small} ${ui.clip}`}>/r/{creator.slug}</span>
+                    <CopyButton value={link} label="Kopeeri" />
+                  </span>
+                  <span data-detail className={ui.num}>
+                    {creator.commissionPercent}%
+                  </span>
+                  <span data-detail={codes.length ? "" : undefined} className={`${ui.mono} ${ui.small}`}>
+                    {codes.length ? codes.join(", ") : <span className={ui.faint}>–</span>}
+                  </span>
+                  <span data-detail className={ui.num} data-label="makstud">
+                    {paidOrders}
+                  </span>
+                  <span data-tag>
+                    <InlineSwitch checked={creator.active} label={`${creator.name}: link töötab`} action={setCreatorActiveAction.bind(null, creator.id)} />
+                  </span>
+                </>
+              }
+            >
+              <div className={ui.linkBlock}>
+                <span className={ui.label}>Looja link</span>
+                <CopyText value={link} />
+                <span className={ui.hint}>Lingi kaudu tulnud ostud ja looja sooduskoodiga ostud lähevad selle looja arvele.</span>
+              </div>
+              {/* keyed by the switch: after it changes in the row, the form shows it too */}
+              <CreatorForm key={String(creator.active)} creator={creator} used={paidOrders > 0} />
+              <h3 className={ui.rowHeading}>Müük kuude kaupa</h3>
+              <ReportTable report={only(everything, creator.id)} showCreator={false} />
+            </RowDetail>
+          );
+        })}
+        {!rows.length ? <Empty>Loojaid veel pole. „+ Uus looja“ lisab esimese.</Empty> : null}
+      </RowList>
+
+      <SalesReport report={report} all={all} month={month} />
     </>
   );
 }

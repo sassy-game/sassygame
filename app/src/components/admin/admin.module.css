@@ -304,6 +304,20 @@ a.stat:hover { border-color: var(--edge); }
 .clip { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty { display: grid; justify-items: start; gap: 8px; padding: 30px 26px; border: 1px dashed var(--edge); border-radius: 14px; color: var(--ink-2); }
 
+/* tables on a phone: no sideways scroll; each row is a block, labelled cells side by side (7) */
+@media (max-width: 767px) {
+  .tableWrap { overflow-x: visible; }
+  .table thead { display: none; }
+  .table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+  .table tbody tr:last-child { border-bottom: 0; }
+  .table td, .table tfoot td { display: block; height: auto; padding: 0; border: 0; background: none; text-align: left !important; }
+  .table td:empty { display: none; }
+  .table td[data-main] { flex-basis: 100%; font-weight: 600; }
+  .table td[data-label]::before { content: attr(data-label) " "; font-weight: 400; color: var(--ink-3); }
+  .table tbody tr:hover td { background: none; }
+  .table tfoot tr { background: var(--sunk); }
+}
+
 /* ------------------------------------------------------------ lists: rows that open in place (5, lists.tsx) */
 
 .rowList { border: 1px solid var(--rule); border-radius: 14px; background: var(--card); }
@@ -335,6 +349,12 @@ a.stat:hover { border-color: var(--edge); }
 .discount { display: flex; align-items: center; gap: 8px; }
 .discount :global(.sg-input) { flex: 1; min-width: 0; }
 .discount .seg button { min-height: 38px; min-width: 40px; font-size: 15px; }
+.linkCell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.linkCell :global(.sg-btn) { min-height: 32px; padding: 0 10px; font-size: 13px; }
+.linkBlock { display: grid; gap: 6px; max-width: 560px; margin-bottom: 14px; }
+.rowHeading { margin: 18px 0 8px !important; font-size: 14px !important; color: var(--ink-2) !important; }
+.monthNav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.monthNav b { min-width: 9.5rem; text-align: center; font-weight: 600; }
 .newRow { display: flex; flex-wrap: wrap; align-items: start; gap: 8px 12px; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: var(--iris-bg); border-radius: 14px 14px 0 0; }
 .newRow :global(.sg-field) { margin: 0; flex: 1 1 14rem; }
 @media (prefers-reduced-motion: reduce) { .rowToggle > span { transition: none; } }

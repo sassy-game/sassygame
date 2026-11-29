@@ -27,16 +27,26 @@ export function ReportTable({ report, showCreator = true }: { report: Report; sh
         <tbody>
           {report.rows.map((r) => (
             <tr key={`${r.month}-${r.creatorId}`}>
-              <td className={ui.nowrap}>{r.month}</td>
+              <td className={ui.nowrap} data-main>
+                {r.month}
+              </td>
               {showCreator ? (
                 <td>
-                  <Link href={`/admin/creators/${r.creatorId}`}>{r.creatorName}</Link>
+                  <Link href={`/admin/creators#looja-${r.creatorId}`}>{r.creatorName}</Link>
                 </td>
               ) : null}
-              <td className={ui.num}>{r.orders}</td>
-              <td className={ui.num}>{euro(r.revenueCents)}</td>
-              <td className={ui.num}>{r.commissionPercent}%</td>
-              <td className={ui.num}>{euro(r.commissionCents)}</td>
+              <td className={ui.num} data-label="Tellimusi">
+                {r.orders}
+              </td>
+              <td className={ui.num} data-label="Müük">
+                {euro(r.revenueCents)}
+              </td>
+              <td className={ui.num} data-label="Tasu %">
+                {r.commissionPercent}%
+              </td>
+              <td className={ui.num} data-label="Maksta">
+                {euro(r.commissionCents)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -44,10 +54,16 @@ export function ReportTable({ report, showCreator = true }: { report: Report; sh
           <tr>
             <td>Kokku</td>
             {showCreator ? <td /> : null}
-            <td className={ui.num}>{report.totals.orders}</td>
-            <td className={ui.num}>{euro(report.totals.revenueCents)}</td>
+            <td className={ui.num} data-label="Tellimusi">
+              {report.totals.orders}
+            </td>
+            <td className={ui.num} data-label="Müük">
+              {euro(report.totals.revenueCents)}
+            </td>
             <td />
-            <td className={ui.num}>{euro(report.totals.commissionCents)}</td>
+            <td className={ui.num} data-label="Maksta">
+              {euro(report.totals.commissionCents)}
+            </td>
           </tr>
         </tfoot>
       </table>

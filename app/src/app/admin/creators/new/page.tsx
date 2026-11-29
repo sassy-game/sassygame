@@ -1,18 +1,8 @@
-import type { Metadata } from "next";
-import { PageHead } from "@/components/admin/ui";
+import { redirect } from "next/navigation";
 import { adminPage } from "../../_lib/guard";
-import { CreatorForm } from "../creator-form";
 
-export const metadata: Metadata = { title: "Uus looja" };
-
+/** "+ Uus looja" is a row at the top of the list (docs/design/admin.md 2.3); old links open it there. */
 export default async function NewCreatorPage() {
   if (!(await adminPage("/admin/creators/new"))) return null;
-  return (
-    <>
-      <PageHead title="Uus looja" crumb={{ href: "/admin/creators", label: "Loojad" }} />
-      <div className="sg-panel">
-        <CreatorForm creator={null} />
-      </div>
-    </>
-  );
+  redirect("/admin/creators#uus");
 }

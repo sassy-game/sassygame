@@ -5,6 +5,7 @@ import { creators } from "@/db/schema";
 import { normalizeEmail } from "@/domain/email";
 import { checkField, cleanText, fail, type FormResult, intField, isUniqueViolation, optionalLongText, parseWith, slugField } from "./form";
 import { pg } from "./db";
+import { slugFromTitle } from "./packs";
 
 // Creators (influencers, podcasts): a personal link <SITE_URL>/r/<slug> and usually a discount code.
 
@@ -72,4 +73,25 @@ export async function saveCreator(db: Q, id: string | null, input: CreatorInput)
     if (isUniqueViolation(e)) return fail(SLUG_TAKEN);
     throw e;
   }
+}
+
+// ---------------------------------------------------------------- the list (docs/design/admin.md 6.9)
+
+/** "+ Uus looja": made from the name alone; the link's address from the name, 10 % commission, the link working. */
+export async function createQuickCreator(db: Q, rawName: string): Promise<FormResult<{ id: string }>> {
+  const name = cleanText(rawName);
+  if (name.length < 2) return fail({ name: "Kirjuta nimi (vähemalt 2 märki)." });
+  if (name.length > 80) return fail({ name: "Kuni 80 märki." });
+  const base = slugFromTitle(name) || "looja";
+  for (let n = 1; n <= 50; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    const r = await saveCreator(db, null, { name, slug, email: null, commissionPercent: 10, active: true, note: null });
+    if (r.ok || !("slug" in r.errors)) return r;
+  }
+  return fail({ name: "Sellest nimest ei saa vaba aadressi. Muuda nime." });
+}
+
+export async function setCreatorActive(db: Q, id: string, active: boolean): Promise<boolean> {
+  const rows = await pg(db).update(creators).set({ active }).where(eq(creators.id, id)).returning({ id: creators.id });
+  return rows.length > 0;
 }

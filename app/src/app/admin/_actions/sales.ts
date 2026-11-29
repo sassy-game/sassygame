@@ -3,7 +3,7 @@
 import { z } from "zod";
 import type { ActionResult } from "@/components/admin/action-result";
 import { createQuickCode, deleteCode, parseCode, saveCode, setCodeActive } from "@/domain/admin/codes";
-import { parseCreator, saveCreator } from "@/domain/admin/creators";
+import { createQuickCreator, parseCreator, saveCreator, setCreatorActive } from "@/domain/admin/creators";
 import { formObject } from "@/domain/admin/form";
 import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
 import { deleteUser, grantToUser, revokeFromUser } from "@/domain/admin/users";
@@ -42,6 +42,21 @@ export async function deleteCodeAction(codeId: string): Promise<ActionResult> {
     await deleteCode(db, idOf(codeId));
     return { ok: true, redirectTo: "/admin/codes" };
   });
+}
+
+/** "+ Uus looja" in the list: the creator exists as soon as the name is there; its row opens. */
+export async function createCreatorAction(name: string): Promise<ActionResult> {
+  return adminAction("create creator", async (db) => {
+    const r = await createQuickCreator(db, z.string().max(200).parse(name));
+    return r.ok ? { ok: true, redirectTo: `/admin/creators#looja-${r.value.id}` } : invalid(r.errors);
+  });
+}
+
+/** The list's "Aktiivne (link töötab)" switch. */
+export async function setCreatorActiveAction(creatorId: string, on: boolean): Promise<ActionResult> {
+  return adminAction("set creator active", async (db) =>
+    (await setCreatorActive(db, idOf(creatorId), z.boolean().parse(on))) ? { ok: true } : invalid({ _: "Loojat ei leitud." }),
+  );
 }
 
 export async function saveCreatorAction(creatorId: string | null, fd: FormData): Promise<ActionResult> {
