@@ -16,6 +16,10 @@ export const account = area(
       verify: "Logi sisse",
       verifying: "Kontrollin…",
       otherEmail: "Kasuta teist aadressi",
+      confirmTitle: "Kinnita sisselogimine",
+      confirmLead: "Logid sisse kontoga {email}.",
+      confirmButton: "Logi sisse",
+      switchNote: "Praegu oled sisse logitud kontoga {current}. Jätkates logid sellest välja.",
       devCode: "Arendusrežiim: e-kirja ei saadetud. Sinu kood on {code}.",
       errors: {
         invalid: "Kontrolli e-posti aadressi.",
@@ -45,6 +49,10 @@ export const account = area(
       verify: "Sign in",
       verifying: "Checking…",
       otherEmail: "Use another address",
+      confirmTitle: "Confirm sign-in",
+      confirmLead: "You are signing in as {email}.",
+      confirmButton: "Sign in",
+      switchNote: "You are signed in as {current} right now. Continuing signs you out of that account.",
       devCode: "Development mode: no e-mail was sent. Your code is {code}.",
       errors: {
         invalid: "Check the e-mail address.",
@@ -74,6 +82,10 @@ export const account = area(
       verify: "Войти",
       verifying: "Проверяю…",
       otherEmail: "Другой адрес",
+      confirmTitle: "Подтвердите вход",
+      confirmLead: "Вы входите как {email}.",
+      confirmButton: "Войти",
+      switchNote: "Сейчас вы вошли как {current}. Продолжив, вы выйдете из этого аккаунта.",
       devCode: "Режим разработки: письмо не отправлено. Ваш код {code}.",
       errors: {
         invalid: "Проверьте адрес электронной почты.",

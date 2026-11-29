@@ -7,6 +7,7 @@ import { safeNext } from "@/lib/safe-next";
 import { issueLogin } from "@/server/auth";
 import { serverEnv } from "@/server/env";
 import { logFailure } from "@/server/log";
+import { sameOrigin } from "@/server/origin";
 import { loginMail } from "@/server/login-mail";
 import { mailConfigured, sendMail } from "@/server/mail";
 import { allow, clientIp } from "@/server/ratelimit";
@@ -21,6 +22,7 @@ const Body = z.object({
 
 /** Sends a sign-in e-mail (link + code). Answers the same whether or not the address has an account. */
 export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) return NextResponse.json({ error: "origin" }, { status: 403 });
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isEmail(parsed.data.email)) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const { locale } = parsed.data;
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (!login) return NextResponse.json({ error: "cap" }, { status: 429 });
 
     const next = safeNext(parsed.data.next, `/${locale}/account`);
-    const link = `${env.SITE_URL}/api/auth/link?t=${encodeURIComponent(login.token)}&l=${locale}&n=${encodeURIComponent(next)}`;
+    const link = `${env.SITE_URL}/${locale}/login/confirm?t=${encodeURIComponent(login.token)}&n=${encodeURIComponent(next)}`;
     if (devMode) return NextResponse.json({ ok: true, devCode: login.code, devLink: link });
 
     const sent = await sendMail(db, loginMail(email, locale, link, login.code));

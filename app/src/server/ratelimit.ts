@@ -46,6 +46,7 @@ export const LIMITS = {
   loginStartIp: [10, 10 * 60],
   loginStartEmail: [4, 10 * 60],
   loginCodeIp: [20, 10 * 60],
+  loginCodeEmail: [10, 10 * 60],
   checkoutIp: [20, 10 * 60],
   codeCheckIp: [30, 10 * 60],
 } as const satisfies Record<string, readonly [number, number]>;

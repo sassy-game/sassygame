@@ -40,5 +40,8 @@ describe("i18n helpers", () => {
     expect(safeNext("//evil.com", "/x")).toBe("/x");
     expect(safeNext("/\\evil.com", "/x")).toBe("/x");
     expect(safeNext("https://evil.com", "/x")).toBe("/x");
+    expect(safeNext("/	/evil.com", "/x")).toBe("/x");
+    expect(safeNext("/%2F%2Fevil.com", "/x")).toBe("/%2F%2Fevil.com");
+    expect(safeNext("/en/play/a?x=1#y", "/x")).toBe("/en/play/a?x=1#y");
   });
 });

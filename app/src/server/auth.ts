@@ -52,7 +52,8 @@ export async function issueLogin(db: Db, email: string, now = new Date()): Promi
     const [{ n }] = await t
       .select({ n: count() })
       .from(loginTokens)
-      .where(and(eq(loginTokens.email, address), isNull(loginTokens.usedAt), gt(loginTokens.expiresAt, now)));
+      // Sign-ins whose code is used up do not count: wrong guesses by someone else must not lock the owner out.
+      .where(and(eq(loginTokens.email, address), isNull(loginTokens.usedAt), gt(loginTokens.expiresAt, now), lt(loginTokens.attempts, CODE_ATTEMPTS)));
     if (n >= LOGIN_CAP) return null;
     const token = newToken();
     const code = sixDigits();
@@ -99,7 +100,21 @@ async function startSession(t: Db, address: string, now: Date, consent: Consent)
   return { sessionRaw, userId: user.id, isNew: !existing };
 }
 
-/** The session for a sign-in link (once). Null: unknown, used, expired or out of attempts. */
+/** The address a live sign-in link belongs to (the confirmation page shows it before the link is used); null when not live. */
+export async function linkAddress(db: Db, token: string, now = new Date()): Promise<string | null> {
+  if (!isTokenShape(token)) return null;
+  const [row] = await db
+    .select({ email: loginTokens.email })
+    .from(loginTokens)
+    .where(and(eq(loginTokens.tokenHash, await sha256(token)), isNull(loginTokens.usedAt), gt(loginTokens.expiresAt, now)))
+    .limit(1);
+  return row?.email ?? null;
+}
+
+/**
+ * The session for a sign-in link (once). Null: unknown, used or expired. Wrong code guesses do not end the link: only the person
+ * with the mailbox has it, and it must keep working when someone else is guessing the code.
+ */
 export async function redeemLink(db: Db, token: string, consent: Consent, now = new Date()): Promise<Login | null> {
   if (!isTokenShape(token)) return null;
   return tx(db, async (t) => {
@@ -111,12 +126,7 @@ export async function redeemLink(db: Db, token: string, consent: Consent, now = 
       .update(loginTokens)
       .set({ usedAt: now })
       .where(
-        and(
-          eq(loginTokens.tokenHash, tokenHash),
-          isNull(loginTokens.usedAt),
-          gt(loginTokens.expiresAt, now),
-          lt(loginTokens.attempts, CODE_ATTEMPTS),
-        ),
+        and(eq(loginTokens.tokenHash, tokenHash), isNull(loginTokens.usedAt), gt(loginTokens.expiresAt, now)),
       )
       .returning();
     return row ? startSession(t, row.email, now, consent) : null;

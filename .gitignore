@@ -18,3 +18,9 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel CLI link
+.vercel/
+
+.vercel
+.env*

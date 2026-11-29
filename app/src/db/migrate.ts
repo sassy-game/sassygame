@@ -1,5 +1,5 @@
 // Applies the SQL migrations in ./drizzle. Runs before every Vercel build (package.json "vercel-build") and by hand
-// with `npm run db:migrate`. Without DATABASE_URL on Vercel it stops the build: a deploy without a database is useless.
+// with `npm run db:migrate`. Without DATABASE_URL on Vercel it warns and skips (first staging deploys before the database is in).
 // Locally without DATABASE_URL it uses the local docker database (npm run db:up).
 
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -10,8 +10,9 @@ import { LOCAL_DATABASE_URL } from "../server/env";
 async function main() {
   const url = process.env.DATABASE_URL?.trim() || (process.env.VERCEL ? "" : LOCAL_DATABASE_URL);
   if (!url) {
-    console.error("db:migrate: DATABASE_URL is not set in this Vercel environment. Add it under Settings → Environment Variables.");
-    process.exit(1);
+    // The first staging deploys run before the database is connected: build the site anyway, pages that need data show an error.
+    console.warn("db:migrate: DATABASE_URL is not set in this Vercel environment; migrations skipped. Add it under Settings → Environment Variables.");
+    return;
   }
   const client = postgres(url, { max: 1, connect_timeout: 10, onnotice: () => {} });
   try {

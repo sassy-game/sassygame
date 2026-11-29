@@ -46,6 +46,14 @@ describe("e-mail sign-in", () => {
     expect(ok).toMatchObject({ isNew: true });
   });
 
+  test("someone guessing codes cannot lock the owner out: the link still works and the cap ignores used-up sign-ins", async () => {
+    const owner = await issueLogin(db, "fay@example.com");
+    const wrong = owner!.code === "000000" ? "111111" : "000000";
+    for (let i = 0; i < CODE_ATTEMPTS; i++) await redeemCode(db, "fay@example.com", wrong, consent);
+    for (let i = 0; i < LOGIN_CAP; i++) expect(await issueLogin(db, "fay@example.com")).not.toBeNull();
+    expect(await redeemLink(db, owner!.token, consent)).not.toBeNull();
+  });
+
   test("an expired sign-in does not work", async () => {
     const past = new Date(Date.now() - 31 * 60_000);
     const login = await issueLogin(db, "cleo@example.com", past);
