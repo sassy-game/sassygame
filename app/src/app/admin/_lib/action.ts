@@ -38,3 +38,21 @@ export const invalid = (errors: FieldErrors): ActionResult => ({ ok: false, erro
 
 /** An id passed to an action (bound on the server, but checked anyway). */
 export const idOf = (v: unknown) => z.uuid().parse(v);
+
+/** What a quiet action answers: the stored value, or messages per field; `retry` when the server failed, not the input. */
+export type QuietResult<T> = { ok: true; value: T } | { ok: false; errors: Record<string, string>; retry?: boolean };
+
+/**
+ * An admin action for an editor that keeps its own state (the card table): the admin check, the work, and the stored
+ * value back. Nothing is rendered again: the editor already shows the change, and no public page caches data.
+ */
+export async function quietAction<T>(where: string, work: (db: Db) => Promise<FormResult<T>>): Promise<QuietResult<T>> {
+  await requireAdmin();
+  try {
+    const r = await work(getDb());
+    return r.ok ? { ok: true, value: r.value } : { ok: false, errors: r.errors };
+  } catch (e) {
+    logFailure(`[admin] ${where}`, e);
+    return { ok: false, errors: { _: "Salvestamine ebaõnnestus." }, retry: true };
+  }
+}

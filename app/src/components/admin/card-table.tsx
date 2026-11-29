@@ -1,0 +1,865 @@
+"use client";
+
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  createCardAction,
+  duplicateCardAction,
+  moveCardToAction,
+  patchCardAction,
+  removeCardAction,
+  restoreCardAction,
+} from "@/app/admin/_actions/card-table";
+import type { CellField, StoredCard } from "@/domain/admin/card-cells";
+import type { CardType } from "@/domain/game-kinds";
+import { LOCALES, type Locale } from "@/i18n/config";
+import type { I18n } from "@/i18n/field";
+import { Icon } from "./icons";
+import { useSaveHub } from "./save-hub";
+import desk from "./admin.module.css";
+import styles from "./card-table.module.css";
+
+// The card table (docs/design/admin.md, 6.4): the cards of a pack as rows you type in, one column per language. Each row
+// saves itself (800 ms after typing stops, at once on Enter, on leaving the row, on a level change); the last row is
+// always an empty card, and Enter there makes the card and moves on to a new empty row. The screen is the truth: the
+// server's answer only confirms a row or marks it. Delete is instant, with 7 s to take it back.
+
+type Texts = { body: I18n; optionA: I18n; optionB: I18n };
+type Base = { type: CardType; level: number; texts: Texts };
+type Status = "idle" | "dirty" | "saving" | "invalid" | "failed" | "offline";
+type Row = {
+  key: string;
+  /** null: not stored yet (the new row, or one being made) */
+  id: string | null;
+  type: CardType;
+  level: number;
+  texts: Texts;
+  /** the stored version, to tell what changed */
+  saved: Base | null;
+  status: Status;
+  errors: Record<string, string>;
+  session?: boolean;
+  attempts: number;
+};
+
+const DEBOUNCE_MS = 800;
+const RETRY_MS = [2000, 5000, 10000, 20000];
+const UNDO_MS = 7000;
+const LANG_NAME: Record<Locale, string> = { et: "Eesti", en: "Inglise", ru: "Vene" };
+const LANG_SHORT: Record<Locale, string> = { et: "eesti", en: "inglise", ru: "vene" };
+
+/** The parts of a card on screen, top to bottom. */
+const partsShown = (t: CardType): CellField[] => (t === "choice" || t === "guess" ? ["body", "optionA", "optionB"] : ["body"]);
+/** The parts in Enter order: a choice starts at A (its lead-in is optional, reached with the mouse or Shift+Tab). */
+const partsEnter = (t: CardType): CellField[] => (t === "choice" ? ["optionA", "optionB"] : partsShown(t));
+const partLabel = (t: CardType, f: CellField) =>
+  t === "choice" ? { body: "Sissejuhatus (valikuline)", optionA: "A", optionB: "B" }[f] : t === "guess" ? { body: "Küsimus", optionA: "Vastus A", optionB: "Vastus B" }[f] : null;
+
+const clean = (v: string | undefined) => (v ?? "").replace(/\r\n?/g, "\n").trim();
+const fromCard = (c: StoredCard): Row => ({
+  key: c.id,
+  id: c.id,
+  type: c.type,
+  level: c.level,
+  texts: { body: { ...c.body }, optionA: { ...c.optionA }, optionB: { ...c.optionB } },
+  saved: { type: c.type, level: c.level, texts: { body: c.body, optionA: c.optionA, optionB: c.optionB } },
+  status: "idle",
+  errors: {},
+  attempts: 0,
+});
+let newRowNo = 0;
+const emptyRow = (type: CardType, level: number): Row => ({
+  key: `new-${++newRowNo}`,
+  id: null,
+  type,
+  level,
+  texts: { body: {}, optionA: {}, optionB: {} },
+  saved: null,
+  status: "idle",
+  errors: {},
+  attempts: 0,
+});
+
+const hasText = (r: Row) => (["body", "optionA", "optionB"] as const).some((f) => LOCALES.some((l) => clean(r.texts[f][l])));
+/** A row that holds a whole card: what the server will take. */
+function isWhole(r: Row) {
+  const et = (f: CellField) => !!clean(r.texts[f].et);
+  if (r.type === "choice") return et("optionA") && et("optionB");
+  if (r.type === "guess") return et("body") && et("optionA") === et("optionB");
+  return et("body");
+}
+/** The parts a language needs to count as there (the language meters, "Tõlge puudu"). */
+function needs(r: { type: CardType; texts: Texts }): CellField[] {
+  if (r.type === "choice") return ["optionA", "optionB"];
+  if (r.type === "guess" && clean(r.texts.optionA.et)) return ["body", "optionA", "optionB"];
+  return ["body"];
+}
+const langDone = (r: Row, l: Locale) => needs(r).every((f) => !!clean(r.texts[f][l]));
+
+type Cell = { field: CellField; locale: Locale; value: string };
+function changes(r: Row): { type?: CardType; level?: number; cells: Cell[] } | null {
+  const s = r.saved;
+  const cells: Cell[] = [];
+  for (const field of ["body", "optionA", "optionB"] as const)
+    for (const locale of LOCALES) if (clean(r.texts[field][locale]) !== clean(s?.texts[field][locale])) cells.push({ field, locale, value: clean(r.texts[field][locale]) });
+  const type = s && r.type !== s.type ? r.type : undefined;
+  const level = s && r.level !== s.level ? r.level : undefined;
+  return cells.length || type || level ? { type, level, cells } : null;
+}
+const allCells = (r: Row): Cell[] =>
+  (["body", "optionA", "optionB"] as const).flatMap((field) => LOCALES.flatMap((locale) => (clean(r.texts[field][locale]) ? [{ field, locale, value: clean(r.texts[field][locale]) }] : [])));
+
+const isRedirect = (e: unknown) => !!e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT");
+
+type View = "all" | Locale;
+type Toast = { id: number; text: string; undo?: () => void; until: number } | null;
+
+export function CardTable({ packId, types, typeLabels, cards }: { packId: string; types: CardType[]; typeLabels: Record<string, string>; cards: StoredCard[] }) {
+  const firstType = types[0] ?? "question";
+  const [rows, setRows] = useState<Row[]>(() => [...cards.map(fromCard), emptyRow(firstType, cards.at(-1)?.level ?? 1)]);
+  const rowsRef = useRef(rows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+
+  // The page was rendered again with other cards (bulk paste, another window): take them, unless something is waiting here.
+  const [serverCards, setServerCards] = useState(cards);
+  if (cards !== serverCards) {
+    setServerCards(cards);
+    const quiet = rows.every((r) => r.status === "idle") && !hasText(rows.at(-1)!);
+    // the empty last row keeps its key, so a focus in it stays
+    if (quiet) setRows([...cards.map(fromCard), { ...emptyRow(firstType, cards.at(-1)?.level ?? 1), key: rows.at(-1)!.key }]);
+  }
+
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const inFlight = useRef(new Set<string>());
+  const again = useRef(new Set<string>());
+  const savingSince = useRef(0);
+  const lastSaved = useRef(0);
+  const focusNext = useRef<{ key: string; field: CellField; lang: Locale } | null>(null);
+  const [toast, setToast] = useState<Toast>(null);
+  const [filter, setFilter] = useState<"all" | "missing">("all");
+  const [view, setView] = useState<View | null>(null);
+  const [width, setWidth] = useState(1200);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [overKey, setOverKey] = useState<string | null>(null);
+  const hub = useSaveHub();
+  const hubId = useId();
+
+  const commit = (next: Row[]) => {
+    rowsRef.current = next;
+    setRows(next);
+  };
+  const update = (key: string, fn: (r: Row) => Row) => commit(rowsRef.current.map((r) => (r.key === key ? fn(r) : r)));
+  const clearTimer = (key: string) => {
+    const t = timers.current.get(key);
+    if (t) clearTimeout(t);
+    timers.current.delete(key);
+  };
+  const schedule = (key: string, ms: number) => {
+    clearTimer(key);
+    timers.current.set(
+      key,
+      setTimeout(() => void save(key), ms),
+    );
+  };
+
+  /** Keeps an empty row at the end (after a new card was sent off). */
+  const ensureEmptyLast = () => {
+    const list = rowsRef.current;
+    const last = list.at(-1);
+    if (last && !last.id && !hasText(last) && !inFlight.current.has(last.key)) return last.key;
+    const level = [...list].reverse().find((r) => r.id || hasText(r))?.level ?? 1;
+    const row = emptyRow(firstType, level);
+    commit([...list, row]);
+    return row.key;
+  };
+
+  async function save(key: string) {
+    clearTimer(key);
+    if (inFlight.current.has(key)) {
+      again.current.add(key);
+      return;
+    }
+    const row = rowsRef.current.find((r) => r.key === key);
+    if (!row) return;
+    const creating = !row.id;
+    if (creating && (!hasText(row) || !isWhole(row))) {
+      // not a whole card yet: it waits on the screen ("Täida A ja B")
+      if (hasText(row) && row.status !== "dirty") update(key, (r) => ({ ...r, status: "dirty" }));
+      return;
+    }
+    const patch = creating ? null : changes(row);
+    if (!creating && !patch) {
+      if (row.status !== "idle") update(key, (r) => ({ ...r, status: "idle", errors: {} }));
+      return;
+    }
+    inFlight.current.add(key);
+    savingSince.current = Date.now();
+    update(key, (r) => ({ ...r, status: "saving" }));
+    if (creating) ensureEmptyLast();
+
+    let res: Awaited<ReturnType<typeof patchCardAction>> | null = null;
+    let lost: "session" | "offline" | "failed" | null = null;
+    try {
+      res = creating ? await createCardAction(packId, { type: row.type, level: row.level, cells: allCells(row) }, null) : await patchCardAction(packId, row.id!, patch!);
+    } catch (e) {
+      lost = isRedirect(e) ? "session" : navigator.onLine ? "failed" : "offline";
+    }
+    inFlight.current.delete(key);
+    const now = rowsRef.current.find((r) => r.key === key);
+    if (!now) return; // deleted meanwhile
+
+    if (lost || (res && !res.ok && res.retry)) {
+      const attempts = now.attempts + 1;
+      update(key, (r) => ({ ...r, status: lost === "offline" ? "offline" : "failed", session: lost === "session", attempts }));
+      if (lost !== "session") schedule(key, RETRY_MS[Math.min(attempts - 1, RETRY_MS.length - 1)]);
+      return;
+    }
+    if (!res!.ok) {
+      update(key, (r) => ({ ...r, status: "invalid", errors: (res as { errors: Record<string, string> }).errors, attempts: 0 }));
+      return;
+    }
+    const card = (res as { value: StoredCard }).value;
+    lastSaved.current = Date.now();
+    update(key, (r) => {
+      const next: Row = {
+        ...r,
+        id: card.id,
+        saved: { type: card.type, level: card.level, texts: { body: card.body, optionA: card.optionA, optionB: card.optionB } },
+        errors: {},
+        attempts: 0,
+        session: false,
+      };
+      return { ...next, status: changes(next) ? "dirty" : "idle" };
+    });
+    const after = rowsRef.current.find((r) => r.key === key);
+    if (again.current.delete(key) || (after && changes(after))) schedule(key, 250);
+  }
+
+  // ------------------------------------------------------------ edits
+
+  const edit = (key: string, field: CellField, lang: Locale, value: string) => {
+    update(key, (r) => ({ ...r, texts: { ...r.texts, [field]: { ...r.texts[field], [lang]: value } }, status: r.status === "saving" ? "saving" : "dirty" }));
+    if (inFlight.current.has(key)) again.current.add(key);
+    schedule(key, DEBOUNCE_MS);
+  };
+  const setLevel = (key: string, level: number) => {
+    update(key, (r) => ({ ...r, level }));
+    const row = rowsRef.current.find((r) => r.key === key);
+    if (row?.id) void save(key);
+  };
+  const toggleType = (key: string) => {
+    if (types.length < 2) return;
+    update(key, (r) => ({ ...r, type: types[(types.indexOf(r.type) + 1) % types.length], errors: {} }));
+    const row = rowsRef.current.find((r) => r.key === key);
+    if (row?.id) void save(key);
+  };
+
+  const focusCell = (key: string, field: CellField, lang: Locale) => {
+    const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${key}|${field}|${lang}"]`);
+    if (el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    } else focusNext.current = { key, field, lang };
+  };
+  // a row that is not on screen yet (just added) gets the focus after it is drawn
+  useEffect(() => {
+    const f = focusNext.current;
+    if (!f) return;
+    const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${f.key}|${f.field}|${f.lang}"]`);
+    if (el) {
+      focusNext.current = null;
+      el.focus();
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [rows]);
+
+  const rowIndex = (key: string) => rowsRef.current.findIndex((r) => r.key === key);
+  const firstPart = (r: Row, lang: Locale): CellField => (lang === "et" ? partsEnter(r.type)[0] : partsShown(r.type).find((f) => f !== "body" || r.type !== "choice") ?? "body");
+
+  const onEnter = (key: string, field: CellField, lang: Locale) => {
+    const row = rowsRef.current.find((r) => r.key === key)!;
+    const order = partsEnter(row.type);
+    const i = order.indexOf(field);
+    if (i >= 0 && i < order.length - 1) return focusCell(key, order[i + 1], lang);
+    if (!row.id && (!hasText(row) || !isWhole(row))) {
+      if (hasText(row)) update(key, (r) => ({ ...r, status: "dirty" }));
+      return;
+    }
+    void save(key);
+    const list = rowsRef.current;
+    const next = list[rowIndex(key) + 1] ?? list.at(-1)!;
+    focusCell(next.key, firstPart(next, lang), lang);
+  };
+
+  const move = (key: string, to: number) => {
+    const list = rowsRef.current;
+    const row = list.find((r) => r.key === key);
+    if (!row?.id) return;
+    const storedRows = list.filter((r) => r.id);
+    const rest = list.filter((r) => !r.id);
+    const from = storedRows.indexOf(row);
+    const target = Math.max(0, Math.min(storedRows.length - 1, to));
+    if (from === target) return;
+    const before = list;
+    const order = [...storedRows];
+    order.splice(from, 1);
+    order.splice(target, 0, row);
+    commit([...order, ...rest]);
+    void moveCardToAction(packId, row.id, target)
+      .then((r) => {
+        if (!r.ok) throw new Error();
+      })
+      .catch(() => {
+        commit(before);
+        showToast("Järjekorda ei õnnestunud muuta. Proovi uuesti.");
+      });
+  };
+
+  const remove = (key: string) => {
+    const list = rowsRef.current;
+    const i = list.findIndex((r) => r.key === key);
+    const row = list[i];
+    if (!row) return;
+    clearTimer(key);
+    if (!row.id) {
+      // a card not made yet: the last row is emptied, another one is dropped
+      if (i === list.length - 1) update(key, (r) => ({ ...r, texts: { body: {}, optionA: {}, optionB: {} }, status: "idle", errors: {} }));
+      else commit(list.filter((r) => r.key !== key));
+      return;
+    }
+    const no = list.filter((r) => r.id).indexOf(row) + 1;
+    const snapshot: StoredCard = {
+      id: row.id,
+      type: row.saved?.type ?? row.type,
+      level: row.saved?.level ?? row.level,
+      position: no - 1,
+      body: row.saved?.texts.body ?? {},
+      optionA: row.saved?.texts.optionA ?? {},
+      optionB: row.saved?.texts.optionB ?? {},
+    };
+    commit(list.filter((r) => r.key !== key));
+    const neighbour = rowsRef.current[Math.min(i, rowsRef.current.length - 1)];
+    if (neighbour) focusCell(neighbour.key, firstPart(neighbour, "et"), "et");
+    const gone = removeCardAction(packId, row.id).then((r) => {
+      if (!r.ok) throw new Error();
+    });
+    gone.catch(() => {
+      commit(insertAt(rowsRef.current, i, fromCard(snapshot)));
+      showToast("Kustutamine ei õnnestunud.");
+    });
+    showToast(`Kaart ${no} kustutatud`, async () => {
+      await gone.catch(() => undefined);
+      const r = await restoreCardAction(packId, snapshot).catch(() => null);
+      if (r?.ok) commit(insertAt(rowsRef.current, Math.min(i, rowsRef.current.filter((x) => x.id).length), fromCard(r.value)));
+      else showToast("Tagasi võtmine ei õnnestunud.");
+    });
+  };
+
+  const duplicate = async (key: string) => {
+    const row = rowsRef.current.find((r) => r.key === key);
+    if (!row?.id) return;
+    const r = await duplicateCardAction(packId, row.id).catch(() => null);
+    if (!r?.ok) return showToast("Dubleerimine ei õnnestunud.");
+    const copy = fromCard(r.value);
+    commit(insertAt(rowsRef.current, rowIndex(key) + 1, copy));
+    focusCell(copy.key, firstPart(copy, "et"), "et");
+  };
+
+  // ------------------------------------------------------------ the toast (undo)
+
+  const toastSeq = useRef(0);
+  const showToast = (text: string, undo?: () => void) => setToast({ id: ++toastSeq.current, text, undo, until: Date.now() + UNDO_MS });
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast((x) => (x?.id === toast.id ? null : x)), Math.max(0, toast.until - Date.now()));
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (toast.undo && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        toast.undo();
+        setToast(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [toast]);
+
+  // ------------------------------------------------------------ the admin's one status, leaving the page
+
+  useEffect(() => {
+    if (!hub) return;
+    const of = (s: Status) => rows.filter((r) => r.status === s);
+    const failed = of("failed");
+    const kind = failed.length ? "failed" : of("offline").length ? "offline" : of("invalid").length ? "invalid" : of("saving").length ? "saving" : of("dirty").some((r) => r.id || isWhole(r)) ? "dirty" : lastSaved.current ? "saved" : "clean";
+    hub.set(hubId, {
+      kind,
+      at: kind === "saving" ? savingSince.current : lastSaved.current,
+      session: failed.some((r) => r.session),
+      attempts: Math.max(0, ...failed.map((r) => r.attempts)),
+      el: wrapRef.current,
+      retry: () => {
+        for (const r of rowsRef.current) if (r.status === "failed" || r.status === "offline") void save(r.key);
+      },
+      flush: () => {
+        for (const key of [...timers.current.keys()]) void save(key);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- save reads refs only
+  }, [hub, hubId, rows]);
+  useEffect(() => () => hub?.remove(hubId), [hub, hubId]);
+
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (rowsRef.current.some((r) => r.status !== "idle" && r.status !== "invalid" && (r.id || isWhole(r)))) e.preventDefault();
+    };
+    const onOnline = () => {
+      for (const r of rowsRef.current) if (r.status === "offline" || r.status === "failed") void save(r.key);
+    };
+    window.addEventListener("beforeunload", onLeave);
+    window.addEventListener("online", onOnline);
+    const pending = timers.current;
+    return () => {
+      window.removeEventListener("beforeunload", onLeave);
+      window.removeEventListener("online", onOnline);
+      // leaving with changes waiting (a link was followed): send them on the way out
+      for (const key of [...pending.keys()]) {
+        clearTimeout(pending.get(key));
+        const r = rowsRef.current.find((x) => x.key === key);
+        const patch = r?.id ? changes(r) : null;
+        if (r?.id && patch) void patchCardAction(packId, r.id, patch).catch(() => {});
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once; reads refs
+  }, []);
+
+  // ------------------------------------------------------------ layout: which languages show
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const phone = width < 640;
+  const shown: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
+  const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];
+
+  const storedRows = rows.filter((r) => r.id);
+  const missing = storedRows.filter((r) => !langDone(r, "en") || !langDone(r, "ru"));
+  const visible = filter === "missing" ? rows.filter((r) => !r.id || missing.includes(r)) : rows;
+  const levels = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const r of rows) if (r.id) m.set(r.level, (m.get(r.level) ?? 0) + 1);
+    return [...m.entries()].sort(([a], [b]) => a - b);
+  }, [rows]);
+
+  // stable handlers for the memoised rows (they read everything through refs)
+  const api = useRef<RowApi>(null!);
+  api.current = { edit, setLevel, toggleType, onEnter, move, remove, duplicate, save, focusCell, rowsRef, setDragKey, setOverKey };
+  const handlers = useMemo<RowApi>(
+    () => ({
+      edit: (...a) => api.current.edit(...a),
+      setLevel: (...a) => api.current.setLevel(...a),
+      toggleType: (...a) => api.current.toggleType(...a),
+      onEnter: (...a) => api.current.onEnter(...a),
+      move: (...a) => api.current.move(...a),
+      remove: (...a) => api.current.remove(...a),
+      duplicate: (...a) => api.current.duplicate(...a),
+      save: (...a) => api.current.save(...a),
+      focusCell: (...a) => api.current.focusCell(...a),
+      rowsRef,
+      setDragKey: (k) => api.current.setDragKey(k),
+      setOverKey: (k) => api.current.setOverKey(k),
+    }),
+    [],
+  );
+
+  const viewOptions: [View, string][] = phone
+    ? LOCALES.map((l) => [l, l.toUpperCase()])
+    : [
+        ["et", "ET"],
+        ["en", "EN"],
+        ["ru", "RU"],
+        ["all", "Kõik"],
+      ];
+
+  return (
+    <div className={styles.wrap} ref={wrapRef}>
+      <div className={styles.tools}>
+        <span className={styles.chips} role="group" aria-label="Näita">
+          <button type="button" className={styles.chip} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+            Kõik <b>{storedRows.length}</b>
+          </button>
+          <button type="button" className={styles.chip} aria-pressed={filter === "missing"} onClick={() => setFilter("missing")} disabled={!missing.length && filter !== "missing"}>
+            Tõlge puudu <b>{missing.length}</b>
+          </button>
+        </span>
+        <span className={desk.seg} role="group" aria-label="Keeled tabelis">
+          {viewOptions.map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={shown === v || (phone && langs[0] === v)} onClick={() => setView(v)} title={v === "all" ? "Kõik kolm keelt kõrvuti" : v === "et" ? "Ainult eesti" : `Eesti ja ${LANG_SHORT[v as Locale]}`}>
+              {label}
+            </button>
+          ))}
+        </span>
+      </div>
+
+      <div className={styles.table} style={{ "--langs": langs.length } as CSSProperties} data-phone={phone || undefined} data-two={types.length > 1 || undefined}>
+        <div className={styles.head} aria-hidden="true">
+          <span />
+          <span className={styles.no}>#</span>
+          <span>Tase</span>
+          {langs.map((l) => {
+            const done = storedRows.filter((r) => langDone(r, l)).length;
+            return (
+              <span key={l} data-part={done < storedRows.length || undefined}>
+                {LANG_NAME[l]} · {done}/{storedRows.length}
+              </span>
+            );
+          })}
+          <span />
+        </div>
+        {visible.map((r) => (
+          <CardRow
+            key={r.key}
+            row={r}
+            no={r.id ? storedRows.indexOf(r) + 1 : null}
+            isLast={r === rows.at(-1)}
+            langs={langs}
+            phone={phone}
+            types={types}
+            typeLabels={typeLabels}
+            fit={Math.round(width / 40)}
+            dragging={dragKey === r.key}
+            over={overKey === r.key && dragKey !== r.key}
+            api={handlers}
+          />
+        ))}
+        {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+      </div>
+
+      <p className={styles.keys}>
+        <span>
+          <kbd>Enter</kbd> järgmine rida · <kbd>Shift</kbd>+<kbd>Enter</kbd> reavahetus · <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>5</kbd> tase · <kbd>Alt</kbd>+<kbd>↑</kbd>
+          <kbd>↓</kbd> liiguta · <kbd>Ctrl</kbd>+<kbd>D</kbd> dubleeri · <kbd>Ctrl</kbd>+<kbd>⌫</kbd> kustuta
+          {types.length > 1 ? (
+            <>
+              {" "}
+              · <kbd>Alt</kbd>+<kbd>T</kbd> tüüp
+            </>
+          ) : null}
+        </span>
+        <span className={styles.levels}>{levels.map(([l, n]) => `tase ${l}: ${n}`).join(" · ")}</span>
+      </p>
+
+      {toast ? (
+        <div className={styles.toast} role="status" key={toast.id} style={{ "--undo-ms": `${UNDO_MS}ms` } as CSSProperties}>
+          <span>{toast.text}</span>
+          {toast.undo ? (
+            <button
+              type="button"
+              onClick={() => {
+                toast.undo?.();
+                setToast(null);
+              }}
+            >
+              Võta tagasi
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function insertAt<T>(list: T[], i: number, item: T): T[] {
+  const copy = [...list];
+  copy.splice(Math.max(0, Math.min(i, copy.length)), 0, item);
+  return copy;
+}
+
+type RowApi = {
+  edit: (key: string, field: CellField, lang: Locale, value: string) => void;
+  setLevel: (key: string, level: number) => void;
+  toggleType: (key: string) => void;
+  onEnter: (key: string, field: CellField, lang: Locale) => void;
+  move: (key: string, to: number) => void;
+  remove: (key: string) => void;
+  duplicate: (key: string) => void | Promise<void>;
+  save: (key: string) => void | Promise<void>;
+  focusCell: (key: string, field: CellField, lang: Locale) => void;
+  rowsRef: { current: Row[] };
+  setDragKey: (key: string | null) => void;
+  setOverKey: (key: string | null) => void;
+};
+
+const CardRow = memo(function CardRow({
+  row,
+  no,
+  isLast,
+  langs,
+  phone,
+  types,
+  typeLabels,
+  fit,
+  dragging,
+  over,
+  api,
+}: {
+  row: Row;
+  no: number | null;
+  isLast: boolean;
+  langs: Locale[];
+  phone: boolean;
+  types: CardType[];
+  typeLabels: Record<string, string>;
+  /** the table width in steps: the cells measure their height again when it changes */
+  fit: number;
+  dragging: boolean;
+  over: boolean;
+  api: RowApi;
+}) {
+  const [grab, setGrab] = useState(false);
+  const self = useRef<HTMLDivElement>(null);
+  // cells grow with their text
+  useLayoutEffect(() => {
+    for (const ta of self.current?.querySelectorAll("textarea") ?? []) {
+      ta.style.height = "auto";
+      ta.style.height = `${ta.scrollHeight}px`;
+    }
+  }, [row.texts, row.type, langs, fit]);
+  const stored = () => api.rowsRef.current.filter((r) => r.id);
+  const indexOf = () => stored().findIndex((r) => r.key === row.key);
+
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>, field: CellField, lang: Locale) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === "Enter" && !e.shiftKey && !e.altKey && !mod && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      return api.onEnter(row.key, field, lang);
+    }
+    if (e.altKey && /^Digit[1-5]$/.test(e.code)) {
+      e.preventDefault();
+      return api.setLevel(row.key, Number(e.code.slice(5)));
+    }
+    if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      return api.move(row.key, indexOf() + (e.key === "ArrowUp" ? -1 : 1));
+    }
+    if (e.altKey && e.code === "KeyT") {
+      e.preventDefault();
+      return api.toggleType(row.key);
+    }
+    if (mod && e.key === "Backspace") {
+      e.preventDefault();
+      return api.remove(row.key);
+    }
+    if (mod && e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      return void api.duplicate(row.key);
+    }
+    if (!e.altKey && !mod && !e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      const ta = e.currentTarget;
+      const up = e.key === "ArrowUp";
+      const atEdge = up ? !ta.value.slice(0, ta.selectionStart).includes("\n") : !ta.value.slice(ta.selectionEnd).includes("\n");
+      if (!atEdge) return;
+      const list = api.rowsRef.current;
+      const i = list.findIndex((r) => r.key === row.key);
+      const target = list[i + (up ? -1 : 1)];
+      if (!target) return;
+      e.preventDefault();
+      const parts = partsShown(target.type);
+      api.focusCell(target.key, parts.includes(field) ? field : parts[0], lang);
+    }
+  };
+
+  const error = (f: CellField, l: Locale) => row.errors[`${f}.${l}`];
+  const rowError = row.errors._ ?? row.errors.type ?? row.errors.level;
+  const waiting = !row.id && hasText(row) && !isWhole(row);
+  const label = no ? `Kaart ${no}` : "Uus kaart";
+  const twoTypes = types.length > 1;
+
+  return (
+    <div
+      ref={self}
+      className={styles.row}
+      data-status={row.status}
+      data-new={!row.id || undefined}
+      data-dragging={dragging || undefined}
+      data-over={over || undefined}
+      draggable={grab && !!row.id}
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", row.key);
+        api.setDragKey(row.key);
+      }}
+      onDragEnd={() => {
+        setGrab(false);
+        api.setDragKey(null);
+        api.setOverKey(null);
+      }}
+      onDragOver={(e) => {
+        if (!row.id) return;
+        e.preventDefault();
+        api.setOverKey(row.key);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        const from = e.dataTransfer.getData("text/plain");
+        if (from && from !== row.key) api.move(from, indexOf());
+        api.setDragKey(null);
+        api.setOverKey(null);
+      }}
+      onBlur={(e) => {
+        // leaving the row: send it now
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) void api.save(row.key);
+      }}
+    >
+      <span className={styles.grip} title={row.id ? "Lohista, et liigutada" : undefined} onPointerDown={() => setGrab(true)} onPointerUp={() => setGrab(false)}>
+        {row.id ? <Icon name="grip" size={16} /> : <Icon name="plus" size={14} />}
+      </span>
+      <span className={styles.no}>{no ?? ""}</span>
+      <span className={styles.lv}>
+        <select className={styles.level} value={row.level} aria-label={`${label}: tase`} onChange={(e) => api.setLevel(row.key, Number(e.target.value))}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        {twoTypes ? (
+          <button type="button" className={styles.type} data-alt={row.type !== types[0] || undefined} onClick={() => api.toggleType(row.key)} title="Vaheta tüüpi (Alt+T)">
+            {typeLabels[row.type]}
+          </button>
+        ) : null}
+      </span>
+      {langs.map((l) => (
+        <div key={l} className={styles.cell} data-lang={l}>
+          {phone && l !== "et" && partsShown(row.type).some((f) => clean(row.texts[f].et)) ? (
+            <small className={styles.etAbove}>{partsShown(row.type).map((f) => clean(row.texts[f].et)).filter(Boolean).join(" / ")}</small>
+          ) : null}
+          {partsShown(row.type).map((f) => {
+            const value = row.texts[f][l] ?? "";
+            const missing = !!row.id && l !== "et" && !clean(value) && (f !== "body" || row.type !== "choice") && !(row.type === "guess" && f !== "body" && !clean(row.texts[f].et));
+            const head = partLabel(row.type, f);
+            return (
+              <label key={f} className={styles.part} data-missing={missing || undefined} data-optional={(row.type === "choice" && f === "body") || undefined}>
+                {head ? <small>{head}</small> : null}
+                <textarea
+                  rows={1}
+                  data-cell={`${row.key}|${f}|${l}`}
+                  value={value}
+                  aria-label={`${label}, ${LANG_SHORT[l]}${head ? `, ${head}` : ""}`}
+                  aria-invalid={error(f, l) ? true : undefined}
+                  placeholder={
+                    isLast && l === "et" && f === partsEnter(row.type)[0] ? (row.type === "choice" ? "Variant A, siis Enter" : "Kirjuta uus kaart ja vajuta Enter") : missing ? "tõlge puudub" : undefined
+                  }
+                  maxLength={1000}
+                  onChange={(e) => api.edit(row.key, f, l, e.target.value)}
+                  onKeyDown={(e) => onKey(e, f, l)}
+                />
+                {error(f, l) ? <span className={styles.err}>{error(f, l)}</span> : null}
+              </label>
+            );
+          })}
+        </div>
+      ))}
+      <span className={styles.menu}>
+        {row.id ? (
+          <RowMenu
+            label={label}
+            twoTypes={twoTypes}
+            onDuplicate={() => void api.duplicate(row.key)}
+            onFirst={() => api.move(row.key, 0)}
+            onLast={() => api.move(row.key, 1e6)}
+            onType={() => api.toggleType(row.key)}
+            onDelete={() => api.remove(row.key)}
+          />
+        ) : null}
+      </span>
+      {rowError || waiting || row.status === "failed" || row.status === "offline" ? (
+        <p className={styles.rowNote} data-tone={rowError || row.status === "failed" ? "bad" : "warn"}>
+          {rowError ??
+            (row.status === "offline"
+              ? "Ühendus puudub: salvestub, kui ühendus taastub."
+              : row.status === "failed"
+                ? row.session
+                  ? "Sessioon aegus: logi uues vahelehes sisse ja vajuta üleval „Proovi uuesti“."
+                  : "Ei salvestunud. Proovin uuesti…"
+                : row.type === "choice"
+                  ? "Täida A ja B (eesti keeles): siis tekib kaart."
+                  : row.type === "guess"
+                    ? "Anna mõlemad vastused või mitte kumbagi."
+                    : "Kirjuta eestikeelne tekst: siis tekib kaart.")}
+        </p>
+      ) : null}
+    </div>
+  );
+});
+
+function RowMenu({
+  label,
+  twoTypes,
+  onDuplicate,
+  onFirst,
+  onLast,
+  onType,
+  onDelete,
+}: {
+  label: string;
+  twoTypes: boolean;
+  onDuplicate: () => void;
+  onFirst: () => void;
+  onLast: () => void;
+  onType: () => void;
+  onDelete: () => void;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  // a click elsewhere or Escape closes it
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof globalThis.KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) ref.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  const run = (fn: () => void) => () => {
+    ref.current?.removeAttribute("open");
+    fn();
+  };
+  return (
+    <details className={styles.rowMenu} ref={ref} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary aria-label={`${label}: toimingud`} title="Toimingud">
+        <Icon name="more" size={18} />
+      </summary>
+      <div role="menu">
+        <button type="button" role="menuitem" onClick={run(onDuplicate)}>
+          Dubleeri <kbd>Ctrl+D</kbd>
+        </button>
+        <button type="button" role="menuitem" onClick={run(onFirst)}>
+          Tõsta algusesse
+        </button>
+        <button type="button" role="menuitem" onClick={run(onLast)}>
+          Tõsta lõppu
+        </button>
+        {twoTypes ? (
+          <button type="button" role="menuitem" onClick={run(onType)}>
+            Muuda tüüpi <kbd>Alt+T</kbd>
+          </button>
+        ) : null}
+        <button type="button" role="menuitem" data-danger onClick={run(onDelete)}>
+          Kustuta <kbd>Ctrl+⌫</kbd>
+        </button>
+      </div>
+    </details>
+  );
+}

@@ -1,7 +1,7 @@
 "use server";
 
 import type { ActionResult } from "@/components/admin/action-result";
-import { bulkCards, bulkSchema, addCard, deleteCard, moveCard, packKindOf, parseCard, updateCard } from "@/domain/admin/cards";
+import { bulkCards, bulkSchema, packKindOf } from "@/domain/admin/cards";
 import { formObject } from "@/domain/admin/form";
 import { createPack, deletePack, movePack, packFilterSchema, parsePack, updatePack } from "@/domain/admin/packs";
 import { createScenario, deleteScenario, moveScenario, parseScenario, updateScenario } from "@/domain/admin/scenarios";
@@ -39,41 +39,7 @@ export async function deletePackAction(packId: string): Promise<ActionResult> {
 
 // ---------------------------------------------------------------- cards
 
-export async function addCardAction(packId: string, fd: FormData): Promise<ActionResult> {
-  return adminAction("add card", async (db) => {
-    const pack = await packKindOf(db, idOf(packId));
-    if (!pack) return invalid({ _: "Pakki ei leitud." });
-    const parsed = parseCard(pack.kind, formObject(fd));
-    if (!parsed.ok) return invalid(parsed.errors);
-    await addCard(db, pack.id, parsed.value);
-    return { ok: true, message: "Kaart lisatud." };
-  });
-}
-
-export async function saveCardAction(packId: string, cardId: string, fd: FormData): Promise<ActionResult> {
-  return adminAction("save card", async (db) => {
-    const pack = await packKindOf(db, idOf(packId));
-    if (!pack) return invalid({ _: "Pakki ei leitud." });
-    const parsed = parseCard(pack.kind, formObject(fd));
-    if (!parsed.ok) return invalid(parsed.errors);
-    const found = await updateCard(db, pack.id, idOf(cardId), parsed.value);
-    return found ? { ok: true, message: "Salvestatud." } : invalid({ _: "Kaarti ei leitud." });
-  }, fd);
-}
-
-export async function moveCardAction(packId: string, cardId: string, dir: string): Promise<ActionResult> {
-  return adminAction("move card", async (db) => {
-    await moveCard(db, idOf(packId), idOf(cardId), dirOf(dir));
-    return { ok: true };
-  });
-}
-
-export async function deleteCardAction(packId: string, cardId: string): Promise<ActionResult> {
-  return adminAction("delete card", async (db) => {
-    await deleteCard(db, idOf(packId), idOf(cardId));
-    return { ok: true };
-  });
-}
+// The cards themselves are edited one row at a time in the card table (./card-table.ts).
 
 export async function bulkCardsAction(packId: string, fd: FormData): Promise<ActionResult> {
   return adminAction("bulk cards", async (db) => {

@@ -23,6 +23,8 @@ const ICONS = {
   cloud: svg("%3Cpath d='M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3A3.5 3.5 0 0 1 17 18zM9.5 13.5l2 2 3.5-3.5'/%3E"),
   cloudoff: svg("%3Cpath d='M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3A3.5 3.5 0 0 1 17 18zM4 4l16 17'/%3E"),
   alert: svg("%3Cpath d='M12 4 2.5 20h19zM12 10v5M12 17.5h.01'/%3E", "fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'"),
+  grip: svg("%3Ccircle cx='9' cy='6' r='1.5'/%3E%3Ccircle cx='15' cy='6' r='1.5'/%3E%3Ccircle cx='9' cy='12' r='1.5'/%3E%3Ccircle cx='15' cy='12' r='1.5'/%3E%3Ccircle cx='9' cy='18' r='1.5'/%3E%3Ccircle cx='15' cy='18' r='1.5'/%3E", ""),
+  plus: svg("%3Cpath d='M12 5v14M5 12h14'/%3E", "fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'"),
   moon: svg("%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E"),
   s: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 140'%3E%3Cpath d='M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z'/%3E%3C/svg%3E")`,
 } as const;
