@@ -445,6 +445,29 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // "Ava kaart" on the overview (#kaart-<id>): the card's first missing translation gets the focus, its language shown
+  useEffect(() => {
+    const m = /^#kaart-([\w-]+)$/.exec(window.location.hash);
+    const row = m ? rowsRef.current.find((r) => r.id === m[1]) : undefined;
+    if (!row) return;
+    const lang = (["en", "ru"] as const).find((l) => !langDone(row, l));
+    if (!lang) return;
+    const field = needs(row).find((f) => !clean(row.texts[f][lang])) ?? "body";
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const raf = requestAnimationFrame(() => {
+      setView(lang);
+      t = setTimeout(() => {
+        const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${row.key}|${field}|${lang}"]`);
+        el?.focus();
+        el?.scrollIntoView({ block: "center" });
+      }, 80);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, []);
+
   const phone = width < 640;
   const shown: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
   const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];

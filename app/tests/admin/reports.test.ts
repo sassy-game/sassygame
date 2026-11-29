@@ -1,8 +1,10 @@
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { dashboard } from "@/domain/admin/dashboard";
 import { commissionCents, creatorSalesReport, reportCsv } from "@/domain/admin/reports";
-import { makePack, makeTestDb } from "../helpers/db";
+import { cards, pages } from "@/db/schema";
+import { makePack, makeTestDb, tx } from "../helpers/db";
 import { makeCreator, makeOrder } from "./helpers";
 
 let db: Db;
@@ -98,7 +100,38 @@ describe("dashboard", () => {
     await makeOrder(fresh, { packId: pack.id, amountCents: 999, paidAt: new Date("2026-10-31T21:30:00Z") }); // 31 Oct
     await makeOrder(fresh, { packId: pack.id, amountCents: 999, status: "refunded", paidAt: new Date("2026-11-15T10:00:00Z") });
     const d = await dashboard(fresh, new Date("2026-11-29T12:00:00Z"));
-    expect(d).toMatchObject({ month: "2026-11", publishedPacks: 1, paidOrders: 2, revenueCents: 1180 });
+    expect(d).toMatchObject({ month: "2026-11", packs: { published: 1, drafts: 1 }, monthSales: { orders: 2, cents: 1180 }, today: { orders: 0, cents: 0 } });
     expect(d.latest).toHaveLength(4);
+  });
+
+  test("today, 14 days by Tallinn day, and what needs attention", async () => {
+    const fresh = await makeTestDb();
+    const now = new Date("2026-11-29T12:00:00Z");
+    const pack = await makePack(fresh, { status: "published", position: 0 });
+    const draft = await makePack(fresh, { status: "draft", title: tx("Pooleli") });
+    await makeOrder(fresh, { packId: pack.id, amountCents: 500, paidAt: new Date("2026-11-28T22:30:00Z") }); // 29 Nov 00:30 Tallinn
+    await makeOrder(fresh, { packId: pack.id, amountCents: 300, paidAt: new Date("2026-11-16T10:00:00Z") }); // 14 days back: the first bar
+    await makeOrder(fresh, { packId: pack.id, amountCents: 900, paidAt: new Date("2026-11-15T10:00:00Z") }); // outside the 14 days
+    await makeOrder(fresh, { packId: pack.id, status: "pending", createdAt: new Date("2026-11-29T11:00:00Z") }); // waiting an hour
+    await fresh.insert(cards).values([
+      { packId: pack.id, type: "question", position: 0, body: tx("Kõik keeled") },
+      { packId: pack.id, type: "question", position: 1, body: { et: "Ainult eesti", en: "Only English", ru: " " } },
+      { packId: pack.id, type: "choice", position: 2, body: {}, optionA: tx("A"), optionB: { et: "B", en: "B", ru: "" } },
+    ]);
+    await fresh.insert(pages).values({ key: "terms", title: tx("T"), body: { et: "Tekst", en: "", ru: "Текст" } });
+
+    const d = await dashboard(fresh, now);
+    expect(d.today).toEqual({ cents: 500, orders: 1 });
+    expect(d.days).toHaveLength(14);
+    expect([d.days[0].day, d.days[0].cents, d.days[13].day, d.days[13].cents]).toEqual(["2026-11-16", 300, "2026-11-29", 500]);
+
+    const kinds = d.attention.map((a) => a.kind);
+    expect(kinds).toEqual(["translations", "draft", "stuck", "page", "page", "page"]);
+    const tr = d.attention[0];
+    const [second] = await fresh.select().from(cards).where(eq(cards.position, 1));
+    expect(tr).toMatchObject({ kind: "translations", packId: pack.id, cardId: second.id, count: 2 });
+    expect(d.attention[1]).toMatchObject({ kind: "draft", packId: draft.id });
+    expect(d.attention[3]).toMatchObject({ kind: "page", key: "terms", missing: "EN" });
+    expect(d.recent.map((r) => r.kind)).toContain("page");
   });
 });

@@ -1,95 +1,271 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { dashboard } from "@/domain/admin/dashboard";
-import { fmtDateTime } from "@/domain/admin/form";
-import { pick } from "@/i18n/field";
+import { dashboard, type Attention } from "@/domain/admin/dashboard";
+import { fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
+import { ActionButton } from "@/components/admin/admin-form";
+import { NewPackButton } from "@/components/admin/kind-picker";
 import { Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
+import { pick } from "@/i18n/field";
+import { createDraftPostAction } from "./_actions/content";
 import { adminPage } from "./_lib/guard";
 
 // the layout's title template reaches only the pages below it, not this one next to it
 export const metadata: Metadata = { title: { absolute: "Ülevaade · Haldus · SASSYGAME" } };
 
+// Ülevaade (docs/design/admin.md 6.1): today's date and the three things made most often; four figures; what needs
+// attention, each with the one button that goes there; the latest orders; what was edited last; 14 days of sales.
+
 const MONTHS = ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"];
+const TODAY = new Intl.DateTimeFormat("et-EE", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
+const SHORT_DAY = new Intl.DateTimeFormat("et-EE", { timeZone: TZ, day: "numeric", month: "short" });
+const ATTENTION_SHOWN = 8;
+
+const orders = (n: number) => `${n} ${n === 1 ? "tellimus" : "tellimust"}`;
+const noon = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return tallinnTime(y, m, d, 12);
+};
 
 export default async function AdminHome() {
   if (!(await adminPage())) return null;
   const d = await dashboard(getDb());
-  const monthName = `${MONTHS[Number(d.month.slice(5)) - 1]} ${d.month.slice(0, 4)}`;
+  const monthName = MONTHS[Number(d.month.slice(5)) - 1];
+
   return (
     <>
       <PageHead title="Ülevaade">
-        <Link className="sg-btn sg-btn--ghost" href="/admin/packs/new">
-          + Uus pakk
+        <span className={ui.headFacts}>{TODAY.format(new Date())}</span>
+        <Link className="sg-btn sg-btn--ghost" href="/admin/codes#uus">
+          + Uus sooduskood
         </Link>
-        <Link className="sg-btn sg-btn--ghost" href="/admin/creators/report">
-          Loojate aruanne
-        </Link>
+        <ActionButton action={createDraftPostAction} variant="ghost">
+          + Uus artikkel
+        </ActionButton>
+        <NewPackButton />
       </PageHead>
 
       <div className={ui.stats}>
-        <Link href="/admin/packs?status=published" className={ui.stat} style={{ textDecoration: "none" }}>
-          <span>Avaldatud pakke</span>
-          <strong>{d.publishedPacks}</strong>
+        <Link href="/admin/orders?status=paid" className={ui.stat}>
+          <span>Müük täna</span>
+          <strong>{euro(d.today.cents)}</strong>
+          <small>{orders(d.today.orders)}</small>
         </Link>
-        <Link href="/admin/users" className={ui.stat} style={{ textDecoration: "none" }}>
-          <span>Kasutajaid</span>
-          <strong>{d.users}</strong>
-        </Link>
-        <Link href="/admin/orders?status=paid" className={ui.stat} style={{ textDecoration: "none" }}>
-          <span>Makstud tellimusi ({monthName})</span>
-          <strong>{d.paidOrders}</strong>
-        </Link>
-        <div className={ui.stat}>
+        <Link href="/admin/orders?status=paid" className={ui.stat}>
           <span>Müük ({monthName})</span>
-          <strong>{euro(d.revenueCents)}</strong>
-        </div>
+          <strong>{euro(d.monthSales.cents)}</strong>
+          <small>{orders(d.monthSales.orders)}</small>
+        </Link>
+        <Link href="/admin/users" className={ui.stat}>
+          <span>Kasutajaid</span>
+          <strong>{d.users.total}</strong>
+          <small>+{d.users.week} viimase 7 päevaga</small>
+        </Link>
+        <Link href="/admin/packs?status=published" className={ui.stat}>
+          <span>Avaldatud pakke</span>
+          <strong>{d.packs.published}</strong>
+          <small>{d.packs.drafts ? `${d.packs.drafts} ${d.packs.drafts === 1 ? "mustand ootab" : "mustandit ootavad"}` : "mustandeid pole"}</small>
+        </Link>
       </div>
 
-      <section className={ui.section}>
-        <div className={ui.sectionHead}>
-          <h2>Viimased tellimused</h2>
-          <Link href="/admin/orders" className={ui.small}>
-            Kõik tellimused →
-          </Link>
-        </div>
-        {d.latest.length ? (
-          <div className={ui.tableWrap}>
-            <table className={ui.table}>
-              <thead>
-                <tr>
-                  <th>Aeg</th>
-                  <th>Viide</th>
-                  <th>E-post</th>
-                  <th>Pakk</th>
-                  <th className={ui.num}>Summa</th>
-                  <th>Olek</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.latest.map(({ order, packTitle }) => (
-                  <tr key={order.id}>
-                    <td className={ui.nowrap}>{fmtDateTime(order.createdAt)}</td>
-                    <td className={ui.mono}>
-                      <Link href={`/admin/orders?q=${encodeURIComponent(order.reference)}#tellimus-${order.id}`}>{order.reference}</Link>
-                    </td>
-                    <td className={ui.clip}>{order.email}</td>
-                    <td className={ui.clip}>{pick(packTitle, "et")}</td>
-                    <td className={ui.num}>{euro(order.amountCents)}</td>
-                    <td>
-                      <OrderBadge status={order.status} />
-                    </td>
-                  </tr>
+      <div className={ui.homeGrid}>
+        <div>
+          <section className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2>Vajab tähelepanu</h2>
+            </div>
+            {d.attention.length ? (
+              <ul className={ui.todo}>
+                {d.attention.slice(0, ATTENTION_SHOWN).map((a) => (
+                  <AttentionItem key={attentionKey(a)} item={a} />
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className={ui.tableWrap}>
-            <Empty>Tellimusi veel pole.</Empty>
-          </div>
-        )}
-      </section>
+                {d.attention.length > ATTENTION_SHOWN ? (
+                  <li>
+                    <span className={ui.muted}>Ja veel {d.attention.length - ATTENTION_SHOWN}.</span>
+                  </li>
+                ) : null}
+              </ul>
+            ) : (
+              <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid ega ootel tellimusi pole.</p>
+            )}
+          </section>
+
+          <section className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2>Viimased tellimused</h2>
+              <Link href="/admin/orders">Kõik tellimused</Link>
+            </div>
+            <div className={ui.tableWrap}>
+              {d.latest.length ? (
+                <table className={ui.table}>
+                  <tbody>
+                    {d.latest.map(({ order, packTitle }) => (
+                      <tr key={order.id}>
+                        <td data-main style={{ maxWidth: "14rem" }}>
+                          <Link href={`/admin/orders?q=${encodeURIComponent(order.reference)}#tellimus-${order.id}`} style={{ overflowWrap: "anywhere" }}>
+                            {order.email}
+                          </Link>
+                          <span className={ui.rowSub}>
+                            {fmtDateTime(order.createdAt)} · {pick(packTitle, "et")}
+                          </span>
+                        </td>
+                        <td className={ui.num}>{euro(order.amountCents)}</td>
+                        <td>
+                          <OrderBadge status={order.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <Empty>Tellimusi veel pole. Esimene ost ilmub siia kohe.</Empty>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <div>
+          {d.recent.length ? (
+            <section className={ui.section}>
+              <div className={ui.sectionHead}>
+                <h2>Jätka</h2>
+              </div>
+              <ul className={ui.recent}>
+                {d.recent.map((r) => (
+                  <li key={r.href}>
+                    <Link href={r.href}>
+                      <span>
+                        <b>{r.title}</b>
+                        <small style={{ display: "block" }}>{r.kind === "pack" ? "Pakk" : r.kind === "post" ? "Artikkel" : "Õiguslik leht"}</small>
+                      </span>
+                      <small>{fmtDateTime(r.updatedAt)}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2>Müük, viimased 14 päeva</h2>
+            </div>
+            <SalesBars days={d.days} />
+          </section>
+        </div>
+      </div>
     </>
+  );
+}
+
+const attentionKey = (a: Attention) => (a.kind === "translations" || a.kind === "draft" ? `${a.kind}-${a.packId}` : a.kind === "page" ? `page-${a.key}` : "stuck");
+
+function AttentionItem({ item: a }: { item: Attention }) {
+  const go = (href: string, label: string) => (
+    <Link className="sg-btn sg-btn--ghost" href={href}>
+      {label}
+    </Link>
+  );
+  if (a.kind === "translations")
+    return (
+      <li>
+        <span>
+          „{pick(a.title, "et") || "Nimetu pakk"}“
+          <small>
+            Avaldatud pakk: {a.count} kaardil puudub tõlge
+          </small>
+        </span>
+        {go(`/admin/packs/${a.packId}#kaart-${a.cardId}`, "Ava kaart")}
+      </li>
+    );
+  if (a.kind === "draft")
+    return (
+      <li>
+        <span>
+          „{pick(a.title, "et") || "Nimetu pakk"}“<small>Mustand, muudetud {fmtDateTime(a.updatedAt)}</small>
+        </span>
+        {go(`/admin/packs/${a.packId}`, "Jätka")}
+      </li>
+    );
+  if (a.kind === "stuck")
+    return (
+      <li>
+        <span>
+          {a.count === 1 ? "1 tellimus on" : `${a.count} tellimust on`} üle 30 minuti ootel
+          <small>Makse võis tulla, aga tellimus ei uuenenud.</small>
+        </span>
+        {go("/admin/orders?status=pending", "Vaata")}
+      </li>
+    );
+  return (
+    <li>
+      <span>
+        {a.label}
+        <small>Puudub: {a.missing}</small>
+      </span>
+      {go(`/admin/pages/${a.key}`, "Ava")}
+    </li>
+  );
+}
+
+/** One series, euros per day: bars from one baseline, the value on hover or focus, the total and best day in words. */
+function SalesBars({ days }: { days: { day: string; cents: number; orders: number }[] }) {
+  const max = Math.max(...days.map((x) => x.cents));
+  const total = days.reduce((s, x) => s + x.cents, 0);
+  const count = days.reduce((s, x) => s + x.orders, 0);
+  const best = days.reduce((b, x) => (x.cents > b.cents ? x : b), days[0]);
+  return (
+    <div className={ui.sales}>
+      <p className={ui.salesSay}>
+        {total ? (
+          <>
+            Kokku <b>{euro(total)}</b>, {orders(count)}. Parim päev oli {SHORT_DAY.format(noon(best.day))}: <b>{euro(best.cents)}</b>.
+          </>
+        ) : (
+          "Viimase 14 päeva jooksul makstud tellimusi pole."
+        )}
+      </p>
+      <div className={ui.bars} role="list" aria-label="Müük päevade kaupa">
+        {days.map((x) => {
+          const label = SHORT_DAY.format(noon(x.day));
+          const h = max ? Math.max(x.cents ? 2 : 0, Math.round((x.cents / max) * 100)) : 0;
+          return (
+            <div key={x.day} className={ui.dayBar} role="listitem" tabIndex={0} aria-label={`${label}: ${euro(x.cents)}, ${orders(x.orders)}`}>
+              <i style={{ height: `${h}%` }} />
+              <span aria-hidden="true">
+                <b>{euro(x.cents)}</b>
+                {label} · {orders(x.orders)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className={ui.barDays} aria-hidden="true">
+        {days.map((x) => (
+          <span key={x.day}>{Number(x.day.slice(8))}</span>
+        ))}
+      </div>
+      <details className={ui.details} style={{ marginTop: "0.75rem" }}>
+        <summary>Näita tabelina</summary>
+        <table className={ui.table}>
+          <thead>
+            <tr>
+              <th>Päev</th>
+              <th className={ui.num}>Tellimusi</th>
+              <th className={ui.num}>Müük</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((x) => (
+              <tr key={x.day}>
+                <td>{SHORT_DAY.format(noon(x.day))}</td>
+                <td className={ui.num}>{x.orders}</td>
+                <td className={ui.num}>{euro(x.cents)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
   );
 }
