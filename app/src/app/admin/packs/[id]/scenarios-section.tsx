@@ -3,7 +3,7 @@ import { ActionButton } from "@/components/admin/admin-form";
 import { Empty, Langs, ui } from "@/components/admin/ui";
 import type { Scenario } from "@/domain/admin/scenarios";
 import { pick } from "@/i18n/field";
-import { deleteScenarioAction, moveScenarioAction } from "../../_actions/packs";
+import { createDraftScenarioAction, deleteScenarioAction, moveScenarioAction } from "../../_actions/packs";
 
 /** The scenarios of a GAME ROOM pack, in order. */
 export function ScenariosSection({ packId, scenarios }: { packId: string; scenarios: Scenario[] }) {
@@ -11,9 +11,9 @@ export function ScenariosSection({ packId, scenarios }: { packId: string; scenar
     <section className={ui.section} id="stsenaariumid">
       <div className={ui.sectionHead}>
         <h2>Stsenaariumid ({scenarios.length})</h2>
-        <Link className="sg-btn sg-btn--primary" href={`/admin/packs/${packId}/scenarios/new`}>
+        <ActionButton action={createDraftScenarioAction.bind(null, packId)} variant="primary">
           + Lisa stsenaarium
-        </Link>
+        </ActionButton>
       </div>
       <div className={ui.tableWrap}>
         {scenarios.length ? (
@@ -43,7 +43,7 @@ export function ScenariosSection({ packId, scenarios }: { packId: string; scenar
                   </td>
                   <td>
                     <Link href={`/admin/packs/${packId}/scenarios/${s.id}`} style={{ fontWeight: 600 }}>
-                      {pick(s.title, "et") || s.slug}
+                      {pick(s.title, "et") || "Nimetu stsenaarium"}
                     </Link>
                     <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{s.slug}</div>
                   </td>
@@ -53,7 +53,7 @@ export function ScenariosSection({ packId, scenarios }: { packId: string; scenar
                     <Langs values={[s.title, s.intro, ...s.steps]} />
                   </td>
                   <td className={ui.num}>
-                    <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et")}“?`}>
+                    <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et") || "Nimetu stsenaarium"}“?`}>
                       ✕
                     </ActionButton>
                   </td>

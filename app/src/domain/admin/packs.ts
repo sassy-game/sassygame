@@ -228,7 +228,8 @@ const DRAFT_PREFIX = "uus-pakk-";
 export function followsTitle(slug: string, titleEt: string | undefined, placeholder = DRAFT_PREFIX) {
   if (slug.startsWith(placeholder)) return true;
   const base = slugFromTitle(titleEt ?? "");
-  return !!base && (slug === base || new RegExp(`^${base}-\d+$`).test(slug));
+  // the title's address, or it with "-2", "-3"… when another record had it first (a slug is only a-z, 0-9 and "-")
+  return !!base && (slug === base || (slug.startsWith(`${base}-`) && /^\d+$/.test(slug.slice(base.length + 1))));
 }
 
 /** `base`, or `base-2`, `base-3`… whichever no other pack has. */

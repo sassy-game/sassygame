@@ -53,8 +53,11 @@ export async function cardsOf(db: Q, packId: string): Promise<Card[]> {
   return db.select().from(cards).where(eq(cards.packId, packId)).orderBy(asc(cards.position), asc(cards.createdAt));
 }
 
+/** A scenario players can see: one with an Estonian title (a new one in the admin has none yet). */
+export const scenarioReady = sql`coalesce(${scenarios.title}->>'et', '') <> ''`;
+
 export async function scenariosOf(db: Q, packId: string): Promise<Scenario[]> {
-  return db.select().from(scenarios).where(eq(scenarios.packId, packId)).orderBy(asc(scenarios.position), asc(scenarios.createdAt));
+  return db.select().from(scenarios).where(and(eq(scenarios.packId, packId), scenarioReady)).orderBy(asc(scenarios.position), asc(scenarios.createdAt));
 }
 
 export async function ownedPackIds(db: Q, userId: string | null | undefined): Promise<Set<string>> {

@@ -1,11 +1,11 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb, type Q } from "@/db/client";
 import { cards, scenarios } from "@/db/schema";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, type Pack } from "@/domain/packs";
+import { favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, scenarioReady, type Pack } from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 async function contentCount(db: Q, pack: Pack): Promise<number> {
   const [row] =
     pack.kind === "scenarios"
-      ? await db.select({ n: count() }).from(scenarios).where(eq(scenarios.packId, pack.id))
+      ? await db.select({ n: count() }).from(scenarios).where(and(eq(scenarios.packId, pack.id), scenarioReady))
       : await db.select({ n: count() }).from(cards).where(eq(cards.packId, pack.id));
   return row?.n ?? 0;
 }

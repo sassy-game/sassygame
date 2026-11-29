@@ -7,7 +7,7 @@ import { getDb } from "@/db/client";
 import { orders } from "@/db/schema";
 import { listCards } from "@/domain/admin/cards";
 import { getPack } from "@/domain/admin/packs";
-import { listScenarios } from "@/domain/admin/scenarios";
+import { deleteEmptyDraftScenarios, listScenarios } from "@/domain/admin/scenarios";
 import { ActionButton } from "@/components/admin/admin-form";
 import { Disclosure } from "@/components/admin/disclosure";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
@@ -33,6 +33,8 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   const db = getDb();
   const pack = await getPack(db, id);
   if (!pack) notFound();
+  // scenarios opened by "+ Lisa stsenaarium" and left empty go away after an hour
+  if (pack.kind === "scenarios") await deleteEmptyDraftScenarios(db, pack.id);
   const [cards, scenarios, [sold]] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),

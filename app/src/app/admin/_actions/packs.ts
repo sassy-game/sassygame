@@ -6,7 +6,7 @@ import { formObject } from "@/domain/admin/form";
 import { createDraftPack, deletePack, movePack, PACK_PARTS, packFilterSchema, updatePackPart } from "@/domain/admin/packs";
 import { packChecks, setPackStatus, type ContentStatus, type PublishChecks } from "@/domain/admin/publish";
 import { PACK_KINDS } from "@/domain/game-kinds";
-import { createScenario, deleteScenario, moveScenario, parseScenario, updateScenario } from "@/domain/admin/scenarios";
+import { createDraftScenario, deleteScenario, moveScenario, SCENARIO_PARTS, updateScenarioPart } from "@/domain/admin/scenarios";
 import { z } from "zod";
 import { adminAction, idOf, invalid, quietAction, toResult, type QuietResult } from "../_lib/action";
 
@@ -68,19 +68,24 @@ export async function bulkCardsAction(packId: string, fd: FormData): Promise<Act
 
 // ---------------------------------------------------------------- scenarios
 
-export async function saveScenarioAction(packId: string, scenarioId: string | null, fd: FormData): Promise<ActionResult> {
-  return adminAction("save scenario", async (db) => {
+/** "+ Lisa stsenaarium": an empty scenario at the end, and its editor opens. */
+export async function createDraftScenarioAction(packId: string): Promise<ActionResult> {
+  return adminAction("create draft scenario", async (db) => {
     const pack = await packKindOf(db, idOf(packId));
     if (!pack) return invalid({ _: "Pakki ei leitud." });
     if (pack.kind !== "scenarios") return invalid({ _: "Stsenaariumid käivad ainult GAME ROOM pakki." });
-    const parsed = parseScenario(formObject(fd));
-    if (!parsed.ok) return invalid(parsed.errors);
-    if (!scenarioId) {
-      const r = await createScenario(db, pack.id, parsed.value);
-      return r.ok ? { ok: true, redirectTo: `/admin/packs/${pack.id}/scenarios/${r.value.id}` } : invalid(r.errors);
-    }
-    return toResult(await updateScenario(db, pack.id, idOf(scenarioId), parsed.value));
-  }, fd);
+    const { id } = await createDraftScenario(db, pack.id);
+    return { ok: true, redirectTo: `/admin/packs/${pack.id}/scenarios/${id}` };
+  });
+}
+
+/** One part of the scenario editor (texts, settings, address): each is its own autosave form. */
+export async function saveScenarioPartAction(packId: string, scenarioId: string, part: string, fd: FormData): Promise<ActionResult> {
+  return adminAction(
+    "save scenario part",
+    async (db) => toResult(await updateScenarioPart(db, idOf(packId), idOf(scenarioId), z.enum(SCENARIO_PARTS).parse(part), formObject(fd))),
+    fd,
+  );
 }
 
 export async function moveScenarioAction(packId: string, scenarioId: string, dir: string): Promise<ActionResult> {

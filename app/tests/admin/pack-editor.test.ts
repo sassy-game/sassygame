@@ -41,6 +41,9 @@ describe("drafts", () => {
     const other = await createDraftPack(db, "questions");
     await updatePackPart(db, other.id, "texts", texts("Pikk öö"));
     expect((await getPack(db, other.id))!.slug).toBe("pikk-oo-2");
+    // a numbered address still follows its title
+    await updatePackPart(db, other.id, "texts", texts("Teine öö"));
+    expect((await getPack(db, other.id))!.slug).toBe("teine-oo");
 
     // by hand: it stays
     expect((await updatePackPart(db, id, "address", { slug: "minu-aadress" })).ok).toBe(true);
