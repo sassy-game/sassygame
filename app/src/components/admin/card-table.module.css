@@ -148,6 +148,29 @@
 .table[data-phone] .cell { grid-area: cell; }
 .table[data-phone] .menu { grid-area: menu; padding-top: 2px; }
 .table[data-phone] .rowNote { grid-column: 2 / -1; padding-left: 12px; }
+/* the composer (card-composer.tsx): fixed at the bottom, above the keyboard */
+.composer {
+  position: fixed; inset: auto 0 0; z-index: 40;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: end; gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--card);
+  box-shadow: 0 -12px 30px -20px rgba(27, 17, 24, 0.45);
+}
+.composer[hidden] { display: none; }
+.composerTypes { grid-column: 1 / -1; justify-self: start; }
+.composerLevel {
+  display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-radius: 10px;
+  background: var(--sunk); color: var(--ink); font: 600 16px/1.05 var(--font-sans); cursor: pointer;
+}
+.composerLevel small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+.composerFields { display: grid; gap: 6px; min-width: 0; }
+.composerFields textarea {
+  width: 100%; min-height: 44px; max-height: 7.2em; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: 16px/1.4 var(--font-sans); resize: none; field-sizing: content;
+}
+.composerFields textarea::placeholder { color: var(--ink-3); }
+.composerAdd { min-height: 44px; }
+.composerAdd[aria-disabled] { opacity: 0.5; }
+
 @media (max-width: 767px) {
   .chip { min-height: 40px; }
   .level { width: 44px; height: 44px; padding-left: 12px; font-size: 16px; }
@@ -157,5 +180,7 @@
   .rowMenu button { min-height: 44px; }
   .keys > span:first-child { display: none; }
   .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  :global(body[data-composer]) .toast { bottom: calc(var(--composer-h, 64px) + 12px); }
+  :global(body[data-composer]) .part textarea { scroll-margin-bottom: calc(var(--composer-h, 64px) + 16px); }
   .head { top: 52px; }
 }

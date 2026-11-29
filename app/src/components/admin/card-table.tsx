@@ -13,6 +13,7 @@ import type { CellField, StoredCard } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
+import { CardComposer, usePhoneLayout } from "./card-composer";
 import { Icon } from "./icons";
 import { useSaveHub } from "./save-hub";
 import desk from "./admin.module.css";
@@ -21,7 +22,8 @@ import styles from "./card-table.module.css";
 // The card table (docs/design/admin.md, 6.4): the cards of a pack as rows you type in, one column per language. Each row
 // saves itself (800 ms after typing stops, at once on Enter, on leaving the row, on a level change); the last row is
 // always an empty card, and Enter there makes the card and moves on to a new empty row. The screen is the truth: the
-// server's answer only confirms a row or marks it. Delete is instant, with 7 s to take it back.
+// server's answer only confirms a row or marks it. Delete is instant, with 7 s to take it back. On a phone new cards are
+// written in the composer at the bottom of the screen (card-composer.tsx) instead of the empty last row.
 
 type Texts = { body: I18n; optionA: I18n; optionB: I18n };
 type Base = { type: CardType; level: number; texts: Texts };
@@ -248,6 +250,15 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     update(key, (r) => ({ ...r, level }));
     const row = rowsRef.current.find((r) => r.key === key);
     if (row?.id) void save(key);
+  };
+  /** A whole card from the phone's composer: it goes into the empty last row and is made at once. */
+  const addCard = (type: CardType, level: number, et: Partial<Record<CellField, string>>) => {
+    const key = ensureEmptyLast();
+    const texts: Texts = { body: { et: et.body ?? "" }, optionA: { et: et.optionA ?? "" }, optionB: { et: et.optionB ?? "" } };
+    update(key, (r) => ({ ...r, type, level, texts, status: "dirty" }));
+    void save(key);
+    // the new card comes into view above the composer
+    requestAnimationFrame(() => wrapRef.current?.querySelector(`textarea[data-cell^="${key}|"]`)?.scrollIntoView({ block: "nearest" }));
   };
   const toggleType = (key: string) => {
     if (types.length < 2) return;
@@ -477,12 +488,16 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   }, []);
 
   const phone = width < 640;
+  const composer = usePhoneLayout();
   const shown: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
   const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];
 
   const storedRows = rows.filter((r) => r.id);
   const missing = storedRows.filter((r) => !langDone(r, "en") || !langDone(r, "ru"));
-  const visible = filter === "missing" ? rows.filter((r) => !r.id || missing.includes(r)) : rows;
+  const emptyLast = rows.at(-1)!;
+  // with the composer, the empty last row is not shown (the composer writes into it)
+  const hideLast = composer && !emptyLast.id && !hasText(emptyLast);
+  const visible = (filter === "missing" ? rows.filter((r) => !r.id || missing.includes(r)) : rows).filter((r) => !(hideLast && r === emptyLast));
   const levels = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of rows) if (r.id) m.set(r.level, (m.get(r.level) ?? 0) + 1);
@@ -571,6 +586,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
           />
         ))}
         {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+        {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
       </div>
 
       <p className={styles.keys}>
@@ -586,6 +602,10 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
         </span>
         <span className={styles.levels}>{levels.map(([l, n]) => `tase ${l}: ${n}`).join(" · ")}</span>
       </p>
+
+      {composer ? (
+        <CardComposer types={types} typeLabels={typeLabels} level={[...rows].reverse().find((r) => r.id)?.level ?? 1} watch={wrapRef} onAdd={addCard} />
+      ) : null}
 
       {toast ? (
         <div className={styles.toast} role="status" key={toast.id} style={{ "--undo-ms": `${UNDO_MS}ms` } as CSSProperties}>

@@ -395,4 +395,15 @@ The one editor with a draft.
 - All 19 frames were rendered in a desktop Chromium browser from static copies. Nothing overflows its frame, and every colour pair above was measured.
 - The frames are still images of states. The autosave queue, drag and drop, the composer above a real keyboard and the offline flow have not been tried anywhere.
 - Not checked on a phone or in Safari.
+
+**Built (November 2026).** Most of the above is in the app. Differences and gaps:
+
+- On a phone an order or a user opens in place in its list (as on a computer), not in a sheet.
+- The scenario editor's step fields do not have the card table's keyboard moves yet.
+- In the pack editor, "Kustuta pakk" is not yet disabled with its reason when the pack has orders (the packs list's menu is); a creator cannot be deleted.
+- The pack editor's "N kaarti" count catches up only on the next page load.
+- Changes an autosave form could not send are kept on the device and offered back ("Taasta ja salvesta"), not sent by themselves: the record may have changed elsewhere meanwhile. Leaving the page relies on the browser's own warning (no "Jää siia / Lahku" dialog). The card table keeps a failed card's text on screen and retries, but not across a closed tab.
+- On a phone the pack editor is one page (no "Kaardid / Andmed" switch); the card composer shows while the cards are on screen. Swipe to delete and hold-to-drag on a phone are not built (the row menu has Delete; ordering is done on a computer).
+- Search everywhere looks in card text, not in scenario steps.
+- Tried in Chromium at 375, 800, 1024 and 1200 px, with the keyboard simulated. Not yet tried on a real phone keyboard (iOS Safari, Android Chrome), which is where the composer's `visualViewport` placement matters.
 - The Estonian texts are new where today's admin has no equivalent. Maria should read them once.

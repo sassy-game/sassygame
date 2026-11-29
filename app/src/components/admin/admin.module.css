@@ -246,6 +246,9 @@
     position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; padding: 0 4px; border-radius: 999px;
     background: var(--warn-bg); color: var(--warn); font: 600 11px/17px var(--font-sans); font-style: normal; text-align: center;
   }
+  /* the pack editor's card composer takes the tab bar's place while the cards are on screen (card-composer.tsx) */
+  .desk[data-composer] .phoneTabs { display: none; }
+  .desk[data-composer] .page { padding-bottom: calc(var(--composer-h, 64px) + 24px); }
   /* 16px stops iOS from zooming into a field; touch-size controls */
   .shell :global(.sg-input), .shell :global(.sg-select), .shell :global(.sg-textarea) { font-size: 16px; min-height: 46px; }
   .shell :global(.sg-btn) { min-height: 44px; }
