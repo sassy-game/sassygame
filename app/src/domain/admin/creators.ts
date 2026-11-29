@@ -1,7 +1,7 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
-import { creators } from "@/db/schema";
+import { creators, orders } from "@/db/schema";
 import { normalizeEmail } from "@/domain/email";
 import { checkField, cleanText, fail, type FormResult, intField, isUniqueViolation, optionalLongText, parseWith, slugField } from "./form";
 import { pg } from "./db";
@@ -38,6 +38,8 @@ export async function listCreators(db: Q) {
         (v: string) => (v ? v.split(",") : []),
       ),
       paidOrders: sql<number>`(select count(*)::int from "orders" o where o."creator_id" = "creators"."id" and o."status" = 'paid')`,
+      // any order at all (pending, refunded too): the creator stays for the sales report
+      hasOrders: sql<boolean>`exists (select 1 from "orders" o where o."creator_id" = "creators"."id")`,
     })
     .from(creators)
     .orderBy(asc(creators.name));
@@ -94,4 +96,14 @@ export async function createQuickCreator(db: Q, rawName: string): Promise<FormRe
 export async function setCreatorActive(db: Q, id: string, active: boolean): Promise<boolean> {
   const rows = await pg(db).update(creators).set({ active }).where(eq(creators.id, id)).returning({ id: creators.id });
   return rows.length > 0;
+}
+
+export const CREATOR_NO_DELETE = "Loojal on tellimusi, seda ei saa kustutada: müügiaruanne vajab teda. Lülita link välja.";
+
+/** Deletes a creator no order has come through yet; their discount codes stay, without a creator. */
+export async function deleteCreator(db: Q, id: string): Promise<FormResult> {
+  const [used] = await db.select({ id: orders.id }).from(orders).where(eq(orders.creatorId, id)).limit(1);
+  if (used) return fail({ _: CREATOR_NO_DELETE });
+  const rows = await pg(db).delete(creators).where(eq(creators.id, id)).returning({ id: creators.id });
+  return rows.length ? { ok: true, value: undefined } : fail({ _: "Loojat ei leitud." });
 }

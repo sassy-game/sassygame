@@ -13,9 +13,12 @@ import type { CellField, StoredCard } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
-import { CardComposer, usePhoneLayout } from "./card-composer";
+import { CardComposer } from "./card-composer";
+import { publishCardCount } from "./card-count";
 import { Icon } from "./icons";
+import { usePhoneLayout } from "./phone-layout";
 import { useSaveHub } from "./save-hub";
+import { dropUnsaved, keepUnsaved, readUnsaved } from "./unsaved-store";
 import desk from "./admin.module.css";
 import styles from "./card-table.module.css";
 
@@ -23,7 +26,8 @@ import styles from "./card-table.module.css";
 // saves itself (800 ms after typing stops, at once on Enter, on leaving the row, on a level change); the last row is
 // always an empty card, and Enter there makes the card and moves on to a new empty row. The screen is the truth: the
 // server's answer only confirms a row or marks it. Delete is instant, with 7 s to take it back. On a phone new cards are
-// written in the composer at the bottom of the screen (card-composer.tsx) instead of the empty last row.
+// written in the composer at the bottom of the screen (card-composer.tsx) instead of the empty last row. Cards that
+// could not be sent are also kept on this device (unsaved-store.ts) and offered back when the pack opens again.
 
 type Texts = { body: I18n; optionA: I18n; optionB: I18n };
 type Base = { type: CardType; level: number; texts: Texts };
@@ -110,6 +114,29 @@ function changes(r: Row): { type?: CardType; level?: number; cells: Cell[] } | n
 const allCells = (r: Row): Cell[] =>
   (["body", "optionA", "optionB"] as const).flatMap((field) => LOCALES.flatMap((locale) => (clean(r.texts[field][locale]) ? [{ field, locale, value: clean(r.texts[field][locale]) }] : [])));
 
+// ------------------------------------------------------------ kept on the device
+
+type KeptCard = { id: string | null; type: CardType; level: number; texts: Texts };
+const KEPT_SIG = "cards";
+const KEPT_AT = new Intl.DateTimeFormat("et-EE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** The rows whose changes the server does not have: a card's edits, a new card's text. */
+const unsentRows = (list: Row[]) => list.filter((r) => (r.id ? !!changes(r) : hasText(r)));
+const keptOf = (r: Row): KeptCard => ({ id: r.id, type: r.type, level: r.level, texts: r.texts });
+
+const isI18n = (v: unknown): v is I18n => !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "string");
+function asKept(raw: string, types: CardType[]): KeptCard | null {
+  try {
+    const c = JSON.parse(raw) as Partial<KeptCard>;
+    const t = c.texts;
+    if (!t || !isI18n(t.body) || !isI18n(t.optionA) || !isI18n(t.optionB)) return null;
+    if (typeof c.level !== "number" || c.level < 1 || c.level > 5) return null;
+    return { id: typeof c.id === "string" ? c.id : null, type: types.includes(c.type as CardType) ? (c.type as CardType) : types[0], level: c.level, texts: t };
+  } catch {
+    return null;
+  }
+}
+
 const isRedirect = (e: unknown) => !!e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT");
 
 type View = "all" | Locale;
@@ -117,7 +144,8 @@ type Toast = { id: number; text: string; undo?: () => void; until: number } | nu
 
 export function CardTable({ packId, types, typeLabels, cards }: { packId: string; types: CardType[]; typeLabels: Record<string, string>; cards: StoredCard[] }) {
   const firstType = types[0] ?? "question";
-  const [rows, setRows] = useState<Row[]>(() => [...cards.map(fromCard), emptyRow(firstType, cards.at(-1)?.level ?? 1)]);
+  // the first empty row has a fixed key: the server and the browser draw it the same (the counter differs between them)
+  const [rows, setRows] = useState<Row[]>(() => [...cards.map(fromCard), { ...emptyRow(firstType, cards.at(-1)?.level ?? 1), key: "new-0" }]);
   const rowsRef = useRef(rows);
   useEffect(() => {
     rowsRef.current = rows;
@@ -147,6 +175,10 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   const [overKey, setOverKey] = useState<string | null>(null);
   const hub = useSaveHub();
   const hubId = useId();
+  /** cards kept on this device from an earlier visit, offered back */
+  const [kept, setKept] = useState<{ at: number; cards: KeptCard[] } | null>(null);
+  const offered = useRef<KeptCard[]>([]);
+  const storeKey = `/admin/packs/${packId}|cards`;
 
   const commit = (next: Row[]) => {
     rowsRef.current = next;
@@ -378,6 +410,66 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     focusCell(copy.key, firstPart(copy, "et"), "et");
   };
 
+  // ------------------------------------------------------------ kept on the device (docs/design/admin.md 2.5)
+
+  /** Keeps what the server does not have yet (and what is still offered back) on this device. */
+  const keepOnDevice = () => {
+    const now = unsentRows(rowsRef.current).map(keptOf);
+    const earlier = offered.current.filter((c) => !c.id || !now.some((n) => n.id === c.id));
+    const all = [...earlier, ...now];
+    if (all.length) keepUnsaved(storeKey, { at: Date.now(), sig: KEPT_SIG, entries: all.map((c, i) => [String(i), JSON.stringify(c)]) });
+  };
+
+  // Cards kept from an earlier visit are offered back, those the server has since taken left out.
+  useEffect(() => {
+    const found = readUnsaved(storeKey, KEPT_SIG);
+    if (!found) return;
+    const stored = new Map(cards.map((c) => [c.id, c]));
+    const list = found.entries.flatMap(([, v]) => {
+      const c = asKept(v, types);
+      if (!c) return [];
+      if (!c.id) return [c];
+      const s = stored.get(c.id);
+      return s && changes({ ...fromCard(s), type: c.type, level: c.level, texts: c.texts }) ? [c] : [];
+    });
+    if (!list.length) return dropUnsaved(storeKey);
+    offered.current = list;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the device's storage is known only in the browser
+    setKept({ at: found.at, cards: list });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the cards the page came with
+  }, []);
+
+  // all sent: nothing to keep; a save that failed: kept at once (the tab may be closed next)
+  useEffect(() => {
+    if (!unsentRows(rows).length) {
+      if (!offered.current.length) dropUnsaved(storeKey);
+    } else if (rows.some((r) => r.status === "failed" || r.status === "offline")) keepOnDevice();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keepOnDevice reads refs only
+  }, [rows, storeKey]);
+
+  const restoreKept = () => {
+    if (!kept) return;
+    let list = rowsRef.current;
+    for (const c of kept.cards) {
+      if (c.id) list = list.map((r) => (r.id === c.id ? { ...r, type: c.type, level: c.level, texts: c.texts, status: "dirty" as const } : r));
+      else {
+        const last = list.at(-1);
+        const at = last && !last.id && !hasText(last) ? list.length - 1 : list.length;
+        list = insertAt(list, at, { ...emptyRow(c.type, c.level), texts: c.texts, status: "dirty" });
+      }
+    }
+    commit(list);
+    ensureEmptyLast();
+    offered.current = [];
+    setKept(null);
+    for (const r of rowsRef.current) if (r.status === "dirty") void save(r.key);
+  };
+  const discardKept = () => {
+    offered.current = [];
+    dropUnsaved(storeKey);
+    setKept(null);
+  };
+
   // ------------------------------------------------------------ the toast (undo)
 
   const toastSeq = useRef(0);
@@ -425,17 +517,25 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
+      keepOnDevice();
       if (rowsRef.current.some((r) => r.status !== "idle" && r.status !== "invalid" && (r.id || isWhole(r)))) e.preventDefault();
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") keepOnDevice();
     };
     const onOnline = () => {
       for (const r of rowsRef.current) if (r.status === "offline" || r.status === "failed") void save(r.key);
     };
     window.addEventListener("beforeunload", onLeave);
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onHide);
     const pending = timers.current;
     return () => {
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onHide);
+      // kept in case the last sends below do not arrive; the next visit leaves out what the server has
+      keepOnDevice();
       // leaving with changes waiting (a link was followed): send them on the way out
       for (const key of [...pending.keys()]) {
         clearTimeout(pending.get(key));
@@ -493,6 +593,10 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];
 
   const storedRows = rows.filter((r) => r.id);
+  // the page head's "N kaarti" follows the table (card-count.tsx)
+  const storedCount = storedRows.length;
+  useEffect(() => publishCardCount(packId, storedCount), [packId, storedCount]);
+  useEffect(() => () => publishCardCount(packId, null), [packId]);
   const missing = storedRows.filter((r) => !langDone(r, "en") || !langDone(r, "ru"));
   const emptyLast = rows.at(-1)!;
   // with the composer, the empty last row is not shown (the composer writes into it)
@@ -536,6 +640,19 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
+      {kept ? (
+        <div className={desk.kept} role="status">
+          <span>
+            Selles seadmes on {kept.cards.length === 1 ? "ühe kaardi" : `${kept.cards.length} kaardi`} muudatused, mis ei jõudnud salvestuda ({KEPT_AT.format(kept.at)}).
+          </span>
+          <button type="button" className="sg-btn sg-btn--primary sg-btn--sm" onClick={restoreKept}>
+            Taasta ja salvesta
+          </button>
+          <button type="button" className="sg-btn sg-btn--ghost sg-btn--sm" onClick={discardKept}>
+            Loobu
+          </button>
+        </div>
+      ) : null}
       <div className={styles.tools}>
         <span className={styles.chips} role="group" aria-label="Näita">
           <button type="button" className={styles.chip} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>

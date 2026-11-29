@@ -117,6 +117,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
     <RowDetail
       id={`tellimus-${order.id}`}
       label={`Tellimus ${order.reference}`}
+      sheet
       summary={
         <>
           <span data-detail className={`${ui.small} ${ui.nowrap}`}>

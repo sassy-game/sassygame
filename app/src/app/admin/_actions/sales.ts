@@ -3,7 +3,7 @@
 import { z } from "zod";
 import type { ActionResult } from "@/components/admin/action-result";
 import { createQuickCode, deleteCode, parseCode, saveCode, setCodeActive } from "@/domain/admin/codes";
-import { createQuickCreator, parseCreator, saveCreator, setCreatorActive } from "@/domain/admin/creators";
+import { createQuickCreator, deleteCreator, parseCreator, saveCreator, setCreatorActive } from "@/domain/admin/creators";
 import { formObject } from "@/domain/admin/form";
 import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
 import { deleteUser, grantToUser, revokeFromUser } from "@/domain/admin/users";
@@ -57,6 +57,13 @@ export async function setCreatorActiveAction(creatorId: string, on: boolean): Pr
   return adminAction("set creator active", async (db) =>
     (await setCreatorActive(db, idOf(creatorId), z.boolean().parse(on))) ? { ok: true } : invalid({ _: "Loojat ei leitud." }),
   );
+}
+
+export async function deleteCreatorAction(creatorId: string): Promise<ActionResult> {
+  return adminAction("delete creator", async (db) => {
+    const r = await deleteCreator(db, idOf(creatorId));
+    return r.ok ? { ok: true, redirectTo: "/admin/creators" } : invalid(r.errors);
+  });
 }
 
 export async function saveCreatorAction(creatorId: string | null, fd: FormData): Promise<ActionResult> {

@@ -70,6 +70,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               key={user.id}
               id={`konto-${user.id}`}
               label={`Konto ${user.email}`}
+              sheet
               summary={
                 <>
                   <span data-main className={`${ui.rowMain} ${ui.clip}`}>

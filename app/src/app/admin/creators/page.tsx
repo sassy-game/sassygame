@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getDb } from "@/db/client";
-import { creatorLink, listCreators } from "@/domain/admin/creators";
+import { CREATOR_NO_DELETE, creatorLink, listCreators } from "@/domain/admin/creators";
 import { creatorSalesReport, type Report } from "@/domain/admin/reports";
+import { ActionButton } from "@/components/admin/admin-form";
 import { CopyButton, CopyText } from "@/components/admin/copy-text";
 import { InlineSwitch } from "@/components/admin/inline-switch";
 import { ListSearch } from "@/components/admin/list-search";
@@ -10,7 +11,7 @@ import { NewRowButton } from "@/components/admin/new-row";
 import { RowDetail } from "@/components/admin/row-detail";
 import { Empty, PageHead, ui } from "@/components/admin/ui";
 import { serverEnv } from "@/server/env";
-import { setCreatorActiveAction } from "../_actions/sales";
+import { deleteCreatorAction, setCreatorActiveAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
 import { CreatorForm } from "./creator-form";
 import { NewCreatorRow } from "./new-creator-row";
@@ -76,7 +77,7 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
         }
       >
         <NewCreatorRow />
-        {rows.map(({ creator, codes, paidOrders }) => {
+        {rows.map(({ creator, codes, paidOrders, hasOrders }) => {
           const link = creatorLink(site, creator.slug);
           return (
             <RowDetail
@@ -118,6 +119,20 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
               <CreatorForm key={String(creator.active)} creator={creator} used={paidOrders > 0} />
               <h3 className={ui.rowHeading}>Müük kuude kaupa</h3>
               <ReportTable report={only(everything, creator.id)} showCreator={false} />
+              <div className={ui.rowActions}>
+                <span className={ui.hint}>{hasOrders ? CREATOR_NO_DELETE : "Kustutab looja ja tema lingi. Tema koodid jäävad alles ilma loojata."}</span>
+                <span style={{ marginLeft: "auto" }}>
+                  <ActionButton
+                    action={deleteCreatorAction.bind(null, creator.id)}
+                    variant="danger"
+                    disabled={hasOrders}
+                    confirm={`Kustutada looja ${creator.name}?`}
+                    confirmBody={`Link /r/${creator.slug} lakkab töötamast.${codes.length ? ` ${codes.length === 1 ? "Kood" : "Koodid"} ${codes.join(", ")} ${codes.length === 1 ? "jääb" : "jäävad"} alles ilma loojata.` : ""} Seda ei saa tagasi võtta.`}
+                  >
+                    Kustuta looja
+                  </ActionButton>
+                </span>
+              </div>
             </RowDetail>
           );
         })}

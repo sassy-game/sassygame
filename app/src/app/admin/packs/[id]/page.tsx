@@ -9,6 +9,7 @@ import { listCards } from "@/domain/admin/cards";
 import { getPack } from "@/domain/admin/packs";
 import { deleteEmptyDraftScenarios, listScenarios } from "@/domain/admin/scenarios";
 import { ActionButton } from "@/components/admin/admin-form";
+import { CardCount } from "@/components/admin/card-count";
 import { Disclosure } from "@/components/admin/disclosure";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
 import { StatusButton } from "@/components/admin/publish";
@@ -41,13 +42,17 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
     db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
   ]);
   const title = pick(pack.title, "et") || "Nimetu pakk";
-  const content = pack.kind === "scenarios" ? `${scenarios.length} stsenaariumi` : `${cards.length} kaarti`;
+  const n = scenarios.length;
+  const content = `${n} ${n === 1 ? "stsenaarium" : "stsenaariumi"}`;
+  // the cards change without a page render, so the question does not count them
+  const gone = pack.kind === "scenarios" ? (n ? `${n === 1 ? "Kustub" : "Kustuvad"} ka selle ${content}. ` : "") : "Kustuvad ka kõik selle kaardid. ";
 
   return (
     <>
       <PageHead title={title} crumb={{ href: "/admin/packs", label: "Pakid" }} badge={<StatusBadge status={pack.status} />}>
         <span className={ui.headFacts}>
-          {WORLD_LABEL[pack.world]} · {KIND_LABEL[pack.kind]} · {content} · {pack.priceCents ? euro(pack.priceCents) : "tasuta"}
+          {WORLD_LABEL[pack.world]} · {KIND_LABEL[pack.kind]} · {pack.kind === "scenarios" ? content : <CardCount packId={pack.id} initial={cards.length} />} ·{" "}
+          {pack.priceCents ? euro(pack.priceCents) : "tasuta"}
         </span>
         <InspectorToggle />
         <a className="sg-btn sg-btn--ghost" href={`/et/play/${pack.slug}`} target="_blank" rel="noreferrer">
@@ -77,16 +82,21 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             ) : null}
           </InspectorSection>
           <InspectorSection title="Kustuta pakk">
-            {sold ? (
-              <p className={ui.hint}>Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi.</p>
-            ) : (
-              <>
-                <p className={ui.hint}>Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta.</p>
-                <ActionButton action={deletePackAction.bind(null, pack.id, true)} variant="danger" confirm={`Kustutada pakk „${title}“ jäädavalt?`}>
-                  Kustuta jäädavalt
-                </ActionButton>
-              </>
-            )}
+            <p className={ui.hint}>
+              {sold
+                ? "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi."
+                : "Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta."}
+            </p>
+            <ActionButton
+              action={deletePackAction.bind(null, pack.id, true)}
+              variant="danger"
+              disabled={!!sold}
+              confirm={`Kustutada pakk „${title}“?`}
+              confirmBody={`${gone}Seda ei saa tagasi võtta.`}
+              confirmLabel="Kustuta pakk"
+            >
+              Kustuta jäädavalt
+            </ActionButton>
             <p className={ui.hint}>
               Loodud {pack.createdAt.toLocaleDateString("et-EE")} · <Link href={`/admin/packs?world=${pack.world}`}>teised selle maailma pakid</Link>
             </p>

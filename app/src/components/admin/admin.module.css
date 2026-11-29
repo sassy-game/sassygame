@@ -413,6 +413,16 @@ a.stat:hover { border-color: var(--edge); }
 .rowItem[data-open] .rowToggle > span { rotate: 180deg; }
 .rowBody { padding: 16px 18px 18px; border-top: 1px dashed var(--rule); background: var(--card); }
 .rowItem:last-child .rowBody { border-radius: 0 0 14px 14px; }
+/* an order or a user on a phone: the details in a sheet over the list (row-detail.tsx) */
+.rowSheet { max-width: none; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+.rowSheet > .sheetBody { padding-top: 0; }
+.rowSheetHead {
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  padding: 10px 0 8px; border-bottom: 1px solid var(--rule); background: var(--card);
+}
+.rowSheetHead .grab { grid-column: 1 / -1; }
+.rowSheetHead h2 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.rowSheetBody > .rowActions:last-child { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); background: var(--card); }
 .rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .rowList > .empty { border: 0; border-radius: 0 0 14px 14px; }
 .discount { display: flex; align-items: center; gap: 8px; }

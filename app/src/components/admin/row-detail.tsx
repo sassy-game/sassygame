@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
+import { usePhoneLayout } from "./phone-layout";
 import styles from "./admin.module.css";
 
 // A list row that opens in place (docs/design/admin.md 5, `RowDetail`): a click on the row, or its chevron, shows the
 // details under it; the details are only mounted while open. The open row is kept in the address (#id), so a link can
-// open it and the back button closes it. Clicks on a control inside the row (a switch, a link) do not open it.
+// open it. Clicks on a control inside the row (a switch, a link) do not open it. With `sheet` (orders, users), a phone
+// shows the details in a sheet over the list instead (docs/design/admin.md 7).
 
 const CONTROLS = "a, button, input, select, textarea, label, [data-no-toggle]";
 
@@ -15,20 +17,27 @@ export function RowDetail({
   label,
   search,
   summary,
+  sheet = false,
   children,
 }: {
   /** The row's anchor in the address, e.g. "kood-…". */
   id: string;
-  /** What the chevron opens, for a screen reader: "Kood MARIA10". */
+  /** What the chevron opens, for a screen reader: "Kood MARIA10". Also the sheet's title. */
   label: string;
   /** The text the list's search looks in. */
   search?: string;
   /** The row's cells. */
   summary: ReactNode;
+  /** On a phone, open in a sheet over the list. */
+  sheet?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
+  const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const phone = usePhoneLayout();
+  const inSheet = sheet && phone;
 
   useEffect(() => {
     const sync = () => {
@@ -39,13 +48,22 @@ export function RowDetail({
     return () => window.removeEventListener("hashchange", sync);
   }, [id]);
 
-  const toggle = () => {
-    const next = !open;
+  const show = (next: boolean) => {
     setOpen(next);
     const url = new URL(window.location.href);
+    if (!next && url.hash !== `#${id}`) return;
     url.hash = next ? id : "";
     window.history.replaceState(window.history.state, "", url.hash ? url : url.pathname + url.search);
   };
+  const toggle = () => show(!open);
+
+  // the sheet is a native modal <dialog>: focus kept in it, Escape and a tap on the backdrop close it
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && inSheet && !d.open) d.showModal();
+    if ((!open || !inSheet) && d.open) d.close();
+  }, [open, inSheet]);
 
   return (
     <div className={styles.rowItem} id={id} data-open={open || undefined} data-search={search?.toLowerCase()}>
@@ -57,14 +75,50 @@ export function RowDetail({
         }}
       >
         {summary}
-        <button type="button" className={styles.rowToggle} aria-expanded={open} aria-controls={bodyId} aria-label={open ? `Sulge: ${label}` : `Ava: ${label}`} onClick={toggle}>
-          <Icon name="down" />
+        <button
+          type="button"
+          className={styles.rowToggle}
+          aria-expanded={open}
+          aria-controls={open ? bodyId : undefined}
+          aria-haspopup={inSheet ? "dialog" : undefined}
+          aria-label={open ? `Sulge: ${label}` : `Ava: ${label}`}
+          onClick={toggle}
+        >
+          <Icon name={inSheet ? "right" : "down"} />
         </button>
       </div>
-      {open ? (
+      {open && !inSheet ? (
         <div id={bodyId} className={styles.rowBody}>
           {children}
         </div>
+      ) : null}
+      {sheet ? (
+        <dialog
+          ref={dialog}
+          className={`${styles.sheet} ${styles.rowSheet}`}
+          aria-labelledby={titleId}
+          onClose={() => {
+            if (open) show(false);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) show(false);
+          }}
+        >
+          {open && inSheet ? (
+            <div className={styles.sheetBody}>
+              <div className={styles.rowSheetHead}>
+                <span className={styles.grab} aria-hidden="true" />
+                <h2 id={titleId}>{label}</h2>
+                <button type="button" className={styles.iconBtn} aria-label="Sulge" onClick={() => show(false)}>
+                  <Icon name="x" />
+                </button>
+              </div>
+              <div id={bodyId} className={styles.rowSheetBody}>
+                {children}
+              </div>
+            </div>
+          ) : null}
+        </dialog>
       ) : null}
     </div>
   );

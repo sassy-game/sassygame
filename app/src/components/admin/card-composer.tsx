@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import type { CellField } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
 import desk from "./admin.module.css";
@@ -10,20 +10,6 @@ import styles from "./card-table.module.css";
 // view, in place of the tab bar, and kept just above the keyboard (visualViewport). The level on the left (a tap moves
 // it on), the Estonian text, "Lisa" on the right; Enter on the keyboard adds the card too, and the field keeps the
 // focus for the next one. A choice card has two fields, A and B. The table makes and saves the card.
-
-const PHONE = "(max-width: 767px)";
-const subscribe = (fn: () => void) => {
-  const m = window.matchMedia(PHONE);
-  m.addEventListener("change", fn);
-  return () => m.removeEventListener("change", fn);
-};
-/** True on a phone-sized screen (the admin's phone layout). */
-export const usePhoneLayout = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
 
 type Texts = Partial<Record<CellField, string>>;
 

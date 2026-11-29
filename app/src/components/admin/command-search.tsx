@@ -22,6 +22,7 @@ const GROUPS: { kind: HitKind | "section"; label: string; icon: IconName }[] = [
   { kind: "section", label: "Mine", icon: "right" },
   { kind: "pack", label: "Pakid", icon: "packs" },
   { kind: "card", label: "Kaardid", icon: "doc" },
+  { kind: "scenario", label: "Stsenaariumid", icon: "doc" },
   { kind: "post", label: "Ajakiri", icon: "doc" },
   { kind: "page", label: "Lehed", icon: "page" },
   { kind: "order", label: "Tellimused", icon: "receipt" },

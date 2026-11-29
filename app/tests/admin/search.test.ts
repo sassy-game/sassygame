@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
-import { cards, discountCodes, pages, posts } from "@/db/schema";
+import { cards, discountCodes, pages, posts, scenarios } from "@/db/schema";
 import { searchEverywhere, snippet } from "@/domain/admin/search";
 import { makePack, makeTestDb, makeUser, tx } from "../helpers/db";
 import { makeCreator, makeOrder } from "./helpers";
 
 let db: Db;
 let packId: string;
+let storyId: string;
 beforeAll(async () => {
   db = await makeTestDb();
   const pack = await makePack(db, { slug: "oo-kuum", title: { et: "Öö kuum", en: "Hot night", ru: "Жаркая ночь" } });
@@ -21,6 +22,14 @@ beforeAll(async () => {
   await makeOrder(db, { packId, userId: user.id, email: user.email, reference: "SG-OTSI-1" });
   await db.insert(discountCodes).values({ code: "OTSI10", percentOff: 10, note: "Sügise kampaania" });
   await makeCreator(db, { name: "Otsija Olev", slug: "olev" });
+  const story = await makePack(db, { slug: "lood", kind: "scenarios", title: tx("Lood") });
+  storyId = story.id;
+  await db.insert(scenarios).values({
+    packId: story.id,
+    slug: "hotelliuks",
+    title: { et: "Hotelli uks", en: "Hotel door", ru: "" },
+    steps: [{ et: "Koputa kolm korda.", en: "Knock three times." }, { et: "Ava uks aeglaselt." }],
+  });
 });
 
 const kinds = (hits: { kind: string }[]) => hits.map((h) => h.kind);
@@ -61,6 +70,15 @@ describe("search everywhere", () => {
     expect(hits.find((h) => h.kind === "user")!.href).toMatch(/^\/admin\/users\?q=liis\.otsing%40example\.com#konto-/);
     expect(hits.find((h) => h.kind === "code")).toMatchObject({ title: "OTSI10", sub: "Sügise kampaania" });
     expect(hits.find((h) => h.kind === "creator")).toMatchObject({ title: "Otsija Olev", href: expect.stringMatching(/^\/admin\/creators#looja-/) });
+  });
+
+  test("a scenario by its title or by the words of a step, opening its editor", async () => {
+    const byTitle = await searchEverywhere(db, "hotel door");
+    expect(byTitle).toEqual([expect.objectContaining({ kind: "scenario", title: "Hotelli uks", sub: "Lood" })]);
+    expect(byTitle[0].href).toMatch(new RegExp(`^/admin/packs/${storyId}/scenarios/`));
+    const [byStep] = await searchEverywhere(db, "aeglaselt");
+    expect(byStep).toMatchObject({ kind: "scenario", title: "Hotelli uks", sub: "Ava uks aeglaselt." });
+    expect(kinds(await searchEverywhere(db, "knock three"))).toEqual(["scenario"]);
   });
 
   test("a code by its note; % and _ are plain letters", async () => {

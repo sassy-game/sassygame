@@ -1,21 +1,22 @@
 import { asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Q } from "@/db/client";
-import { cards, creators, discountCodes, orders, packs, pages, posts, users } from "@/db/schema";
+import { cards, creators, discountCodes, orders, packs, pages, posts, scenarios, users } from "@/db/schema";
 import { LOCALES } from "@/i18n/config";
 import { pick, type I18n } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
 import { containsPattern, ORDER_STATUS_LABEL } from "./orders";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
 
-// Search everywhere (docs/design/admin.md 3, `CommandSearch`): packs by title and address, card text, articles, the
+// Search everywhere (docs/design/admin.md 3, `CommandSearch`): packs by title and address, card text, scenarios (their
+// texts and steps), articles, the
 // legal pages, orders by reference or e-mail, users by e-mail, codes and creators. A few hits per kind, each with the
 // address that opens it (a row that opens in place gets its #anchor).
 
 export const SEARCH_MIN = 2;
 const PER_KIND = 5;
 
-export type HitKind = "pack" | "card" | "post" | "page" | "order" | "user" | "code" | "creator";
+export type HitKind = "pack" | "card" | "scenario" | "post" | "page" | "order" | "user" | "code" | "creator";
 export type Hit = { kind: HitKind; id: string; title: string; sub: string; href: string };
 
 /** Any language of a translated column contains the pattern. */
@@ -35,6 +36,10 @@ export function snippet(texts: string[], q: string, width = 70): string {
   return `${start > 0 ? "…" : ""}${flat.slice(start, start + width).trim()}${start + width < flat.length ? "…" : ""}`;
 }
 
+/** Any language of any step (a jsonb array of translated texts) contains the pattern. */
+const anyStep = (col: AnyPgColumn, pattern: string): SQL =>
+  sql`exists (select 1 from jsonb_array_elements(${col}) s, jsonb_each_text(case when jsonb_typeof(s) = 'object' then s else '{}'::jsonb end) t where t.value ilike ${pattern})`;
+
 const texts = (...values: I18n[]) => values.flatMap((v) => LOCALES.map((l) => v[l] ?? "")).filter((t) => t.trim());
 const STATUS: Record<string, string> = { draft: "Mustand", published: "Avaldatud", archived: "Arhiivis" };
 
@@ -43,7 +48,7 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
   if (q.length < SEARCH_MIN) return [];
   const like = containsPattern(q);
 
-  const [packRows, cardRows, postRows, pageRows, orderRows, userRows, codeRows, creatorRows] = await Promise.all([
+  const [packRows, cardRows, scenarioRows, postRows, pageRows, orderRows, userRows, codeRows, creatorRows] = await Promise.all([
     db
       .select({ id: packs.id, title: packs.title, slug: packs.slug, status: packs.status })
       .from(packs)
@@ -56,6 +61,34 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
       .innerJoin(packs, eq(packs.id, cards.packId))
       .where(or(anyLang(cards.body, like), anyLang(cards.optionA, like), anyLang(cards.optionB, like)))
       .orderBy(asc(packs.position), asc(cards.position))
+      .limit(PER_KIND),
+    db
+      .select({
+        id: scenarios.id,
+        packId: scenarios.packId,
+        title: scenarios.title,
+        tagline: scenarios.tagline,
+        intro: scenarios.intro,
+        setup: scenarios.setup,
+        rules: scenarios.rules,
+        steps: scenarios.steps,
+        slug: scenarios.slug,
+        packTitle: packs.title,
+      })
+      .from(scenarios)
+      .innerJoin(packs, eq(packs.id, scenarios.packId))
+      .where(
+        or(
+          anyLang(scenarios.title, like),
+          ilike(scenarios.slug, like),
+          anyLang(scenarios.tagline, like),
+          anyLang(scenarios.intro, like),
+          anyLang(scenarios.setup, like),
+          anyLang(scenarios.rules, like),
+          anyStep(scenarios.steps, like),
+        ),
+      )
+      .orderBy(asc(packs.position), asc(scenarios.position))
       .limit(PER_KIND),
     db
       .select({ id: posts.id, title: posts.title, slug: posts.slug, status: posts.status })
@@ -92,6 +125,18 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
       sub: pick(c.packTitle, "et") || "Nimetu pakk",
       href: `/admin/packs/${c.packId}#kaart-${c.id}`,
     })),
+    ...scenarioRows.map((s) => {
+      const title = pick(s.title, "et") || "Nimetu stsenaarium";
+      const inTitle = texts(s.title).some((t) => t.toLowerCase().includes(needle)) || s.slug.includes(needle);
+      return {
+        kind: "scenario" as const,
+        id: s.id,
+        title,
+        // where the words were found, unless in the title; then the pack it belongs to
+        sub: inTitle ? pick(s.packTitle, "et") || "Nimetu pakk" : snippet(texts(s.tagline, s.intro, s.setup, s.rules, ...(s.steps ?? [])), q),
+        href: `/admin/packs/${s.packId}/scenarios/${s.id}`,
+      };
+    }),
     ...postRows.map((p) => ({ kind: "post" as const, id: p.id, title: pick(p.title, "et") || "Nimetu artikkel", sub: `/journal/${p.slug} · ${STATUS[p.status]}`, href: `/admin/posts/${p.id}` })),
     ...pageHits,
     ...orderRows.map((o) => ({
