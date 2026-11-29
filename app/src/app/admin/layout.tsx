@@ -9,6 +9,7 @@ import { navCounts } from "@/domain/admin/dashboard";
 import { AdminShell, type Theme } from "@/components/admin/shell";
 import styles from "@/components/admin/admin.module.css";
 import { currentUser } from "@/server/session";
+import { searchAction } from "./_actions/search";
 
 export const metadata: Metadata = { title: { default: "Haldus", template: "%s · Haldus · SASSYGAME" }, robots: { index: false, follow: false } };
 export const viewport: Viewport = {
@@ -34,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <html lang="et" className={fontVars}>
       <body className={styles.desk} data-theme={theme === "auto" ? undefined : theme}>
         {user.isAdmin ? (
-          <AdminShell email={user.email} counts={await navCounts(getDb())} theme={theme}>
+          <AdminShell email={user.email} counts={await navCounts(getDb())} theme={theme} search={searchAction}>
             {children}
           </AdminShell>
         ) : (

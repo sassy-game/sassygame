@@ -699,6 +699,59 @@ a.stat:hover { border-color: var(--edge); }
   .dialogActions > * { flex: 1; }
 }
 
+/* ------------------------------------------------------------ search everywhere (Ctrl/Cmd+K) and the keyboard list */
+
+.kbd {
+  display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 6px;
+  background: var(--paper); color: var(--ink-2); font: 600 11.5px/1.4 var(--font-sans); text-align: center; white-space: nowrap;
+}
+.cmdOpen {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 200px; min-height: 36px; padding: 0 8px 0 10px;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink-3); font: 500 14px var(--font-sans); cursor: pointer;
+}
+.cmdOpen:hover { border-color: var(--edge); color: var(--ink-2); }
+.cmdOpenText { flex: 1; text-align: left; }
+.cmd {
+  width: min(640px, calc(100vw - 32px)); max-height: min(580px, calc(100dvh - 96px)); margin: 10dvh auto auto; padding: 0; border: 0;
+  border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 30px 70px -20px rgba(27, 17, 24, 0.55);
+}
+.cmd[open] { display: flex; flex-direction: column; }
+.cmd::backdrop { background: rgba(27, 17, 24, 0.45); }
+.cmdHead { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--rule); }
+.cmdHead :global(.sg-input) { min-height: 46px; font-size: 16px; }
+.cmdClose { display: none; }
+.cmdList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 8px; }
+.cmdList:empty { display: none; }
+.cmdGroup { padding: 10px 10px 4px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.cmdItem { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.cmdItem > .icon { flex: none; color: var(--ink-3); }
+.cmdItem[aria-selected="true"] { background: var(--iris-bg); }
+.cmdItem[aria-selected="true"] > .icon { color: var(--iris); }
+.cmdText { display: grid; flex: 1; min-width: 0; }
+.cmdText b, .cmdText small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdText b { font-weight: 500; }
+.cmdText small { font-size: 13px; color: var(--ink-3); }
+.cmdNote { margin: 0; padding: 14px 18px; font-size: 14px; color: var(--ink-2); }
+.cmdNote:empty { display: none; }
+.cmdFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3); }
+.cmdFoot button { margin-left: auto; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.cmdFoot button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.keyList { display: grid; gap: 14px; }
+.keyList h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.keyList dl { display: grid; gap: 6px; margin: 0; }
+.keyList dl > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: baseline; gap: 12px; font-size: 14px; }
+.keyList dd { margin: 0; }
+@media (max-width: 1199px) and (min-width: 768px) { .cmdOpen { min-width: 0; } }
+@media (max-width: 767px) {
+  .cmdOpen { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+  .cmdOpen > :not(.icon) { display: none; }
+  .cmd { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .cmdHead { padding: 8px 8px 8px 12px; }
+  .cmdClose { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--iris); font: 600 15px var(--font-sans); cursor: pointer; }
+  .cmdItem { min-height: 52px; }
+  .cmdItem > .kbd, .cmdFoot { display: none; }
+}
+
 .checks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .checks li { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; color: var(--red); }
 .checks li .icon { margin-top: 2px; }

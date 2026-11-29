@@ -445,24 +445,32 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // "Ava kaart" on the overview (#kaart-<id>): the card's first missing translation gets the focus, its language shown
+  // A link to one card (#kaart-<id>: "Ava kaart" on the overview, search everywhere): its first missing translation gets
+  // the focus, that language shown; a card with every language gets its Estonian text focused.
   useEffect(() => {
-    const m = /^#kaart-([\w-]+)$/.exec(window.location.hash);
-    const row = m ? rowsRef.current.find((r) => r.id === m[1]) : undefined;
-    if (!row) return;
-    const lang = (["en", "ru"] as const).find((l) => !langDone(row, l));
-    if (!lang) return;
-    const field = needs(row).find((f) => !clean(row.texts[f][lang])) ?? "body";
+    let raf = 0;
     let t: ReturnType<typeof setTimeout> | undefined;
-    const raf = requestAnimationFrame(() => {
-      setView(lang);
-      t = setTimeout(() => {
-        const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${row.key}|${field}|${lang}"]`);
-        el?.focus();
-        el?.scrollIntoView({ block: "center" });
-      }, 80);
-    });
+    const open = () => {
+      const m = /^#kaart-([\w-]+)$/.exec(window.location.hash);
+      const row = m ? rowsRef.current.find((r) => r.id === m[1]) : undefined;
+      if (!row) return;
+      const lang = (["en", "ru"] as const).find((l) => !langDone(row, l));
+      const field = (lang && needs(row).find((f) => !clean(row.texts[f][lang]))) || needs(row)[0] || "body";
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      raf = requestAnimationFrame(() => {
+        if (lang) setView(lang);
+        t = setTimeout(() => {
+          const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${row.key}|${field}|${lang ?? "et"}"]`);
+          el?.focus();
+          el?.scrollIntoView({ block: "center" });
+        }, 80);
+      });
+    };
+    open();
+    window.addEventListener("hashchange", open);
     return () => {
+      window.removeEventListener("hashchange", open);
       cancelAnimationFrame(raf);
       clearTimeout(t);
     };

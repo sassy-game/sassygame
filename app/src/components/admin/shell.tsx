@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { QuietResult } from "@/app/admin/_lib/action";
+import type { Hit } from "@/domain/admin/search";
+import { CommandSearch } from "./command-search";
 import { Icon, type IconName } from "./icons";
 import { SaveBanner, SaveHubProvider, SaveStatus } from "./save-hub";
 import styles from "./admin.module.css";
 
-// The frame around every admin screen ("the desk"): the sidebar (desktop), the top bar with the breadcrumbs and the one
-// save status, and on a phone four tabs at the bottom with "Veel" for the rest.
+// The frame around every admin screen ("the desk"): the sidebar (desktop), the top bar with the breadcrumbs, the one
+// save status and search everywhere, and on a phone four tabs at the bottom with "Veel" for the rest.
 
 export type NavCounts = { packs: number; posts: number; stuckOrders: number };
 export type Theme = "auto" | "light" | "night";
@@ -27,6 +30,7 @@ const SECTIONS: Section[] = [
   { href: "/admin/users", label: "Kasutajad", icon: "users", group: "Inimesed" },
 ];
 const PHONE_TABS = ["/admin", "/admin/packs", "/admin/orders"];
+const JUMPS = SECTIONS.map(({ href, label, icon }) => ({ href, label, icon }));
 
 const sectionOf = (path: string) =>
   [...SECTIONS].sort((a, b) => b.href.length - a.href.length).find((s) => (s.href === "/admin" ? path === "/admin" : path === s.href || path.startsWith(`${s.href}/`))) ??
@@ -82,7 +86,19 @@ function useTheme(initial: Theme) {
 
 // ------------------------------------------------------------ the shell
 
-export function AdminShell({ email, counts, theme: initialTheme, children }: { email: string; counts: NavCounts; theme: Theme; children: ReactNode }) {
+export function AdminShell({
+  email,
+  counts,
+  theme: initialTheme,
+  search,
+  children,
+}: {
+  email: string;
+  counts: NavCounts;
+  theme: Theme;
+  search: (q: string) => Promise<QuietResult<Hit[]>>;
+  children: ReactNode;
+}) {
   const path = usePathname();
   const section = sectionOf(path);
   const [crumbs, setCrumbs] = useState<{ path: string; trail: Crumb[]; title?: string }>({ path: "", trail: [] });
@@ -160,6 +176,7 @@ export function AdminShell({ email, counts, theme: initialTheme, children }: { e
               <b className={styles.barTitle}>{phoneTitle}</b>
               <span className={styles.barSpace} />
               <SaveStatus />
+              <CommandSearch search={search} jumps={JUMPS} />
             </header>
             <SaveBanner />
             <main className={styles.page}>{children}</main>
