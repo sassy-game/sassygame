@@ -31,6 +31,14 @@ export async function takeSlot(db: Q, key: string, limit: number, windowSec: num
   return rows.length > 0;
 }
 
+/** Gives back one slot taken with takeSlot (never below 0; an expired row is left alone). */
+export async function releaseSlot(db: Q, key: string, now = new Date()): Promise<void> {
+  await db
+    .update(kvEntries)
+    .set({ value: sql`(${kvEntries.value}::int - 1)::text` })
+    .where(and(eq(kvEntries.key, key), gt(kvEntries.expiresAt, now), sql`${kvEntries.value}::int > 0`));
+}
+
 /** The live count under `key` (0 when none). */
 export async function countOf(db: Q, key: string, now = new Date()): Promise<number> {
   const [row] = await db

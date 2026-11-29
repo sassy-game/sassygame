@@ -1,5 +1,5 @@
 import type { Q } from "@/db/client";
-import { countOf, takeSlot } from "./kv";
+import { countOf, releaseSlot, takeSlot } from "./kv";
 import { sha256 } from "./token";
 
 /** The eight 16-bit groups of an IPv6 address (handles "::" and a trailing dotted IPv4); null when it is not one. */
@@ -64,6 +64,11 @@ const keyOf = async (name: LimitName, subject: string, hash?: boolean) => `rl:${
 export async function allow(db: Q, name: LimitName, subject: string, opts: { hash?: boolean } = {}): Promise<boolean> {
   const [limit, windowSec] = LIMITS[name];
   return takeSlot(db, await keyOf(name, subject, opts.hash), limit, windowSec);
+}
+
+/** Gives back a slot taken with allow(), for limits that count only some outcomes (a slot is taken first, so bursts cannot overrun). */
+export async function giveBack(db: Q, name: LimitName, subject: string, opts: { hash?: boolean } = {}): Promise<void> {
+  await releaseSlot(db, await keyOf(name, subject, opts.hash));
 }
 
 /** Is `name` used up for `subject`? Counts nothing: for limits that count only failures (see allow to count one). */
