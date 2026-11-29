@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
+import { useConfirm } from "./confirm-dialog";
 import { useAdminForm } from "./form-context";
 import styles from "./admin.module.css";
 
@@ -363,6 +364,7 @@ export function LockedField({
   inputMode,
   unlockLabel,
   question,
+  questionBody,
 }: {
   name: string;
   label: ReactNode;
@@ -371,12 +373,15 @@ export function LockedField({
   hint?: ReactNode;
   inputMode?: "decimal" | "text";
   unlockLabel: string;
+  /** Asked before the field opens (the dialog's title), and why (its text). */
   question: string;
+  questionBody?: ReactNode;
 }) {
   const id = useId();
   const { errors } = useAdminForm();
   const error = errors[name];
   const [locked, setLocked] = useState(true);
+  const [ask, dialog] = useConfirm();
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (locked) return;
@@ -415,13 +420,14 @@ export function LockedField({
           <button
             type="button"
             className="sg-btn sg-btn--ghost sg-btn--sm"
-            onClick={() => {
-              if (window.confirm(question)) setLocked(false);
+            onClick={async () => {
+              if ((await ask({ title: question, body: questionBody, confirmLabel: unlockLabel })).yes) setLocked(false);
             }}
           >
             {unlockLabel}
           </button>
         ) : null}
+        {dialog}
       </span>
       {hint ? (
         <span id={`${id}-h`} className={styles.hint}>

@@ -35,7 +35,9 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
           extra={
             <ExplicitSaveButton
               name="material"
-              confirm={`Salvestada materiaalse muudatusena? Versioon tõuseb (${(page?.version ?? 1) + 1}) ja inimesed nõustuvad uue versiooniga järgmisel sisselogimisel.`}
+              confirm="Salvestada materiaalse muudatusena?"
+              confirmBody={`Versioon tõuseb (${(page?.version ?? 1) + 1}) ja inimesed nõustuvad uue versiooniga järgmisel sisselogimisel.`}
+              confirmLabel="Tõsta versiooni"
             >
               Materiaalne muudatus: tõsta versiooni
             </ExplicitSaveButton>

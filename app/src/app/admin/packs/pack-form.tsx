@@ -49,7 +49,8 @@ export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boo
             inputMode="decimal"
             defaultValue={euros(pack.priceCents)}
             unlockLabel="Muuda hinda"
-            question="Pakk on poes. Uus hind kehtib järgmisele ostjale kohe. Muuta hinda?"
+            question="Muuta hinda?"
+            questionBody="Pakk on poes: uus hind kehtib järgmisele ostjale kohe."
           />
         ) : (
           <TextInput name="price" label="Hind" defaultValue={euros(pack.priceCents)} inputMode="decimal" prefix="€" hint="0 = tasuta." />
@@ -76,7 +77,8 @@ export function PackAddress({ pack }: { pack: Pack }) {
           prefix="/packs/"
           defaultValue={pack.slug}
           unlockLabel="Muuda"
-          question="Vana aadress lakkab töötamast: jagatud lingid ja otsingumootorid viivad tühjale lehele. Muuta aadressi?"
+          question="Muuta aadressi?"
+          questionBody="Vana aadress lakkab töötamast: jagatud lingid ja otsingumootorid viivad tühjale lehele."
         />
       ) : (
         <TextInput

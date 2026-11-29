@@ -75,7 +75,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <ActionButton
                   action={refundOrderAction.bind(null, order.id)}
                   variant="danger"
-                  confirm={`Märkida ${order.reference} tagastatuks? Ostuga saadud pakk võetakse kontolt ära.`}
+                  confirm={`Märkida ${order.reference} tagastatuks?`}
+                  confirmBody="Ostuga saadud pakk võetakse kontolt ära. Raha tagastad käsitsi Montonios."
                 >
                   Märgi tagastatuks
                 </ActionButton>

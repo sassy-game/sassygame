@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Reac
 import type { Locale } from "@/i18n/config";
 import type { ActionResult, FormAction } from "./action-result";
 import { AutosaveForm } from "./autosave-form";
+import { useConfirm } from "./confirm-dialog";
 import { FormCtx, FormLangSwitch } from "./form-context";
 import styles from "./admin.module.css";
 
@@ -123,21 +124,49 @@ function ExplicitForm({ action, children, submitLabel = "Salvesta", reset = fals
 
 /**
  * A named submit button inside an autosave form: an explicit save that sends its own name and value too (e.g. the legal
- * pages' "material change", which raises the version). Asks first when `confirm` is given.
+ * pages' "material change", which raises the version). Asks first (ConfirmDialog) when `confirm` is given.
  */
-export function ExplicitSaveButton({ name, value = "on", confirm: question, children }: { name: string; value?: string; confirm?: string; children: ReactNode }) {
+export function ExplicitSaveButton({
+  name,
+  value = "on",
+  confirm: question,
+  confirmBody,
+  confirmLabel,
+  children,
+}: {
+  name: string;
+  value?: string;
+  confirm?: string;
+  confirmBody?: ReactNode;
+  confirmLabel?: string;
+  children: ReactNode;
+}) {
+  const [ask, dialog] = useConfirm();
+  const asked = useRef(false);
   return (
-    <button
-      type="submit"
-      name={name}
-      value={value}
-      className="sg-btn sg-btn--ghost"
-      onClick={(e) => {
-        if (question && !window.confirm(question)) e.preventDefault();
-      }}
-    >
-      {children}
-    </button>
+    <>
+      <button
+        type="submit"
+        name={name}
+        value={value}
+        className="sg-btn sg-btn--ghost"
+        onClick={async (e) => {
+          if (!question || asked.current) {
+            asked.current = false;
+            return;
+          }
+          e.preventDefault();
+          const button = e.currentTarget;
+          const { yes } = await ask({ title: question, body: confirmBody, confirmLabel: confirmLabel ?? (typeof children === "string" ? children : "Jah") });
+          if (!yes) return;
+          asked.current = true;
+          button.click();
+        }}
+      >
+        {children}
+      </button>
+      {dialog}
+    </>
   );
 }
 
@@ -149,6 +178,9 @@ export function ActionButton({
   action,
   children,
   confirm: question,
+  confirmBody,
+  confirmLabel,
+  typed,
   title,
   danger = false,
   variant = "icon",
@@ -156,12 +188,19 @@ export function ActionButton({
 }: {
   action: FormAction;
   children: ReactNode;
+  /** Ask first (ConfirmDialog): the question is its title. */
   confirm?: string;
+  confirmBody?: ReactNode;
+  /** The dialog's main button; by default the button's own words, or "Kustuta" for an icon. */
+  confirmLabel?: string;
+  /** Type this before the action runs; what was typed is sent as `name`. */
+  typed?: { name: string; label: string; value: string };
   title?: string;
   danger?: boolean;
   variant?: "icon" | "ghost" | "danger" | "primary";
   disabled?: boolean;
 }) {
+  const [ask, dialog] = useConfirm();
   const [state, dispatch, pending] = useActionState<ActionResult | null, FormData>(async (_prev, fd) => {
     try {
       return await action(fd);
@@ -182,16 +221,23 @@ export function ActionButton({
   return (
     <form
       className={styles.inlineForm}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (question && !window.confirm(question)) return;
         const fd = new FormData(e.currentTarget);
+        if (question || typed) {
+          const isDanger = danger || variant === "danger";
+          const label = confirmLabel ?? (typeof children === "string" && children.length > 1 ? children : isDanger ? "Kustuta" : "Jah");
+          const answer = await ask({ title: question ?? "Kas oled kindel?", body: confirmBody, confirmLabel: label, danger: isDanger, typed });
+          if (!answer.yes) return;
+          if (typed) fd.set(typed.name, answer.typed);
+        }
         startTransition(() => dispatch(fd));
       }}
     >
       <button type="submit" className={className} title={title} aria-label={title} data-danger={danger || undefined} disabled={pending || disabled}>
         {children}
       </button>
+      {dialog}
       {error ? (
         <span className={styles.inlineError} role="alert">
           {error}

@@ -69,7 +69,8 @@ export function PostAddress({ post }: { post: Post }) {
           prefix="/journal/"
           defaultValue={post.slug}
           unlockLabel="Muuda"
-          question="Vana aadress lakkab töötamast: jagatud lingid viivad tühjale lehele. Muuta aadressi?"
+          question="Muuta aadressi?"
+          questionBody="Vana aadress lakkab töötamast: jagatud lingid viivad tühjale lehele."
         />
       ) : (
         <TextInput
