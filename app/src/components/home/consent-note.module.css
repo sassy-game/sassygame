@@ -1,0 +1,18 @@
+.note {
+  display: grid; grid-template-columns: auto 1fr; gap: 1rem 1.25rem; align-items: start;
+  margin-block: 2.5rem 0;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--r-card);
+  border: 1px solid color-mix(in srgb, var(--rose) 28%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rose) 7%, var(--plum)), var(--plum));
+}
+.icon { width: 40px; height: 40px; fill: none; stroke: var(--rose); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.title { font-size: var(--t-xl); margin: 0.15rem 0 0.5rem; }
+.text { margin: 0 0 0.75rem; max-width: 62ch; }
+.small { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.small a { color: var(--bone); }
+
+@media (min-width: 720px) {
+  .note { padding: 2rem 2.25rem; gap: 1.5rem; }
+  .icon { width: 48px; height: 48px; }
+}

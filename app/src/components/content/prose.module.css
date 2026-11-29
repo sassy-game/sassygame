@@ -1,0 +1,13 @@
+/* Long-form text: journal articles and legal pages. */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  max-width: 64ch;
+}
+.prose h2 {
+  font-size: clamp(var(--t-lg), 3.4vw, var(--t-xl));
+  margin: 2.2em 0 0.6em;
+}
+.prose h2:first-child { margin-top: 0; }
+.prose p { margin: 0 0 1.15em; color: color-mix(in srgb, var(--bone) 88%, var(--muted)); }
+.prose p:last-child { margin-bottom: 0; }

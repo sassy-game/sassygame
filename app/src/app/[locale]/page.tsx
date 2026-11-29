@@ -1,22 +1,96 @@
-import Link from "next/link";
-import type { Locale } from "@/i18n/config";
-import { getDict } from "@/i18n/dict";
+import type { Metadata } from "next";
+import { localeOr404 } from "@/components/content/locale";
+import { pageMetadata } from "@/components/content/metadata";
+import { PackRow, SectionHead } from "@/components/content/pack-row";
+import { ConsentNote } from "@/components/home/consent-note";
+import { Hero } from "@/components/home/hero";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { Worlds } from "@/components/home/worlds";
+import { PostList } from "@/components/journal/post-card";
+import { getDb } from "@/db/client";
+import { listPublishedPacks, ownedPackIds, recentPlays, type Pack } from "@/domain/packs";
+import { listPublishedPosts, type Post } from "@/domain/posts";
+import { isLocale } from "@/i18n/config";
+import { fill, getDict } from "@/i18n/dict";
+import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
+import { logFailure } from "@/server/log";
+import { currentUser } from "@/server/session";
+import styles from "@/components/home/home.module.css";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "et";
+  const t = getDict(locale).landing.meta;
+  return pageMetadata({ locale, path: routes.home, title: { absolute: `SASSYGAME · ${t.title}` }, description: t.description });
+}
+
+type HomeData = { packs: Pack[]; posts: Post[]; continuing: Pack[]; owned: Set<string> };
+
+/** Everything the home page reads. A failing database still shows the page, without the lists (logged). */
+async function loadHome(): Promise<HomeData> {
+  const user = await currentUser();
+  try {
+    const db = getDb();
+    const [packs, posts, plays, owned] = await Promise.all([
+      listPublishedPacks(db),
+      listPublishedPosts(db, { limit: 2 }),
+      user ? recentPlays(db, user.id, 6) : Promise.resolve([]),
+      ownedPackIds(db, user?.id),
+    ]);
+    return { packs, posts, continuing: plays.map((p) => p.pack), owned };
+  } catch (e) {
+    logFailure("[home] loading failed", e);
+    return { packs: [], posts: [], continuing: [], owned: new Set() };
+  }
+}
+
+/** The pack the hero invites to: a free featured pack, else any free pack. */
+const freeStarter = (packs: Pack[]) => packs.find((p) => p.featured && p.priceCents === 0) ?? packs.find((p) => p.priceCents === 0);
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
-  const locale = (await params).locale as Locale;
-  const t = getDict(locale).common;
+  const locale = localeOr404((await params).locale);
+  const dict = getDict(locale);
+  const t = dict.landing;
+  const { packs, posts, continuing, owned } = await loadHome();
+
+  const starter = freeStarter(packs);
+  const cta = starter
+    ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }) }
+    : { href: routes.store(locale), label: t.hero.ctaStore };
+  const featured = packs.filter((p) => p.featured);
+  const cardTexts = { price: dict.common.price, intensity: dict.common.intensity };
+
   return (
-    <div className="sg-page">
-      <h1>SASSYGAME</h1>
-      <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", marginTop: "2rem" }}>
-        {(["questions", "games", "room"] as const).map((w) => (
-          <Link key={w} href={routes.world(locale, w)} data-world={w} className="sg-card" style={{ padding: "1.5rem", textDecoration: "none", display: "grid", alignContent: "end" }}>
-            <h2 style={{ color: "var(--accent)" }}>{t.worlds[w].title}</h2>
-            <p className="sg-muted">{t.worlds[w].tagline}</p>
-          </Link>
-        ))}
-      </div>
+    <div className={`sg-page ${styles.home}`}>
+      <Hero t={t.hero} worlds={dict.common.worlds} cta={cta} browseHref={routes.store(locale)} />
+
+      {continuing.length > 0 && (
+        <section className={styles.section} aria-labelledby="continue-title">
+          <SectionHead id="continue-title" title={t.continue.title} lead={t.continue.lead} />
+          <PackRow packs={continuing} locale={locale} t={cardTexts} owned={owned} href={(p) => routes.play(locale, p.slug)} />
+        </section>
+      )}
+
+      <Worlds locale={locale} title={t.worlds.title} worlds={dict.common.worlds} more={t.worlds.more} cta={t.worlds.cta} />
+
+      {featured.length > 0 && (
+        <section className={styles.section} aria-labelledby="featured-title">
+          <SectionHead id="featured-title" title={t.featured.title} link={{ href: routes.store(locale), label: dict.common.actions.seeAll }} />
+          <PackRow packs={featured} locale={locale} t={cardTexts} owned={owned} />
+        </section>
+      )}
+
+      <HowItWorks t={t.how} />
+
+      {posts.length > 0 && (
+        <section className={styles.section} aria-labelledby="journal-title">
+          <SectionHead id="journal-title" title={dict.journal.title} lead={t.journal.lead} link={{ href: routes.journal(locale), label: t.journal.readAll }} />
+          <PostList posts={posts} locale={locale} compact />
+        </section>
+      )}
+
+      <ConsentNote t={t.consent} termsHref={routes.legal(locale, "terms")} />
     </div>
   );
 }
