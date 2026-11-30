@@ -3,17 +3,21 @@
   background: color-mix(in srgb, var(--velvet) 88%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  /* A header wider than the screen made the whole page wider, which pushed the fixed tab bar off a phone screen.
+     Clip it instead, so no child can widen the page again. */
+  overflow-x: clip;
 }
 .inner {
   width: var(--page); margin-inline: auto; min-height: 60px;
   display: flex; align-items: center; gap: 1.5rem;
 }
+.inner > * { min-width: 0; }
 .brand { text-decoration: none; display: inline-flex; }
 .nav { display: none; gap: 1.25rem; font-size: var(--t-sm); }
 .nav a { text-decoration: none; color: var(--muted); padding-block: 0.4rem; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--bone); border-bottom-color: var(--accent); }
 .end { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
-.end :global(.sg-btn) { min-height: 40px; padding: 0.45rem 1rem; font-size: var(--t-sm); }
+.end :global(.sg-btn) { min-height: 44px; padding: 0.45rem 1rem; font-size: var(--t-sm); }
 .desktopOnly { display: none !important; }
 
 @media (min-width: 900px) {

@@ -54,7 +54,11 @@ export default async function SiteLayout({ children, params }: { children: React
         <SiteHeader locale={locale} t={t.common} signedIn={!!user} />
         <main>{children}</main>
         <SiteFooter locale={locale} t={t.common} />
-        <TabBar locale={locale} t={{ home: t.common.nav.home, store: t.common.nav.store, myGames: t.common.nav.myGames, account: t.common.nav.account }} />
+        <TabBar
+          locale={locale}
+          signedIn={!!user}
+          t={{ home: t.common.nav.home, store: t.common.nav.store, myGames: t.common.nav.myGames, account: t.common.nav.account, signIn: t.common.nav.signIn }}
+        />
         {!adult && <AgeGate t={t.common.ageGate} />}
         <ServiceWorker />
       </body>

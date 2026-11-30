@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
 import styles from "./tab-bar.module.css";
 
-type Labels = { home: string; store: string; myGames: string; account: string };
+type Labels = { home: string; store: string; myGames: string; account: string; signIn: string };
 
 const icons = {
   home: "M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z",
@@ -15,14 +15,19 @@ const icons = {
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
 };
 
-/** The phone's bottom navigation (hidden from 900px, where the header has the links). */
-export function TabBar({ locale, t }: { locale: Locale; t: Labels }) {
+/**
+ * The phone's bottom navigation (hidden from 900px, where the header has the links). Signed out, the fourth tab is
+ * "Sign in": the header has no room for that button on a phone.
+ */
+export function TabBar({ locale, t, signedIn }: { locale: Locale; t: Labels; signedIn: boolean }) {
   const pathname = usePathname();
   const items = [
     { href: routes.home(locale), label: t.home, icon: icons.home, exact: true },
     { href: routes.store(locale), label: t.store, icon: icons.store },
     { href: routes.my(locale), label: t.myGames, icon: icons.my },
-    { href: routes.account(locale), label: t.account, icon: icons.account },
+    signedIn
+      ? { href: routes.account(locale), label: t.account, icon: icons.account }
+      : { href: routes.login(locale), label: t.signIn, icon: icons.account },
   ];
   return (
     <nav className={styles.bar} aria-label="Menu">

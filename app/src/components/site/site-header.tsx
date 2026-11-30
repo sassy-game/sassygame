@@ -27,7 +27,8 @@ export function SiteHeader({ locale, t, signedIn }: { locale: Locale; t: Dict["c
               {t.nav.myGames}
             </Link>
           ) : (
-            <Link href={routes.login(locale)} className="sg-btn sg-btn--ghost">
+            // under 900px "Sign in" is the tab bar's fourth tab, so the header fits a 320px phone
+            <Link href={routes.login(locale)} className={`sg-btn sg-btn--ghost ${styles.desktopOnly}`}>
               {t.nav.signIn}
             </Link>
           )}

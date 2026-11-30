@@ -86,6 +86,8 @@ h1, h2, h3 {
   line-height: 1.15;
   margin: 0 0 0.5em;
   text-wrap: balance;
+  /* a word longer than a phone is wide ("Конфиденциальность") breaks instead of widening the page */
+  overflow-wrap: break-word;
 }
 h1 { font-size: clamp(var(--t-2xl), 6vw, var(--t-4xl)); }
 h2 { font-size: clamp(var(--t-xl), 4vw, var(--t-2xl)); }

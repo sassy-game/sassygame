@@ -19,7 +19,7 @@ export function LanguageSwitch({ locale, label }: { locale: Locale; label: strin
       <span className="sg-visually-hidden">{label}</span>
       <select
         className="sg-select"
-        style={{ minHeight: 40, width: "auto", padding: "0.35rem 0.6rem", fontSize: "var(--t-sm)" }}
+        style={{ minHeight: 44, width: "auto", padding: "0.35rem 0.6rem", fontSize: "var(--t-sm)" }}
         value={locale}
         onChange={(e) => change(e.target.value as Locale)}
       >
