@@ -5,6 +5,7 @@ import { fmtDateTime } from "@/domain/admin/form";
 import { getPage, isPageKey, PAGE_LABEL } from "@/domain/admin/pages";
 import { AdminForm, ExplicitSaveButton } from "@/components/admin/admin-form";
 import { I18nInput } from "@/components/admin/fields";
+import { HeadingTool } from "@/components/admin/text-tools";
 import { PageHead, ui } from "@/components/admin/ui";
 import { savePageAction } from "../../_actions/content";
 import { adminPage } from "../../_lib/guard";
@@ -26,7 +27,7 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
           Vaata ↗
         </a>
       </PageHead>
-      <div className="sg-panel">
+      <div className="sg-panel" data-editor>
         {/* Text changes save themselves and keep the version; only the button raises it (a material change). */}
         <AdminForm
           autosave
@@ -51,6 +52,7 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
             required
             multiline
             rows={18}
+            tools={<HeadingTool name="body" />}
             hint={
               <>
                 Lihttekst. Tühi rida lõikude vahel; rida, mis algab <span className={ui.code}>## </span>, on vahepealkiri.

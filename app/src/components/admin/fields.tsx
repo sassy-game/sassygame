@@ -238,9 +238,12 @@ export function I18nInput({
   autoFocusOnReset,
   placeholder,
   autoFocus = false,
+  tools,
 }: Common & {
   /** Focus the Estonian field when the page opens (a new draft's title). */
   autoFocus?: boolean;
+  /** Buttons between the label and the field (the article's text tools). */
+  tools?: ReactNode;
   defaultValue?: I18n | null;
   required?: boolean;
   multiline?: boolean;
@@ -288,6 +291,7 @@ export function I18nInput({
           ))}
         </span>
       </div>
+      {tools}
       {LOCALES.map((l) => {
         const props = {
           id: `${id}-${l}`,

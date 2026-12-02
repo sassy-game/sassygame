@@ -14,8 +14,8 @@ import styles from "./admin.module.css";
 // (a pack) or "Peida" (an article) when published, "Avalda uuesti" when archived. Publishing shows what was checked
 // first; hiding a pack asks who keeps it.
 
-type Checks = () => Promise<QuietResult<PublishChecks>>;
-type SetStatus = (status: ContentStatus) => Promise<ActionResult>;
+export type Checks = () => Promise<QuietResult<PublishChecks>>;
+export type SetStatus = (status: ContentStatus) => Promise<ActionResult>;
 
 const WORDS = {
   pack: { hide: "Peida poest", lead: "Avaldatud pakk on poes kõigile näha ja seda saab osta.", title: "Avalda pakk", again: "Avalda pakk uuesti" },

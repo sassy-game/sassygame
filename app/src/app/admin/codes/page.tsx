@@ -10,6 +10,7 @@ import { ListSearch } from "@/components/admin/list-search";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
 import { NewRowButton } from "@/components/admin/new-row";
 import { RowDetail } from "@/components/admin/row-detail";
+import { BarAction } from "@/components/admin/shell";
 import { Badge, Empty, PageHead, ui, type Tone } from "@/components/admin/ui";
 import { deleteCodeAction, setCodeActiveAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
@@ -46,7 +47,12 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHead title="Sooduskoodid">
-        <NewRowButton list="codes">+ Uus kood</NewRowButton>
+        <span className={ui.wideOnly}>
+          <NewRowButton list="codes">+ Uus kood</NewRowButton>
+        </span>
+        <BarAction>
+          <NewRowButton list="codes" bar="Uus kood" />
+        </BarAction>
       </PageHead>
 
       <div className={ui.toolbar}>

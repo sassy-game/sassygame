@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
 import { AccentInput, CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput } from "@/components/admin/fields";
@@ -31,36 +32,55 @@ export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boo
   // the price is locked while buyers can see it; a draft or archived pack takes a new price freely
   const onSale = pack.status === "published";
   return (
+    // On a phone's "Seaded" view the groups are panels, sale first (phone-pass 3.9); on a wider screen one block as before.
     <AdminForm autosave action={savePackPartAction.bind(null, pack.id, "settings")}>
-      <SelectInput
-        name="kind"
-        label="Tüüp ja maailm"
-        options={kinds}
-        defaultValue={pack.kind}
-        hint={`${KIND_HINT[pack.kind]}${hasContent ? " Tüüpi saab muuta ainult siis, kui sisu sobib uude tüüpi." : ""}`}
-      />
-      <ScaleInput name="intensity" label="Intensiivsus" defaultValue={pack.intensity} words={INTENSITY_LABEL} />
-      <div className={onSale ? undefined : ui.pair}>
-        {onSale ? (
-          <LockedField
-            name="price"
-            label="Hind"
-            prefix="€"
-            inputMode="decimal"
-            defaultValue={euros(pack.priceCents)}
-            unlockLabel="Muuda hinda"
-            question="Muuta hinda?"
-            questionBody="Pakk on poes: uus hind kehtib järgmisele ostjale kohe."
-          />
-        ) : (
-          <TextInput name="price" label="Hind" defaultValue={euros(pack.priceCents)} inputMode="decimal" prefix="€" hint="0 = tasuta." />
-        )}
-        <TextInput name="previewCount" label="Proovikaarte" defaultValue={pack.previewCount} inputMode="numeric" hint="Enne ostu proovida." />
-      </div>
-      <AccentInput defaultValue={pack.accent} />
-      <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack.featured} />
-      <CoverUpload defaultValue={pack.coverKey} />
+      <Group title="Tüüp" order={4}>
+        <SelectInput
+          name="kind"
+          label="Tüüp ja maailm"
+          options={kinds}
+          defaultValue={pack.kind}
+          hint={`${KIND_HINT[pack.kind]}${hasContent ? " Tüüpi saab muuta ainult siis, kui sisu sobib uude tüüpi." : ""}`}
+        />
+      </Group>
+      <Group title="Intensiivsus" order={2}>
+        <ScaleInput name="intensity" label="Intensiivsus" defaultValue={pack.intensity} words={INTENSITY_LABEL} />
+      </Group>
+      <Group title="Müük" order={1}>
+        <div className={onSale ? undefined : ui.pair}>
+          {onSale ? (
+            <LockedField
+              name="price"
+              label="Hind"
+              prefix="€"
+              inputMode="decimal"
+              defaultValue={euros(pack.priceCents)}
+              unlockLabel="Muuda hinda"
+              question="Muuta hinda?"
+              questionBody="Pakk on poes: uus hind kehtib järgmisele ostjale kohe."
+            />
+          ) : (
+            <TextInput name="price" label="Hind" defaultValue={euros(pack.priceCents)} inputMode="decimal" prefix="€" hint="0 = tasuta." />
+          )}
+          <TextInput name="previewCount" label="Proovikaarte" defaultValue={pack.previewCount} inputMode="numeric" hint="Enne ostu proovida." />
+        </div>
+      </Group>
+      <Group title="Välimus" order={3}>
+        <AccentInput defaultValue={pack.accent} />
+        <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack.featured} />
+        <CoverUpload defaultValue={pack.coverKey} />
+      </Group>
     </AdminForm>
+  );
+}
+
+/** A group of settings: a panel with its title in a pack's "Seaded" view on a phone, nothing of its own elsewhere. */
+function Group({ title, order, children }: { title: string; order: number; children: ReactNode }) {
+  return (
+    <section className={ui.group} style={{ order }} aria-label={title}>
+      <h3 className={`${ui.groupTitle} ${ui.phoneOnly}`}>{title}</h3>
+      {children}
+    </section>
   );
 }
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LOCALES } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
@@ -49,6 +49,24 @@ export function Langs({ values }: { values: I18n[] }) {
         return (
           <span key={l} className={styles.lang} data-on={on || undefined} title={on ? `${l.toUpperCase()} olemas` : `${l.toUpperCase()} puudub`}>
             {l.toUpperCase()}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** ET EN RU as three small meters: how much of a pack (its cards) is written in each language (phone-pass 3.5). */
+export function Meters({ done, total, unit = "kaardil" }: { done: Record<(typeof LOCALES)[number], number>; total: number; unit?: string }) {
+  const say = LOCALES.map((l) => `${l.toUpperCase()} ${done[l]}/${total}`).join(", ");
+  return (
+    <span className={styles.meters} role="img" aria-label={`Tõlked (${unit}): ${say}`}>
+      {LOCALES.map((l) => {
+        const v = total ? done[l] / total : 0;
+        return (
+          <span key={l} className={styles.meter} data-part={v < 1 || undefined} title={`${l.toUpperCase()}: ${done[l]}/${total}`}>
+            {l.toUpperCase()}
+            <i style={{ "--v": `${Math.round(v * 100)}%` } as CSSProperties} />
           </span>
         );
       })}

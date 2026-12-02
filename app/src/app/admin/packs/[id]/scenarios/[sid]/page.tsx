@@ -37,7 +37,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ id: s
         <InspectorToggle />
       </PageHead>
 
-      <div className={ui.editor}>
+      <div className={ui.editor} data-editor>
         <div className={ui.editorMain}>
           <div className="sg-panel">
             <ScenarioTexts packId={pack.id} scenario={scenario} />

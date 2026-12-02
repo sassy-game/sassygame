@@ -7,13 +7,15 @@ import { Icon } from "@/components/admin/icons";
 import { InlineSwitch } from "@/components/admin/inline-switch";
 import { NewPackButton } from "@/components/admin/kind-picker";
 import { ListSearch } from "@/components/admin/list-search";
-import { FilterChips, RowList, withParams } from "@/components/admin/lists";
+import { ChipRow, FilterChips, RowList, withParams } from "@/components/admin/lists";
 import { SortRows } from "@/components/admin/sort-rows";
-import { Badge, CONTENT_STATUS_LABEL, Empty, euro, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
-import { pick } from "@/i18n/field";
+import { BarAction } from "@/components/admin/shell";
+import { Badge, CONTENT_STATUS_LABEL, Empty, euro, Langs, Meters, PageHead, StatusBadge, ui } from "@/components/admin/ui";
+import { pick, type I18n } from "@/i18n/field";
 import { mediaUrl } from "@/server/media-url";
 import { deletePackAction, movePackOntoAction, packChecksAction, setPackFeaturedAction, setPackStatusAction } from "../_actions/packs";
 import { adminPage } from "../_lib/guard";
+import { cardCoverage, textCoverage } from "./coverage";
 import { KIND_LABEL, WORLD_LABEL } from "./labels";
 import { PackRowMenu } from "./pack-row-menu";
 
@@ -35,7 +37,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   const db = getDb();
   // empty drafts left behind an hour ago go before the list is read (docs/design/admin.md 2.3)
   await deleteEmptyDraftPacks(db);
-  const all = await listPacks(db);
+  const [all, coverage] = await Promise.all([listPacks(db), cardCoverage(db)]);
   const rows = all.filter(
     ({ pack }) => (!filter.world || pack.world === filter.world) && (!filter.kind || pack.kind === filter.kind) && (!filter.status || pack.status === filter.status),
   );
@@ -53,22 +55,30 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHead title="Pakid">
-        <NewPackButton />
+        <span className={ui.wideOnly}>
+          <NewPackButton />
+        </span>
+        <BarAction>
+          <NewPackButton look="bar" />
+        </BarAction>
       </PageHead>
 
       <div className={ui.toolbar}>
-        <FilterChips
-          label="Maailm"
-          current={filter.world ?? null}
-          href={(v) => href({ world: v })}
-          chips={[{ value: null, label: "Kõik maailmad", count: inStatus.length }, ...WORLDS.map((w) => ({ value: w, label: WORLD_LABEL[w], count: inStatus.filter((r) => r.pack.world === w).length }))]}
-        />
-        <FilterChips
-          label="Olek"
-          current={filter.status ?? null}
-          href={(v) => href({ status: v })}
-          chips={[{ value: null, label: "Kõik", count: inWorld.length }, ...STATUSES.map((s) => ({ value: s, label: CONTENT_STATUS_LABEL[s], count: inWorld.filter((r) => r.pack.status === s).length }))]}
-        />
+        <ChipRow>
+          <FilterChips
+            label="Maailm"
+            current={filter.world ?? null}
+            href={(v) => href({ world: v })}
+            chips={[{ value: null, label: "Kõik maailmad", count: inStatus.length }, ...WORLDS.map((w) => ({ value: w, label: WORLD_LABEL[w], count: inStatus.filter((r) => r.pack.world === w).length }))]}
+          />
+          <FilterChips
+            label="Olek"
+            first
+            current={filter.status ?? null}
+            href={(v) => href({ status: v })}
+            chips={[{ value: null, label: "Kõik", count: inWorld.length }, ...STATUSES.map((s) => ({ value: s, label: CONTENT_STATUS_LABEL[s], count: inWorld.filter((r) => r.pack.status === s).length }))]}
+          />
+        </ChipRow>
         {all.length ? <ListSearch listId="packs" label="Otsi pealkirja või aadressi järgi" clearHref={filtered ? "/admin/packs" : undefined} /> : null}
       </div>
 
@@ -95,6 +105,9 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
             {rows.map(({ pack, cardCount, scenarioCount, hasOrders }) => {
               const title = pick(pack.title, "et") || "Nimetu pakk";
               const cover = mediaUrl(pack.coverKey);
+              const content = pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`;
+              const price = pack.priceCents === 0 ? "tasuta" : euro(pack.priceCents);
+              const cards = coverage.get(pack.id);
               return (
                 <div
                   key={pack.id}
@@ -108,8 +121,8 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                     </span>
                     <span data-main className={ui.thumbCell}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- a 40 px thumbnail from our own /media */}
-                      {cover ? <img className={ui.thumb} src={cover} alt="" width={40} height={40} loading="lazy" /> : (
-                        <span className={ui.thumb} title="Kaanepilt puudub">
+                      {cover ? <img className={`${ui.thumb} ${ui.cardThumb}`} src={cover} alt="" width={40} height={40} loading="lazy" /> : (
+                        <span className={`${ui.thumb} ${ui.cardThumb}`} title="Kaanepilt puudub">
                           <Icon name="packs" size={18} />
                         </span>
                       )}
@@ -117,28 +130,31 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                         <Link href={`/admin/packs/${pack.id}`} className={ui.rowLink} aria-describedby="packs-sort-help">
                           {title}
                         </Link>
-                        <span className={`${ui.rowSub} ${ui.mono} ${ui.clip}`}>/{pack.slug}</span>
+                        <span className={`${ui.rowSub} ${ui.mono} ${ui.clip} ${ui.wideOnly}`}>/{pack.slug}</span>
+                        {/* a phone: one line of facts and the three translation meters (phone-pass 3.5) */}
+                        <span className={`${ui.rowSub} ${ui.phoneOnly}`}>
+                          {WORLD_LABEL[pack.world]}, {content}, {price}
+                        </span>
+                        <span className={ui.phoneOnly}>
+                          {cards ? <Meters done={cards} total={cards.total} /> : <Meters {...meterTexts(pack)} unit="paki tekstid" />}
+                        </span>
                       </span>
                     </span>
                     <span data-wide className={`${ui.small} ${ui.clip}`}>
                       <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span> · {KIND_LABEL[pack.kind]}
                     </span>
-                    <span data-detail className={`${ui.num} ${ui.small}`}>
-                      {pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`}
-                    </span>
+                    <span className={`${ui.num} ${ui.small}`}>{content}</span>
                     <span data-wide>
                       <Langs values={[pack.title, pack.tagline, pack.description]} />
                     </span>
-                    <span data-detail className={`${ui.num} ${ui.small}`}>
-                      {pack.priceCents === 0 ? <Badge tone="info">Tasuta</Badge> : euro(pack.priceCents)}
-                    </span>
+                    <span className={`${ui.num} ${ui.small}`}>{pack.priceCents === 0 ? <Badge tone="info">Tasuta</Badge> : euro(pack.priceCents)}</span>
                     <span>
                       <InlineSwitch checked={pack.featured} label={`${title}: esile`} action={setPackFeaturedAction.bind(null, pack.id)} />
                     </span>
                     <span data-tag>
                       <StatusBadge status={pack.status} />
                     </span>
-                    <span data-tag>
+                    <span>
                       <PackRowMenu
                         title={title}
                         status={pack.status}
@@ -173,4 +189,10 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
       )}
     </>
   );
+}
+
+/** A pack without cards (scenarios): its title, tagline and description stand in for the meters. */
+function meterTexts(pack: { title: I18n; tagline: I18n; description: I18n }) {
+  const c = textCoverage([pack.title, pack.tagline, pack.description]);
+  return { done: c, total: c.total };
 }

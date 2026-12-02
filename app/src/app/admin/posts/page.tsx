@@ -5,7 +5,9 @@ import { fmtDate } from "@/domain/admin/form";
 import { deleteEmptyDraftPosts, listPosts, type Post } from "@/domain/admin/posts";
 import { ActionButton } from "@/components/admin/admin-form";
 import { ListSearch } from "@/components/admin/list-search";
+import { Icon } from "@/components/admin/icons";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
+import { BarAction } from "@/components/admin/shell";
 import { Badge, Empty, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { mediaUrl } from "@/server/media-url";
@@ -40,9 +42,16 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHead title="Ajakiri">
-        <ActionButton action={createDraftPostAction} variant="primary">
-          + Uus artikkel
-        </ActionButton>
+        <span className={ui.wideOnly}>
+          <ActionButton action={createDraftPostAction} variant="primary">
+            + Uus artikkel
+          </ActionButton>
+        </span>
+        <BarAction>
+          <ActionButton action={createDraftPostAction} variant="bar" title="Uus artikkel">
+            <Icon name="plus" size={22} />
+          </ActionButton>
+        </BarAction>
       </PageHead>
 
       {all.length ? (

@@ -11,6 +11,7 @@ import { deleteEmptyDraftScenarios, listScenarios } from "@/domain/admin/scenari
 import { ActionButton } from "@/components/admin/admin-form";
 import { CardCount } from "@/components/admin/card-count";
 import { Disclosure } from "@/components/admin/disclosure";
+import { EditorPhone } from "@/components/admin/editor-phone";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
 import { StatusButton } from "@/components/admin/publish";
 import { euro, PageHead, StatusBadge, ui } from "@/components/admin/ui";
@@ -26,6 +27,8 @@ export const metadata: Metadata = { title: "Pakk" };
 
 // The pack editor (docs/design/admin.md 6.3): the texts and the cards (or scenarios) in the middle, the settings in the
 // inspector, one status button in the head. Everything saves itself; publishing and hiding are the explicit steps.
+// On a phone (phone-pass 3.6, 3.9, 3.13): the status tag and the facts under the top bar, one switch between the cards,
+// the texts and the settings, preview and hiding in the top bar's "…"; the tab bar gives the bottom edge to the composer.
 
 export default async function PackPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,63 +49,94 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   const content = `${n} ${n === 1 ? "stsenaarium" : "stsenaariumi"}`;
   // the cards change without a page render, so the question does not count them
   const gone = pack.kind === "scenarios" ? (n ? `${n === 1 ? "Kustub" : "Kustuvad"} ka selle ${content}. ` : "") : "Kustuvad ka kõik selle kaardid. ";
+  const checks = packChecksAction.bind(null, pack.id);
+  const setStatus = setPackStatusAction.bind(null, pack.id);
+  const count = pack.kind === "scenarios" ? content : <CardCount packId={pack.id} initial={cards.length} />;
+  const price = pack.priceCents ? euro(pack.priceCents) : "tasuta";
 
   return (
     <>
-      <PageHead title={title} crumb={{ href: "/admin/packs", label: "Pakid" }} badge={<StatusBadge status={pack.status} />}>
-        <span className={ui.headFacts}>
-          {WORLD_LABEL[pack.world]} · {KIND_LABEL[pack.kind]} · {pack.kind === "scenarios" ? content : <CardCount packId={pack.id} initial={cards.length} />} ·{" "}
-          {pack.priceCents ? euro(pack.priceCents) : "tasuta"}
+      <PageHead title={title} crumb={{ href: "/admin/packs", label: "Pakid" }} badge={<span className={ui.wideOnly}><StatusBadge status={pack.status} /></span>}>
+        <span className={`${ui.headFacts} ${ui.wideOnly}`}>
+          {WORLD_LABEL[pack.world]} · {KIND_LABEL[pack.kind]} · {count} · {price}
         </span>
-        <InspectorToggle />
-        <a className="sg-btn sg-btn--ghost" href={`/et/play/${pack.slug}`} target="_blank" rel="noreferrer">
+        <span className={ui.wideOnly}>
+          <InspectorToggle />
+        </span>
+        <a className={`sg-btn sg-btn--ghost ${ui.wideOnly}`} href={`/et/play/${pack.slug}`} target="_blank" rel="noreferrer">
           Eelvaade ↗
         </a>
-        <StatusButton what="pack" status={pack.status} checks={packChecksAction.bind(null, pack.id)} setStatus={setPackStatusAction.bind(null, pack.id)} />
+        <span className={ui.wideOnly}>
+          <StatusButton what="pack" status={pack.status} checks={checks} setStatus={setStatus} />
+        </span>
       </PageHead>
 
-      <div className={ui.editor}>
-        <div className={ui.editorMain}>
-          <Disclosure summary="Paki tekstid" defaultOpen={!pack.title.et || !cards.length}>
-            <PackTexts pack={pack} />
-          </Disclosure>
-          {pack.kind === "scenarios" ? <ScenariosSection packId={pack.id} scenarios={scenarios} /> : <CardsSection pack={pack} cards={cards} />}
-        </div>
+      <EditorPhone
+        what="pack"
+        status={pack.status}
+        facts={
+          <>
+            {WORLD_LABEL[pack.world]}, {count}, {price}
+          </>
+        }
+        checks={checks}
+        setStatus={setStatus}
+        links={[{ href: `/et/play/${pack.slug}`, label: "Eelvaade" }, ...(pack.status === "published" ? [{ href: `/et/packs/${pack.slug}`, label: "Poe leht" }] : [])]}
+        menuLabel={pack.status === "published" ? "Paki menüü: eelvaade, peida poest" : "Paki menüü: eelvaade, avalda"}
+        views={[
+          { value: "cards", label: pack.kind === "scenarios" ? "Stsenaariumid" : "Kaardid" },
+          { value: "texts", label: "Tekstid" },
+          { value: "settings", label: "Seaded" },
+        ]}
+        initial={pack.title.et ? "cards" : "texts"}
+      >
+        <div className={ui.editor} data-editor>
+          <div className={ui.editorMain}>
+            <div data-pane="texts">
+              <Disclosure summary="Paki tekstid" defaultOpen={!pack.title.et || !cards.length}>
+                <PackTexts pack={pack} />
+              </Disclosure>
+            </div>
+            <div data-pane="cards">
+              {pack.kind === "scenarios" ? <ScenariosSection packId={pack.id} scenarios={scenarios} /> : <CardsSection pack={pack} cards={cards} />}
+            </div>
+          </div>
 
-        <Inspector>
-          <InspectorSection title="Seaded">
-            <PackSettings pack={pack} hasContent={cards.length + scenarios.length > 0} />
-          </InspectorSection>
-          <InspectorSection title="Link">
-            <PackAddress pack={pack} />
-            {pack.status === "published" ? (
-              <a className={ui.small} href={`/et/packs/${pack.slug}`} target="_blank" rel="noreferrer">
-                Ava poe leht ↗
-              </a>
-            ) : null}
-          </InspectorSection>
-          <InspectorSection title="Kustuta pakk">
-            <p className={ui.hint}>
-              {sold
-                ? "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi."
-                : "Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta."}
-            </p>
-            <ActionButton
-              action={deletePackAction.bind(null, pack.id, true)}
-              variant="danger"
-              disabled={!!sold}
-              confirm={`Kustutada pakk „${title}“?`}
-              confirmBody={`${gone}Seda ei saa tagasi võtta.`}
-              confirmLabel="Kustuta pakk"
-            >
-              Kustuta jäädavalt
-            </ActionButton>
-            <p className={ui.hint}>
-              Loodud {pack.createdAt.toLocaleDateString("et-EE")} · <Link href={`/admin/packs?world=${pack.world}`}>teised selle maailma pakid</Link>
-            </p>
-          </InspectorSection>
-        </Inspector>
-      </div>
+          <Inspector>
+            <InspectorSection title="Seaded">
+              <PackSettings pack={pack} hasContent={cards.length + scenarios.length > 0} />
+            </InspectorSection>
+            <InspectorSection title="Link" phoneTitle="Aadress">
+              <PackAddress pack={pack} />
+              {pack.status === "published" ? (
+                <a className={ui.small} href={`/et/packs/${pack.slug}`} target="_blank" rel="noreferrer">
+                  Ava poe leht ↗
+                </a>
+              ) : null}
+            </InspectorSection>
+            <InspectorSection title="Kustuta pakk">
+              <p className={ui.hint}>
+                {sold
+                  ? "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi."
+                  : "Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta."}
+              </p>
+              <ActionButton
+                action={deletePackAction.bind(null, pack.id, true)}
+                variant="danger"
+                disabled={!!sold}
+                confirm={`Kustutada pakk „${title}“?`}
+                confirmBody={`${gone}Seda ei saa tagasi võtta.`}
+                confirmLabel="Kustuta pakk"
+              >
+                Kustuta jäädavalt
+              </ActionButton>
+              <p className={ui.hint}>
+                Loodud {pack.createdAt.toLocaleDateString("et-EE")} · <Link href={`/admin/packs?world=${pack.world}`}>teised selle maailma pakid</Link>
+              </p>
+            </InspectorSection>
+          </Inspector>
+        </div>
+      </EditorPhone>
     </>
   );
 }

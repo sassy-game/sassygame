@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { dashboard, type Attention } from "@/domain/admin/dashboard";
 import { fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
 import { ActionButton } from "@/components/admin/admin-form";
+import { Icon } from "@/components/admin/icons";
 import { NewPackButton } from "@/components/admin/kind-picker";
 import { Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: { absolute: "Ülevaade · Haldus · S
 
 // Ülevaade (docs/design/admin.md 6.1): today's date and the three things made most often; four figures; what needs
 // attention, each with the one button that goes there; the latest orders; what was edited last; 14 days of sales.
+// On a phone (phone-pass 3.4): what needs attention first, then the money in one strip, three "new" tiles and the
+// latest orders.
 
 const MONTHS = ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"];
 const TODAY = new Intl.DateTimeFormat("et-EE", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
@@ -35,17 +38,21 @@ export default async function AdminHome() {
   return (
     <>
       <PageHead title="Ülevaade">
-        <span className={ui.headFacts}>{TODAY.format(new Date())}</span>
-        <Link className="sg-btn sg-btn--ghost" href="/admin/codes#uus">
+        <span className={`${ui.headFacts} ${ui.wideOnly}`}>{TODAY.format(new Date())}</span>
+        <Link className={`sg-btn sg-btn--ghost ${ui.wideOnly}`} href="/admin/codes#uus">
           + Uus sooduskood
         </Link>
-        <ActionButton action={createDraftPostAction} variant="ghost">
-          + Uus artikkel
-        </ActionButton>
-        <NewPackButton />
+        <span className={ui.wideOnly}>
+          <ActionButton action={createDraftPostAction} variant="ghost">
+            + Uus artikkel
+          </ActionButton>
+        </span>
+        <span className={ui.wideOnly}>
+          <NewPackButton />
+        </span>
       </PageHead>
 
-      <div className={ui.stats}>
+      <div className={`${ui.stats} ${ui.wideOnly}`}>
         <Link href="/admin/orders?status=paid" className={ui.stat}>
           <span>Müük täna</span>
           <strong>{euro(d.today.cents)}</strong>
@@ -89,6 +96,35 @@ export default async function AdminHome() {
               <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid ega ootel tellimusi pole.</p>
             )}
           </section>
+
+          {/* a phone: the money in one strip and the three "new" tiles, between the work and the latest orders */}
+          <section className={`${ui.money} ${ui.phoneOnly}`} aria-label="Müük">
+            <Link href="/admin/orders?status=paid">
+              <span>Täna</span>
+              <strong>{euro(d.today.cents)}</strong>
+              <small>{orders(d.today.orders)}</small>
+            </Link>
+            <Link href="/admin/orders?status=paid">
+              <span>{monthName[0].toUpperCase() + monthName.slice(1)}</span>
+              <strong>{euro(d.monthSales.cents)}</strong>
+              <small>{orders(d.monthSales.orders)}</small>
+            </Link>
+            <p>
+              {d.users.total} {d.users.total === 1 ? "kasutaja" : "kasutajat"}, {d.packs.published} avaldatud {d.packs.published === 1 ? "pakk" : "pakki"},{" "}
+              {d.packs.drafts} {d.packs.drafts === 1 ? "mustand" : "mustandit"}
+            </p>
+          </section>
+          <nav className={`${ui.quickTiles} ${ui.phoneOnly}`} aria-label="Lisa uus">
+            <NewPackButton look="tile" />
+            <ActionButton action={createDraftPostAction} variant="tile">
+              <Icon name="doc" size={20} />
+              Uus artikkel
+            </ActionButton>
+            <Link className={ui.quickTile} href="/admin/codes#uus">
+              <Icon name="tag" size={20} />
+              Uus kood
+            </Link>
+          </nav>
 
           <section className={ui.section}>
             <div className={ui.sectionHead}>

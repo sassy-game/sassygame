@@ -61,8 +61,9 @@ Motion only answers what the person did: it shows where something came from and 
 | `--dur-slow` | 280ms | travel: a sheet sliding up, rows gliding to a new place |
 | `--ease` / `--ease-in` | out / in | arriving / leaving (leaving is always quicker) |
 | `--lift`, `--zoom`, `--slide`, `--press` | 8px, 0.97, 100%, 0.96 | how far things travel; all zero with "less motion" |
+| `--rise`, `--dur-sheet` | 28px, 460ms | a phone sheet arriving; 0 and `--dur-fast` with "less motion" |
 
-- **Dialogs** fade in and settle from 97%; **sheets** (phone) slide up from the bottom edge and can be dragged down to close from their handle or head (`sheet-drag.ts`). Closing is the same, quicker; the content stays until it has left (`useLinger`).
+- **Dialogs** fade in and settle from 97%; **sheets** (phone) rise 28px into place over 460ms with `--ease` while the scrim fades in (200ms), and can be dragged down to close from their handle or head (`sheet-drag.ts`). Closing takes 200ms with `--ease-in`; the content stays until it has left (`useLinger`). With "less motion" a sheet only fades (120ms).
 - **Lists that change order** (the card table, scenario steps) glide: each row moves from where it was to where it is (`useFlip` in `motion.ts`); a new row fades in. Rows off screen do not animate.
 - **A row opening in place** and a **row menu** fade in from a few pixels above. **Disclosures** grow to their height where the browser can.
 - **Waiting for a page:** `app/admin/loading.tsx` shows the page's outline, only if it takes longer than ~150ms.
@@ -181,9 +182,9 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 ### Phone (under 768px)
 
 - **Four tabs** at the bottom: Ülevaade, Pakid, Tellimused, Veel.
-- **"Veel"** opens a sheet with Ajakiri, Lehed, Sooduskoodid, Loojad, Kasutajad, the theme switch and "Avalehele".
-- **Top bar:** back arrow inside a record, the title, the save status as an icon. In `offline` and `failed` the status is written out in a banner.
-- Inside the pack editor the tab bar gives way to the card composer.
+- **"Veel"** opens a sheet over the tab bar with Ajakiri (with its count), Lehed, Sooduskoodid, Loojad, Kasutajad, the theme switch, the signed-in e-mail, "Ava sait" and "Logi välja". Rows are 52px; the sheet's bottom padding is `calc(16px + env(safe-area-inset-bottom))`.
+- **Top bar:** back arrow inside a record, the title (the screen's only title: the page `h1` is visually hidden on a phone), the save status as an icon, search, and the screen's own action in the bar slot (`BarAction` in `shell.tsx`): a 44px "+" on list pages, "…" in an editor. In `offline` and `failed` the status is written out in a banner.
+- **Editors** (pack, scenario, article, legal page; marked `data-editor`) hide the tab bar. In the pack editor the card composer takes its place.
 
 ## 4. Keyboard
 
@@ -341,14 +342,22 @@ The one editor with a draft.
 
 ## 7. Phone
 
-- **Lists become rows:** the main fact in bold, one line of detail, the status tag on the right.
+The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's phone breakpoint (under 768px), like the rest of the phone layout. Everything here is hidden from 768px up (`.phoneOnly`); what the phone replaces is hidden below it (`.wideOnly`). The wide layout is unchanged.
+
+- **Lists become rows:** the main fact in bold, one line of detail, the status tag on the right. The whole row opens the record; no "…" menus on a phone.
+- **Filters** are one row that scrolls sideways and fades out on the right: status first, a thin divider, then the world (`ChipRow`, `FilterChips first`).
+- **Ülevaade:** what needs attention, then a money strip (today, this month) with a line of counts (users, published packs, drafts), three tiles (Uus pakk, Uus artikkel, Uus kood), then the latest orders. The head's buttons and stat cards are wide-only.
+- **Pakid:** each row has the cover thumb, the title, a facts line (world, cards or scenarios, price), three translation meters (`Meters`: ET, EN, RU; how many cards have their text, from `packs/coverage.ts`) and the status tag.
+- **Lehed:** rows like the pack rows: the title, "versioon N, muudetud …", meters for title and text, a tag when a translation is missing.
 - **An order or a user opens in a sheet** over the list, with the actions at the bottom of the sheet.
-- **Pack editor:** a "Kaardid / Andmed" switch and a single language switch (ET / EN / RU).
-  - **Kaardid:** each card shows its number, level, which translations exist ("EN ✓ RU puudub") and its text in the chosen language. Tap the text to edit it in place.
-  - With EN or RU chosen, each card shows the Estonian text small above the field being written.
+- **Pack editor** (`EditorPhone`): under the top bar the status tag (a tap opens publish or hide) and one line of facts, then one switch Kaardid (Stsenaariumid) / Tekstid / Seaded. "Eelvaade", "Poe leht" and publish or hide are in the top bar's "…".
+  - **Kaardid:** one language at a time (ET / EN / RU, a dot on a language some card misses; no "Kõik" under 900px). Each card is a block: grip, number, level, "EN ✓" / "RU puudub", and its text in the chosen language (when it is missing, "… tõlge puudub" and the Estonian text). A tap opens the card's sheet.
+  - **The card sheet:** the head says "Kaart N" and the save state in words ("Salvestatud"); the level 1–5 with its word; Eesti, Inglise and Vene fields under each other, a missing translation marked on its label. At the bottom: Kustuta (with undo), previous and next card, Valmis. Every field saves itself.
   - **`CardComposer`** stays above the keyboard (position it with `visualViewport`): the level button on the left, the text field, "Lisa" on the right. Enter on the keyboard also adds the card. After adding, the field stays focused for the next one.
-  - Swipe a card left to delete, with undo. Hold and drag to reorder.
-  - **Andmed:** the pack texts and the inspector's fields in one column, with the status tag, "Eelvaade" and the status button in a bar at the bottom.
+  - **Tekstid:** the pack's texts with one language switch.
+  - **Seaded:** full-width panels Müük, Intensiivsus, Välimus, Tüüp, Aadress, and "Kustuta pakk" last.
+  - Reordering cards by drag is not on a phone yet (the grip only shows where it will be).
+- **Article, legal page and scenario editors:** one language switch (Eesti / Inglise / Vene, a dot on a language that misses a text Estonian has) that sticks under the top bar; the fields have no tabs of their own. Above a body text, a "Vahepealkiri" button turns the line into a `## ` subheading or back (the body format has no bold or links). The article's status tag and facts sit under the top bar; "Vaata", "Seaded" and publish or hide are in the "…".
 - Touch targets are 44px or more. No table scrolls sideways.
 
 ## 8. Publishing

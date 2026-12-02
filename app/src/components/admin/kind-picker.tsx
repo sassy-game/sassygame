@@ -5,6 +5,7 @@ import { createDraftPackAction } from "@/app/admin/_actions/packs";
 import { KIND_HINT, KIND_LABEL, WORLD_LABEL } from "@/app/admin/packs/labels";
 import { PACK_KINDS, WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
 import { Dialog } from "./dialog";
+import { Icon } from "./icons";
 import styles from "./admin.module.css";
 
 // "+ Uus pakk" (docs/design/admin.md 2.3): choose the kind, and the draft exists at once; its editor opens with the
@@ -48,13 +49,25 @@ export function KindChoices() {
   );
 }
 
-export function NewPackButton() {
+/** "+ Uus pakk" in a page head; `look` "bar" is the phone top bar's 44 px "+", "tile" one of the overview's tiles. */
+export function NewPackButton({ look = "button" }: { look?: "button" | "bar" | "tile" }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="sg-btn sg-btn--primary" onClick={() => setOpen(true)}>
-        + Uus pakk
-      </button>
+      {look === "bar" ? (
+        <button type="button" className={styles.barPlus} aria-label="Uus pakk" title="Uus pakk" onClick={() => setOpen(true)}>
+          <Icon name="plus" size={22} />
+        </button>
+      ) : look === "tile" ? (
+        <button type="button" className={styles.quickTile} onClick={() => setOpen(true)}>
+          <Icon name="packs" size={20} />
+          Uus pakk
+        </button>
+      ) : (
+        <button type="button" className="sg-btn sg-btn--primary" onClick={() => setOpen(true)}>
+          + Uus pakk
+        </button>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} title="Mis pakk see on?">
         <p className={styles.dialogLead}>Tüüp määrab maailma ja kaarditüübid. Pakk tekib mustandina: poes näeb seda alles pärast avaldamist.</p>
         <KindChoices />

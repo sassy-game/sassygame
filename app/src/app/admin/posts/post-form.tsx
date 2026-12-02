@@ -1,6 +1,7 @@
 import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
 import { I18nInput, LockedField, MultiCheck, TextInput } from "@/components/admin/fields";
+import { HeadingTool } from "@/components/admin/text-tools";
 import { ui } from "@/components/admin/ui";
 import { tallinnDateString } from "@/domain/admin/form";
 import { POST_DRAFT_PREFIX, type Post } from "@/domain/admin/posts";
@@ -24,6 +25,7 @@ export function PostTexts({ post }: { post: Post }) {
         defaultValue={post.body}
         multiline
         rows={18}
+        tools={<HeadingTool name="body" />}
         hint={
           <>
             Lihttekst. Tühi rida lõikude vahel; rida, mis algab <span className={ui.code}>## </span>, on vahepealkiri.

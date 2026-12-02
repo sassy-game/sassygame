@@ -6,6 +6,7 @@ import { fmtDate } from "@/domain/admin/form";
 import { packOptions } from "@/domain/admin/packs";
 import { getPost } from "@/domain/admin/posts";
 import { ActionButton } from "@/components/admin/admin-form";
+import { EditorPhone } from "@/components/admin/editor-phone";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
 import { StatusButton } from "@/components/admin/publish";
 import { Badge, PageHead, StatusBadge, ui } from "@/components/admin/ui";
@@ -23,6 +24,8 @@ function reading(text: string | undefined) {
 }
 
 // The article editor (docs/design/admin.md 6.6): the writing column, the details in the inspector, one status button.
+// On a phone (phone-pass 3.10, 3.13): the status tag and the facts under the top bar, the view link, the settings and
+// publishing in the top bar's "…", one language switch for the whole form, no tab bar.
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,25 +38,44 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const { words, minutes } = reading(post.body.et);
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
   const scheduled = post.status === "published" && !!post.publishedAt && post.publishedAt.getTime() > Date.now();
+  const checks = postChecksAction.bind(null, post.id);
+  const setStatus = setPostStatusAction.bind(null, post.id);
+  const facts = words ? `${words} sõna · ${minutes} min lugemist` : "Tekst on tühi";
 
   return (
     <>
       <PageHead
         title={title}
         crumb={{ href: "/admin/posts", label: "Ajakiri" }}
-        badge={scheduled ? <Badge tone="info">Ajastatud {fmtDate(post.publishedAt)}</Badge> : <StatusBadge status={post.status} />}
+        badge={<span className={ui.wideOnly}>{scheduled ? <Badge tone="info">Ajastatud {fmtDate(post.publishedAt)}</Badge> : <StatusBadge status={post.status} />}</span>}
       >
-        <span className={ui.headFacts}>{words ? `${words} sõna · ${minutes} min lugemist` : "Tekst on tühi"}</span>
-        <InspectorToggle />
+        <span className={`${ui.headFacts} ${ui.wideOnly}`}>{facts}</span>
+        <span className={ui.wideOnly}>
+          <InspectorToggle />
+        </span>
         {post.status === "published" ? (
-          <a className="sg-btn sg-btn--ghost" href={`/et/journal/${post.slug}`} target="_blank" rel="noreferrer">
+          <a className={`sg-btn sg-btn--ghost ${ui.wideOnly}`} href={`/et/journal/${post.slug}`} target="_blank" rel="noreferrer">
             Vaata ↗
           </a>
         ) : null}
-        <StatusButton what="post" status={post.status} checks={postChecksAction.bind(null, post.id)} setStatus={setPostStatusAction.bind(null, post.id)} />
+        <span className={ui.wideOnly}>
+          <StatusButton what="post" status={post.status} checks={checks} setStatus={setStatus} />
+        </span>
       </PageHead>
 
-      <div className={ui.editor}>
+      <EditorPhone
+        what="post"
+        status={post.status}
+        tag={scheduled ? `Ajastatud ${fmtDate(post.publishedAt)}` : undefined}
+        facts={facts}
+        checks={checks}
+        setStatus={setStatus}
+        links={post.status === "published" ? [{ href: `/et/journal/${post.slug}`, label: "Vaata" }] : []}
+        menuLabel="Artikli menüü: seaded, avaldamine"
+        settings
+      />
+
+      <div className={ui.editor} data-editor>
         <div className={ui.editorMain}>
           <div className={`sg-panel ${ui.writing}`}>
             <PostTexts post={post} />

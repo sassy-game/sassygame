@@ -9,6 +9,7 @@ import { ListSearch } from "@/components/admin/list-search";
 import { RowList } from "@/components/admin/lists";
 import { NewRowButton } from "@/components/admin/new-row";
 import { RowDetail } from "@/components/admin/row-detail";
+import { BarAction } from "@/components/admin/shell";
 import { Empty, PageHead, ui } from "@/components/admin/ui";
 import { serverEnv } from "@/server/env";
 import { deleteCreatorAction, setCreatorActiveAction } from "../_actions/sales";
@@ -51,7 +52,12 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHead title="Loojad">
-        <NewRowButton list="creators">+ Uus looja</NewRowButton>
+        <span className={ui.wideOnly}>
+          <NewRowButton list="creators">+ Uus looja</NewRowButton>
+        </span>
+        <BarAction>
+          <NewRowButton list="creators" bar="Uus looja" />
+        </BarAction>
       </PageHead>
 
       {rows.length ? (

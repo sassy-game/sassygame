@@ -184,3 +184,66 @@
   :global(body[data-composer]) .part textarea { scroll-margin-bottom: calc(var(--composer-h, 64px) + 16px); }
   .head { top: 52px; }
 }
+
+/* ------------------------------------------------------------ phone: a card is one block, opened in a sheet (phone-pass 3.7, 3.8) */
+
+/* a language some card still misses: a dot on its button */
+.langSeg button[data-miss] { position: relative; }
+.langSeg button[data-miss]::after {
+  content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn);
+}
+.blocks { display: flex; flex-direction: column; gap: 8px; }
+.block {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 44px; padding: 10px 14px 12px 10px;
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--ink);
+  font: 400 15px/1.45 var(--font-sans); text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast) ease-out, scale var(--dur-fast) ease-out;
+}
+.block:hover { border-color: var(--edge); }
+.block:active { scale: var(--press); }
+.block[data-status="saving"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--iris) 45%, transparent); }
+.block:is([data-status="failed"], [data-status="invalid"]) { box-shadow: inset 3px 0 0 var(--red); background: var(--red-bg); }
+.block[data-status="offline"] { box-shadow: inset 3px 0 0 var(--warn); }
+.blockMeta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.blockGrip { display: inline-grid; color: var(--ink-3); }
+.blockNo { min-width: 1.4em; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.blockLevel, .blockType {
+  display: inline-grid; place-items: center; min-height: 26px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+}
+.blockType { border-color: var(--rule); font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.blockLangs { display: inline-flex; gap: 10px; margin-left: auto; white-space: nowrap; }
+.blockLangs [data-miss] { color: var(--warn); font-weight: 600; }
+.blockText { padding-left: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.blockText[data-missing] { color: var(--warn); font-style: italic; font-size: 14px; }
+.blockEt { padding-left: 4px; font-size: 13.5px; color: var(--ink-3); overflow-wrap: anywhere; white-space: pre-wrap; }
+.blockNote { padding-left: 4px; font-size: 13px; }
+.blockNote[data-tone="warn"] { color: var(--warn); }
+.blockNote[data-tone="bad"] { color: var(--red); }
+
+.cardSheet .sheetHead {
+  position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px;
+  padding: 10px 0 8px; border-bottom: 1px solid var(--rule); background: var(--card);
+}
+.sheetHead > :first-child { grid-column: 1 / -1; }
+.sheetHead h2 { margin: 0; font-size: 1.05rem; }
+.sheetSave { font-size: 13.5px; font-weight: 500; color: var(--ok); white-space: nowrap; }
+.sheetSave:is([data-status="dirty"], [data-status="saving"]) { color: var(--ink-2); }
+.sheetSave:is([data-status="failed"], [data-status="invalid"]) { color: var(--red); }
+.sheetSave[data-status="offline"] { color: var(--warn); }
+.sheetLevel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.sheetLevel > span[role="group"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sheetLevel > span[role="group"] button { min-height: 44px; font-size: 15px; }
+.sheetLevel small { font-size: 13px; color: var(--ink-3); }
+.sheetLevel .type { justify-self: start; min-height: 36px; }
+.sheetLang { display: grid; gap: 10px; }
+.sheetField { display: grid; gap: 6px; }
+.sheetLabel { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.sheetLabel em { font-style: normal; font-weight: 600; color: var(--warn); }
+.sheetLang[data-missing] :global(.sg-textarea):placeholder-shown { border-color: color-mix(in srgb, var(--warn) 60%, var(--edge)); }
+.sheetField :global(.sg-textarea) { resize: none; field-sizing: content; min-height: 3.2lh; max-height: 12lh; }
+.sheetFoot {
+  position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; gap: 8px;
+  margin-top: 4px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--card);
+}
+.sheetSpace { flex: 1; }

@@ -197,7 +197,8 @@ export function ActionButton({
   typed?: { name: string; label: string; value: string };
   title?: string;
   danger?: boolean;
-  variant?: "icon" | "ghost" | "danger" | "primary";
+  /** "bar": the phone top bar's 44 px "+"; "tile": one of the overview's tiles. */
+  variant?: "icon" | "ghost" | "danger" | "primary" | "bar" | "tile";
   disabled?: boolean;
 }) {
   const [ask, dialog] = useConfirm();
@@ -210,14 +211,14 @@ export function ActionButton({
     }
   }, null);
   const error = state && !state.ok ? Object.values(state.errors ?? {})[0] : null;
-  const className =
-    variant === "icon"
-      ? styles.iconBtn
-      : variant === "danger"
-        ? `sg-btn ${styles.dangerBtn}`
-        : variant === "primary"
-          ? "sg-btn sg-btn--primary"
-          : "sg-btn sg-btn--ghost";
+  const className = {
+    icon: styles.iconBtn,
+    bar: styles.barPlus,
+    tile: styles.quickTile,
+    danger: `sg-btn ${styles.dangerBtn}`,
+    primary: "sg-btn sg-btn--primary",
+    ghost: "sg-btn sg-btn--ghost",
+  }[variant];
   return (
     <form
       className={styles.inlineForm}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import type { ActionResult } from "./action-result";
+import { Icon } from "./icons";
 import styles from "./admin.module.css";
 
 // "+ Uus kood", "+ Uus looja" (docs/design/admin.md 2.3): a row at the top of the list with one field. The record is
@@ -10,9 +11,15 @@ import styles from "./admin.module.css";
 
 const EVENT = "sg:new-row";
 
-export function NewRowButton({ list, children }: { list: string; children: ReactNode }) {
-  return (
-    <button type="button" className="sg-btn sg-btn--primary" onClick={() => window.dispatchEvent(new CustomEvent(EVENT, { detail: list }))}>
+/** `bar` makes it the phone top bar's 44 px "+", with `bar` as its name. */
+export function NewRowButton({ list, children, bar }: { list: string; children?: ReactNode; bar?: string }) {
+  const open = () => window.dispatchEvent(new CustomEvent(EVENT, { detail: list }));
+  return bar ? (
+    <button type="button" className={styles.barPlus} aria-label={bar} title={bar} onClick={open}>
+      <Icon name="plus" size={22} />
+    </button>
+  ) : (
+    <button type="button" className="sg-btn sg-btn--primary" onClick={open}>
       {children}
     </button>
   );

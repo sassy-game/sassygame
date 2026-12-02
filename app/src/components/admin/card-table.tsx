@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
 import {
   createCardAction,
   duplicateCardAction,
@@ -9,6 +9,7 @@ import {
   removeCardAction,
   restoreCardAction,
 } from "@/app/admin/_actions/card-table";
+import { INTENSITY_LABEL } from "@/app/admin/packs/labels";
 import type { CellField, StoredCard } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
@@ -19,6 +20,7 @@ import { Icon } from "./icons";
 import { useFlip } from "./motion";
 import { usePhoneLayout } from "./phone-layout";
 import { useSaveHub } from "./save-hub";
+import { useSheetDrag } from "./sheet-drag";
 import { dropUnsaved, keepUnsaved, readUnsaved } from "./unsaved-store";
 import desk from "./admin.module.css";
 import styles from "./card-table.module.css";
@@ -29,6 +31,8 @@ import styles from "./card-table.module.css";
 // server's answer only confirms a row or marks it. Delete is instant, with 7 s to take it back. On a phone new cards are
 // written in the composer at the bottom of the screen (card-composer.tsx) instead of the empty last row. Cards that
 // could not be sent are also kept on this device (unsaved-store.ts) and offered back when the pack opens again.
+// On a phone (phone-pass 3.7, 3.8) each card is one block in one language; a tap opens it in a sheet with its level and
+// all three languages, and the sheet's fields save the same way.
 
 type Texts = { body: I18n; optionA: I18n; optionB: I18n };
 type Base = { type: CardType; level: number; texts: Texts };
@@ -53,6 +57,24 @@ const RETRY_MS = [2000, 5000, 10000, 20000];
 const UNDO_MS = 7000;
 const LANG_NAME: Record<Locale, string> = { et: "Eesti", en: "Inglise", ru: "Vene" };
 const LANG_SHORT: Record<Locale, string> = { et: "eesti", en: "inglise", ru: "vene" };
+/** A level in words: "5, kõige intensiivsem". */
+const levelWord = (n: number) => INTENSITY_LABEL[n]?.replace(" · ", ", ") ?? String(n);
+
+// Under 900 px the table never offers all three languages side by side (phone-pass 3.7); the phone layout (767 px, as
+// admin.module.css and phone-layout.ts) shows the cards as blocks.
+const NARROW = "(max-width: 899px)";
+const onNarrow = (fn: () => void) => {
+  const m = window.matchMedia(NARROW);
+  m.addEventListener("change", fn);
+  return () => m.removeEventListener("change", fn);
+};
+const useNarrow = () =>
+  useSyncExternalStore(
+    onNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
 /** The parts of a card on screen, top to bottom. */
 const partsShown = (t: CardType): CellField[] => (t === "choice" || t === "guess" ? ["body", "optionA", "optionB"] : ["body"]);
@@ -170,6 +192,8 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   const [toast, setToast] = useState<Toast>(null);
   const [filter, setFilter] = useState<"all" | "missing">("all");
   const [view, setView] = useState<View | null>(null);
+  /** the card open in the phone's sheet */
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [width, setWidth] = useState(1200);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [dragKey, setDragKey] = useState<string | null>(null);
@@ -297,7 +321,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     update(key, (r) => ({ ...r, type, level, texts, status: "dirty" }));
     void save(key);
     // the new card comes into view above the composer
-    requestAnimationFrame(() => wrapRef.current?.querySelector(`textarea[data-cell^="${key}|"]`)?.scrollIntoView({ block: "nearest" }));
+    requestAnimationFrame(() => wrapRef.current?.querySelector(`[data-flip="${key}"]`)?.scrollIntoView({ block: "nearest" }));
   };
   const toggleType = (key: string) => {
     if (types.length < 2) return;
@@ -307,6 +331,8 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   };
 
   const focusCell = (key: string, field: CellField, lang: Locale) => {
+    // a phone's blocks have no fields: a card is written in its sheet
+    if (onPhone()) return;
     const el = wrapRef.current?.querySelector<HTMLTextAreaElement>(`textarea[data-cell="${key}|${field}|${lang}"]`);
     if (el) {
       el.focus();
@@ -572,6 +598,12 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       const m = /^#kaart-([\w-]+)$/.exec(window.location.hash);
       const row = m ? rowsRef.current.find((r) => r.id === m[1]) : undefined;
       if (!row) return;
+      // a phone opens the card's sheet, its three languages under each other
+      if (onPhone()) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => setOpenKey(row.key));
+        return;
+      }
       const lang = (["en", "ru"] as const).find((l) => !langDone(row, l));
       const field = (lang && needs(row).find((f) => !clean(row.texts[f][lang]))) || needs(row)[0] || "body";
       cancelAnimationFrame(raf);
@@ -596,7 +628,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
   const phone = width < 640;
   const composer = usePhoneLayout();
-  const shown: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
+  const narrow = useNarrow();
+  const picked: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
+  const shown: View = narrow && picked === "all" ? (phone ? "et" : "en") : picked;
   const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];
 
   const storedRows = rows.filter((r) => r.id);
@@ -636,14 +670,15 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     [],
   );
 
-  const viewOptions: [View, string][] = phone
-    ? LOCALES.map((l) => [l, l.toUpperCase()])
-    : [
-        ["et", "ET"],
-        ["en", "EN"],
-        ["ru", "RU"],
-        ["all", "Kõik"],
-      ];
+  const viewOptions: [View, string][] =
+    phone || narrow
+      ? LOCALES.map((l) => [l, l.toUpperCase()])
+      : [
+          ["et", "ET"],
+          ["en", "EN"],
+          ["ru", "RU"],
+          ["all", "Kõik"],
+        ];
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
@@ -669,49 +704,71 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
             Tõlge puudu <b>{missing.length}</b>
           </button>
         </span>
-        <span className={desk.seg} role="group" aria-label="Keeled tabelis">
-          {viewOptions.map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={shown === v || (phone && langs[0] === v)} onClick={() => setView(v)} title={v === "all" ? "Kõik kolm keelt kõrvuti" : v === "et" ? "Ainult eesti" : `Eesti ja ${LANG_SHORT[v as Locale]}`}>
-              {label}
-            </button>
-          ))}
+        <span className={`${desk.seg} ${styles.langSeg}`} role="group" aria-label="Keeled tabelis">
+          {viewOptions.map(([v, label]) => {
+            // a phone marks a language that some card still misses
+            const gaps = composer && v !== "all" ? storedRows.filter((r) => !langDone(r, v)).length : 0;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={shown === v || (phone && langs[0] === v)}
+                onClick={() => setView(v)}
+                data-miss={gaps > 0 || undefined}
+                aria-label={gaps ? `${label}, ${gaps} ${gaps === 1 ? "tõlge puudub" : "tõlget puudub"}` : undefined}
+                title={v === "all" ? "Kõik kolm keelt kõrvuti" : v === "et" ? "Ainult eesti" : `Eesti ja ${LANG_SHORT[v as Locale]}`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </span>
       </div>
 
-      <div className={styles.table} style={{ "--langs": langs.length } as CSSProperties} data-phone={phone || undefined} data-two={types.length > 1 || undefined}>
-        <div className={styles.head} aria-hidden="true">
-          <span />
-          <span className={styles.no}>#</span>
-          <span>Tase</span>
-          {langs.map((l) => {
-            const done = storedRows.filter((r) => langDone(r, l)).length;
-            return (
-              <span key={l} data-part={done < storedRows.length || undefined}>
-                {LANG_NAME[l]} · {done}/{storedRows.length}
-              </span>
-            );
-          })}
-          <span />
+      {composer ? (
+        <div className={styles.blocks}>
+          {visible.map((r) => (
+            <CardBlock key={r.key} row={r} no={r.id ? storedRows.indexOf(r) + 1 : null} lang={langs[0]} typeLabel={types.length > 1 ? typeLabels[r.type] : null} onOpen={setOpenKey} />
+          ))}
+          {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+          {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
         </div>
-        {visible.map((r) => (
-          <CardRow
-            key={r.key}
-            row={r}
-            no={r.id ? storedRows.indexOf(r) + 1 : null}
-            isLast={r === rows.at(-1)}
-            langs={langs}
-            phone={phone}
-            types={types}
-            typeLabels={typeLabels}
-            fit={Math.round(width / 40)}
-            dragging={dragKey === r.key}
-            over={overKey === r.key && dragKey !== r.key}
-            api={handlers}
-          />
-        ))}
-        {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
-        {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
-      </div>
+      ) : (
+        <div className={styles.table} style={{ "--langs": langs.length } as CSSProperties} data-phone={phone || undefined} data-two={types.length > 1 || undefined}>
+          <div className={styles.head} aria-hidden="true">
+            <span />
+            <span className={styles.no}>#</span>
+            <span>Tase</span>
+            {langs.map((l) => {
+              const done = storedRows.filter((r) => langDone(r, l)).length;
+              return (
+                <span key={l} data-part={done < storedRows.length || undefined}>
+                  {LANG_NAME[l]} · {done}/{storedRows.length}
+                </span>
+              );
+            })}
+            <span />
+          </div>
+          {visible.map((r) => (
+            <CardRow
+              key={r.key}
+              row={r}
+              no={r.id ? storedRows.indexOf(r) + 1 : null}
+              isLast={r === rows.at(-1)}
+              langs={langs}
+              phone={phone}
+              types={types}
+              typeLabels={typeLabels}
+              fit={Math.round(width / 40)}
+              dragging={dragKey === r.key}
+              over={overKey === r.key && dragKey !== r.key}
+              api={handlers}
+            />
+          ))}
+          {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+          {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
+        </div>
+      )}
 
       <p className={styles.keys}>
         <span>
@@ -729,6 +786,18 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
       {composer ? (
         <CardComposer types={types} typeLabels={typeLabels} level={[...rows].reverse().find((r) => r.id)?.level ?? 1} watch={wrapRef} onAdd={addCard} />
+      ) : null}
+      {composer ? (
+        <CardSheet
+          row={rows.find((r) => r.key === openKey) ?? null}
+          no={(key) => storedRows.findIndex((r) => r.key === key) + 1 || null}
+          order={visible.map((r) => r.key)}
+          types={types}
+          typeLabels={typeLabels}
+          api={handlers}
+          onGo={setOpenKey}
+          onClose={() => setOpenKey(null)}
+        />
       ) : null}
 
       {toast ? (
@@ -852,8 +921,7 @@ const CardRow = memo(function CardRow({
   };
 
   const error = (f: CellField, l: Locale) => row.errors[`${f}.${l}`];
-  const rowError = row.errors._ ?? row.errors.type ?? row.errors.level;
-  const waiting = !row.id && hasText(row) && !isWhole(row);
+  const note = noteOf(row);
   const label = no ? `Kaart ${no}` : "Uus kaart";
   const twoTypes = types.length > 1;
 
@@ -956,25 +1024,287 @@ const CardRow = memo(function CardRow({
           />
         ) : null}
       </span>
-      {rowError || waiting || row.status === "failed" || row.status === "offline" ? (
-        <p className={styles.rowNote} data-tone={rowError || row.status === "failed" ? "bad" : "warn"}>
-          {rowError ??
-            (row.status === "offline"
-              ? "Ühendus puudub: salvestub, kui ühendus taastub."
-              : row.status === "failed"
-                ? row.session
-                  ? "Sessioon aegus: logi uues vahelehes sisse ja vajuta üleval „Proovi uuesti“."
-                  : "Ei salvestunud. Proovin uuesti…"
-                : row.type === "choice"
-                  ? "Täida A ja B (eesti keeles): siis tekib kaart."
-                  : row.type === "guess"
-                    ? "Anna mõlemad vastused või mitte kumbagi."
-                    : "Kirjuta eestikeelne tekst: siis tekib kaart.")}
+      {note ? (
+        <p className={styles.rowNote} data-tone={note.tone}>
+          {note.text}
         </p>
       ) : null}
     </div>
   );
 });
+
+/** What a card's row (or block) says under its text: an error, a card not whole yet, a save that did not go through. */
+function noteOf(row: Row): { text: string; tone: "bad" | "warn" } | null {
+  const rowError = row.errors._ ?? row.errors.type ?? row.errors.level;
+  const waiting = !row.id && hasText(row) && !isWhole(row);
+  if (!rowError && !waiting && row.status !== "failed" && row.status !== "offline") return null;
+  return {
+    tone: rowError || row.status === "failed" ? "bad" : "warn",
+    text:
+      rowError ??
+      (row.status === "offline"
+        ? "Ühendus puudub: salvestub, kui ühendus taastub."
+        : row.status === "failed"
+          ? row.session
+            ? "Sessioon aegus: logi uues vahelehes sisse ja vajuta üleval „Proovi uuesti“."
+            : "Ei salvestunud. Proovin uuesti…"
+          : row.type === "choice"
+            ? "Täida A ja B (eesti keeles): siis tekib kaart."
+            : row.type === "guess"
+              ? "Anna mõlemad vastused või mitte kumbagi."
+              : "Kirjuta eestikeelne tekst: siis tekib kaart."),
+  };
+}
+
+/** A card's text in one language, its parts joined. */
+const textIn = (row: Row, l: Locale) =>
+  partsShown(row.type)
+    .map((f) => clean(row.texts[f][l]))
+    .filter(Boolean)
+    .join(" / ");
+
+/**
+ * A card on a phone (phone-pass 3.7): one block with its number, level, whether English and Russian are there, and its
+ * text in the language chosen above the list. A tap opens the card's sheet.
+ */
+const CardBlock = memo(function CardBlock({
+  row,
+  no,
+  lang,
+  typeLabel,
+  onOpen,
+}: {
+  row: Row;
+  no: number | null;
+  lang: Locale;
+  typeLabel: string | null;
+  onOpen: (key: string) => void;
+}) {
+  const missing = !!row.id && lang !== "et" && !langDone(row, lang);
+  const et = textIn(row, "et");
+  const note = noteOf(row);
+  return (
+    <button type="button" className={styles.block} data-flip={row.key} data-status={row.status} onClick={() => onOpen(row.key)}>
+      <span className={styles.blockMeta}>
+        <span className={styles.blockGrip} aria-hidden="true">
+          <Icon name="grip" size={16} />
+        </span>
+        <b className={styles.blockNo}>{no ?? "Uus"}</b>
+        <span className={styles.blockLevel}>tase {row.level}</span>
+        {typeLabel ? <span className={styles.blockType}>{typeLabel}</span> : null}
+        <span className={styles.blockLangs}>
+          {(["en", "ru"] as const).map((l) =>
+            !row.id || langDone(row, l) ? (
+              <span key={l}>{l.toUpperCase()} ✓</span>
+            ) : (
+              <span key={l} data-miss>
+                {l.toUpperCase()} puudub
+              </span>
+            ),
+          )}
+        </span>
+      </span>
+      {missing ? (
+        <>
+          <span className={styles.blockText} data-missing>
+            {LANG_NAME[lang]} tõlge puudub
+          </span>
+          {et ? <span className={styles.blockEt}>{et}</span> : null}
+        </>
+      ) : (
+        <span className={styles.blockText}>{textIn(row, lang) || et}</span>
+      )}
+      {note ? (
+        <span className={styles.blockNote} data-tone={note.tone}>
+          {note.text}
+        </span>
+      ) : null}
+    </button>
+  );
+});
+
+const SAVE_WORD: Record<Status, string> = {
+  idle: "Salvestatud",
+  dirty: "Muudetud",
+  saving: "Salvestan…",
+  invalid: "Vaata üle",
+  failed: "Ei salvestunud",
+  offline: "Ühendus puudub",
+};
+
+/**
+ * One card on a phone (phone-pass 3.8): a sheet with its level (1 to 5, with its word) and its text in Estonian,
+ * English and Russian under each other, a missing translation marked on its label. Every field saves itself as in the
+ * table; the head says so in words. At the bottom: delete (with undo), the previous and next card, done.
+ */
+function CardSheet({
+  row,
+  no,
+  order,
+  types,
+  typeLabels,
+  api,
+  onGo,
+  onClose,
+}: {
+  row: Row | null;
+  no: (key: string) => number | null;
+  order: string[];
+  types: CardType[];
+  typeLabels: Record<string, string>;
+  api: RowApi;
+  onGo: (key: string) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const open = !!row;
+  // the card stays drawn while the sheet slides away
+  const [last, setLast] = useState(row);
+  if (row && row !== last) setLast(row);
+  const r = row ?? last;
+  const close = () => {
+    if (r) void api.save(r.key);
+    onClose();
+  };
+  const drag = useSheetDrag(ref, close);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  // another card: the sheet starts at its head
+  const key = row?.key;
+  useEffect(() => {
+    if (key) ref.current?.scrollTo({ top: 0 });
+  }, [key]);
+
+  const go = (k: string | null) => {
+    if (!k) return;
+    if (r) void api.save(r.key);
+    onGo(k);
+  };
+  const i = r ? order.indexOf(r.key) : -1;
+  const prev = i > 0 ? order[i - 1] : null;
+  const next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+  const n = r ? no(r.key) : null;
+  const label = n ? `Kaart ${n}` : "Uus kaart";
+  const note = r ? noteOf(r) : null;
+
+  return (
+    <dialog
+      ref={ref}
+      className={`${desk.sheet} ${desk.rowSheet} ${styles.cardSheet}`}
+      aria-label={label}
+      onClose={() => {
+        if (open) close();
+      }}
+      onClick={(e) => {
+        // a tap on the backdrop (the dialog itself, outside its content) closes it
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      {r ? (
+        <div className={desk.sheetBody}>
+          <div className={styles.sheetHead} {...drag}>
+            <span className={desk.grab} aria-hidden="true" />
+            <h2>{label}</h2>
+            <span className={styles.sheetSave} data-status={r.status} role="status">
+              {SAVE_WORD[r.status]}
+            </span>
+            <button type="button" className={desk.iconBtn} aria-label="Sulge" onClick={close}>
+              <Icon name="x" size={16} />
+            </button>
+          </div>
+
+          <div className={styles.sheetLevel}>
+            <span className={desk.lbl} id={`${r.key}-lv`}>
+              Tase
+            </span>
+            <span className={desk.seg} role="group" aria-labelledby={`${r.key}-lv`}>
+              {[1, 2, 3, 4, 5].map((lv) => (
+                <button key={lv} type="button" aria-pressed={r.level === lv} onClick={() => api.setLevel(r.key, lv)}>
+                  {lv}
+                </button>
+              ))}
+            </span>
+            <small>{levelWord(r.level)}</small>
+            {types.length > 1 ? (
+              <button type="button" className={styles.type} data-alt={r.type !== types[0] || undefined} onClick={() => api.toggleType(r.key)}>
+                Tüüp: {typeLabels[r.type]}
+              </button>
+            ) : null}
+          </div>
+
+          {LOCALES.map((l) => {
+            const miss = !!r.id && l !== "et" && !langDone(r, l);
+            return (
+              <div key={l} className={styles.sheetLang} data-missing={miss || undefined}>
+                {partsShown(r.type).map((f) => {
+                  const head = partLabel(r.type, f);
+                  const err = r.errors[`${f}.${l}`];
+                  const empty = miss && needs(r).includes(f) && !clean(r.texts[f][l]);
+                  return (
+                    <label key={f} className={styles.sheetField}>
+                      <span className={styles.sheetLabel}>
+                        {LANG_NAME[l]}
+                        {head ? ` · ${head}` : ""}
+                        {empty ? <em>tõlge puudub</em> : null}
+                      </span>
+                      <textarea
+                        className="sg-textarea"
+                        rows={f === "body" && r.type !== "choice" ? 3 : 2}
+                        value={r.texts[f][l] ?? ""}
+                        aria-invalid={err ? true : undefined}
+                        maxLength={1000}
+                        onChange={(e) => api.edit(r.key, f, l, e.target.value)}
+                        onBlur={() => void api.save(r.key)}
+                      />
+                      {err ? <span className={styles.err}>{err}</span> : null}
+                    </label>
+                  );
+                })}
+                {miss ? <p className={desk.hint}>{LANG_NAME[l]} keeles seda kaarti ei näidata, kuni tõlge on olemas.</p> : null}
+              </div>
+            );
+          })}
+
+          {note ? (
+            <p className={styles.rowNote} data-tone={note.tone}>
+              {note.text}
+            </p>
+          ) : null}
+
+          <div className={styles.sheetFoot}>
+            {r.id ? (
+              <button
+                type="button"
+                className={`sg-btn ${desk.dangerBtn}`}
+                onClick={() => {
+                  const k = r.key;
+                  onClose();
+                  api.remove(k);
+                }}
+              >
+                Kustuta
+              </button>
+            ) : null}
+            <span className={styles.sheetSpace} />
+            <button type="button" className={desk.iconBtn} aria-label="Eelmine kaart" disabled={!prev} onClick={() => go(prev)}>
+              <Icon name="left" size={18} />
+            </button>
+            <button type="button" className={desk.iconBtn} aria-label="Järgmine kaart" disabled={!next} onClick={() => go(next)}>
+              <Icon name="right" size={18} />
+            </button>
+            <button type="button" className="sg-btn sg-btn--primary" onClick={close}>
+              Valmis
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </dialog>
+  );
+}
 
 function RowMenu({
   label,

@@ -18,9 +18,11 @@ export function useSheetDrag(sheet: RefObject<HTMLDialogElement | null>, onClose
     const speed = dy / Math.max(1, e.timeStamp - s.t);
     start.current = null;
     d.removeAttribute("data-dragging");
-    // from where the finger left it: back up (open) or on down (closing), by the sheet's own transition
-    d.style.removeProperty("translate");
-    if (dy > Math.min(140, d.offsetHeight * 0.3) || (dy > 24 && speed > 0.5)) onClose();
+    if (dy > Math.min(140, d.offsetHeight * 0.3) || (dy > 24 && speed > 0.5)) {
+      // let go to close: it fades where the finger left it, then the next opening starts clean
+      onClose();
+      setTimeout(() => d.style.removeProperty("translate"), 400);
+    } else d.style.removeProperty("translate"); // back up, by the sheet's own transition
   };
 
   return {

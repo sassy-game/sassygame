@@ -52,11 +52,18 @@ export function Inspector({ children, label = "Seaded" }: { children: ReactNode;
   );
 }
 
-/** A titled block of the inspector. */
-export function InspectorSection({ title, children }: { title: string; children: ReactNode }) {
+/** A titled block of the inspector. `phoneTitle`: its name when a phone shows the inspector as a page (a pack's "Seaded"). */
+export function InspectorSection({ title, phoneTitle, children }: { title: string; phoneTitle?: string; children: ReactNode }) {
   return (
     <section className={styles.inspectorSection}>
-      <h3>{title}</h3>
+      {phoneTitle ? (
+        <h3>
+          <span className={styles.wideOnly}>{title}</span>
+          <span className={styles.phoneOnly}>{phoneTitle}</span>
+        </h3>
+      ) : (
+        <h3>{title}</h3>
+      )}
       {children}
     </section>
   );

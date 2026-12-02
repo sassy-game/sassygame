@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { QuietResult } from "@/app/admin/_lib/action";
 import type { Hit } from "@/domain/admin/search";
 import { CommandSearch } from "./command-search";
@@ -51,6 +52,19 @@ export function SetCrumbs({ trail, title }: { trail: Crumb[]; title?: string }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` holds trail and title
   }, [key]);
   return null;
+}
+
+// ------------------------------------------------------------ the top bar's own slot (phone)
+
+const BarSlotCtx = createContext<HTMLElement | null>(null);
+
+/**
+ * Puts its children at the right end of the top bar on a phone: a list's "+", an editor's "…" menu (phone-pass 3). On
+ * a wider screen the slot is hidden and the page shows the same action in its own head.
+ */
+export function BarAction({ children }: { children: ReactNode }) {
+  const slot = useContext(BarSlotCtx);
+  return slot ? createPortal(children, slot) : null;
 }
 
 // ------------------------------------------------------------ theme
@@ -105,6 +119,7 @@ export function AdminShell({
   const [crumbs, setCrumbs] = useState<{ path: string; trail: Crumb[]; title?: string }>({ path: "", trail: [] });
   const [theme, setTheme] = useTheme(initialTheme);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
 
   // crumbs belong to the page that set them: another page shows its section until its own head says more
   const own = crumbs.path === path ? crumbs : { trail: [], title: undefined };
@@ -119,94 +134,122 @@ export function AdminShell({
   return (
     <SaveHubProvider>
       <CrumbCtx.Provider value={ctx}>
-        <div className={styles.shell}>
-          <aside className={styles.side} aria-label="Haldus">
-            <Link href="/admin" className={styles.brand} aria-label="SASSYGAME haldus">
-              <Icon name="s" className={styles.brandMark} />
-              <span className={styles.brandWord}>sassygame</span>
-              <small>Haldus</small>
-            </Link>
-            <nav className={styles.nav}>
-              {SECTIONS.map((s, i) => (
-                <div key={s.href} className={styles.navItem}>
-                  {s.group && s.group !== SECTIONS[i - 1]?.group ? <h3 className={styles.navGroup}>{s.group}</h3> : null}
-                  <Link href={s.href} aria-current={current(s.href) ? "page" : undefined} title={s.label}>
-                    <Icon name={s.icon} />
-                    <span className={styles.navLabel}>{s.label}</span>
-                    {s.count && counts[s.count] > 0 ? (
-                      <em data-hot={s.hot || undefined} title={s.hot ? "Ootel üle 30 minuti" : undefined}>
-                        {counts[s.count]}
-                      </em>
-                    ) : null}
-                  </Link>
-                </div>
-              ))}
-            </nav>
-            <div className={styles.sideFoot}>
-              <ThemeSwitch theme={theme} onChange={setTheme} />
-              <span className={styles.sideEmail}>{email}</span>
-              <Link href="/et">
-                <Icon name="home" size={16} />
-                <span className={styles.navLabel}>Avalehele</span>
+        <BarSlotCtx.Provider value={slot}>
+          <div className={styles.shell}>
+            <aside className={styles.side} aria-label="Haldus">
+              <Link href="/admin" className={styles.brand} aria-label="SASSYGAME haldus">
+                <Icon name="s" className={styles.brandMark} />
+                <span className={styles.brandWord}>sassygame</span>
+                <small>Haldus</small>
               </Link>
-            </div>
-          </aside>
-
-          <div className={styles.main}>
-            <header className={styles.bar}>
-              {back ? (
-                <Link href={back} className={styles.barBack} aria-label="Tagasi">
-                  <Icon name="left" size={20} />
-                </Link>
-              ) : null}
-              <nav className={styles.crumbs} aria-label="Asukoht">
-                {deep ? <Link href={section.href}>{section.label}</Link> : <b>{section.label}</b>}
-                {trail.map((c) => (
-                  <span key={c.href} className={styles.crumbPart}>
-                    <Icon name="right" size={14} />
-                    <Link href={c.href}>{c.label}</Link>
-                  </span>
+              <nav className={styles.nav}>
+                {SECTIONS.map((s, i) => (
+                  <div key={s.href} className={styles.navItem}>
+                    {s.group && s.group !== SECTIONS[i - 1]?.group ? <h3 className={styles.navGroup}>{s.group}</h3> : null}
+                    <Link href={s.href} aria-current={current(s.href) ? "page" : undefined} title={s.label}>
+                      <Icon name={s.icon} />
+                      <span className={styles.navLabel}>{s.label}</span>
+                      {s.count && counts[s.count] > 0 ? (
+                        <em data-hot={s.hot || undefined} title={s.hot ? "Ootel üle 30 minuti" : undefined}>
+                          {counts[s.count]}
+                        </em>
+                      ) : null}
+                    </Link>
+                  </div>
                 ))}
-                {deep && own.title ? (
-                  <span className={styles.crumbPart}>
-                    <Icon name="right" size={14} />
-                    <b>{own.title}</b>
-                  </span>
-                ) : null}
               </nav>
-              <b className={styles.barTitle}>{phoneTitle}</b>
-              <span className={styles.barSpace} />
-              <SaveStatus />
-              <CommandSearch search={search} jumps={JUMPS} />
-            </header>
-            <SaveBanner />
-            <main className={styles.page}>{children}</main>
-          </div>
-
-          <nav className={styles.phoneTabs} aria-label="Haldus">
-            {PHONE_TABS.map((href) => {
-              const s = SECTIONS.find((x) => x.href === href)!;
-              return (
-                <Link key={href} href={href} aria-current={current(href) ? "page" : undefined}>
-                  <Icon name={s.icon} size={22} />
-                  <span>{s.label}</span>
-                  {s.count && counts[s.count] > 0 && s.hot ? <em>{counts[s.count]}</em> : null}
+              <div className={styles.sideFoot}>
+                <ThemeSwitch theme={theme} onChange={setTheme} />
+                <span className={styles.sideEmail}>{email}</span>
+                <Link href="/et">
+                  <Icon name="home" size={16} />
+                  <span className={styles.navLabel}>Avalehele</span>
                 </Link>
-              );
-            })}
-            <button type="button" aria-haspopup="dialog" aria-expanded={moreOpen} data-current={!PHONE_TABS.includes(section.href) || undefined} onClick={() => setMoreOpen(true)}>
-              <Icon name="more" size={22} />
-              <span>Veel</span>
-            </button>
-          </nav>
-          <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} current={section.href} theme={theme} onTheme={setTheme} email={email} />
-        </div>
+              </div>
+            </aside>
+
+            <div className={styles.main}>
+              <header className={styles.bar}>
+                {back ? (
+                  <Link href={back} className={styles.barBack} aria-label="Tagasi">
+                    <Icon name="left" size={20} />
+                  </Link>
+                ) : null}
+                <nav className={styles.crumbs} aria-label="Asukoht">
+                  {deep ? <Link href={section.href}>{section.label}</Link> : <b>{section.label}</b>}
+                  {trail.map((c) => (
+                    <span key={c.href} className={styles.crumbPart}>
+                      <Icon name="right" size={14} />
+                      <Link href={c.href}>{c.label}</Link>
+                    </span>
+                  ))}
+                  {deep && own.title ? (
+                    <span className={styles.crumbPart}>
+                      <Icon name="right" size={14} />
+                      <b>{own.title}</b>
+                    </span>
+                  ) : null}
+                </nav>
+                <b className={styles.barTitle}>{phoneTitle}</b>
+                <span className={styles.barSpace} />
+                <SaveStatus />
+                <CommandSearch search={search} jumps={JUMPS} />
+                <span ref={setSlot} className={styles.barSlot} />
+              </header>
+              <SaveBanner />
+              <main className={styles.page}>{children}</main>
+            </div>
+
+            <nav className={styles.phoneTabs} aria-label="Haldus">
+              {PHONE_TABS.map((href) => {
+                const s = SECTIONS.find((x) => x.href === href)!;
+                return (
+                  <Link key={href} href={href} aria-current={current(href) ? "page" : undefined}>
+                    <Icon name={s.icon} size={22} />
+                    <span>{s.label}</span>
+                    {s.count && counts[s.count] > 0 && s.hot ? <em>{counts[s.count]}</em> : null}
+                  </Link>
+                );
+              })}
+              <button type="button" aria-haspopup="dialog" aria-expanded={moreOpen} data-current={!PHONE_TABS.includes(section.href) || undefined} onClick={() => setMoreOpen(true)}>
+                <Icon name="more" size={22} />
+                <span>Veel</span>
+              </button>
+            </nav>
+            <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} current={section.href} counts={counts} theme={theme} onTheme={setTheme} email={email} />
+          </div>
+        </BarSlotCtx.Provider>
       </CrumbCtx.Provider>
     </SaveHubProvider>
   );
 }
 
-function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: boolean; onClose: () => void; current: string; theme: Theme; onTheme: (t: Theme) => void; email: string }) {
+/**
+ * Signs out (POST /api/auth/logout, same origin) and goes to the site with a full load, so nothing keeps the session;
+ * it replaces the admin in the history, as "back" could only lead to the sign-in page.
+ */
+async function signOut() {
+  await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+  window.location.replace("/et");
+}
+
+function MoreSheet({
+  open,
+  onClose,
+  current,
+  counts,
+  theme,
+  onTheme,
+  email,
+}: {
+  open: boolean;
+  onClose: () => void;
+  current: string;
+  counts: NavCounts;
+  theme: Theme;
+  onTheme: (t: Theme) => void;
+  email: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useSheetDrag(ref, onClose);
   useEffect(() => {
@@ -218,7 +261,7 @@ function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: bo
   return (
     <dialog
       ref={ref}
-      className={styles.sheet}
+      className={`${styles.sheet} ${styles.moreSheet}`}
       aria-label="Veel"
       onClose={onClose}
       onClick={(e) => {
@@ -235,6 +278,7 @@ function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: bo
             <Link key={s.href} href={s.href} aria-current={current === s.href ? "page" : undefined} onClick={onClose}>
               <Icon name={s.icon} size={20} />
               {s.label}
+              {s.count && counts[s.count] > 0 ? <em>{counts[s.count]}</em> : null}
             </Link>
           ))}
         </nav>
@@ -242,11 +286,15 @@ function MoreSheet({ open, onClose, current, theme, onTheme, email }: { open: bo
           <span className={styles.lbl}>Teema</span>
           <ThemeSwitch theme={theme} onChange={onTheme} />
         </div>
-        <div className={styles.sheetFoot}>
-          <span className={styles.sideEmail}>{email}</span>
-          <Link href="/et" className="sg-btn sg-btn--ghost sg-btn--sm" onClick={onClose}>
-            Avalehele
+        <span className={styles.sideEmail}>{email}</span>
+        <div className={styles.sheetButtons}>
+          <Link href="/et" className="sg-btn sg-btn--ghost" onClick={onClose}>
+            <Icon name="home" size={18} />
+            Ava sait
           </Link>
+          <button type="button" className="sg-btn sg-btn--ghost" onClick={signOut}>
+            Logi välja
+          </button>
         </div>
       </div>
     </dialog>
