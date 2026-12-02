@@ -356,7 +356,7 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
   - **`CardComposer`** stays above the keyboard (position it with `visualViewport`): the level button on the left, the text field, "Lisa" on the right. Enter on the keyboard also adds the card. After adding, the field stays focused for the next one.
   - **Tekstid:** the pack's texts with one language switch.
   - **Seaded:** full-width panels Müük, Intensiivsus, Välimus, Tüüp, Aadress, and "Kustuta pakk" last.
-  - Reordering cards by drag is not on a phone yet (the grip only shows where it will be).
+  - A card moves by its grip, a 44px button of its own: the block follows the finger, the others step aside, and near the top or bottom of the screen the page scrolls along. It is saved on release, like a drag on a computer (`block-drag.ts`). The arrow keys on the grip move it one place. The grip is not shown while "Tõlge puudu" is on.
 - **Article, legal page and scenario editors:** one language switch (Eesti / Inglise / Vene, a dot on a language that misses a text Estonian has) that sticks under the top bar; the fields have no tabs of their own. Above a body text, a "Vahepealkiri" button turns the line into a `## ` subheading or back (the body format has no bold or links). The article's status tag and facts sit under the top bar; "Vaata", "Seaded" and publish or hide are in the "…".
 - Touch targets are 44px or more. No table scrolls sideways.
 
@@ -429,7 +429,7 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
 - The scenario steps have the card table's keys: Enter (the last step starts a new one), ↑ ↓ at the first or last line, Alt+↑ / Alt+↓, Ctrl/Cmd+Backspace with 7 s to undo. The last row is not an always-empty step ("+ Lisa samm" stays), and Tab does not move between languages (a step shows one language at a time).
 - "Kustuta pakk" is disabled with its reason when the pack has orders. A creator can be deleted until an order has come through them (pending and refunded orders count too); their codes stay, without a creator.
 - Changes an autosave form could not send are kept on the device and offered back ("Taasta ja salvesta"), not sent by themselves: the record may have changed elsewhere meanwhile. The card table does the same for its cards, leaving out what the server already has. Leaving the page relies on the browser's own warning (no "Jää siia / Lahku" dialog).
-- On a phone the pack editor is one page (no "Kaardid / Andmed" switch); the card composer shows while the cards are on screen. Swipe to delete and hold-to-drag on a phone are not built (the row menu has Delete; ordering is done on a computer).
+- On a phone the pack editor is one page (no "Kaardid / Andmed" switch); the card composer shows while the cards are on screen. Swipe to delete is not built (the card sheet has Delete, with undo); cards move by dragging their grip.
 - Search everywhere looks in card text and in scenarios (their texts and steps).
 - Tried in Chromium at 375, 800, 1024 and 1200 px, with the keyboard simulated. Not yet tried on a real phone keyboard (iOS Safari, Android Chrome), which is where the composer's `visualViewport` placement matters.
 - The Estonian texts are new where today's admin has no equivalent. Maria should read them once.

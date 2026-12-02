@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 // admin.module.css), read from the page so CSS and code move alike. With "less motion" asked for, nothing slides or
 // glides: things only fade.
 
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** A length or time token as a number: px, or ms (the CSS minifier may write 280ms as .28s). */
 const token = (el: Element, name: string, fallback: number) => {
   const raw = getComputedStyle(el).getPropertyValue(name).trim();

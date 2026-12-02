@@ -15,6 +15,7 @@ import type { CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { CardComposer } from "./card-composer";
+import { useBlockDrag } from "./block-drag";
 import { publishCardCount } from "./card-count";
 import { Icon } from "./icons";
 import { useFlip } from "./motion";
@@ -24,6 +25,8 @@ import { useSheetDrag } from "./sheet-drag";
 import { dropUnsaved, keepUnsaved, readUnsaved } from "./unsaved-store";
 import desk from "./admin.module.css";
 import styles from "./card-table.module.css";
+
+type BlockDrag = ReturnType<typeof useBlockDrag>;
 
 // The card table (docs/design/admin.md, 6.4): the cards of a pack as rows you type in, one column per language. Each row
 // saves itself (800 ms after typing stops, at once on Enter, on leaving the row, on a level change); the last row is
@@ -669,6 +672,8 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     }),
     [],
   );
+  // a phone's blocks move by their grip (phone-pass 3.7)
+  const blockDrag = useBlockDrag(wrapRef, handlers.move);
 
   const viewOptions: [View, string][] =
     phone || narrow
@@ -728,7 +733,15 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       {composer ? (
         <div className={styles.blocks}>
           {visible.map((r) => (
-            <CardBlock key={r.key} row={r} no={r.id ? storedRows.indexOf(r) + 1 : null} lang={langs[0]} typeLabel={types.length > 1 ? typeLabels[r.type] : null} onOpen={setOpenKey} />
+            <CardBlock
+              key={r.key}
+              row={r}
+              no={r.id ? storedRows.indexOf(r) + 1 : null}
+              lang={langs[0]}
+              typeLabel={types.length > 1 ? typeLabels[r.type] : null}
+              onOpen={setOpenKey}
+              drag={r.id && filter === "all" && storedRows.length > 1 ? blockDrag : null}
+            />
           ))}
           {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
           {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
@@ -1073,53 +1086,69 @@ const CardBlock = memo(function CardBlock({
   lang,
   typeLabel,
   onOpen,
+  drag,
 }: {
   row: Row;
   no: number | null;
   lang: Locale;
   typeLabel: string | null;
   onOpen: (key: string) => void;
+  /** set when the card can be moved: its grip drags it (or moves it with the arrow keys) */
+  drag: BlockDrag | null;
 }) {
   const missing = !!row.id && lang !== "et" && !langDone(row, lang);
   const et = textIn(row, "et");
   const note = noteOf(row);
   return (
-    <button type="button" className={styles.block} data-flip={row.key} data-status={row.status} onClick={() => onOpen(row.key)}>
-      <span className={styles.blockMeta}>
-        <span className={styles.blockGrip} aria-hidden="true">
+    <div className={styles.blockWrap} data-flip={row.key} data-move={drag ? row.key : undefined}>
+      {drag ? (
+        <button
+          type="button"
+          className={styles.blockHandle}
+          data-grip
+          aria-label={`Liiguta kaarti ${no}: lohista või kasuta nooli üles ja alla`}
+          onPointerDown={(e) => drag.start(e, row.key)}
+          onKeyDown={(e) => drag.keys(e, row.key)}
+        >
           <Icon name="grip" size={16} />
-        </span>
-        <b className={styles.blockNo}>{no ?? "Uus"}</b>
-        <span className={styles.blockLevel}>tase {row.level}</span>
-        {typeLabel ? <span className={styles.blockType}>{typeLabel}</span> : null}
-        <span className={styles.blockLangs}>
-          {(["en", "ru"] as const).map((l) =>
-            !row.id || langDone(row, l) ? (
-              <span key={l}>{l.toUpperCase()} ✓</span>
-            ) : (
-              <span key={l} data-miss>
-                {l.toUpperCase()} puudub
-              </span>
-            ),
-          )}
-        </span>
-      </span>
-      {missing ? (
-        <>
-          <span className={styles.blockText} data-missing>
-            {LANG_NAME[lang]} tõlge puudub
-          </span>
-          {et ? <span className={styles.blockEt}>{et}</span> : null}
-        </>
-      ) : (
-        <span className={styles.blockText}>{textIn(row, lang) || et}</span>
-      )}
-      {note ? (
-        <span className={styles.blockNote} data-tone={note.tone}>
-          {note.text}
-        </span>
+        </button>
       ) : null}
-    </button>
+      <button type="button" className={styles.block} data-status={row.status} onClick={() => onOpen(row.key)}>
+        <span className={styles.blockMeta}>
+          {/* the grip's place: the grip itself is the button over it */}
+          <span className={styles.blockGrip} aria-hidden="true" />
+          <b className={styles.blockNo}>{no ?? "Uus"}</b>
+          <span className={styles.blockLevel}>tase {row.level}</span>
+          {typeLabel ? <span className={styles.blockType}>{typeLabel}</span> : null}
+          <span className={styles.blockLangs}>
+            {(["en", "ru"] as const).map((l) =>
+              !row.id || langDone(row, l) ? (
+                <span key={l}>{l.toUpperCase()} ✓</span>
+              ) : (
+                <span key={l} data-miss>
+                  {l.toUpperCase()} puudub
+                </span>
+              ),
+            )}
+          </span>
+        </span>
+        {missing ? (
+          <>
+            <span className={styles.blockText} data-missing>
+              {LANG_NAME[lang]} tõlge puudub
+            </span>
+            {et ? <span className={styles.blockEt}>{et}</span> : null}
+          </>
+        ) : (
+          <span className={styles.blockText}>{textIn(row, lang) || et}</span>
+        )}
+        {note ? (
+          <span className={styles.blockNote} data-tone={note.tone}>
+            {note.text}
+          </span>
+        ) : null}
+      </button>
+    </div>
   );
 });
 

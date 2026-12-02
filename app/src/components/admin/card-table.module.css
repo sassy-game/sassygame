@@ -194,7 +194,7 @@
 }
 .blocks { display: flex; flex-direction: column; gap: 8px; }
 .block {
-  display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 44px; padding: 10px 14px 12px 10px;
+  display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 44px; padding: 10px 14px 12px 13px;
   border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--ink);
   font: 400 15px/1.45 var(--font-sans); text-align: left; cursor: pointer;
   transition: border-color var(--dur-fast) ease-out, scale var(--dur-fast) ease-out;
@@ -205,7 +205,20 @@
 .block:is([data-status="failed"], [data-status="invalid"]) { box-shadow: inset 3px 0 0 var(--red); background: var(--red-bg); }
 .block[data-status="offline"] { box-shadow: inset 3px 0 0 var(--warn); }
 .blockMeta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
-.blockGrip { display: inline-grid; color: var(--ink-3); }
+.blockGrip { flex: none; width: 16px; }
+/* A card that can move: its grip is a 44 px button of its own over the block's top left corner (phone-pass 3.7). The
+   finger drags the block by it (block-drag.ts); the arrow keys move it one place. */
+.blockWrap { position: relative; }
+.blockHandle {
+  position: absolute; top: 2px; left: 0; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink-3); cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.blockHandle:hover { color: var(--ink); }
+.blockHandle:focus-visible { outline: 2px solid var(--iris); outline-offset: -4px; }
+.blockWrap[data-dragging] { z-index: 2; }
+.blockWrap[data-dragging] .block { border-color: var(--iris); box-shadow: 0 10px 30px -12px rgba(27, 17, 24, 0.45); }
+.blockWrap[data-dragging] .blockHandle { color: var(--iris); cursor: grabbing; }
 .blockNo { min-width: 1.4em; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .blockLevel, .blockType {
   display: inline-grid; place-items: center; min-height: 26px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 999px;
