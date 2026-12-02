@@ -12,7 +12,7 @@
   display: flex; align-items: center; gap: 1.5rem;
 }
 .inner > * { min-width: 0; }
-.brand { text-decoration: none; display: inline-flex; }
+.brand { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .nav { display: none; gap: 1.25rem; font-size: var(--t-sm); }
 .nav a { text-decoration: none; color: var(--muted); padding-block: 0.4rem; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--bone); border-bottom-color: var(--accent); }
@@ -20,7 +20,22 @@
 .end :global(.sg-btn) { min-height: 44px; padding: 0.45rem 1rem; font-size: var(--t-sm); }
 .desktopOnly { display: none !important; }
 
+/* Phone: language button and menu button, 44px each. */
+.phone { margin-left: auto; margin-right: -0.5rem; display: flex; align-items: center; gap: 2px; }
+.lang, .iconBtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  min-width: 44px; min-height: 44px; padding: 0 0.6rem; border: 0; border-radius: var(--r-pill);
+  background: none; color: var(--bone); font: 600 var(--t-sm)/1 var(--font-sans); letter-spacing: 0.02em; cursor: pointer;
+}
+.lang svg { color: var(--muted); }
+.lang:hover, .iconBtn:hover { background: var(--plum-2); }
+
+/* A page with its own phone top bar (SubBar) hides this one under 900px. */
+:global(body:has([data-subbar])) .header { display: none; }
+
 @media (min-width: 900px) {
   .nav { display: flex; }
-  .desktopOnly { display: inline-flex !important; }
+  .desktopOnly { display: flex !important; }
+  .phone { display: none; }
+  :global(body:has([data-subbar])) .header { display: block; }
 }

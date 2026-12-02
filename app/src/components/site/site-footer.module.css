@@ -1,4 +1,5 @@
-.footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+/* Desktop only: on a phone everything here is in the header's menu sheet. */
+.footer { display: none; border-top: 1px solid var(--line); margin-top: 3rem; }
 .inner { width: var(--page); margin-inline: auto; padding-block: 2rem; display: grid; gap: 1rem; justify-items: start; }
 .rights { color: var(--muted); max-width: 46ch; margin: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: var(--t-sm); }
@@ -6,5 +7,5 @@
 .copy { color: var(--faint); font-size: var(--t-xs); margin: 0; }
 
 @media (min-width: 900px) {
-  .footer { padding-bottom: 0; }
+  .footer { display: block; }
 }

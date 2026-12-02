@@ -17,6 +17,8 @@ export const common = area(
       signOut: "Logi välja",
       language: "Keel",
       menu: "Menüü",
+      /** Each language's name in this language (the language sheet). */
+      languages: { et: "Eesti", en: "Inglise", ru: "Vene" },
     },
     worlds: {
       questions: { title: "QUESTIONS", tagline: "Küsimused, mis viivad sügavamale" },
@@ -75,6 +77,7 @@ export const common = area(
       signOut: "Sign out",
       language: "Language",
       menu: "Menu",
+      languages: { et: "Estonian", en: "English", ru: "Russian" },
     },
     worlds: {
       questions: { title: "QUESTIONS", tagline: "Questions that take you deeper" },
@@ -133,6 +136,7 @@ export const common = area(
       signOut: "Выйти",
       language: "Язык",
       menu: "Меню",
+      languages: { et: "Эстонский", en: "Английский", ru: "Русский" },
     },
     worlds: {
       questions: { title: "QUESTIONS", tagline: "Вопросы, которые ведут глубже" },

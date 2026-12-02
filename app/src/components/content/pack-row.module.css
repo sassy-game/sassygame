@@ -1,7 +1,7 @@
 .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .head h2 { margin: 0; }
 .lead { margin: 0.25rem 0 0; color: var(--muted); }
-.link { flex: none; color: var(--muted); font-size: var(--t-sm); padding-block: 0.4rem; }
+.link { flex: none; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--t-sm); }
 .link:hover { color: var(--bone); }
 
 /* Phones: one row that scrolls sideways, bleeding to the screen edge (the page has a 1rem gutter). */

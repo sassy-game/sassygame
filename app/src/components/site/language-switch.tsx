@@ -3,19 +3,22 @@
 import { usePathname, useRouter } from "next/navigation";
 import { LOCALE_COOKIE, LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/config";
 
-/** Switches the language of the current page and remembers the choice (cookie read by src/proxy.ts). */
-export function LanguageSwitch({ locale, label }: { locale: Locale; label: string }) {
+/** Opens the same page in another language and remembers the choice (cookie read by src/proxy.ts). */
+export function useSwitchLocale() {
   const router = useRouter();
   const pathname = usePathname();
-
-  function change(next: Locale) {
+  return (next: Locale) => {
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${365 * 86_400}; samesite=lax`;
     const rest = pathname.split("/").slice(2).join("/");
     router.push(`/${next}${rest ? `/${rest}` : ""}${location.search}`);
-  }
+  };
+}
 
+/** The desktop header's language select (on a phone the header has a language button and a sheet instead). */
+export function LanguageSwitch({ locale, label, className }: { locale: Locale; label: string; className?: string }) {
+  const change = useSwitchLocale();
   return (
-    <label style={{ display: "inline-flex" }}>
+    <label className={className} style={{ display: "inline-flex" }}>
       <span className="sg-visually-hidden">{label}</span>
       <select
         className="sg-select"

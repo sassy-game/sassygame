@@ -6,7 +6,7 @@
 /* One article: a reading column. */
 .article { width: min(720px, 100%); margin-inline: auto; }
 .header { padding-block: 0.5rem 1.75rem; }
-.back { display: inline-flex; gap: 0.4rem; color: var(--muted); font-size: var(--t-sm); text-decoration: none; padding-block: 0.5rem; margin-bottom: 1rem; }
+.back { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--muted); font-size: var(--t-sm); text-decoration: none; margin-bottom: 1rem; }
 .back:hover { color: var(--bone); }
 .meta { margin: 0 0 0.75rem; color: var(--faint); font-size: var(--t-sm); }
 .title { font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.08; margin-bottom: 0.5em; }

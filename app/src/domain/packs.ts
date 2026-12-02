@@ -60,6 +60,27 @@ export async function scenariosOf(db: Q, packId: string): Promise<Scenario[]> {
   return db.select().from(scenarios).where(and(eq(scenarios.packId, packId), scenarioReady)).orderBy(asc(scenarios.position), asc(scenarios.createdAt));
 }
 
+/** How many cards (or, for a GAME ROOM collection, ready scenarios) each of these packs holds. */
+export async function contentCounts(db: Q, list: Pick<Pack, "id" | "kind">[]): Promise<Map<string, number>> {
+  const result = new Map<string, number>(list.map((p) => [p.id, 0]));
+  const cardPacks = list.filter((p) => p.kind !== "scenarios").map((p) => p.id);
+  const scenarioPacks = list.filter((p) => p.kind === "scenarios").map((p) => p.id);
+  const [c, s] = await Promise.all([
+    cardPacks.length
+      ? db.select({ id: cards.packId, n: sql<number>`count(*)::int` }).from(cards).where(inArray(cards.packId, cardPacks)).groupBy(cards.packId)
+      : [],
+    scenarioPacks.length
+      ? db
+          .select({ id: scenarios.packId, n: sql<number>`count(*)::int` })
+          .from(scenarios)
+          .where(and(inArray(scenarios.packId, scenarioPacks), scenarioReady))
+          .groupBy(scenarios.packId)
+      : [],
+  ]);
+  for (const row of [...c, ...s]) result.set(row.id, Number(row.n));
+  return result;
+}
+
 export async function ownedPackIds(db: Q, userId: string | null | undefined): Promise<Set<string>> {
   if (!userId) return new Set();
   const rows = await db.select({ packId: entitlements.packId }).from(entitlements).where(eq(entitlements.userId, userId));

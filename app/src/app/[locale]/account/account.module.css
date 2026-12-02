@@ -1,28 +1,50 @@
-.page { padding-block: 2rem 3rem; display: grid; gap: 1.25rem; }
+/* Account (docs/design/phone-pass.md, frame 8). */
+
+.page { padding-block: 1.25rem 3rem; display: grid; gap: 1.5rem; }
 .page h1 { margin: 0; }
-.page h2 { font-size: var(--t-lg); margin: 0 0 0.75rem; }
+.h { margin: 0 0 0.6rem; font: 500 var(--t-sm)/1.3 var(--font-sans); color: var(--muted); }
 
-.email { margin: 0; font-size: var(--t-lg); word-break: break-all; }
-.label { display: block; margin-bottom: 0.25rem; color: var(--muted); font-size: var(--t-sm); }
+/* One group of rows on a panel. */
+.group { display: grid; margin: 0; padding: 0 1rem; list-style: none; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--plum); }
+.group > * + * { border-top: 1px solid var(--line); }
 
-.langRow { display: flex; gap: 0.5rem; }
-.langRow select { flex: 1; min-width: 0; }
-.hint { margin: 0.5rem 0 0; color: var(--faint); font-size: var(--t-sm); }
-.saved { margin: 0.5rem 0 0; color: var(--ok); font-size: var(--t-sm); }
+.kv { display: grid; gap: 2px; padding-block: 0.85rem; }
+.kvHead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0; color: var(--muted); font-size: var(--t-sm); }
+.email { overflow-wrap: anywhere; }
 
-.purchases { list-style: none; margin: 0; padding: 0; display: grid; }
-.purchase { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
-.purchase:first-child { border-top: 0; padding-top: 0; }
-.purchase a { text-decoration: none; }
-.purchase a:hover { text-decoration: underline; }
-.meta { display: block; color: var(--faint); font-size: var(--t-xs); }
-.none { margin: 0; }
+/* Language: a segmented control that saves itself. */
+.langSet { margin: 0; padding: 0.85rem 0; border: 0; min-width: 0; }
+.langSet legend { float: left; width: 100%; margin-bottom: 0.6rem; }
+.seg { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--velvet); }
+.seg label { position: relative; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 0.5rem; border-radius: var(--r-pill);
+  color: var(--muted); font-size: var(--t-sm); font-weight: 500; white-space: nowrap;
+}
+.seg input:checked + span { background: var(--plum-3); color: var(--bone); }
+.seg input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
+.saved { color: var(--ok); font-size: var(--t-xs); }
+.hint { margin: 0.6rem 0 0; color: var(--faint); font-size: var(--t-sm); }
+
+/* Purchases: rows. */
+.purchases { padding: 0; }
+.purchase { display: flex; align-items: center; gap: 0.75rem; min-height: 64px; padding: 0.6rem 0.6rem 0.6rem 1rem; color: var(--bone); text-decoration: none; }
+.purchase:hover .purchaseTitle { text-decoration: underline; }
+.purchaseBody { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.purchaseTitle { font-weight: 500; }
+.meta { color: var(--faint); font-size: var(--t-xs); }
 .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chev { flex: none; color: var(--faint); }
+.none { margin: 0; }
 
+/* Delete account: at the very end, under a divider. */
+.dangerZone { margin-top: 0.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .danger summary { list-style: none; }
 .danger summary::-webkit-details-marker { display: none; }
-.danger[open] summary { margin-bottom: 1rem; }
+.dangerStart { margin-top: 0.5rem; padding-inline: 0; color: var(--error); }
+.danger[open] .dangerStart { margin-bottom: 1rem; }
 .dangerForm { display: grid; gap: 1rem; }
 .dangerForm p { margin: 0; }
-.destroy { background: transparent; color: #ff8a9b; border-color: #ff8a9b; }
-.destroy:hover { background: color-mix(in srgb, #ff8a9b 12%, transparent); }
+.destroy { background: transparent; color: var(--error); border-color: var(--error); }
+.destroy:hover { background: color-mix(in srgb, var(--error) 12%, transparent); }

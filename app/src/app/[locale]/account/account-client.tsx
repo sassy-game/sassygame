@@ -1,11 +1,46 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import styles from "./account.module.css";
 import type { DeleteState } from "./state";
 
 type T = Dict["account"]["profile"];
+
+/**
+ * The language as a segmented control that saves itself on change (the page then opens in that language). "Saved" shows
+ * next to the heading for two seconds after.
+ */
+export function LanguageChoice({ value, saved, action, t }: { value: Locale; saved: boolean; action: (fd: FormData) => Promise<void>; t: Pick<T, "language" | "saved" | "languageHint"> }) {
+  const [showSaved, setShowSaved] = useState(saved);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setShowSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  return (
+    <form action={action}>
+      <fieldset className={styles.langSet}>
+        <legend className={styles.kvHead}>
+          {t.language}
+          <span className={styles.saved} role="status">
+            {showSaved ? t.saved : ""}
+          </span>
+        </legend>
+        <div className={styles.seg}>
+          {LOCALES.map((l) => (
+            <label key={l} lang={l}>
+              <input type="radio" name="locale" value={l} defaultChecked={l === value} onChange={(e) => e.currentTarget.form?.requestSubmit()} />
+              <span>{LOCALE_NAMES[l]}</span>
+            </label>
+          ))}
+        </div>
+        <p className={styles.hint}>{t.languageHint}</p>
+      </fieldset>
+    </form>
+  );
+}
 
 /** Signs out (POST /api/auth/logout, same origin) and goes home with a full load, so every part of the page forgets the session. */
 export function SignOutButton({ t, home }: { t: Pick<T, "signOut" | "signingOut">; home: string }) {
@@ -27,7 +62,7 @@ export function DeleteAccount({ action, t }: { action: (prev: DeleteState, formD
   const [state, formAction, pending] = useActionState(action, { error: null });
   return (
     <details className={styles.danger}>
-      <summary className="sg-btn sg-btn--ghost">{t.deleteStart}</summary>
+      <summary className={`sg-btn sg-btn--text ${styles.dangerStart}`}>{t.deleteStart}</summary>
       <form action={formAction} className={styles.dangerForm}>
         <p>{t.deleteConfirmLead}</p>
         <label className="sg-check">

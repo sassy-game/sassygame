@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
+import styles from "./login.module.css";
 
 type T = Dict["account"]["login"];
 type ErrorKey = keyof T["errors"];
@@ -96,13 +97,27 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
 
   const [before, after] = t.consent.split("{terms}");
   return (
-    <form onSubmit={send} style={{ marginTop: "2rem" }}>
+    <form onSubmit={send} className={styles.form}>
       <div className="sg-field">
         <label htmlFor="email">{t.email}</label>
-        <input id="email" className="sg-input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input
+          id="email"
+          className="sg-input"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </div>
-      <label className="sg-check" style={{ marginBottom: "1.25rem" }}>
+      <label className={styles.agree}>
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span className={styles.box} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16">
+            <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
         <span>
           {before}
           <Link href={termsHref} target="_blank">
@@ -112,9 +127,10 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
         </span>
       </label>
       {error && <p className="sg-error" role="alert">{t.errors[error]}</p>}
-      <button className="sg-btn sg-btn--primary sg-btn--block" disabled={busy}>
+      <button className="sg-btn sg-btn--primary sg-btn--lg sg-btn--block" disabled={busy}>
         {busy ? t.sending : t.send}
       </button>
+      <p className={styles.newHere}>{t.newHere}</p>
     </form>
   );
 }

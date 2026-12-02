@@ -1,32 +1,29 @@
 import Link from "next/link";
 import { PackCard, type PackCardTexts } from "@/components/packs/pack-card";
+import { PackItem } from "@/components/packs/pack-item";
 import type { Pack } from "@/domain/packs";
 import type { Locale } from "@/i18n/config";
 import styles from "./store.module.css";
 
-/** A grid of PackCards. `below` adds something under a card (My games: a Continue link). */
-export function PackGrid({
-  packs,
-  locale,
-  t,
-  owned,
-  below,
-}: {
-  packs: Pack[];
-  locale: Locale;
-  t: PackCardTexts;
-  owned: Set<string>;
-  below?: (pack: Pack) => React.ReactNode;
-}) {
+/** Packs: rows on a phone (small deck, title, intensity, price), a grid of PackCards from 640px. */
+export function PackGrid({ packs, locale, t, owned }: { packs: Pack[]; locale: Locale; t: PackCardTexts; owned: Set<string> }) {
   return (
-    <ul className={styles.grid}>
-      {packs.map((pack) => (
-        <li key={pack.id} className={styles.item}>
-          <PackCard pack={pack} locale={locale} t={t} owned={owned.has(pack.id)} />
-          {below?.(pack)}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.rows}>
+        {packs.map((pack) => (
+          <li key={pack.id}>
+            <PackItem pack={pack} locale={locale} t={t} owned={owned.has(pack.id)} />
+          </li>
+        ))}
+      </ul>
+      <ul className={styles.grid}>
+        {packs.map((pack) => (
+          <li key={pack.id} className={styles.item}>
+            <PackCard pack={pack} locale={locale} t={t} owned={owned.has(pack.id)} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

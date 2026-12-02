@@ -1,8 +1,8 @@
 .bar {
   position: fixed; inset: auto 0 0 0; z-index: 30;
   display: grid; grid-template-columns: repeat(4, 1fr);
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--tabbar-h) + max(env(safe-area-inset-bottom), 8px));
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
   background: color-mix(in srgb, var(--plum) 94%, transparent);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -17,6 +17,8 @@
   content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: var(--crimson-ink);
 }
 
+.spacer { height: calc(var(--tabbar-h) + max(env(safe-area-inset-bottom), 8px) + 1.5rem); }
+
 @media (min-width: 900px) {
-  .bar { display: none; }
+  .bar, .spacer { display: none; }
 }

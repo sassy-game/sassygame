@@ -1,37 +1,84 @@
+/* The pack page. Phone: the deck, the text, and a buy bar fixed to the bottom (docs/design/phone-pass.md, frame 7).
+   From 900px: the deck on the left, the text and the actions on the right. */
+
+.page { padding-top: 0.5rem; padding-bottom: 7.5rem; }
 .back {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: 0.75rem;
+  display: none; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: 0.75rem;
   color: var(--muted); font-size: var(--t-sm); text-decoration: none;
 }
 .back:hover { color: var(--bone); }
+.worldLabel { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent-ink); letter-spacing: 0.05em; font-size: var(--t-xs); }
 
-.hero { display: grid; gap: 2rem; }
-@media (min-width: 820px) { .hero { grid-template-columns: minmax(280px, 380px) 1fr; gap: 3rem; align-items: start; } }
-
-/* The pack as one big playing card. */
-.cover {
-  display: grid; align-content: space-between; gap: 1rem; padding: 1.75rem;
-  width: min(100%, 340px); margin-inline: auto;
-}
-@media (min-width: 820px) { .cover { width: 100%; } }
-.coverTop, .coverBody { position: relative; z-index: 1; }
-.coverTop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
-.coverBody { display: grid; gap: 0.6rem; }
+.hero { display: grid; gap: 1.25rem; }
+.info { display: grid; gap: 1.25rem; align-content: start; }
+.heading { display: grid; gap: 0.5rem; }
 .title { margin: 0; font-size: clamp(var(--t-2xl), 7vw, var(--t-3xl)); }
-.tagline { margin: 0; color: var(--muted); }
+.tagline { margin: 0; color: var(--muted); font-size: var(--t-lg); line-height: 1.4; }
+.description { max-width: 62ch; color: var(--bone); line-height: 1.6; }
+.description p:last-child { margin-bottom: 0; }
 
-.price { margin: 0 0 1rem; font-family: var(--font-display); font-size: var(--t-2xl); color: var(--accent); }
-.description { max-width: 62ch; }
-
-.facts { display: grid; gap: 0.75rem; margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); max-width: 62ch; }
-.fact { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+/* Facts: intensity, size, best for. */
+.facts { display: grid; margin: 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--plum); max-width: 62ch; }
+.fact { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 52px; padding: 0.5rem 0; }
+.fact + .fact { border-top: 1px solid var(--line); }
 .fact dt { color: var(--muted); font-size: var(--t-sm); }
-.fact dd { margin: 0; text-align: right; display: inline-flex; align-items: center; gap: 0.5rem; }
-.dots { display: inline-flex; gap: 3px; }
-.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
-.dots i[data-on] { background: var(--accent); }
+.fact dd { margin: 0; text-align: right; display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--t-sm); }
 
-.actions { display: grid; gap: 0.75rem; }
-@media (min-width: 520px) { .actions { display: flex; flex-wrap: wrap; } }
+/* The deck: the top card is the preview; two card backs behind it fan out once, and it floats a little at rest. */
+.deck { position: relative; height: 304px; }
+.deck > :global(.sg-card) {
+  position: absolute; left: 50%; top: 14px; width: 200px; margin-left: -100px; transform-origin: 50% 110%;
+}
+.deck > :global(.sg-card):nth-child(1) { transform: rotate(-11deg); animation: fan-l 900ms var(--ease) both; }
+.deck > :global(.sg-card):nth-child(2) { transform: rotate(11deg); animation: fan-r 900ms var(--ease) 60ms both; }
+.top {
+  display: grid; grid-template-rows: 1fr auto; padding: 1.4rem 1.25rem 1.1rem; border: 0; font: inherit;
+  color: var(--bone); text-align: left; cursor: pointer;
+  animation: rise 300ms var(--ease) both, float 6s ease-in-out 1s infinite;
+}
+.top:disabled { cursor: default; }
+.cardText {
+  position: relative; z-index: 1; align-self: center;
+  font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.25; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cover .cardText { text-align: center; font-size: var(--t-xl); }
+.foot { position: relative; z-index: 1; font-size: var(--t-xs); color: var(--muted); }
+.backFace { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 0.6rem; height: 100%; text-align: center; color: var(--accent-ink); }
+.more { font-family: var(--font-display); font-size: var(--t-lg); color: var(--bone); }
+@keyframes fan-l { from { transform: rotate(-2deg); } to { transform: rotate(-11deg); } }
+@keyframes fan-r { from { transform: rotate(2deg); } to { transform: rotate(11deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes float { 50% { transform: translateY(-5px); } }
 
-.note { margin-top: 1rem; max-width: 62ch; }
-.fav { margin-top: 1.25rem; }
+/* Phone: price and the one primary action in a bar on the bottom edge. */
+.buy {
+  position: fixed; inset: auto 0 0; z-index: 30;
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.75rem 1rem max(env(safe-area-inset-bottom), 0.75rem);
+  border-top: 1px solid var(--line); background: color-mix(in srgb, var(--plum) 94%, transparent); backdrop-filter: blur(14px);
+}
+.buy > :global(.sg-btn) { flex: 1; }
+.buyPrice { flex: none; display: grid; gap: 2px; line-height: 1.2; }
+.buyPrice b { font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.buyPrice small { font-size: var(--t-xs); color: var(--muted); }
+.desktopOnly { display: none !important; }
+
+.fav { display: none; }
+.favCompact { display: contents; }
+
+@media (min-width: 900px) {
+  .page { padding-top: 1.5rem; padding-bottom: 3rem; }
+  .back { display: inline-flex; }
+  .hero { grid-template-columns: minmax(300px, 400px) 1fr; gap: 3rem; align-items: start; }
+  .deck { height: 380px; }
+  .deck > :global(.sg-card) { width: 240px; margin-left: -120px; }
+  .buy { position: static; padding: 0; border: 0; background: none; backdrop-filter: none; flex-wrap: wrap; }
+  .buy > :global(.sg-btn) { flex: none; }
+  .desktopOnly { display: inline-flex !important; }
+  .fav { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck > :global(.sg-card) { animation: none !important; }
+}

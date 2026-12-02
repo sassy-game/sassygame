@@ -15,6 +15,7 @@ import styles from "../checkout.module.css";
 import { checkoutAction } from "./actions";
 import { CheckoutForm } from "./checkout-form";
 import type { CheckoutState } from "./state";
+import { SubBar } from "@/components/site/sub-bar";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -38,6 +39,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const initial: CheckoutState = { code: "", applied: null, priceCents: pack.priceCents, discountCents: 0, totalCents: pack.priceCents, error: null };
 
   return (
+    <>
+    <SubBar back={routes.pack(locale, pack.slug)} backLabel={t.common.actions.back} label={c.title} />
     <div className={`sg-narrow ${styles.page}`} data-world={world} style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}>
       <h1>{c.title}</h1>
       <p className="sg-muted">{c.lead}</p>
@@ -60,5 +63,6 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
         <Link href={routes.legal(locale, "refunds")}>{t.common.footer.refunds}</Link>
       </p>
     </div>
+    </>
   );
 }

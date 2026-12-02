@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Mark } from "@/components/brand/logo";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
 import { safeNext } from "@/lib/safe-next";
 import { currentUser } from "@/server/session";
 import { LoginForm } from "./login-form";
+import styles from "./login.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -25,10 +27,17 @@ export default async function LoginPage({
   if (await currentUser()) redirect(next);
   const t = getDict(locale).account.login;
   return (
-    <div className="sg-narrow" style={{ paddingBlock: "3rem" }}>
+    <div className={`sg-narrow ${styles.page}`} data-world="games">
       <h1>{t.title}</h1>
       <p className="sg-muted">{t.lead}</p>
       <LoginForm locale={locale} next={next} t={t} termsHref={routes.legal(locale, "terms")} linkError={q.e === "link"} />
+      <div className={styles.hand} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="sg-card sg-card--back">
+            <Mark size={30} />
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

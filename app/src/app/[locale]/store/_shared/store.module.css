@@ -1,37 +1,100 @@
-/* The world pages, the store and My games: a page head, pack grids, filter chips, empty states. */
+/* The world pages, the store and My games: a page head, pack lists, filters, empty states. */
 
 .head { display: grid; gap: 0.25rem; margin-bottom: 1.75rem; }
 .head h1 { margin: 0; }
 .head p { margin: 0; }
 .worldTitle { color: var(--accent); letter-spacing: 0.03em; }
 
+/* Title and a count on one line (store). */
+.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.titleRow h1 { margin: 0; }
+.count { color: var(--faint); font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Phone: rows. From 640px: a grid of cards. */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li:last-child > a { border-bottom: 0; }
 .grid {
+  display: none;
   list-style: none; margin: 0; padding: 0;
-  display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+@media (min-width: 640px) {
+  .rows { display: none; }
+  .grid { display: grid; }
+}
 @media (min-width: 980px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .item { display: grid; gap: 0.6rem; align-content: start; }
 
-.section + .section { margin-top: 2.75rem; }
-.sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.section + .section { margin-top: 2rem; }
+.sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
 .sectionHead h2 { margin: 0; font-size: var(--t-xl); }
+@media (min-width: 640px) {
+  .section + .section { margin-top: 2.75rem; }
+  .sectionHead { margin-bottom: 1rem; }
+}
+/* A world's name with its suit, in its colour. */
+.worldHead { display: flex; align-items: center; gap: 0.5rem; color: var(--accent-ink); letter-spacing: 0.04em; font-size: var(--t-lg); }
+@media (min-width: 640px) { .worldHead { font-size: var(--t-xl); } }
 
 .empty { display: grid; gap: 1rem; justify-items: start; }
 .empty p { margin: 0; color: var(--muted); max-width: 52ch; }
 
-.filters { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
-.filterRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
-.filterLabel { flex: 0 0 100%; font-size: var(--t-xs); color: var(--faint); }
-@media (min-width: 640px) { .filterLabel { flex: 0 0 7.5rem; } }
+/* Filters: the world as one segmented control, then one row of chips (Free | intensities) that scrolls sideways. */
+.filters { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+.filters > * { min-width: 0; }
+.seg {
+  display: flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--plum);
+  max-width: 560px;
+}
+.seg a {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 0.6rem; border-radius: var(--r-pill);
+  color: var(--muted); font-size: var(--t-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.seg a:hover { color: var(--bone); }
+.seg a[aria-current="true"] { background: var(--plum-3); color: var(--bone); }
+/* the smallest phones: four worlds still fit on one line */
+@media (max-width: 400px) {
+  .seg a { padding: 0 0.4rem; font-size: var(--t-xs); }
+}
 
+.scroll {
+  /* runs to the screen's right edge (the page has a 1rem gutter) */
+  margin-right: -1rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+.scroll::-webkit-scrollbar { display: none; }
+.chips { display: flex; align-items: center; gap: 0.5rem; width: max-content; padding-right: 3rem; }
+@media (min-width: 900px) {
+  .scroll { margin-right: 0; -webkit-mask-image: none; mask-image: none; }
+  .chips { padding-right: 0; }
+}
+.sep { flex: none; width: 1px; height: 24px; margin: 0 0.25rem; background: var(--line-2); }
 .chip {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.95rem;
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 1rem;
   border: 1px solid var(--line); border-radius: var(--r-pill);
   color: var(--muted); font-size: var(--t-sm); text-decoration: none; white-space: nowrap;
 }
 .chip:hover { border-color: var(--muted); color: var(--bone); }
-.chip[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-.count { color: var(--faint); font-size: var(--t-sm); margin: 0 0 1rem; }
+/* The featured pack, above the lists. */
+.featured {
+  display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.5rem; padding: 1rem;
+  color: inherit; text-decoration: none; overflow: hidden;
+  background:
+    radial-gradient(70% 120% at 0% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    var(--plum);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.featuredCard {
+  flex: none; width: 92px; display: grid; place-items: center; padding: 0.5rem; text-align: center;
+  font-family: var(--font-display); font-size: var(--t-sm); line-height: 1.15; color: var(--bone);
+}
+.featuredCard > span { position: relative; z-index: 1; overflow-wrap: anywhere; }
+.featuredBody { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
+.featuredKicker { font-size: var(--t-xs); font-weight: 600; color: var(--accent-ink); }
+.featuredTitle { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.1; }
+.featuredSub { color: var(--muted); font-size: var(--t-sm); line-height: 1.35; }
+.featuredPrice { margin-top: 0.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }

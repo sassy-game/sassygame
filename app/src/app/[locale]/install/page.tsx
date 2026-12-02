@@ -6,6 +6,7 @@ import { getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
 import { InstallGuide } from "./install-guide";
 import styles from "./install.module.css";
+import { SubBar } from "@/components/site/sub-bar";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -38,6 +39,8 @@ export default async function InstallPage({ params }: { params: Promise<{ locale
   ];
 
   return (
+    <>
+    <SubBar back={routes.home(locale)} backLabel={getDict(locale).common.actions.back} label={getDict(locale).common.footer.install} />
     <div className="sg-page">
       <header className={styles.intro}>
         <h1 className={styles.title}>{t.title}</h1>
@@ -58,5 +61,6 @@ export default async function InstallPage({ params }: { params: Promise<{ locale
       </header>
       <InstallGuide t={t} />
     </div>
+    </>
   );
 }

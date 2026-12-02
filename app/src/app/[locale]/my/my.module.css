@@ -1,0 +1,47 @@
+/* My games: the game to continue, one list at a time, an empty state. */
+
+.title { margin: 0 0 1.25rem; }
+
+/* Continue panel */
+.cont {
+  display: grid; gap: 0.85rem; margin-bottom: 1.5rem; padding: 1rem; max-width: 560px;
+  border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background:
+    radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 65%),
+    var(--plum);
+}
+.contTop { display: flex; align-items: center; gap: 0.85rem; }
+.contBody { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.kicker { font-size: var(--t-xs); font-weight: 600; color: var(--accent-ink); }
+.contTitle { font-weight: 600; line-height: 1.3; }
+.contSub { color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.prog { height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.prog i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+/* My packs | Favourites */
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--plum); max-width: 560px; }
+.seg a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0 0.75rem;
+  border-radius: var(--r-pill); color: var(--muted); font-size: var(--t-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.seg a:hover { color: var(--bone); }
+.seg a[aria-current="page"] { background: var(--plum-3); color: var(--bone); }
+.n { color: var(--faint); font-variant-numeric: tabular-nums; }
+.seg a[aria-current="page"] .n { color: var(--muted); }
+
+.list { list-style: none; margin: 0.5rem 0 0; padding: 0; max-width: 720px; }
+.list > li:last-child > a { border-bottom: 0; }
+.listEmpty { display: grid; gap: 0.75rem; justify-items: start; margin-top: 1.25rem; }
+.listEmpty p { margin: 0; max-width: 46ch; }
+
+/* No packs at all: two card backs and one way in. */
+.empty { display: grid; justify-items: center; gap: 0.75rem; padding: 1rem 0 2rem; text-align: center; }
+.empty h2 { margin: 0.5rem 0 0; }
+.empty p { margin: 0; max-width: 34ch; }
+.pair { position: relative; width: 170px; height: 150px; }
+.pair :global(.sg-card) {
+  position: absolute; left: 50%; top: 12px; width: 92px; margin-left: -46px; transform-origin: 50% 110%;
+  display: grid; place-items: center;
+}
+.pair :global(.sg-card):nth-child(1) { transform: rotate(-12deg); }
+.pair :global(.sg-card):nth-child(2) { transform: rotate(10deg); }

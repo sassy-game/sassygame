@@ -19,6 +19,7 @@ import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
+import { SubBar } from "@/components/site/sub-bar";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -60,6 +61,8 @@ export default async function PostPage({ params }: { params: Params }) {
   const excerpt = pick(post.excerpt, locale);
 
   return (
+    <>
+    <SubBar back={routes.journal(locale)} backLabel={t.back} label={dict.common.nav.journal} />
     <div className="sg-page">
       <article className={styles.article}>
         <header className={styles.header}>
@@ -96,5 +99,6 @@ export default async function PostPage({ params }: { params: Params }) {
         </section>
       )}
     </div>
+    </>
   );
 }

@@ -15,6 +15,7 @@ import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
+import { SubBar } from "@/components/site/sub-bar";
 
 type Params = Promise<{ locale: string; key: string }>;
 
@@ -45,6 +46,8 @@ export default async function LegalPage({ params }: { params: Params }) {
   const names: Record<LegalKey, string> = { terms: dict.common.footer.terms, privacy: dict.common.footer.privacy, refunds: dict.common.footer.refunds };
 
   return (
+    <>
+    <SubBar back={routes.home(locale)} backLabel={dict.common.actions.back} label={names[key as LegalKey]} />
     <div className="sg-page">
       <article className={styles.page}>
         <header className={styles.header}>
@@ -67,5 +70,6 @@ export default async function LegalPage({ params }: { params: Params }) {
         </nav>
       </article>
     </div>
+    </>
   );
 }

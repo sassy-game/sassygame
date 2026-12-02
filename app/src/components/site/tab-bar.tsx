@@ -15,12 +15,16 @@ const icons = {
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
 };
 
+/** Pages that keep the bottom edge for themselves: the pack page (its buy bar), checkout and the players. */
+const OWN_BOTTOM = /^\/[a-z]{2}\/(packs|checkout|play)\//;
+
 /**
  * The phone's bottom navigation (hidden from 900px, where the header has the links). Signed out, the fourth tab is
  * "Sign in": the header has no room for that button on a phone.
  */
 export function TabBar({ locale, t, signedIn }: { locale: Locale; t: Labels; signedIn: boolean }) {
   const pathname = usePathname();
+  if (OWN_BOTTOM.test(pathname)) return null;
   const items = [
     { href: routes.home(locale), label: t.home, icon: icons.home, exact: true },
     { href: routes.store(locale), label: t.store, icon: icons.store },
@@ -30,18 +34,22 @@ export function TabBar({ locale, t, signedIn }: { locale: Locale; t: Labels; sig
       : { href: routes.login(locale), label: t.signIn, icon: icons.account },
   ];
   return (
-    <nav className={styles.bar} aria-label="Menu">
-      {items.map((item) => {
-        const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
-        return (
-          <Link key={item.href} href={item.href} className={styles.item} aria-current={active ? "page" : undefined}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d={item.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
+    <>
+      {/* keeps the end of the page clear of the bar */}
+      <div className={styles.spacer} aria-hidden="true" />
+      <nav className={styles.bar} aria-label="Menu">
+        {items.map((item) => {
+          const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+          return (
+            <Link key={item.href} href={item.href} className={styles.item} aria-current={active ? "page" : undefined}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d={item.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+              </svg>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

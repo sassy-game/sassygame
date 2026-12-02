@@ -1,11 +1,12 @@
-import { and, count, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDb, type Q } from "@/db/client";
-import { cards, scenarios } from "@/db/schema";
+import { Pips } from "@/components/packs/pack-item";
+import { SiteIcon, Suit } from "@/components/site/icons";
+import { SubBar, subBarStyles } from "@/components/site/sub-bar";
+import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, scenarioReady, type Pack } from "@/domain/packs";
+import { cardsOf, contentCounts, favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, scenariosOf } from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -15,6 +16,7 @@ import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { toggleFavourite } from "./actions";
 import styles from "./pack.module.css";
+import { PreviewDeck } from "./preview-deck";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -25,21 +27,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: pick(pack.title, locale), description: pick(pack.tagline, locale) };
 }
 
-/** How many cards (or, for a GAME ROOM collection, scenarios) the pack holds. */
-async function contentCount(db: Q, pack: Pack): Promise<number> {
-  const [row] =
-    pack.kind === "scenarios"
-      ? await db.select({ n: count() }).from(scenarios).where(and(eq(scenarios.packId, pack.id), scenarioReady))
-      : await db.select({ n: count() }).from(cards).where(eq(cards.packId, pack.id));
-  return row?.n ?? 0;
-}
-
 const paragraphs = (text: string) =>
   text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
 
+/** Cards shown in the deck when the whole pack is theirs to play (free or owned). */
+const SHOWN_WHEN_OPEN = 3;
+
+/**
+ * A pack: the deck (which is the free preview), title, tagline, the facts, the description, and one primary action.
+ * On a phone the price and that action sit in a bar fixed to the bottom, in place of the tab bar.
+ */
 export default async function PackPage({ params }: { params: Params }) {
   const { slug } = await params;
   const locale = await pageLocale(params);
@@ -48,7 +48,14 @@ export default async function PackPage({ params }: { params: Params }) {
   // archived packs stay open to those who bought them
   const pack = await getPlayablePack(db, slug, user);
   if (!pack) notFound();
-  const [owned, favs, n] = await Promise.all([ownedPackIds(db, user?.id), favouritePackIds(db, user?.id), contentCount(db, pack)]);
+  const scenarioPack = pack.kind === "scenarios";
+  const [owned, favs, counts, items] = await Promise.all([
+    ownedPackIds(db, user?.id),
+    favouritePackIds(db, user?.id),
+    contentCounts(db, [pack]),
+    scenarioPack ? scenariosOf(db, pack.id) : cardsOf(db, pack.id),
+  ]);
+  const n = counts.get(pack.id) ?? 0;
 
   const t = getDict(locale);
   const s = t.store.pack;
@@ -58,94 +65,118 @@ export default async function PackPage({ params }: { params: Params }) {
   const free = pack.priceCents === 0;
   const canPlay = isOwned || free;
   const priceText = formatPrice(pack.priceCents, locale);
-  const price = isOwned ? t.common.price.owned : free ? t.common.price.free : priceText;
   const level = t.common.intensity.levels[pack.intensity as 1 | 2 | 3 | 4 | 5];
-  const kindLabel = world === "games" ? t.store.kinds[pack.kind as keyof typeof t.store.kinds] : t.common.worlds[world].title;
   const usage = pick(pack.usage, locale);
+  const title = pick(pack.title, locale);
+
+  // the deck: free preview cards only (all of a card's text a player would see), or the first few when it is theirs
+  const shown = Math.min(canPlay ? SHOWN_WHEN_OPEN : Math.max(0, pack.previewCount), items.length);
+  const faces = items.slice(0, shown).map((it) => {
+    if ("steps" in it) return pick(it.title, locale);
+    const body = pick(it.body, locale);
+    return body || [pick(it.optionA, locale), pick(it.optionB, locale)].filter(Boolean).join(" / ");
+  });
+
+  const favForm = (className: string, compact: boolean) => (
+    <form action={toggleFavourite} className={className}>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="slug" value={pack.slug} />
+      <input type="hidden" name="on" value={isFavourite ? "0" : "1"} />
+      {compact ? (
+        <button className={subBarStyles.btn} aria-pressed={isFavourite} aria-label={s.favouriteAdd}>
+          <SiteIcon name="heart" filled={isFavourite} />
+        </button>
+      ) : (
+        <button className="sg-btn sg-btn--quiet" aria-pressed={isFavourite}>
+          <SiteIcon name="heart" size={18} filled={isFavourite} />
+          {isFavourite ? s.favouriteRemove : s.favouriteAdd}
+        </button>
+      )}
+    </form>
+  );
+
+  const primary = canPlay ? (
+    <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--primary sg-btn--lg">
+      {t.common.actions.play}
+    </Link>
+  ) : (
+    <Link href={routes.checkout(locale, pack.slug)} className="sg-btn sg-btn--primary sg-btn--lg">
+      {s.buyPlay}
+    </Link>
+  );
 
   return (
-    <div className="sg-page" data-world={world} style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}>
-      <Link href={routes.store(locale)} className={styles.back}>
-        <span aria-hidden="true">←</span> {s.back}
-      </Link>
-      <div className={styles.hero}>
-        <div className={`sg-card ${styles.cover}`}>
-          <div className={styles.coverTop}>
-            <span className="sg-chip sg-chip--accent">{kindLabel}</span>
-            <span className="sg-chip">{fill(pack.kind === "scenarios" ? s.scenarios : s.cards, { n })}</span>
-          </div>
-          <div className={styles.coverBody}>
-            <h1 className={styles.title}>{pick(pack.title, locale)}</h1>
-            <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
-          </div>
-        </div>
+    <div data-world={world} style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}>
+      <SubBar
+        back={routes.store(locale)}
+        backLabel={s.back}
+        label={
+          <span className={styles.worldLabel}>
+            <Suit world={world} size={16} />
+            {t.common.worlds[world].title}
+          </span>
+        }
+        end={favForm(styles.favCompact, true)}
+      />
+      <div className={`sg-page ${styles.page}`}>
+        <Link href={routes.store(locale)} className={styles.back}>
+          <SiteIcon name="back" size={18} /> {s.back}
+        </Link>
+        <div className={styles.hero}>
+          <PreviewDeck
+            cards={faces}
+            left={Math.max(0, n - faces.length)}
+            locked={!canPlay}
+            title={title}
+            t={{ preview: s.preview, previewHint: s.previewHint, more: s.more, locked: s.locked }}
+          />
 
-        <div>
-          <p className={styles.price}>{price}</p>
-          <div className={styles.description}>
-            {paragraphs(pick(pack.description, locale)).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-
-          <dl className={styles.facts}>
-            {usage && (
-              <div className={styles.fact}>
-                <dt>{s.usage}</dt>
-                <dd>{usage}</dd>
-              </div>
-            )}
-            <div className={styles.fact}>
-              <dt>{t.common.intensity.label}</dt>
-              <dd>
-                <span className={styles.dots} aria-hidden="true">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <i key={i} data-on={i <= pack.intensity ? "" : undefined} />
-                  ))}
-                </span>
-                {level}
-              </dd>
+          <div className={styles.info}>
+            <div className={styles.heading}>
+              <h1 className={styles.title}>{title}</h1>
+              <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
             </div>
-          </dl>
 
-          <div className={styles.actions}>
-            {canPlay ? (
-              <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--primary">
-                {t.common.actions.play}
-              </Link>
-            ) : (
-              <>
-                <Link href={routes.checkout(locale, pack.slug)} className="sg-btn sg-btn--primary">
-                  {fill(s.buy, { price: priceText })}
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>{t.common.intensity.label}</dt>
+                <dd>
+                  <Pips level={pack.intensity} />
+                  {fill(s.level, { level, n: pack.intensity })}
+                </dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>{s.inPack}</dt>
+                <dd>{fill(scenarioPack ? s.scenariosN : s.cardsN, { n })}</dd>
+              </div>
+              {usage && (
+                <div className={styles.fact}>
+                  <dt>{s.usage}</dt>
+                  <dd>{usage}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className={styles.description}>
+              {paragraphs(pick(pack.description, locale)).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+
+            <div className={styles.buy}>
+              <span className={styles.buyPrice}>
+                <b>{isOwned ? t.common.price.owned : free ? t.common.price.free : priceText}</b>
+                {!canPlay && <small>{s.payOnce}</small>}
+              </span>
+              {primary}
+              {!canPlay && pack.previewCount > 0 && (
+                <Link href={routes.play(locale, pack.slug)} className={`sg-btn sg-btn--ghost sg-btn--lg ${styles.desktopOnly}`}>
+                  {t.common.actions.tryFree}
                 </Link>
-                {pack.previewCount > 0 && (
-                  <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--ghost">
-                    {t.common.actions.tryFree}
-                  </Link>
-                )}
-              </>
-            )}
+              )}
+            </div>
+            {favForm(styles.fav, false)}
           </div>
-          {isOwned && !free && <p className={`sg-muted ${styles.note}`}>{s.ownedNote}</p>}
-          {!canPlay && pack.previewCount > 0 && <p className={`sg-muted ${styles.note}`}>{s.previewNote}</p>}
-
-          <form action={toggleFavourite} className={styles.fav}>
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="slug" value={pack.slug} />
-            <input type="hidden" name="on" value={isFavourite ? "0" : "1"} />
-            <button className="sg-btn sg-btn--quiet">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path
-                  d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
-                  fill={isFavourite ? "currentColor" : "none"}
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {isFavourite ? s.favouriteRemove : s.favouriteAdd}
-            </button>
-          </form>
         </div>
       </div>
     </div>

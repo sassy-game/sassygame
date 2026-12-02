@@ -6,6 +6,8 @@ The canvas holds two directions. This file describes direction A, the velvet car
 
 The admin has its own redesign on the canvas pages "Admin: desktop" and "Admin: phone"; its interaction spec is [admin.md](admin.md). It replaces the admin frame of direction A.
 
+A review of the built app on a phone, with redesigned frames for the public pages and the admin, is on the canvas pages "Phone pass: public pages" and "Phone pass: admin". The findings and the build list are in [phone-pass.md](phone-pass.md).
+
 Direction A has three pages, named "A: ..." on the canvas:
 
 - **phone**: 390 px frames in seven rows.
