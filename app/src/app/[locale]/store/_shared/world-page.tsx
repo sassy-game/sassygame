@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/components/content/metadata";
 import { getDb } from "@/db/client";
 import { KINDS_OF_WORLD, type World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds } from "@/domain/packs";
@@ -10,9 +11,10 @@ import { EmptyState, PackGrid } from "./pack-grid";
 import styles from "./store.module.css";
 
 export async function worldMetadata(params: Promise<{ locale: string }>, world: World): Promise<Metadata> {
-  const { locale } = await params;
-  const t = getDict(isLocale(locale) ? locale : "et").common.worlds[world];
-  return { title: t.title, description: t.tagline };
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "et";
+  const t = getDict(locale).common.worlds[world];
+  return pageMetadata({ locale, path: (l) => routes.world(l, world), title: t.title, description: t.tagline });
 }
 
 /** One world (QUESTIONS, GAMES, GAME ROOM): its title, tagline and published packs. GAMES is grouped by how a pack is played. */

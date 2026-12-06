@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/components/content/metadata";
 import { Suit } from "@/components/site/icons";
 import { getDb } from "@/db/client";
 import { isWorld, WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
@@ -15,9 +16,10 @@ import { EmptyState, PackGrid } from "./_shared/pack-grid";
 import styles from "./_shared/store.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = getDict(isLocale(locale) ? locale : "et").store;
-  return { title: t.title, description: t.catalogue.lead };
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "et";
+  const t = getDict(locale).store;
+  return pageMetadata({ locale, path: routes.store, title: t.title, description: t.catalogue.lead });
 }
 
 type Search = Record<string, string | string[] | undefined>;

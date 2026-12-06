@@ -36,7 +36,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own files and the few public files the browser or the PWA asks for without a locale.
+  // Everything except Next's own files and the few public files the browser, the PWA or a chat app's link preview (og/)
+  // asks for without a locale and without the gate's cookie.
   // Any other path ("/foo.php" too) gets a locale and ends in the localised 404, so [locale] only ever sees a real locale.
-  matcher: ["/((?!_next/|icons/|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$).*)"],
+  matcher: ["/((?!_next/|icons/|og/|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$).*)"],
 };

@@ -168,6 +168,16 @@ Two size rules:
 - **Missing translation:** card 8 shows RU missing. That state is for the demo only; the seed has every translation. A missing translation always shows a "!" mark, not colour alone.
 - **Admin sizes:** inputs are 40px and the type is 14px, because this is a desktop tool.
 
+### Share image (link previews)
+
+The picture a chat app shows next to a shared SASSYGAME link (Telegram, WhatsApp, iMessage, Slack).
+
+- **File:** `app/public/og/share.jpg`, 1200 × 630, about 50 KB. Its source is `share-image.html` in this folder; the comment at its top says how to render it again.
+- **What it shows:** the hand of three cards from the home page (one per world, each with its suit) over the crimson light, and the logo below. No other words, so one picture serves every language.
+- **Safe area:** everything sits inside the middle 630 × 630 square, because some apps crop to a square.
+- **Where it is used:** every page, through `SHARE_IMAGE` in `app/src/components/content/metadata.ts`. A journal article or a pack with a cover of its own shows that cover instead.
+- **Changing it:** give the new file a new name and change `SHARE_IMAGE`. Chat apps keep the picture they fetched for an address.
+
 ## Motion
 
 Only `transform` and `opacity` animate. Exits are faster than entries. A new tap interrupts any animation that is running.

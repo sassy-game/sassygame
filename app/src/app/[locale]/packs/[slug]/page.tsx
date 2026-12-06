@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { mediaUrl } from "@/components/content/format";
+import { pageMetadata } from "@/components/content/metadata";
 import { Pips } from "@/components/packs/pack-item";
 import { SiteIcon, Suit } from "@/components/site/icons";
 import { SubBar, subBarStyles } from "@/components/site/sub-bar";
@@ -24,7 +26,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { locale, slug } = await params;
   const pack = await getPackBySlug(getDb(), slug).catch(() => null);
   if (!pack || !isLocale(locale)) return {};
-  return { title: pick(pack.title, locale), description: pick(pack.tagline, locale) };
+  return pageMetadata({
+    locale,
+    path: (l) => routes.pack(l, pack.slug),
+    title: pick(pack.title, locale),
+    description: pick(pack.tagline, locale),
+    image: pack.coverKey ? mediaUrl(pack.coverKey) : undefined,
+  });
 }
 
 const paragraphs = (text: string) =>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { fontVars } from "../fonts";
+import { siteOpenGraph } from "@/components/content/metadata";
 import { AgeGate } from "@/components/site/age-gate";
 import { ServiceWorker } from "@/components/site/service-worker";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -17,12 +18,15 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = getDict(isLocale(locale) ? locale : "et");
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "et";
+  const t = getDict(locale);
   return {
     metadataBase: new URL(serverEnv().SITE_URL),
     title: { default: "SASSYGAME", template: "%s · SASSYGAME" },
     description: t.landing.meta.description,
+    // Link previews: every page shows at least its title, its description and the share picture.
+    openGraph: siteOpenGraph(locale),
     applicationName: "SASSYGAME",
     appleWebApp: { capable: true, title: "SASSYGAME", statusBarStyle: "black-translucent" },
     icons: {
