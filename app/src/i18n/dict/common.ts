@@ -5,9 +5,9 @@ export const common = area(
     brand: "SASSYGAME",
     nav: {
       home: "Avaleht",
-      questions: "Questions",
-      games: "Games",
-      room: "Game Room",
+      questions: "Küsimused",
+      games: "Väljakutsed",
+      room: "Mängutuba",
       journal: "The Sassy Journal",
       store: "Pood",
       myGames: "Minu mängud",
@@ -21,9 +21,9 @@ export const common = area(
       languages: { et: "Eesti", en: "Inglise", ru: "Vene" },
     },
     worlds: {
-      questions: { title: "QUESTIONS", tagline: "Küsimused, mis viivad sügavamale" },
-      games: { title: "GAMES", tagline: "Valikud, äraarvamised ja väljakutsed" },
-      room: { title: "GAME ROOM", tagline: "Juhendatud stsenaariumid teile kahele" },
+      questions: { title: "Küsimused", tagline: "Küsimused, mis viivad sügavamale" },
+      games: { title: "Väljakutsed", tagline: "Valikud, äraarvamised ja väljakutsed" },
+      room: { title: "Mängutuba", tagline: "Juhendatud stsenaariumid teile kahele" },
     },
     actions: {
       start: "Alusta",
@@ -66,7 +66,7 @@ export const common = area(
     nav: {
       home: "Home",
       questions: "Questions",
-      games: "Games",
+      games: "Challenges",
       room: "Game Room",
       journal: "The Sassy Journal",
       store: "Store",
@@ -80,9 +80,9 @@ export const common = area(
       languages: { et: "Estonian", en: "English", ru: "Russian" },
     },
     worlds: {
-      questions: { title: "QUESTIONS", tagline: "Questions that take you deeper" },
-      games: { title: "GAMES", tagline: "Choices, guesses and challenges" },
-      room: { title: "GAME ROOM", tagline: "Guided scenarios for the two of you" },
+      questions: { title: "Questions", tagline: "Questions that take you deeper" },
+      games: { title: "Challenges", tagline: "Choices, guesses and challenges" },
+      room: { title: "Game Room", tagline: "Guided scenarios for the two of you" },
     },
     actions: {
       start: "Start",
@@ -124,9 +124,9 @@ export const common = area(
     brand: "SASSYGAME",
     nav: {
       home: "Главная",
-      questions: "Questions",
-      games: "Games",
-      room: "Game Room",
+      questions: "Вопросы",
+      games: "Вызовы",
+      room: "Игровая комната",
       journal: "The Sassy Journal",
       store: "Магазин",
       myGames: "Мои игры",
@@ -139,9 +139,9 @@ export const common = area(
       languages: { et: "Эстонский", en: "Английский", ru: "Русский" },
     },
     worlds: {
-      questions: { title: "QUESTIONS", tagline: "Вопросы, которые ведут глубже" },
-      games: { title: "GAMES", tagline: "Выборы, догадки и вызовы" },
-      room: { title: "GAME ROOM", tagline: "Сценарии для вас двоих" },
+      questions: { title: "Вопросы", tagline: "Вопросы, которые ведут глубже" },
+      games: { title: "Вызовы", tagline: "Выборы, догадки и вызовы" },
+      room: { title: "Игровая комната", tagline: "Сценарии для вас двоих" },
     },
     actions: {
       start: "Начать",

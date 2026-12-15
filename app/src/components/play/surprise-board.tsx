@@ -5,6 +5,7 @@ import { cardsLeft, currentCard, deckDone, draw, newDeck, randomSeed, reshuffle 
 import { turnOf } from "@/domain/play/turns";
 import type { BoardProps } from "./board";
 import { LockedNote } from "./end-screen";
+import { photo, TASK } from "@/components/photo/photos";
 import { CardBack, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
@@ -45,6 +46,8 @@ export function SurpriseBoard({ cards, start, seed, t, name, lockedCount, packHr
           <PlayCard
             key={`${deck.order.join(".")}:${deck.drawn}`}
             motion="flip"
+            variant="photo"
+            photo={photo(TASK)}
             eyebrow={<span>{fill(ts.draws, { name: name(turnOf(deck.drawn - 1)) })}</span>}
             text={cards[current].body}
             foot={done ? ts.empty : fill(ts.left, { n: left })}
@@ -55,12 +58,12 @@ export function SurpriseBoard({ cards, start, seed, t, name, lockedCount, packHr
         {done ? (
           <>
             {lockedCount > 0 && <LockedNote t={t} lockedCount={lockedCount} packHref={packHref} />}
-            <button type="button" className={`sg-btn ${lockedCount > 0 ? "sg-btn--ghost" : "sg-btn--primary"} sg-btn--block`} onClick={again} data-main="">
+            <button type="button" className={`sg-btn ${lockedCount > 0 ? "sg-btn--glass" : "sg-btn--white"} sg-btn--block`} onClick={again} data-main="">
               {ts.reshuffle}
             </button>
           </>
         ) : (
-          <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={drawOne} data-main="">
+          <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={drawOne} data-main="">
             {current === null ? ts.draw : ts.drawNext}
           </button>
         )}

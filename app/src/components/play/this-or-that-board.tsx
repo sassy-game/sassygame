@@ -6,6 +6,7 @@ import { addRound, emptyTally, isMatch, type Choice, type Tally } from "@/domain
 import { fitStyle } from "@/domain/play/text";
 import type { BoardProps } from "./board";
 import { EndScreen } from "./end-screen";
+import { photo, TASK } from "@/components/photo/photos";
 import { CardBack, ChoiceButtons, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
@@ -60,10 +61,10 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
       <>
         {bar}
         <div className={styles.stage} aria-live="polite">
-          <PlayCard key={card.id} variant="surprise" eyebrow={<span className={styles.surpriseLabel}>{tt.surprise}</span>} text={card.body} />
+          <PlayCard key={card.id} variant="photo" photo={photo(TASK)} eyebrow={<span className={styles.surpriseLabel}>{tt.surprise}</span>} text={card.body} />
         </div>
         <div className={styles.actions} ref={actions}>
-          <button type="button" className="sg-btn sg-btn--primary" onClick={() => advance(tally)} data-main="">
+          <button type="button" className="sg-btn sg-btn--white" onClick={() => advance(tally)} data-main="">
             {t.done}
           </button>
         </div>
@@ -92,7 +93,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
     const who = step.step === "first" ? 0 : 1;
     const pick = (c: Choice) => (step.step === "first" ? setStep({ step: "pass", first: c }) : setStep({ step: "both", first: step.first, second: c }));
     stage = (
-      <PlayCard key={`${card.id}:${who}`} eyebrow={card.body ? <span className={styles.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined}>
+      <PlayCard key={`${card.id}:${who}`} variant="solid" eyebrow={card.body ? <span className={styles.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined}>
         {choices}
       </PlayCard>
     );
@@ -101,7 +102,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
         <p className={styles.prompt}>{fill(tt.pick, { name: name(who) })}</p>
         <ChoiceButtons a={card.a} b={card.b} onPick={pick} />
         {step.step === "first" && (
-          <button type="button" className={`sg-btn sg-btn--ghost ${styles.skip}`} onClick={() => advance(tally)}>
+          <button type="button" className={`sg-btn sg-btn--glass ${styles.skip}`} onClick={() => advance(tally)}>
             {t.skip}
           </button>
         )}
@@ -110,14 +111,14 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
   } else if (step.step === "pass") {
     stage = <CardBack title={t.pass.title} text={fill(t.pass.to, { name: name(1) })} hint={t.pass.hint} />;
     buttons = (
-      <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => setStep({ step: "second", first: step.first })} data-main="">
+      <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => setStep({ step: "second", first: step.first })} data-main="">
         {t.ready}
       </button>
     );
   } else if (step.step === "both") {
     stage = <CardBack title={tt.both} hint={tt.bothHint} />;
     buttons = (
-      <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => setStep({ step: "reveal", first: step.first, second: step.second })} data-main="">
+      <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => setStep({ step: "reveal", first: step.first, second: step.second })} data-main="">
         {tt.show}
       </button>
     );
@@ -126,6 +127,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
     stage = (
       <PlayCard
         key={`${card.id}:reveal`}
+        variant="solid"
         motion="none"
         eyebrow={card.body ? <span className={styles.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined}
         foot={<span className={styles.verdict} data-good={match ? "" : undefined}>{match ? tt.match : tt.differ}</span>}
@@ -141,7 +143,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
       </PlayCard>
     );
     buttons = (
-      <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => advance(addRound(tally, step.first, step.second))} data-main="">
+      <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => advance(addRound(tally, step.first, step.second))} data-main="">
         {t.next}
       </button>
     );

@@ -42,10 +42,10 @@
 }
 .desk {
   /* the app's tokens, as the desk's roles */
-  --velvet: var(--paper); --plum: var(--card); --plum-2: var(--sunk); --plum-3: var(--rule);
+  --black: var(--paper); --surface: var(--card); --surface-2: var(--sunk); --surface-3: var(--rule);
   --line: var(--rule); --line-2: var(--edge);
-  --bone: var(--ink); --muted: var(--ink-2); --faint: var(--ink-3);
-  --error: var(--red); --crimson-ink: var(--red); --rose: var(--iris); --lavender: var(--iris);
+  --text: var(--ink); --text-2: var(--ink-2); --text-3: var(--ink-3);
+  --error: var(--red); --red-ink: var(--red); --focus: var(--iris);
   --accent: var(--ink); --accent-ink: var(--ink); --on-accent: var(--on-ink);
   --admin-danger: var(--red);
   /* motion (admin.md 1.1): quick and quiet. Things arrive on --ease and leave faster on --ease-in. --lift, --zoom and

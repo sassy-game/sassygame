@@ -2,7 +2,7 @@
 
 **Design canvas:** a private Claude artifact. Its link is in the private handover notes, not in this repository. Do not post it anywhere public.
 
-The canvas holds six directions. This file describes direction A, the velvet card table, which the app follows. Direction B, "Low light", is an alternative on two more canvas pages; it is described in [direction-b.md](direction-b.md).
+The canvas holds six directions. The app's public screens follow direction F, "Quiet red" ([direction-f.md](direction-f.md), from 15.12.2026). This file describes direction A, the velvet card table, which the app followed before F: its general rules (touch targets, fields, one primary action, motion) still apply where F does not say otherwise. Direction B, "Low light", is an alternative on two more canvas pages; it is described in [direction-b.md](direction-b.md).
 
 Three more directions came in on 02.12.2026 as working prototypes: C, "Your turn. My turn." ([direction-c.md](direction-c.md)), D, "Lacquer and light" ([direction-d.md](direction-d.md)), and E, "Closer, after dark." ([direction-e.md](direction-e.md)), a dark look on the prototype of C. Each has one canvas page ("C: ...", "D: ..." and "E: ...") of stills taken from its prototype; the prototype stays the reference for motion. On 15.12.2026 a sixth, F, "Quiet red" ([direction-f.md](direction-f.md)), was drawn on the canvas from the owner's brief: calm, Apple-like dark, one red. All six can be compared at `/design` in the app (static review pages built from `design-options/`, behind the staging passphrase). None of B to F is implemented in the app's own screens.
 

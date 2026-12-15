@@ -9,5 +9,5 @@
   margin: 2.2em 0 0.6em;
 }
 .prose h2:first-child { margin-top: 0; }
-.prose p { margin: 0 0 1.15em; color: color-mix(in srgb, var(--bone) 88%, var(--muted)); }
+.prose p { margin: 0 0 1.15em; color: color-mix(in srgb, var(--text) 88%, var(--text-2)); }
 .prose p:last-child { margin-bottom: 0; }

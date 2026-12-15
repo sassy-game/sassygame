@@ -1,10 +1,13 @@
 import { S_PATH } from "@/components/brand/logo";
+import { Photo } from "@/components/photo/photo";
+import type { PhotoSource } from "@/components/photo/photos";
 import { fitStyle, longestWord, textSize } from "@/domain/play/text";
 import styles from "./play.module.css";
 
 /**
  * The playing card in play: the hero of every player. Mounted with a new `key` for each card, so the deal (the one
- * motion moment of a player) runs once per card. `variant`: "surprise" is a this-or-that surprise card.
+ * motion moment of a player) runs once per card. Glass over the pack's photo by default; `variant` "solid" for a
+ * this-or-that choice, "photo" (with `photo`) for a surprise.
  */
 export function PlayCard({
   eyebrow,
@@ -12,24 +15,30 @@ export function PlayCard({
   foot,
   children,
   variant,
+  photo,
   motion = "deal",
   label,
 }: {
   eyebrow?: React.ReactNode;
-  /** The card's main text, in the display font, sized by its length. */
+  /** The card's main text, sized by its length. */
   text?: string;
   foot?: React.ReactNode;
   /** Extra content under the text (options, a reveal). */
   children?: React.ReactNode;
-  variant?: "surprise";
+  variant?: "solid" | "photo";
+  photo?: PhotoSource;
   motion?: "deal" | "flip" | "none";
   /** Screen-reader name of the card. */
   label?: string;
 }) {
   const motionClass = motion === "deal" ? styles.deal : motion === "flip" ? styles.flip : "";
   return (
-    <article className={`sg-card ${styles.card} ${motionClass}`} data-variant={variant} aria-label={label}>
-      <div className={styles.cardTop}>{eyebrow}</div>
+    <article className={`${styles.card} ${motionClass}`} data-variant={variant} aria-label={label}>
+      {variant === "photo" && photo && <Photo photo={photo} className={styles.cardPhoto} sizes="360px" />}
+      <div className={styles.cardTop}>
+        {eyebrow}
+        {variant === "photo" && <Flame />}
+      </div>
       <div className={styles.cardBody}>
         {text && (
           <p className={styles.cardText} data-size={textSize(text)} style={fitStyle(text)}>
@@ -40,6 +49,15 @@ export function PlayCard({
       </div>
       <div className={styles.cardFoot}>{foot}</div>
     </article>
+  );
+}
+
+/** The brand's flame, small: the mark on a surprise card. */
+export function Flame() {
+  return (
+    <svg className={styles.flame} viewBox="0 0 104 140" aria-hidden="true">
+      <path d={S_PATH} />
+    </svg>
   );
 }
 
@@ -58,7 +76,7 @@ export function ChoiceButtons({ a, b, onPick }: { a: string; b: string; onPick: 
         <button
           key={choice}
           type="button"
-          className={`sg-btn sg-btn--quiet ${styles.choice}`}
+          className={`sg-btn ${styles.choice}`}
           onClick={() => onPick(choice)}
           data-main={choice === "a" ? "" : undefined}
         >
@@ -74,7 +92,7 @@ export function ChoiceButtons({ a, b, onPick }: { a: string; b: string; onPick: 
 /** The back of a card: the pass-the-phone screen and the surprise deck. */
 export function CardBack({ title, text, hint, label }: { title?: string; text?: string; hint?: string; label?: string }) {
   return (
-    <div className={`sg-card ${styles.card} ${styles.back}`} role={label ? "img" : undefined} aria-label={label}>
+    <div className={`${styles.card} ${styles.back}`} role={label ? "img" : undefined} aria-label={label}>
       <div className={styles.backInner}>
         <svg className={styles.backMark} viewBox="0 0 104 140" aria-hidden="true">
           <path d={S_PATH} />

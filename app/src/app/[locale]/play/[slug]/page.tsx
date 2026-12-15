@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { scenarioPhoto } from "@/components/photo/photos";
 import { ScenarioCollection } from "@/components/play/scenario-collection";
 import { Player } from "@/components/play/player";
 import { getDb } from "@/db/client";
@@ -38,8 +39,9 @@ export default async function PlayPage({ params }: { params: Params }) {
   if (pack.kind === "scenarios") {
     const { playable, lockedCount } = previewSlice(await loadScenarios(pack.id), access);
     return (
-      <PackWorld pack={pack}>
+      <PackWorld pack={pack} ground="hero">
         <ScenarioCollection
+          kicker={getDict(locale).landing.worlds.kicker.room}
           title={pick(pack.title, locale)}
           tagline={pick(pack.tagline, locale)}
           tiles={playable.map((s) => ({
@@ -47,6 +49,7 @@ export default async function PlayPage({ params }: { params: Params }) {
             title: pick(s.title, locale),
             tagline: pick(s.tagline, locale),
             timer: timerBounds(s.timerMinMinutes, s.timerMaxMinutes),
+            photo: scenarioPhoto(s),
           }))}
           lockedCount={lockedCount}
           continueAt={saved !== null && saved < playable.length ? saved : null}

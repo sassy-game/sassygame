@@ -1,52 +1,74 @@
 /*
-  The players. Phone first: one column, the card in the middle, the buttons under the thumb.
-  The card is sized from the viewport height so card and buttons fit one screen above the tab bar.
+  The players (direction F). Phone first: one column, the card in the middle, the buttons under the thumb.
+  The ground is the pack's photo, dimmed (.world); the card in play is glass and takes its colour from it.
+  The card is sized from the viewport height so card and buttons fit one screen.
   The one motion moment: the deal of a new card (.deal), or the flip of a drawn card in SURPRISE (.flip).
 */
 
+/* ---------------------------------------------------------------- the ground: the pack's photo */
+
+.world { position: relative; isolation: isolate; min-height: 100dvh; }
+.backdrop {
+  position: fixed; inset: 0; z-index: -2;
+  width: 100%; height: 100%; object-fit: cover; opacity: 0.62; background: var(--wine);
+}
+.world::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgb(0 0 0 / 30%), rgb(0 0 0 / 52%) 45%, rgb(0 0 0 / 88%));
+}
+/* A GAME ROOM collection: the photo at the top, full strength, fading into black. */
+.world[data-ground="hero"] .backdrop { position: absolute; inset: 0 0 auto; height: 620px; opacity: 1; }
+.world[data-ground="hero"]::before { position: absolute; inset: 340px 0 auto; height: 290px; background: var(--fade); }
+
 .screen {
-  /* The accent as text: lifted towards bone so crimson stays readable (≥ 4.5:1) on the dark card. */
-  --accent-text: color-mix(in srgb, var(--accent) 55%, var(--bone));
   width: min(520px, 100% - 2rem);
   margin-inline: auto;
-  padding-block: 0.5rem 2rem;
-  display: grid;
-  /* minmax(0, …): a card's intrinsic width must never widen the column past the phone. */
-  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  padding-block: 0 max(env(safe-area-inset-bottom), 1.5rem);
+  /* A column: the card takes the free height and sits in its middle, the buttons stay under the thumb. */
+  display: flex; flex-direction: column;
   gap: 1rem;
-  align-content: start;
 }
+.screen > * { min-width: 0; }
 .screen[data-wide] { width: var(--page); }
 
-/* ---------------------------------------------------------------- the bar: exit and progress */
+/* ---------------------------------------------------------------- the bar: exit, count and progress */
 
-.barWrap { display: grid; gap: 0.35rem; }
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
+.barWrap { display: grid; gap: 14px; padding-top: 12px; }
+.bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 0.75rem; min-height: 48px; }
 .exit {
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  min-height: 44px; margin-left: -0.4rem; padding: 0 0.8rem 0 0.4rem;
-  border-radius: var(--r-pill);
-  color: var(--muted); font-size: var(--t-sm); text-decoration: none;
+  display: grid; place-items: center; width: 48px; height: 48px; margin-left: -4px;
+  border-radius: 50%; background: rgb(0 0 0 / 34%); color: var(--text);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.exit:hover { color: var(--bone); background: var(--plum); }
-.count { color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-.track { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.fill { height: 100%; border-radius: inherit; background: var(--accent); }
+.exit:hover { background: rgb(0 0 0 / 52%); }
+.count { justify-self: center; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.barEnd { width: 48px; }
+.track { height: 3px; margin-inline: 8px; border-radius: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); overflow: hidden; }
+.fill { height: 100%; border-radius: inherit; background: var(--text); }
+/* GAME ROOM steps: one bar per step. */
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-inline: 8px; }
+.steps i { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 20%, transparent); }
+.steps i[data-on] { background: var(--text); }
 
 /* ---------------------------------------------------------------- the card */
 
-/* --room: the height the rest of the screen needs (header, bar, prompts, buttons, tab bar), so the card leaves it free. */
+/* --room: the height the rest of the screen needs (bar, prompts, buttons), so the card leaves it free. */
 .stage {
-  --room: 370px;
-  --card-w: min(100%, 340px, max(232px, calc((100dvh - var(--room)) * 5 / 7)));
+  --room: 300px;
+  --card-w: min(100%, 360px, max(232px, calc((100dvh - var(--room)) * 5 / 7)));
+  flex: 1;
   display: grid;
   justify-items: center;
+  align-content: center;
 }
-.stage[data-room="m"] { --room: 440px; }
-.stage[data-room="l"] { --room: 510px; }
+.stage[data-room="m"] { --room: 370px; }
+.stage[data-room="l"] { --room: 440px; }
 
+/* Glass: a lighter pane over the photo, with a blur. */
 .card {
   width: var(--card-w);
+  aspect-ratio: 5 / 7;
   /* The card is the size container for its text: --fit (set per text, in cqi) caps a font size so the longest word fits. */
   container-type: inline-size;
   /* Grows past 5:7 instead of clipping a long card. */
@@ -55,79 +77,91 @@
   /* minmax(0, …): a long word must never widen the card's column (it pushed the top line off centre). */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  gap: 0.75rem;
-  padding: 1.6rem 1.4rem 1.4rem;
+  gap: 1rem;
+  padding: 30px 26px 30px;
   text-align: center;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 17%, transparent), color-mix(in srgb, var(--text) 4%, transparent));
+  -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%);
+  box-shadow: 0 30px 70px -30px var(--black);
 }
 .card > * { position: relative; z-index: 1; }
+/* Solid: a this-or-that choice, where the options must read as buttons. */
+.card[data-variant="solid"] { border-color: color-mix(in srgb, var(--text) 8%, transparent); background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .cardTop {
   min-height: 1.5rem;
-  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-  color: var(--muted); font-size: var(--t-xs);
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  color: var(--text-2); font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase;
 }
-.cardBody { align-self: center; display: grid; gap: 1rem; justify-items: center; }
-.cardText { margin: 0; font-family: var(--font-display); line-height: 1.22; text-wrap: balance; }
-.cardText[data-size="l"] { font-size: min(clamp(var(--t-xl), 7vw, var(--t-2xl)), var(--fit, 100cqi)); }
+.cardBody { align-self: center; display: grid; gap: 1.1rem; justify-items: center; }
+.cardText { margin: 0; font-weight: 500; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+.cardText[data-size="l"] { font-size: min(clamp(1.5rem, 7vw, var(--t-2xl)), var(--fit, 100cqi)); }
 .cardText[data-size="m"] { font-size: min(clamp(var(--t-lg), 5.6vw, var(--t-xl)), var(--fit, 100cqi)); }
-.cardText[data-size="s"] { font-size: min(var(--t-lg), var(--fit, 100cqi)); line-height: 1.3; }
+.cardText[data-size="s"] { font-size: min(var(--t-lg), var(--fit, 100cqi)); line-height: 1.35; }
 /* The last resort for a word longer than any font size can fit. */
 .cardText, .optionText, .lead, .backTitle { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
-.cardFoot { min-height: 1.25rem; color: var(--muted); font-size: var(--t-xs); }
+.cardFoot { min-height: 1.25rem; display: grid; justify-items: center; gap: 0.6rem; color: var(--text-2); font-size: 13px; }
+.cardFoot::before { content: ""; width: 40px; height: 1px; background: color-mix(in srgb, var(--text) 60%, transparent); }
 
-.level { display: inline-flex; align-items: center; gap: 0.5rem; }
+.level { display: inline-flex; align-items: center; gap: 0.6rem; }
 .dots { display: inline-flex; gap: 3px; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
-.dots i[data-on] { background: var(--accent); }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text) 30%, transparent); }
+.dots i[data-on] { background: var(--red-hi); }
 
 /* THIS OR THAT: the lead-in and the two options on the card */
-.lead { font-family: var(--font-display); font-size: min(var(--t-lg), var(--fit, 100cqi)); color: var(--accent-text); }
+.lead { font-size: min(var(--t-lg), var(--fit, 100cqi)); font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--red-ink); }
 .options { display: grid; gap: 0.4rem; justify-items: center; max-width: 100%; }
-.optionText { font-family: var(--font-display); font-size: min(clamp(var(--t-xl), 6.5vw, var(--t-2xl)), var(--fit, 100cqi)); line-height: 1.15; text-wrap: balance; }
-.or { color: var(--muted); font-size: var(--t-sm); font-style: italic; }
+.optionText { font-size: min(clamp(var(--t-xl), 6.5vw, var(--t-2xl)), var(--fit, 100cqi)); font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+.or { color: var(--text-3); font-size: var(--t-sm); }
 
-/* A surprise card among the choices: gold, with a dashed frame. */
-.card[data-variant="surprise"] {
-  border-color: color-mix(in srgb, var(--warn) 60%, var(--line));
-  background:
-    radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--warn) 30%, transparent), transparent 60%),
-    linear-gradient(180deg, var(--plum-2), var(--plum));
-  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--warn) 45%, transparent);
+/* A photo card: a SURPRISE draw, or a surprise among the choices. The photo under a dark gradient, a red edge. */
+.card[data-variant="photo"] {
+  overflow: hidden; isolation: isolate; text-align: left;
+  border-color: color-mix(in srgb, var(--red-ink) 50%, transparent);
+  background: var(--wine);
 }
-.card[data-variant="surprise"]::after { border-style: dashed; border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
-.surpriseLabel { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--warn); font-size: var(--t-sm); font-weight: 600; }
-.surpriseLabel::before { content: "✦"; }
+.card[data-variant="photo"] .cardTop { justify-content: space-between; color: var(--text); }
+.card[data-variant="photo"] .cardBody { justify-items: start; }
+.card[data-variant="photo"] .cardFoot { justify-items: start; }
+.cardPhoto { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.card[data-variant="photo"]::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgb(0 0 0 / 25%), rgb(0 0 0 / 62%) 42%, rgb(0 0 0 / 78%));
+}
+.surpriseLabel { color: var(--text); }
+.flame { width: 15px; height: 20px; fill: var(--red-hi); }
+.card[data-variant="photo"] .flame { fill: var(--text); }
 
 /* Reveals: both choices, the answer and the guess */
 .reveal { margin: 0; width: 100%; display: grid; gap: 0.6rem; }
 .revealRow {
-  display: grid; gap: 0.1rem; padding: 0.55rem 0.8rem;
-  border-radius: var(--r-sm); background: color-mix(in srgb, var(--velvet) 55%, transparent);
+  display: grid; gap: 0.15rem; padding: 0.6rem 0.9rem;
+  border-radius: var(--r-sm); background: rgb(0 0 0 / 40%); text-align: left;
 }
-.revealRow dt { color: var(--muted); font-size: var(--t-xs); }
-.revealRow dd { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.2; }
+.revealRow dt { color: var(--text-3); font-size: 13px; }
+.revealRow dd { margin: 0; font-size: var(--t-lg); font-weight: 500; line-height: 1.25; }
 .verdict {
-  display: inline-block; padding: 0.25rem 0.85rem;
-  border: 1px solid var(--line); border-radius: var(--r-pill);
-  color: var(--muted); font-size: var(--t-sm);
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px;
+  border-radius: var(--r-pill); background: var(--glass);
+  color: var(--text); font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none;
 }
-.verdict[data-good] { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
+.verdict[data-good] { background: var(--red); color: var(--on-accent); font-weight: 600; }
 
-/* The back of a card: pass the phone, the deck */
+/* The back of a card: pass the phone, the deck. Black, the red flame. */
 .back {
   grid-template-rows: 1fr;
   place-items: center;
-  background:
-    radial-gradient(70% 45% at 50% 50%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 9%, transparent) 0 1px, transparent 1px 13px),
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 9%, transparent) 0 1px, transparent 1px 13px),
-    linear-gradient(180deg, var(--plum-2), var(--plum));
+  border-color: color-mix(in srgb, var(--text) 10%, transparent);
+  background: radial-gradient(70% 45% at 50% 42%, color-mix(in srgb, var(--red) 22%, transparent), transparent 70%), var(--black);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.backInner { display: grid; gap: 0.6rem; justify-items: center; padding: 1rem; }
-.backMark { width: 52px; height: auto; fill: var(--accent); }
-.backTitle { margin: 0; font-family: var(--font-display); font-size: min(var(--t-2xl), var(--fit, 100cqi)); line-height: 1.15; text-wrap: balance; }
+.backInner { display: grid; gap: 0.75rem; justify-items: center; padding: 1rem; }
+.backMark { width: 44px; height: auto; fill: var(--red-hi); }
+.backTitle { margin: 0; font-size: min(var(--t-2xl), var(--fit, 100cqi)); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 .backText { margin: 0; font-size: var(--t-lg); font-weight: 600; }
-.backHint { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.backHint { margin: 0; color: var(--text-3); font-size: var(--t-sm); }
 
 /* SURPRISE: the cards still in the deck peek out under the top card. */
 .pile { isolation: isolate; }
@@ -139,9 +173,9 @@
   z-index: -1;
   width: var(--card-w);
   height: 100%;
-  border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--plum);
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, var(--black));
   transform-origin: 50% 100%;
 }
 .pile::before { transform: translateY(8px) scale(0.96); }
@@ -171,111 +205,118 @@
 
 /* ---------------------------------------------------------------- actions and prompts */
 
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+/* Two buttons: the quiet one (glass) narrower than the one that moves on (white). */
+.actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; }
 .actions > :only-child { grid-column: 1 / -1; }
-.stack { display: grid; gap: 0.75rem; }
-.prompt { margin: 0; text-align: center; font-weight: 600; }
-.hint { margin: 0; text-align: center; color: var(--muted); font-size: var(--t-sm); }
+.stack { display: grid; gap: 10px; }
+.prompt { margin: 0; text-align: center; font-size: 1.0625rem; font-weight: 600; }
+.hint { margin: 0; text-align: center; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 
 /* minmax(0, …): a long one-word answer must not push the other button off the screen; it wraps inside its own button. */
-.choiceButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.choiceButtons[data-stack] { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-.choiceButtons[data-stack] .choice { min-height: 52px; }
+.choiceButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.choiceButtons[data-stack] { grid-template-columns: minmax(0, 1fr); }
 .choice {
-  min-height: 64px; min-width: 0; white-space: normal; text-wrap: balance; padding-inline: 0.9rem;
+  min-height: 64px; min-width: 0; white-space: normal; text-wrap: balance; padding-inline: 1rem;
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: var(--r-md);
+  background: rgb(0 0 0 / 28%); color: var(--text); font-weight: 500;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   /* The button is the size container of its label: --fit caps the label's size so its longest word fits. */
   container-type: inline-size;
 }
-.choiceLabel {
-  font-size: min(1rem, var(--fit, 100cqi)); line-height: 1.25;
-  max-width: 100%; overflow-wrap: break-word; hyphens: auto;
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
-}
-.choice:hover { border-color: var(--accent); }
-.skip { justify-self: center; min-height: 44px; border-color: transparent; color: var(--muted); font-weight: 500; }
-.skip:hover { color: var(--bone); }
+.choice:hover { border-color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.choiceLabel { font-size: min(1.0625rem, var(--fit, 100cqi)); line-height: 1.3; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.skip { justify-self: center; min-height: 44px; background: none; color: var(--text-2); font-weight: 500; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.skip:hover { color: var(--text); }
 
 /* CHALLENGE: whose turn. Partner 1 a filled dot, partner 2 a ring. */
-.turn { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-weight: 600; }
-.turnDot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
-.turn[data-partner="1"] .turnDot { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.turn { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+.turnDot { width: 11px; height: 11px; border-radius: 50%; background: var(--text); }
+.turn[data-partner="1"] .turnDot { background: transparent; box-shadow: inset 0 0 0 2px var(--text); }
 
 /* GUESS: the score of both */
 .scores { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .score {
   min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
-  padding: 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-pill);
+  padding: 0.45rem 1rem; border-radius: var(--r-pill); background: var(--glass);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.score dt { overflow: hidden; color: var(--muted); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
-.score dd { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.score dt { overflow: hidden; color: var(--text-2); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+.score dd { margin: 0; font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- start screen */
 
 .intro {
-  aspect-ratio: auto;
-  overflow: visible;
-  display: grid; gap: 0.5rem; justify-items: center;
+  width: auto; aspect-ratio: auto; grid-template-rows: none; text-align: center;
+  display: grid; gap: 0.75rem; justify-items: center;
   padding: 2rem 1.5rem 1.75rem;
-  text-align: center;
 }
-.intro > * { position: relative; z-index: 1; }
-.introTitle { margin: 0; font-size: clamp(var(--t-2xl), 8vw, var(--t-3xl)); }
-.introTagline { margin: 0; color: var(--accent-text); }
-.howTo { margin: 0.4rem 0 0; max-width: 40ch; color: var(--muted); font-size: var(--t-sm); }
+.introTitle {
+  margin: 0; font-family: var(--font-title); font-weight: 600; text-transform: uppercase;
+  font-size: min(46px, 12cqi); line-height: 1; letter-spacing: 0.02em; text-wrap: balance; overflow-wrap: anywhere;
+}
+.introTagline { margin: 0; color: var(--text-2); font-size: 1.0625rem; }
+.howTo { margin: 0.25rem 0 0; max-width: 40ch; color: var(--text-2); font-size: var(--t-sm); line-height: 1.5; }
 
-.consent { margin: 0; color: var(--muted); font-size: var(--t-sm); text-align: center; text-wrap: balance; }
-.consent svg { display: inline; margin-right: 0.4rem; vertical-align: -4px; color: var(--accent); }
+.consent { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.consent svg { display: inline; margin-right: 0.4rem; vertical-align: -4px; color: var(--red-ink); }
 
 .names { margin: 0; padding: 0; border: 0; display: grid; gap: 0.5rem; min-width: 0; }
 .namesTitle { padding: 0; font-weight: 600; }
-.namesHint { margin: 0; color: var(--muted); font-size: var(--t-xs); }
+.namesHint { margin: 0; color: var(--text-2); font-size: 13px; }
 .nameRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .nameField { display: grid; gap: 0.3rem; min-width: 0; }
-.nameField label { color: var(--muted); font-size: var(--t-xs); }
+.nameField label { color: var(--text-2); font-size: 13px; }
+.names :global(.sg-input) { background: rgb(0 0 0 / 40%); border-color: color-mix(in srgb, var(--text) 30%, transparent); }
 
 /* ---------------------------------------------------------------- end and locked */
 
 .endCard { grid-template-rows: auto 1fr auto; }
-.endTitle { margin: 0; font-size: var(--t-2xl); }
-.endText { margin: 0; color: var(--muted); }
-.endActions { display: grid; gap: 0.6rem; }
-.result { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
-.lock { color: var(--accent-text); }
-.card[data-variant="locked"]::after { border-style: dashed; }
+.endTitle { margin: 0; font-size: var(--t-2xl); font-weight: 500; letter-spacing: -0.02em; }
+.endText { margin: 0; color: var(--text-2); }
+.endActions { display: grid; gap: 10px; }
+.result { margin: 0; text-align: center; font-size: var(--t-xl); font-weight: 500; color: var(--red-ink); }
+.lock { color: var(--red-ink); }
+.card[data-variant="locked"] { border-style: dashed; }
 
 .lockedNote {
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem;
   padding: 1rem 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-md);
-  background: var(--plum);
+  border: 1px solid color-mix(in srgb, var(--red-ink) 45%, transparent); border-radius: var(--r-md);
+  background: rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
 .lockedNote > :global(.sg-btn) { grid-column: 1 / -1; }
 .lockedNoteTitle { margin: 0; font-weight: 600; }
-.lockedNoteText { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.lockedNoteText { margin: 0; color: var(--text-2); font-size: var(--t-sm); }
 
 /* ---------------------------------------------------------------- GAME ROOM collection */
 
-.collectionHead { display: grid; gap: 0.5rem; justify-items: center; padding-block: 0.25rem 0.5rem; text-align: center; }
-.tiles {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;
+/* The name and the intro low on the photo, then the stop-word note and the scenarios as a grouped list. */
+.collectionHead { display: grid; gap: 14px; padding: 270px 8px 0; }
+.collectionHead :global(.sg-kicker) { color: var(--red-ink); }
+.collectionTitle { margin: 0; font-size: clamp(2.5rem, 11.8vw, 2.875rem); }
+.collectionHead :global(.sg-lead) { margin: 0; }
+.stopNote {
+  display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: var(--r-md);
 }
-.tile {
-  height: 100%;
-  display: grid; grid-template-rows: auto 1fr;
-  padding: 1.1rem;
-  color: var(--bone); text-decoration: none;
-  transition: border-color 160ms var(--ease);
-}
-.tile:hover { border-color: var(--accent); }
-.tile[data-locked] { border-style: dashed; }
-.tileTop { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.tileNumber { font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
-.tileBody { position: relative; z-index: 1; align-self: end; display: grid; gap: 0.4rem; justify-items: start; }
-.tileTitle { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.1; }
-.tileTagline { color: var(--muted); font-size: var(--t-sm); line-height: 1.4; }
-.tileCta { color: var(--accent-text); font-size: var(--t-sm); font-weight: 600; }
+.stopNote svg { flex: none; color: var(--red-ink); }
+.stopNote p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.listTitle { margin: 26px 0 0; padding-inline: 8px; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.012em; }
+.rows { list-style: none; margin: 0; padding: 0; border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.rows > li + li { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 10px 16px 10px 10px; color: var(--text); text-decoration: none; }
+.row:hover { background: var(--surface-2); }
+.rowPhoto { flex: none; width: 56px; height: 56px; border-radius: var(--r-sm); object-fit: cover; background: var(--wine); }
+.rowLock { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--red-ink); }
+.rowText { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.rowTitle { font-weight: 600; line-height: 1.3; }
+.rowSub { color: var(--text-3); font-size: 13px; line-height: 1.4; }
+.rowCta { color: var(--red-ink); font-size: 13px; font-weight: 600; }
+.chevron { flex: none; color: var(--text-3); }
 
-@media (min-width: 700px) {
-  .tiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
+@media (min-width: 900px) {
+  .world[data-ground="hero"] .backdrop { height: 560px; }
+  .collectionHead { padding-top: 300px; max-width: 720px; }
+  .rows { max-width: 720px; }
 }

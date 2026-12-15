@@ -1,29 +1,33 @@
 import Link from "next/link";
+import { SiteIcon } from "@/components/site/icons";
 import styles from "./play.module.css";
 import { fill, type GameTexts } from "./texts";
 
-/** The strip above every player: a visible exit to the pack page and, while playing, the progress. */
+/**
+ * The bar above every player (direction F): a round glass button that leaves for the pack page, the count in the middle
+ * and a thin white progress line under it. On a phone it takes the place of the site header (data-subbar).
+ */
 export function PlayBar({
   exitHref,
   t,
   n,
   total,
+  steps = false,
 }: {
   exitHref: string;
   t: Pick<GameTexts, "exit" | "exitLabel" | "progress" | "progressLabel">;
   /** 1-based number of the card on the table. */
   n?: number;
   total?: number;
+  /** One bar per step (a GAME ROOM scenario) in place of one line. */
+  steps?: boolean;
 }) {
   const showCount = typeof n === "number" && typeof total === "number" && total > 0;
   return (
-    <div className={styles.barWrap}>
+    <div className={styles.barWrap} data-subbar="">
       <div className={styles.bar}>
         <Link href={exitHref} className={styles.exit} aria-label={t.exitLabel}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>{t.exit}</span>
+          <SiteIcon name="close" />
         </Link>
         {showCount && (
           <span className={styles.count}>
@@ -31,12 +35,20 @@ export function PlayBar({
             <span aria-hidden="true">{fill(t.progress, { n, total })}</span>
           </span>
         )}
+        <span className={styles.barEnd} aria-hidden="true" />
       </div>
-      {showCount && (
-        <div className={styles.track} aria-hidden="true">
-          <div className={styles.fill} style={{ width: `${Math.min(100, (n / total) * 100)}%` }} />
-        </div>
-      )}
+      {showCount &&
+        (steps ? (
+          <div className={styles.steps} aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+              <i key={i} data-on={i < n ? "" : undefined} />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.track} aria-hidden="true">
+            <div className={styles.fill} style={{ width: `${Math.min(100, (n / total) * 100)}%` }} />
+          </div>
+        ))}
     </div>
   );
 }

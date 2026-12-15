@@ -1,2 +1,9 @@
-.home { padding-top: 0.5rem; }
-.section { padding-block: 1.5rem 2.5rem; }
+/* Home (direction F): true black with one soft red light in the top corner, a lot of air between sections. */
+.home { position: relative; isolation: isolate; padding-top: 0; }
+.home::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -64px; right: -1rem; width: min(110vw, 620px); height: 520px;
+  background: radial-gradient(60% 55% at 85% 20%, color-mix(in srgb, var(--red) 34%, transparent), color-mix(in srgb, var(--wine) 40%, transparent) 55%, transparent 78%);
+  filter: blur(8px);
+}
+.section { padding-top: 44px; }

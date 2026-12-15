@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PackCard, type PackCardTexts } from "@/components/packs/pack-card";
+import { PackTile, type PackTileTexts } from "@/components/packs/pack-tile";
+import { SiteIcon } from "@/components/site/icons";
 import type { Pack } from "@/domain/packs";
 import type { Locale } from "@/i18n/config";
 import styles from "./pack-row.module.css";
@@ -9,20 +10,22 @@ export function SectionHead({ id, title, lead, link }: { id: string; title: stri
   return (
     <div className={styles.head}>
       <div>
-        <h2 id={id}>{title}</h2>
+        <h2 id={id} className={styles.title}>
+          {title}
+        </h2>
         {lead && <p className={styles.lead}>{lead}</p>}
       </div>
       {link && (
         <Link className={styles.link} href={link.href}>
           {link.label}
-          <span aria-hidden="true"> →</span>
+          <SiteIcon name="arrow" size={18} />
         </Link>
       )}
     </div>
   );
 }
 
-/** Pack cards: a swipeable row on phones (a hand of cards), a grid from 720px. */
+/** Pack tiles: a row that scrolls sideways on phones, a grid from 720px. */
 export function PackRow({
   packs,
   locale,
@@ -32,16 +35,16 @@ export function PackRow({
 }: {
   packs: Pack[];
   locale: Locale;
-  t: PackCardTexts;
+  t: PackTileTexts;
   owned?: Set<string>;
-  /** Where a card leads; the pack page by default. */
+  /** Where a tile leads; the pack page by default. */
   href?: (pack: Pack) => string;
 }) {
   return (
     <ul className={styles.row}>
       {packs.map((pack) => (
         <li key={pack.id}>
-          <PackCard pack={pack} locale={locale} t={t} owned={owned?.has(pack.id)} href={href?.(pack)} />
+          <PackTile pack={pack} locale={locale} t={t} owned={owned?.has(pack.id)} href={href?.(pack)} />
         </li>
       ))}
     </ul>

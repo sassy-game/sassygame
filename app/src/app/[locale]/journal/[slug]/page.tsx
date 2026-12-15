@@ -95,7 +95,7 @@ export default async function PostPage({ params }: { params: Params }) {
       {packs.length > 0 && (
         <section className={styles.related} aria-labelledby="related-title">
           <SectionHead id="related-title" title={t.related.title} lead={t.related.lead} />
-          <PackRow packs={packs} locale={locale} t={{ price: dict.common.price, intensity: dict.common.intensity }} owned={owned} />
+          <PackRow packs={packs} locale={locale} t={{ price: dict.common.price, worlds: dict.common.worlds }} owned={owned} />
         </section>
       )}
     </div>

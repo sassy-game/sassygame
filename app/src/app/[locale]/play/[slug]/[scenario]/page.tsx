@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LockIcon } from "@/components/play/end-screen";
+import { scenarioPhoto } from "@/components/photo/photos";
 import { PlayBar } from "@/components/play/play-bar";
 import styles from "@/components/play/play.module.css";
 import { ScenarioPlayer } from "@/components/play/scenario-player";
@@ -54,7 +55,7 @@ export default async function ScenarioPage({ params }: { params: Params }) {
         <div className={styles.screen}>
           <PlayBar exitHref={packHref} t={t} />
           <div className={styles.stage}>
-            <section className={`sg-card ${styles.card} ${styles.endCard}`} data-variant="locked" aria-labelledby="locked-title">
+            <section className={`${styles.card} ${styles.endCard}`} data-variant="locked" aria-labelledby="locked-title">
               <div className={styles.cardTop}>
                 <LockIcon />
               </div>
@@ -68,7 +69,7 @@ export default async function ScenarioPage({ params }: { params: Params }) {
                 <Link href={packHref} className="sg-btn sg-btn--primary sg-btn--block">
                   {t.locked.cta}
                 </Link>
-                <Link href={collectionHref} className="sg-btn sg-btn--ghost sg-btn--block">
+                <Link href={collectionHref} className="sg-btn sg-btn--glass sg-btn--block">
                   {t.scenarios.all}
                 </Link>
               </div>
@@ -82,7 +83,7 @@ export default async function ScenarioPage({ params }: { params: Params }) {
   const { playable, lockedCount } = previewSlice(all, access);
   const after = playable[index + 1];
   return (
-    <PackWorld pack={pack}>
+    <PackWorld pack={pack} photo={scenarioPhoto(scenario)}>
       <ScenarioPlayer
         key={scenario.id}
         index={index}

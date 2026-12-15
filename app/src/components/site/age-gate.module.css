@@ -1,14 +1,21 @@
+/* The welcome screen (direction F): one photo at the top fading to black, the flame, the question under the thumb. */
 .backdrop {
-  position: fixed; inset: 0; z-index: 100;
-  display: grid; place-items: center; padding: 1.5rem;
-  background: color-mix(in srgb, var(--velvet) 82%, transparent);
-  backdrop-filter: blur(18px);
+  position: fixed; inset: 0; z-index: 100; overflow: auto;
+  display: flex; justify-content: center;
+  background: var(--black);
+}
+.photo {
+  position: absolute; top: 0; left: 50%; translate: -50% 0;
+  width: min(100%, 600px); height: min(76dvh, 640px); object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 .box {
-  width: min(420px, 100%); text-align: center;
-  display: grid; justify-items: center; gap: 0.25rem;
-  padding: 2rem 1.5rem; border-radius: var(--r-card);
-  background: var(--plum); border: 1px solid var(--line);
+  position: relative; width: min(440px, 100%); min-height: 100%;
+  display: flex; flex-direction: column;
+  padding: max(env(safe-area-inset-top), 56px) 28px max(env(safe-area-inset-bottom), 34px);
 }
-.box h2 { margin-top: 1rem; }
-.actions { display: grid; gap: 0.6rem; width: 100%; margin-top: 0.75rem; }
+.mark { align-self: center; margin-bottom: auto; }
+.title { margin: 2rem 0 0.75rem; font-size: clamp(2rem, 9vw, 2.5rem); }
+.text { margin: 0; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
+.rule { display: block; width: 34px; height: 1px; margin: 22px 0 30px; background: var(--text-3); }
+.actions { display: grid; gap: 6px; }

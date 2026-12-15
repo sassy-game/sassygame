@@ -50,7 +50,7 @@ export function EndScreen({
   if (lockedCount > 0) {
     return (
       <div className={styles.stage}>
-        <section className={`sg-card ${styles.card} ${styles.endCard} ${styles.deal}`} data-variant="locked" aria-labelledby="play-end-title">
+        <section className={`${styles.card} ${styles.endCard} ${styles.deal}`} data-variant="locked" aria-labelledby="play-end-title">
           <div className={styles.cardTop}>
             <LockIcon />
           </div>
@@ -65,7 +65,7 @@ export function EndScreen({
             <Link href={packHref} className="sg-btn sg-btn--primary sg-btn--block">
               {t.locked.cta}
             </Link>
-            <button type="button" className="sg-btn sg-btn--ghost sg-btn--block" onClick={onRestart}>
+            <button type="button" className="sg-btn sg-btn--glass sg-btn--block" onClick={onRestart}>
               {t.locked.again}
             </button>
           </div>
@@ -76,7 +76,7 @@ export function EndScreen({
 
   return (
     <div className={styles.stage}>
-      <section className={`sg-card ${styles.card} ${styles.endCard} ${styles.deal}`} aria-labelledby="play-end-title">
+      <section className={`${styles.card} ${styles.endCard} ${styles.deal}`} aria-labelledby="play-end-title">
         <div className={styles.cardTop} />
         <div className={styles.cardBody}>
           <h2 id="play-end-title" className={styles.endTitle}>
@@ -86,10 +86,10 @@ export function EndScreen({
           {children}
         </div>
         <div className={styles.endActions}>
-          <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={onRestart}>
+          <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={onRestart}>
             {t.playAgain}
           </button>
-          <Link href={packHref} className="sg-btn sg-btn--ghost sg-btn--block">
+          <Link href={packHref} className="sg-btn sg-btn--glass sg-btn--block">
             {t.backToPack}
           </Link>
         </div>

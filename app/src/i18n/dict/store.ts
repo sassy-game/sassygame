@@ -8,6 +8,7 @@ export const store = area(
     world: {
       empty: "Siin maailmas pole veel ühtegi paketti.",
       toStore: "Vaata poodi",
+      packs: "Pakid",
     },
     kinds: {
       this_or_that: "See või too",
@@ -106,6 +107,7 @@ export const store = area(
     world: {
       empty: "There are no packs in this world yet.",
       toStore: "Browse the store",
+      packs: "Packs",
     },
     kinds: {
       this_or_that: "This or that",
@@ -204,6 +206,7 @@ export const store = area(
     world: {
       empty: "В этом мире пока нет наборов.",
       toStore: "Открыть магазин",
+      packs: "Наборы",
     },
     kinds: {
       this_or_that: "То или это",

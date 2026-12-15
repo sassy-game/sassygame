@@ -3,11 +3,13 @@ import { localeOr404 } from "@/components/content/locale";
 import { pageMetadata } from "@/components/content/metadata";
 import { PackRow, SectionHead } from "@/components/content/pack-row";
 import { ConsentNote } from "@/components/home/consent-note";
+import { ContinueList } from "@/components/home/continue-list";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { Worlds } from "@/components/home/worlds";
 import { PostList } from "@/components/journal/post-card";
 import { getDb } from "@/db/client";
+import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds, recentPlays, type Pack } from "@/domain/packs";
 import { listPublishedPosts, type Post } from "@/domain/posts";
 import { isLocale } from "@/i18n/config";
@@ -59,25 +61,26 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }) }
     : { href: routes.store(locale), label: t.hero.ctaStore };
   const featured = packs.filter((p) => p.featured);
-  const cardTexts = { price: dict.common.price, intensity: dict.common.intensity };
+  const tileTexts = { price: dict.common.price, worlds: dict.common.worlds };
+  const counts = Object.fromEntries(WORLDS.map((w) => [w, packs.filter((p) => WORLD_OF_KIND[p.kind] === w).length])) as Record<World, number>;
 
   return (
     <div className={`sg-page ${styles.home}`}>
-      <Hero t={t.hero} worlds={dict.common.worlds} cta={cta} browseHref={routes.store(locale)} />
+      <Hero title={t.hero.title} lead={t.hero.lead} cta={cta} />
+
+      <Worlds locale={locale} title={t.worlds.title} worlds={dict.common.worlds} t={t.worlds} counts={counts} />
 
       {continuing.length > 0 && (
         <section className={styles.section} aria-labelledby="continue-title">
           <SectionHead id="continue-title" title={t.continue.title} lead={t.continue.lead} />
-          <PackRow packs={continuing} locale={locale} t={cardTexts} owned={owned} href={(p) => routes.play(locale, p.slug)} />
+          <ContinueList packs={continuing} locale={locale} worlds={dict.common.worlds} />
         </section>
       )}
-
-      <Worlds locale={locale} title={t.worlds.title} worlds={dict.common.worlds} more={t.worlds.more} cta={t.worlds.cta} />
 
       {featured.length > 0 && (
         <section className={styles.section} aria-labelledby="featured-title">
           <SectionHead id="featured-title" title={t.featured.title} link={{ href: routes.store(locale), label: dict.common.actions.seeAll }} />
-          <PackRow packs={featured} locale={locale} t={cardTexts} owned={owned} />
+          <PackRow packs={featured} locale={locale} t={tileTexts} owned={owned} />
         </section>
       )}
 

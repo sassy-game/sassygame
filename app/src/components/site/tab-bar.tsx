@@ -10,9 +10,9 @@ type Labels = { home: string; store: string; myGames: string; account: string; s
 
 const icons = {
   home: "M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z",
-  store: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
-  my: "M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z",
-  account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
+  store: "M3 7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM14 6.5l4.5 1.2a2 2 0 0 1 1.4 2.4l-2.6 9.6a2 2 0 0 1-2.4 1.4l-1.2-.3",
+  my: "M6 4h12v16l-6-4-6 4z",
+  account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
 };
 
 /** Pages that keep the bottom edge for themselves: the pack page (its buy bar), checkout and the players. */
@@ -42,7 +42,7 @@ export function TabBar({ locale, t, signedIn }: { locale: Locale; t: Labels; sig
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           return (
             <Link key={item.href} href={item.href} className={styles.item} aria-current={active ? "page" : undefined}>
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
                 <path d={item.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
               </svg>
               <span>{item.label}</span>
