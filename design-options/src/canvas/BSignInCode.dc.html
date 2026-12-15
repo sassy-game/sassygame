@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: sign in, code</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" style="width: 390px; height: 844px">
+  <div class="lt" style="height: 490px"><i class="glow" style="left: 108%; top: 190px; width: 560px"></i></div>
+  <header class="top top--sub"><a class="ic" href="BSignIn.dc.html" aria-label="Back"><i class="ico ico-back"></i></a></header>
+  <main class="main" style="gap: 26px; padding-top: 116px">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h1 class="say-xl">Check your inbox</h1>
+      <p class="lede">We sent a link and a 6-digit code to <span style="color: var(--bone)">you@example.com</span>. Tap the link, or type the code here.</p>
+    </section>
+    <div class="fld" style="gap: 6px">
+      <span class="lbl" id="cl">Code</span>
+      <div class="code" role="group" aria-labelledby="cl"><span>4</span><span>2</span><span>9</span><span class="cur"><span class="caret" style="height: 34px"></span></span><span></span><span></span></div>
+    </div>
+    <button class="btn btn--lit btn--block" type="button" disabled>Sign in</button>
+    <div style="display: flex; justify-content: space-between; margin-top: -10px">
+      <button class="btn btn--plain" type="button">Send a new code</button>
+      <button class="btn btn--plain" type="button">Use another address</button>
+    </div>
+    <p class="cap">Can't find it? Look in the spam folder. The link and code work for 30 minutes.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

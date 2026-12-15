@@ -16,7 +16,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Browsers ask for /favicon.ico on their own; serve the PNG icon (the proxy does not touch this path).
-    return [{ source: "/favicon.ico", destination: "/icons/favicon-48.png" }];
+    return [
+      { source: "/favicon.ico", destination: "/icons/favicon-48.png" },
+      // The design review pages are static files in public/design (built by design-options/src/build.py --app).
+      { source: "/design", destination: "/design/index.html" },
+    ];
   },
   async headers() {
     return [
@@ -25,6 +29,16 @@ const nextConfig: NextConfig = {
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // Signed-in pages and admin are private.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // The design review overview shows each option in a frame of its own: same-site frames only, never indexed.
+      // Comes after the line for every path, so it overrides X-Frame-Options there.
+      {
+        source: "/design/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      { source: "/design", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
 };

@@ -1,0 +1,44 @@
+/* Cleo, motion layer: "trace".
+   One line of red light. It runs along the edge of whatever is touched, closes the circuit, scans a pair before the
+   reveal and ties two matching cards into one loop. Engravings draw themselves; lacquer takes a slow gloss.
+   The design is a React app, so this layer never touches its elements: it is styles on the design's own classes
+   plus one canvas over the page (cleo.js). Everything is gated by html.fx-on, the design's own "less motion" switch. */
+
+/* ---- Engravings draw themselves: every stroked line on a plaque is cut in from its start. ---- */
+/* 1400 is longer than any line in the drawings (the longest is about 640 units), so one number serves them all. */
+html.fx-on .sassy-plaque svg :is(path, circle, line, polygon, polyline, ellipse, rect):not([fill]):not([stroke-dasharray]) {
+  stroke-dasharray: 1400; animation: fx-engrave 2.7s cubic-bezier(.45, 0, .85, .55) both; }
+@keyframes fx-engrave { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+
+/* ---- Lacquer: a band of gloss crosses the large plaques now and then. The plaque's own layers are repeated under it. ---- */
+html.fx-on .sassy-plaque:is(.rounded-\[28px\], .rounded-\[26px\], .rounded-\[24px\], .rounded-\[20px\]) {
+  background-image:
+    linear-gradient(112deg, transparent 40%, oklch(0.98 0.02 20 / 6%) 47%, oklch(0.98 0.02 20 / 14%) 50%, oklch(0.98 0.02 20 / 5%) 54%, transparent 60%),
+    radial-gradient(95% 58% at 4% 0%, oklch(0.48 0.15 18 / 25%), transparent 62%),
+    radial-gradient(75% 60% at 100% 100%, oklch(0.38 0.1 335 / 18%), transparent 68%),
+    linear-gradient(148deg, oklch(0.235 0.035 346) 0%, oklch(0.165 0.024 340) 44%, oklch(0.115 0.018 336) 100%);
+  background-size: 300% 100%, auto, auto, auto; background-repeat: no-repeat; background-position: 100% 0, 0 0, 0 0, 0 0;
+  animation: fx-gloss 7.5s cubic-bezier(.4, 0, .2, 1) 1.4s infinite; }
+html.fx-on .sassy-plaque.sassy-plaque-silk:is(.rounded-\[28px\], .rounded-\[26px\], .rounded-\[24px\], .rounded-\[20px\]) {
+  background-image:
+    linear-gradient(112deg, transparent 40%, oklch(0.98 0.02 20 / 6%) 47%, oklch(0.98 0.02 20 / 14%) 50%, oklch(0.98 0.02 20 / 5%) 54%, transparent 60%),
+    repeating-linear-gradient(112deg, oklch(0.95 0.01 38 / 2%) 0, oklch(0.95 0.01 38 / 2%) 1px, transparent 1px, transparent 5px),
+    radial-gradient(95% 58% at 4% 0%, oklch(0.48 0.15 18 / 25%), transparent 62%),
+    linear-gradient(148deg, oklch(0.235 0.035 346) 0%, oklch(0.165 0.024 340) 44%, oklch(0.115 0.018 336) 100%);
+  background-repeat: no-repeat, repeat, no-repeat, no-repeat; }
+@keyframes fx-gloss { 0%, 58% { background-position: 100% 0, 0 0, 0 0, 0 0; } 100% { background-position: 0% 0, 0 0, 0 0, 0 0; } }
+
+/* ---- The main action: a glint crosses the red. ---- */
+html.fx-on .sassy-primary-button:not(:disabled) {
+  background-image:
+    linear-gradient(105deg, transparent 38%, oklch(0.98 0.03 30 / 30%) 50%, transparent 62%),
+    linear-gradient(115deg, var(--crimson-bright), var(--crimson) 58%, oklch(0.43 0.18 19.5));
+  background-size: 300% 100%, 100% 100%; background-repeat: no-repeat; background-position: 100% 0, 0 0;
+  animation: fx-glint 6.2s cubic-bezier(.4, 0, .2, 1) 2.2s infinite; }
+@keyframes fx-glint { 0%, 72% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
+html.fx-on .sassy-icon-button:active, html.fx-on .sassy-secondary-button:active { border-color: var(--crimson-bright); box-shadow: 0 0 0 4px oklch(0.61 0.22 19.5 / 16%); }
+
+/* ---- A hairline of light is drawn under each page title. ---- */
+html.fx-on h1.font-display { background: linear-gradient(90deg, var(--crimson-bright), oklch(0.61 0.22 19.5 / 0%)) no-repeat 0 100% / 0% 1px;
+  animation: fx-rule 1.4s cubic-bezier(.2, .7, .2, 1) .4s forwards; }
+@keyframes fx-rule { to { background-size: 100% 1px; } }

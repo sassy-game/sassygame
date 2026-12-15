@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop pack detail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="dk" style="width: 1440px; height: 1400px">
+  <header class="topnav">
+    <a class="logo" href="DesktopHome.dc.html" aria-label="SASSYGAME home"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true" style="height: 30px; width: 22px"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg><span class="word" style="font-size: 23px">sassygame</span></a>
+    <nav aria-label="Menu">
+      <a href="#" data-world="questions" aria-current="page"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>Questions</a>
+      <a href="#" data-world="games"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg>Games</a>
+      <a href="#" data-world="room"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg>Game Room</a>
+      <a href="#">The Sassy Journal</a>
+      <a href="#">Store</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button class="lang" type="button" aria-label="Language: English"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z"></path></svg>EN</button>
+      <a class="sg-btn sg-btn--quiet sg-btn--sm" href="#">My games</a>
+    </div>
+  </header>
+
+  <main class="dk-wrap" data-world="questions" style="display: flex; flex-direction: column; gap: 28px; padding: 28px 0 72px">
+    <nav aria-label="Breadcrumb" class="sm muted" style="display: flex; gap: 8px"><a href="#" style="text-decoration: none">Questions</a><span aria-hidden="true">/</span><span style="color: var(--bone)" aria-current="page">After Dark</span></nav>
+
+    <div style="display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 72px; align-items: start">
+      <div style="position: relative; display: flex; justify-content: center; padding-top: 20px">
+        <div class="spot" style="left: -120px; right: -120px; top: -100px; height: 760px"></div>
+        <div class="sg-card" style="width: 380px">
+          <span class="sg-card__idx" style="top: 26px; left: 26px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+          <span class="sg-card__idx sg-card__idx--br" style="bottom: 26px; right: 26px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+          <span class="sg-card__title" style="font-size: 52px">After Dark</span>
+          <span class="sg-card__foot" style="bottom: 34px"><span class="pips" role="img" aria-label="Intensity 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 32px; max-width: 600px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span class="wname xs" style="letter-spacing: .12em">QUESTIONS</span>
+          <h1 class="d0" style="font-size: 56px">After Dark</h1>
+          <p class="lead" style="font-size: 20px">Bolder questions for the late hours</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px">
+            <span class="sg-chip sg-chip--accent"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Bold</span>
+            <span class="sg-chip">Night in · 30–60 min</span>
+            <span class="sg-chip">8 cards</span>
+          </div>
+        </div>
+
+        <div class="sg-panel" style="display: flex; flex-direction: column; gap: 16px; padding: 24px">
+          <div style="display: flex; align-items: baseline; gap: 12px"><span class="d2 num">€6.90</span><span class="sm muted">Buy once. It stays on your account.</span></div>
+          <div style="display: flex; gap: 12px">
+            <a class="sg-btn sg-btn--primary sg-btn--lg" href="#" style="flex: 1">Buy for €6.90</a>
+            <a class="sg-btn sg-btn--ghost sg-btn--lg" href="#" style="flex: 1">Try 2 cards for free</a>
+          </div>
+        </div>
+
+        <p style="font-size: 17px; line-height: 1.65">Questions about desire, limits and what really draws you in. Answer only what feels right.</p>
+
+        <section style="display: flex; flex-direction: column; gap: 14px">
+          <h2 class="d4">How it plays</h2>
+          <ul style="display: flex; flex-direction: column; gap: 10px">
+            <li style="display: flex; gap: 12px; align-items: baseline"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; color: var(--rose)"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span>Starts at level 2 and ends at level 5: light first, deep last.</span></li>
+            <li style="display: flex; gap: 12px; align-items: baseline"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; color: var(--rose)"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span>One screen, shared between you. No account needed for your partner.</span></li>
+            <li style="display: flex; gap: 12px; align-items: baseline"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; color: var(--rose)"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span>Skip any card. Stop whenever you like; we remember where you were.</span></li>
+          </ul>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 14px">
+          <div class="sec"><h2 class="d4">Free preview</h2><span class="xs muted">2 of 8 cards</span></div>
+          <div style="display: flex; gap: 14px">
+            <a class="sg-card sg-card--sm" href="#" style="width: 112px; flex-direction: column; gap: 6px" aria-label="Preview card 1"><span class="d3">1</span><span class="xs muted">Free</span></a>
+            <a class="sg-card sg-card--sm" href="#" style="width: 112px; flex-direction: column; gap: 6px" aria-label="Preview card 2"><span class="d3">2</span><span class="xs muted">Free</span></a>
+            <span class="sg-card sg-card--sm sg-card--back" style="width: 112px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--rose)"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg></span>
+            <span class="sg-card sg-card--sm sg-card--back" style="width: 112px; flex-direction: column; gap: 4px"><span class="b">+6</span><span class="xs">locked</span></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

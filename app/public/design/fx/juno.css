@@ -1,0 +1,44 @@
+/* Juno, motion layer: "pulse".
+   The design is light in a dark room. This layer makes the light alive: it beats like a heart, faster the deeper
+   the cards go and fastest when two answers match; a touch leaves warmth that lingers and cools; every new
+   screen arrives on a breath. No lines, no objects, no sparkle: only light, heat and breath.
+   The prototype already moves on its own (live.css, cards.css); this adds to it and changes none of it.
+   Everything is gated by html.fx-on, which follows the prototype's own "less motion" switch (html.calm). */
+
+/* ---- The tempo of the light, on the things that hold light (juno.js keeps --fx-beat in step with the heart) ---- */
+html.fx-on #app .btn--lit { animation: fx-pulse var(--fx-beat, 1.05s) ease-in-out infinite; }
+@keyframes fx-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lc) 0%, transparent), 0 0 20px -8px color-mix(in srgb, var(--lc) 45%, transparent); }
+  8% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--lc) 22%, transparent), 0 0 36px -4px color-mix(in srgb, var(--lc) 80%, transparent); }
+  20% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lc) 6%, transparent), 0 0 22px -8px color-mix(in srgb, var(--lc) 50%, transparent); }
+  29% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc) 15%, transparent), 0 0 30px -5px color-mix(in srgb, var(--lc) 68%, transparent); }
+  46% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lc) 0%, transparent), 0 0 20px -8px color-mix(in srgb, var(--lc) 45%, transparent); }
+}
+html.fx-on #app .fig { animation: fx-glow var(--fx-beat, 1.05s) ease-in-out infinite; }
+@keyframes fx-glow {
+  0%, 46%, 100% { text-shadow: 0 0 26px color-mix(in srgb, var(--lc) 28%, transparent); }
+  8% { text-shadow: 0 0 44px color-mix(in srgb, var(--lc) 75%, transparent); }
+  20% { text-shadow: 0 0 28px color-mix(in srgb, var(--lc) 34%, transparent); }
+  29% { text-shadow: 0 0 38px color-mix(in srgb, var(--lc) 58%, transparent); }
+}
+html.fx-on #app .rail i.on { transform-origin: 100% 50%; animation: fx-throb var(--fx-beat, 1.05s) ease-in-out infinite; }
+@keyframes fx-throb { 0%, 46%, 100% { scale: 1 1; } 8% { scale: 1.35 2; } 20% { scale: 1.05 1; } 29% { scale: 1.2 1.5; } }
+
+/* ---- Progress is a vein: a little light runs along what is already filled ---- */
+html.fx-on #app :is(.pline, .bar) i {
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent);
+  background-size: 34% 100%; background-repeat: no-repeat; background-position: -60% 0;
+  animation: fx-run 2.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+@keyframes fx-run { 0%, 30% { background-position: -60% 0; } 100% { background-position: 160% 0; } }
+
+/* ---- Words of a title arrive warm and cool down (the block they are in still rises, as the prototype has it) ---- */
+html.fx-on #app .enter :is(.say-xl, .say-lg) .fx-w { animation: fx-warm 1.9s ease-out calc(var(--fx-i) * 90ms + 240ms) backwards; }
+@keyframes fx-warm {
+  0% { opacity: 0; color: #fff; text-shadow: 0 0 2px #fff, 0 0 18px var(--lc), 0 0 42px var(--lc); }
+  22% { opacity: 1; color: color-mix(in srgb, var(--lc) 45%, #fff); text-shadow: 0 0 1px #fff, 0 0 14px var(--lc), 0 0 34px color-mix(in srgb, var(--lc) 70%, transparent); }
+  100% { text-shadow: 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+/* ---- A press warms the thing pressed ---- */
+html.fx-on #app :is(.row, .tile .win, .pane) { transition: transform .22s var(--ease), filter .5s ease, box-shadow .5s ease; }
+html.fx-on #app :is(.row, .tile .win, .pane):active { filter: brightness(1.22) saturate(1.15); transition-duration: .22s, .08s, .08s; }

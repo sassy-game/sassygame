@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player: questions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" data-world="questions" style="width: 390px; height: 844px">
+  <div class="spot" style="top: 60px; height: 600px"></div>
+  <header class="bar bar--sub">
+    <a class="ib" href="Pack.dc.html" aria-label="Close and return to the pack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+    <span class="bar__mid"><span class="bar__title">First Spark</span><span class="bar__sub num">{{counter}}</span></span>
+    <button class="ib" type="button" aria-label="Save this card to favourites"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+  </header>
+  <div class="prog" style="padding: 4px 20px 0" aria-hidden="true">
+    <sc-for list="{{segs}}" as="s" hint-placeholder-count="8"><i class="{{s.cls}}"></i></sc-for>
+  </div>
+
+  <main style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 0 20px">
+    <div class="sg-card" style="width: 300px" aria-live="polite">
+      <span class="sg-card__idx" style="font-size: 13px"><span>{{n}}</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+      <span class="sg-card__eyebrow">{{levelName}}</span>
+      <p class="sg-card__text">{{text}}</p>
+      <span class="sg-card__idx sg-card__idx--br" style="font-size: 13px"><span>{{n}}</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+    </div>
+    <div class="depth" style="width: 300px" role="img" aria-label="{{depthLabel}}">
+      <span>Light</span>
+      <span class="depth__track"><sc-for list="{{depth}}" as="d" hint-placeholder-count="5"><i class="{{d.cls}}"></i></sc-for></span>
+      <span>Deep</span>
+    </div>
+  </main>
+
+  <p class="fine" style="text-align: center; padding: 14px 20px">Swipe left for the next card, right to go back</p>
+  <footer style="display: flex; align-items: center; gap: 12px; padding: 0 20px 34px">
+    <button class="ib ib--ring" type="button" aria-label="Previous card" onClick="{{back}}" disabled="{{atStart}}" style="opacity: {{backOpacity}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <button class="sg-btn sg-btn--primary sg-btn--lg" type="button" style="flex: 1" onClick="{{next}}">{{nextLabel}}</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cards = [
+      [1, 'What made you smile for the first time today?'],
+      [1, 'What does your perfect Sunday morning look like?'],
+      [1, 'What is one small thing that always makes you happy?'],
+      [2, 'What was the first thing you noticed about me?'],
+      [2, 'When did you last feel completely free?'],
+      [2, 'What is a compliment you will never forget?'],
+      [3, "What would you like me to know about you that I don't yet?"],
+      [3, 'Which moment of ours has stayed with you the most?']
+    ];
+    const names = ['Light', 'Closer', 'Personal', 'Intimate', 'Deep'];
+    const i = (this.state && typeof this.state.i === 'number') ? this.state.i : 3;
+    const last = cards.length - 1;
+    const level = cards[i][0];
+    return {
+      n: i + 1,
+      text: cards[i][1],
+      counter: (i + 1) + ' of ' + cards.length,
+      levelName: 'Level ' + level + ': ' + names[level - 1],
+      depthLabel: 'Depth ' + level + ' of 5',
+      segs: cards.map((c, k) => ({ cls: k <= i ? 'on' : '' })),
+      depth: names.map((x, k) => ({ cls: k < level ? 'on' : '' })),
+      atStart: i === 0,
+      backOpacity: i === 0 ? 0.4 : 1,
+      nextLabel: i === last ? 'Finish' : 'Next card',
+      next: () => this.setState({ i: i === last ? 0 : i + 1 }),
+      back: () => this.setState({ i: Math.max(0, i - 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

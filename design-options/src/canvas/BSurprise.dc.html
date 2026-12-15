@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: surprise draw</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="games" style="width: 390px; height: 844px">
+  <div class="lt">
+    <i class="glow" style="left: 26%; top: 160px; width: 200px"></i>
+    <i class="glow glow--soft" style="left: 74%; top: 262px; width: 290px"></i>
+    <i class="glow" style="left: 62%; top: 104px; width: 92px"></i>
+    <i class="glow glow--soft" style="left: 20%; top: 372px; width: 150px"></i>
+    <i class="glow" style="left: 88%; top: 430px; width: 60px"></i>
+  </div>
+  <div class="shade" style="height: 50%"></div>
+<header class="top top--sub"><a class="ic" href="BPack.dc.html" aria-label="Close and return to the pack"><i class="ico ico-close"></i></a><span class="top__mid">Surprise Draw<small>3 cards left</small></span><span style="width: 44px; flex: none"></span></header>
+  <main class="stage">
+    <p class="cap">Your card</p>
+    <h1 class="say-lg">Turn off the lights and talk only in whispers for five minutes.</h1>
+    <p class="sub">Every draw is random. Skip any card you don't want.</p>
+  </main>
+  <footer class="dock">
+    <button class="btn btn--line" type="button" style="flex: 1">Skip</button>
+    <button class="btn btn--lit" type="button" style="flex: 1">Draw next card</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

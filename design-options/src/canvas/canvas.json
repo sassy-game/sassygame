@@ -1,0 +1,767 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-29T12:00:00Z"
+ },
+ "title": "SASSYGAME app screens",
+ "launch": {
+  "view": "canvas",
+  "page": "b-phone"
+ },
+ "pages": [
+  {
+   "id": "phone",
+   "name": "A: Phone screens"
+  },
+  {
+   "id": "desktop",
+   "name": "A: Desktop and admin"
+  },
+  {
+   "id": "system",
+   "name": "A: Tokens and components"
+  },
+  {
+   "id": "b-phone",
+   "name": "B: Low light, phone"
+  },
+  {
+   "id": "b-desk",
+   "name": "B: Low light, desktop and system"
+  }
+ ],
+ "boards": {
+  "AgeGate.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 Age gate",
+   "page": "phone"
+  },
+  "Main.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1780,
+   "title": "2 Home, signed in",
+   "page": "phone"
+  },
+  "World.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1200,
+   "title": "3 World: GAMES",
+   "page": "phone"
+  },
+  "Pack.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1680,
+   "title": "4 Pack detail",
+   "page": "phone"
+  },
+  "PlayQuestions.dc.html": {
+   "x": 0,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5a Questions (click Next)",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PlayChoicePick.dc.html": {
+   "x": 470,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5b This or that: secret pick",
+   "page": "phone"
+  },
+  "PlayChoicePass.dc.html": {
+   "x": 940,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5b This or that: pass the phone",
+   "page": "phone"
+  },
+  "PlayChoiceReveal.dc.html": {
+   "x": 1410,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5b This or that: reveal",
+   "page": "phone"
+  },
+  "PlayChoiceSurprise.dc.html": {
+   "x": 1880,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5b This or that: surprise card",
+   "page": "phone"
+  },
+  "PlayGuess.dc.html": {
+   "x": 2350,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5c Guess",
+   "page": "phone"
+  },
+  "PlayChallenge.dc.html": {
+   "x": 2820,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5d Challenge",
+   "page": "phone"
+  },
+  "PlaySurprise.dc.html": {
+   "x": 3290,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "5e Surprise draw",
+   "page": "phone"
+  },
+  "RoomIntro.dc.html": {
+   "x": 0,
+   "y": 3464,
+   "w": 390,
+   "h": 1960,
+   "title": "6a GAME ROOM: before you start",
+   "page": "phone"
+  },
+  "RoomPlay.dc.html": {
+   "x": 470,
+   "y": 3464,
+   "w": 390,
+   "h": 844,
+   "title": "6b GAME ROOM: playing",
+   "page": "phone"
+  },
+  "Store.dc.html": {
+   "x": 0,
+   "y": 5844,
+   "w": 390,
+   "h": 1520,
+   "title": "7a Store",
+   "page": "phone"
+  },
+  "Checkout.dc.html": {
+   "x": 470,
+   "y": 5844,
+   "w": 390,
+   "h": 844,
+   "title": "7b Checkout with discount code",
+   "page": "phone"
+  },
+  "MyGames.dc.html": {
+   "x": 940,
+   "y": 5844,
+   "w": 390,
+   "h": 1000,
+   "title": "8 My games (click the tabs)",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Account.dc.html": {
+   "x": 1410,
+   "y": 5844,
+   "w": 390,
+   "h": 1260,
+   "title": "9 Account",
+   "page": "phone"
+  },
+  "SignIn.dc.html": {
+   "x": 0,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "10a Sign in: e-mail",
+   "page": "phone"
+  },
+  "SignInCode.dc.html": {
+   "x": 470,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "10b Sign in: code",
+   "page": "phone"
+  },
+  "Install.dc.html": {
+   "x": 940,
+   "y": 7784,
+   "w": 390,
+   "h": 1040,
+   "title": "11 Install guide (click iPhone / Android)",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Journal.dc.html": {
+   "x": 0,
+   "y": 9244,
+   "w": 390,
+   "h": 1160,
+   "title": "12a The Sassy Journal",
+   "page": "phone"
+  },
+  "Article.dc.html": {
+   "x": 470,
+   "y": 9244,
+   "w": 390,
+   "h": 1420,
+   "title": "12b Article",
+   "page": "phone"
+  },
+  "HomeET.dc.html": {
+   "x": 0,
+   "y": 11424,
+   "w": 390,
+   "h": 1780,
+   "title": "Home in Estonian",
+   "page": "phone"
+  },
+  "PackRU.dc.html": {
+   "x": 470,
+   "y": 11424,
+   "w": 390,
+   "h": 1680,
+   "title": "Pack detail in Russian",
+   "page": "phone"
+  },
+  "DesktopHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1960,
+   "title": "Desktop home",
+   "page": "desktop"
+  },
+  "DesktopPack.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Desktop pack detail",
+   "page": "desktop"
+  },
+  "AdminPack.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "13 Admin: pack editor (Estonian)",
+   "page": "desktop"
+  },
+  "System.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3960,
+   "title": "Tokens and components",
+   "page": "system"
+  },
+  "BAgeGate.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 Age gate",
+   "page": "b-phone"
+  },
+  "BHome.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1570,
+   "title": "2 Home, signed in",
+   "page": "b-phone"
+  },
+  "BWorld.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1060,
+   "title": "3 World: GAMES",
+   "page": "b-phone"
+  },
+  "BPack.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1580,
+   "title": "4 Pack detail",
+   "page": "b-phone"
+  },
+  "BPlayQuestions.dc.html": {
+   "x": 0,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5a Questions (click Next)",
+   "page": "b-phone",
+   "is_interactive": true
+  },
+  "BChoicePick.dc.html": {
+   "x": 470,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5b This or that: pick",
+   "page": "b-phone"
+  },
+  "BChoicePass.dc.html": {
+   "x": 940,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5c Pass the phone: lights off",
+   "page": "b-phone"
+  },
+  "BChoiceReveal.dc.html": {
+   "x": 1410,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5d Reveal",
+   "page": "b-phone"
+  },
+  "BTask.dc.html": {
+   "x": 1880,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5e Surprise card: lights on",
+   "page": "b-phone"
+  },
+  "BGuess.dc.html": {
+   "x": 2350,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5f Guess",
+   "page": "b-phone"
+  },
+  "BChallenge.dc.html": {
+   "x": 2820,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5g Challenge",
+   "page": "b-phone"
+  },
+  "BSurprise.dc.html": {
+   "x": 3290,
+   "y": 2000,
+   "w": 390,
+   "h": 844,
+   "title": "5h Surprise draw",
+   "page": "b-phone"
+  },
+  "BRoomIntro.dc.html": {
+   "x": 0,
+   "y": 3264,
+   "w": 390,
+   "h": 2180,
+   "title": "6a Scenario intro and setup",
+   "page": "b-phone"
+  },
+  "BRoomPlay.dc.html": {
+   "x": 470,
+   "y": 3264,
+   "w": 390,
+   "h": 844,
+   "title": "6b Scenario in play",
+   "page": "b-phone"
+  },
+  "BStore.dc.html": {
+   "x": 0,
+   "y": 5864,
+   "w": 390,
+   "h": 1390,
+   "title": "7a Store",
+   "page": "b-phone"
+  },
+  "BCheckout.dc.html": {
+   "x": 470,
+   "y": 5864,
+   "w": 390,
+   "h": 844,
+   "title": "7b Checkout with discount code",
+   "page": "b-phone"
+  },
+  "BMyGames.dc.html": {
+   "x": 940,
+   "y": 5864,
+   "w": 390,
+   "h": 844,
+   "title": "8 My games (click the tabs)",
+   "page": "b-phone",
+   "is_interactive": true
+  },
+  "BAccount.dc.html": {
+   "x": 1410,
+   "y": 5864,
+   "w": 390,
+   "h": 1290,
+   "title": "9 Account",
+   "page": "b-phone"
+  },
+  "BSignIn.dc.html": {
+   "x": 0,
+   "y": 7674,
+   "w": 390,
+   "h": 844,
+   "title": "10a Sign in",
+   "page": "b-phone"
+  },
+  "BSignInCode.dc.html": {
+   "x": 470,
+   "y": 7674,
+   "w": 390,
+   "h": 844,
+   "title": "10b Code",
+   "page": "b-phone"
+  },
+  "BInstall.dc.html": {
+   "x": 940,
+   "y": 7674,
+   "w": 390,
+   "h": 900,
+   "title": "11 Install guide (click iPhone / Android)",
+   "page": "b-phone",
+   "is_interactive": true
+  },
+  "BJournal.dc.html": {
+   "x": 0,
+   "y": 8994,
+   "w": 390,
+   "h": 870,
+   "title": "12a Journal",
+   "page": "b-phone"
+  },
+  "BArticle.dc.html": {
+   "x": 470,
+   "y": 8994,
+   "w": 390,
+   "h": 1390,
+   "title": "12b Article",
+   "page": "b-phone"
+  },
+  "BHomeET.dc.html": {
+   "x": 0,
+   "y": 10804,
+   "w": 390,
+   "h": 1590,
+   "title": "Home in Estonian",
+   "page": "b-phone"
+  },
+  "BPackRU.dc.html": {
+   "x": 470,
+   "y": 10804,
+   "w": 390,
+   "h": 1770,
+   "title": "Pack detail in Russian",
+   "page": "b-phone"
+  },
+  "BDesktopHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2060,
+   "title": "Desktop home",
+   "page": "b-desk"
+  },
+  "BSystem.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 5700,
+   "title": "Direction B: system and how it differs from A",
+   "page": "b-desk"
+  }
+ },
+ "order": [
+  "AgeGate.dc.html",
+  "Main.dc.html",
+  "World.dc.html",
+  "Pack.dc.html",
+  "PlayQuestions.dc.html",
+  "PlayChoicePick.dc.html",
+  "PlayChoicePass.dc.html",
+  "PlayChoiceReveal.dc.html",
+  "PlayChoiceSurprise.dc.html",
+  "PlayGuess.dc.html",
+  "PlayChallenge.dc.html",
+  "PlaySurprise.dc.html",
+  "RoomIntro.dc.html",
+  "RoomPlay.dc.html",
+  "Store.dc.html",
+  "Checkout.dc.html",
+  "MyGames.dc.html",
+  "Account.dc.html",
+  "SignIn.dc.html",
+  "SignInCode.dc.html",
+  "Install.dc.html",
+  "Journal.dc.html",
+  "Article.dc.html",
+  "HomeET.dc.html",
+  "PackRU.dc.html",
+  "DesktopHome.dc.html",
+  "DesktopPack.dc.html",
+  "AdminPack.dc.html",
+  "System.dc.html",
+  "BAgeGate.dc.html",
+  "BHome.dc.html",
+  "BWorld.dc.html",
+  "BPack.dc.html",
+  "BPlayQuestions.dc.html",
+  "BChoicePick.dc.html",
+  "BChoicePass.dc.html",
+  "BChoiceReveal.dc.html",
+  "BTask.dc.html",
+  "BGuess.dc.html",
+  "BChallenge.dc.html",
+  "BSurprise.dc.html",
+  "BRoomIntro.dc.html",
+  "BRoomPlay.dc.html",
+  "BStore.dc.html",
+  "BCheckout.dc.html",
+  "BMyGames.dc.html",
+  "BAccount.dc.html",
+  "BSignIn.dc.html",
+  "BSignInCode.dc.html",
+  "BInstall.dc.html",
+  "BJournal.dc.html",
+  "BArticle.dc.html",
+  "BHomeET.dc.html",
+  "BPackRU.dc.html",
+  "BDesktopHome.dc.html",
+  "BSystem.dc.html"
+ ],
+ "notes": {
+  "t-browse": {
+   "x": 0,
+   "y": -300,
+   "text": "Entry and browsing",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "t-play": {
+   "x": 0,
+   "y": 1900,
+   "text": "Card player, one variant per pack kind",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "phone"
+  },
+  "t-room": {
+   "x": 0,
+   "y": 3164,
+   "text": "GAME ROOM scenario",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "t-store": {
+   "x": 0,
+   "y": 5544,
+   "text": "Store, my games, account",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "t-auth": {
+   "x": 0,
+   "y": 7484,
+   "text": "Sign in and install",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "t-journal": {
+   "x": 0,
+   "y": 8944,
+   "text": "The Sassy Journal",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "t-lang": {
+   "x": 0,
+   "y": 11124,
+   "text": "Text length check: Estonian and Russian",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "s-browse": {
+   "x": 1880,
+   "y": 0,
+   "w": 340,
+   "text": "Phone frames are 390 wide. Tall frames are full-page captures: in the app the header scrolls away and the tab bar stays fixed at the bottom.\n\nThe playing card is the one memorable element. Everything around it stays quiet: velvet ground, plum surfaces, one spotlight glow per screen.",
+   "fill": "purple",
+   "page": "phone"
+  },
+  "s-play": {
+   "x": 3760,
+   "y": 2200,
+   "w": 360,
+   "text": "Player screens hide the tab bar and header: close (X) top left always returns to the pack.\n\nNext card: swipe left or tap Next. Back: swipe right or the back button.\n\nThis or that: Player 1 picks, a full-screen pass screen hides the pick, Player 2 picks, both cards flip at the same time. Surprise task cards are the inverted card (filled accent).\n\nSkip is on every challenge and task card, never hidden.",
+   "fill": "purple",
+   "page": "phone"
+  },
+  "s-room": {
+   "x": 940,
+   "y": 3464,
+   "w": 340,
+   "text": "The timer is chosen before starting: the pack sets the range (10 to 30 min here). While playing, the ring counts down; at the end it glows and the last step opens. Pause and Stop are always one tap away.",
+   "fill": "purple",
+   "page": "phone"
+  },
+  "s-store": {
+   "x": 1880,
+   "y": 5844,
+   "w": 340,
+   "text": "Checkout is a sheet over the store or pack page. The discount code is applied before payment; the result line says what changed (10% off, new total).\n\nThe digital-content consent checkbox is a placeholder for the legal review.",
+   "fill": "purple",
+   "page": "phone"
+  },
+  "s-lang": {
+   "x": 940,
+   "y": 11424,
+   "w": 340,
+   "text": "Estonian is the default language. Russian runs about 30% longer than English: buttons stack full width on phones so no label has to shrink or wrap.",
+   "fill": "purple",
+   "page": "phone"
+  },
+  "t-desktop": {
+   "x": 0,
+   "y": -300,
+   "text": "Desktop and admin",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "desktop"
+  },
+  "t-system": {
+   "x": 0,
+   "y": -300,
+   "text": "Tokens and components",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "system"
+  },
+  "b-t-browse": {
+   "x": 0,
+   "y": -300,
+   "text": "Direction B, \"Low light\": entry and browsing",
+   "kind": "title1",
+   "maxW": 1880,
+   "page": "b-phone"
+  },
+  "b-s-browse": {
+   "x": 1880,
+   "y": 0,
+   "w": 380,
+   "text": "Direction B keeps the brand colours and both fonts, and changes the idea.\n\nA puts a playing card on a velvet table. B has no card object: the screen is the card and the light is the brand. Each world has its light colour, each pack kind has its own light shape, and the light sinks and reddens as a game goes deeper.\n\nText hangs from the bottom left in Onest Light. Yeseva One is kept for the three world names only.",
+   "fill": "purple",
+   "page": "b-phone"
+  },
+  "b-t-play": {
+   "x": 0,
+   "y": 1700,
+   "text": "Player, one light per pack kind",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "b-phone"
+  },
+  "b-s-play": {
+   "x": 3760,
+   "y": 2000,
+   "w": 380,
+   "text": "Questions: the light is the depth meter. It moves down the rail on the right and turns toward ember red as the level rises. Click Next to see it move.\n\nThis or that: two lights, one above and one below. After the first pick the lights go off for the hand-off, so nothing of the pick can be seen. Same choice shows as one merged light.\n\nA surprise card turns the lights on: the whole screen fills with the world colour.\n\nGuess hides the answer inside an eclipse. Challenge puts a spotlight on the player whose turn it is. Surprise draw reshuffles the scattered lights on every draw.\n\nSkip is always there, at the same size as Done.",
+   "fill": "purple",
+   "page": "b-phone"
+  },
+  "b-t-room": {
+   "x": 0,
+   "y": 2964,
+   "text": "GAME ROOM scenario",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "b-phone"
+  },
+  "b-s-room": {
+   "x": 940,
+   "y": 3264,
+   "w": 380,
+   "text": "GAME ROOM is a door of light. While you play, the door is the timer: it narrows as the time runs out and the thin outline shows how wide it started. The time is also there as numbers and as a progress line, so the door is never the only signal.\n\nThe timer is set with minus and plus in steps of 5, inside the range the scenario allows.",
+   "fill": "purple",
+   "page": "b-phone"
+  },
+  "b-t-store": {
+   "x": 0,
+   "y": 5564,
+   "text": "Store, my games, account",
+   "kind": "title1",
+   "maxW": 1880,
+   "page": "b-phone"
+  },
+  "b-s-store": {
+   "x": 1880,
+   "y": 5864,
+   "w": 380,
+   "text": "No panels and no chips: lists sit straight on the ground and are divided by hairlines. Every pack row carries its small window, so a pack is recognised by its light before its name is read.\n\nThe only filled shapes are the lights and the main button, which is bone on every screen.",
+   "fill": "purple",
+   "page": "b-phone"
+  },
+  "b-t-auth": {
+   "x": 0,
+   "y": 7374,
+   "text": "Sign in and install",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "b-phone"
+  },
+  "b-s-auth": {
+   "x": 1410,
+   "y": 7674,
+   "w": 380,
+   "text": "Forms sit in the top half of the screen, clear of the keyboard. Fields are a label and a line; the focused line is bone and 2px.",
+   "fill": "purple",
+   "page": "b-phone"
+  },
+  "b-t-journal": {
+   "x": 0,
+   "y": 8694,
+   "text": "The Sassy Journal",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "b-phone"
+  },
+  "b-t-lang": {
+   "x": 0,
+   "y": 10504,
+   "text": "Text length check: Estonian and Russian",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "b-phone"
+  },
+  "b-s-lang": {
+   "x": 940,
+   "y": 10804,
+   "w": 380,
+   "text": "B sets its sentences larger than A, so this check matters more here. Headlines are 44px and wrap to two or three lines in Estonian and Russian; buttons stack full width.",
+   "fill": "purple",
+   "page": "b-phone"
+  }
+ },
+ "designSystems": []
+}

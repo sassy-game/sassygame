@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Mira: Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sg.css">
+<link rel="stylesheet" href="../proto.css">
+<link rel="stylesheet" href="../fx/mira.css?v=1796251395">
+</head>
+<body class="proto proto--phone" data-option="mira" data-screen="checkout">
+<div class="ph is-screen" data-world="questions" style="width: 390px">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <div class="spot" style="top: -110px"></div>
+    <div class="bar bar--sub"><span class="ib"></span></div>
+    <div style="display: flex; justify-content: center; padding-top: 12px">
+      <div class="sg-card" style="width: 216px"><span class="sg-card__title" style="font-size: 30px">After Dark</span></div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <div class="grab" aria-hidden="true"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: -6px">
+      <h2 id="co-title" class="d3">Checkout</h2>
+      <button class="ib" type="button" aria-label="Close checkout" style="margin-right: -10px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span class="sg-card sg-card--xs" style="width: 44px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+      <span class="li__body"><span class="li__title">After Dark</span><span class="li__sub">QUESTIONS, 8 cards</span></span>
+      <span class="b num">€6.90</span>
+    </div>
+
+    <div class="sg-field">
+      <label for="code">Discount code</label>
+      <div style="display: flex; gap: 10px">
+        <div style="position: relative; flex: 1">
+          <input id="code" class="sg-input is-ok" value="DEMO10" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform: uppercase; letter-spacing: .06em; padding-right: 44px" aria-describedby="code-msg">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 14px; top: 15px; color: var(--ok)"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+        </div>
+        <button type="button" class="sg-btn sg-btn--ghost" style="min-height: 52px">Remove</button>
+      </div>
+      <p id="code-msg" class="sg-ok" role="status">DEMO10 applied: 10% off.</p>
+    </div>
+
+    <dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; font-size: 15px">
+      <dt class="muted">Price</dt><dd class="num" style="margin: 0">€6.90</dd>
+      <dt class="muted">Discount</dt><dd class="num" style="margin: 0; color: var(--ok)">−€0.69</dd>
+      <dt class="b" style="padding-top: 10px; border-top: 1px solid var(--line); font-size: 17px">Total</dt><dd class="b num" style="margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 17px">€6.21</dd>
+    </dl>
+
+    <label class="sg-check">
+      <span class="box on" aria-hidden="true"><svg class="i i--sm" viewBox="0 0 24 24" style="stroke-width: 2.2"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+      <span>Open the pack right away. I understand that once it opens, I lose the 14-day right of withdrawal.</span>
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <button type="button" class="sg-btn sg-btn--primary sg-btn--lg sg-btn--block" style="--accent: var(--crimson); --on-accent: #fff">Pay <span class="num">€6.21</span></button>
+      <p class="fine" style="text-align: center">You pay on the secure payment page. Prices include VAT. The pack opens as soon as the payment is confirmed.</p>
+    </div>
+  </section>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+<script defer src="../fx/core.js?v=1796251395"></script>
+<script defer src="../fx/mira.js?v=1796251395"></script>
+</body>
+</html>

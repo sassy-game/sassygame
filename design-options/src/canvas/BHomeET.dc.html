@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<title>B: avaleht, eesti keeles</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" style="width: 390px; height: 1590px">
+  <div class="lt" style="height: 480px"><i class="glow" style="top: 200px; width: 520px"></i><i class="limb" style="top: 186px; width: 660px"></i></div>
+  <header class="top"><a class="logo" href="BHome.dc.html" aria-label="SASSYGAME"><i class="s"></i>sassygame</a><button class="lang" type="button" aria-label="Keel: eesti"><i class="ico ico--sm ico-globe"></i>ET</button></header>
+
+  <main class="main">
+    <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 198px">
+      <h1 class="say-xl">Lähemale, kaart kaardi haaval.</h1>
+      <p class="lede">Küsimused, mängud ja juhendatud stsenaariumid kahele. Üks telefon, te mõlemad.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="cont" style="gap: 4px">
+      <h2 id="cont" class="h2">Jätka mängimist</h2>
+      <div class="rows">
+        <a class="row" href="#" data-world="questions">
+          <span class="win win--xs"><i class="sig sig--glow"></i></span>
+          <span class="row__b"><span class="ttl">Esimene säde</span><span class="sub">4. kaart 8-st</span><span class="bar" style="margin-top: 8px"><i style="width: 50%"></i></span></span>
+          <span class="btn btn--lit btn--sm">Jätka</span>
+        </a>
+        <a class="row" href="#" data-world="room">
+          <span class="win win--xs"><i class="sig sig--door"></i></span>
+          <span class="row__b"><span class="ttl">Võõrad baaris</span><span class="sub">2. samm 4-st</span><span class="bar" style="margin-top: 8px"><i style="width: 50%"></i></span></span>
+          <span class="btn btn--line btn--sm">Jätka</span>
+        </a>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px" aria-label="Maailmad">
+      <a class="pane" data-world="questions" href="#">
+        <span class="lt"><i class="glow" style="left: 80%; top: 24px; width: 300px"></i></span>
+        <span class="name" style="font-size: 26px">QUESTIONS</span>
+        <span class="sub" style="font-size: 15px">Küsimused, mis viivad sügavamale</span>
+        <span class="cap">2 pakki</span>
+      </a>
+      <a class="pane" data-world="games" href="#">
+        <span class="lt"><i class="glow" style="left: 70%; top: -16px; width: 250px"></i><i class="glow" style="left: 94%; top: 150px; width: 210px"></i></span>
+        <span class="name" style="font-size: 26px">GAMES</span>
+        <span class="sub" style="font-size: 15px">Valikud, äraarvamised ja väljakutsed</span>
+        <span class="cap">4 pakki</span>
+      </a>
+      <a class="pane" data-world="room" href="#">
+        <span class="lt"><i class="door" style="left: 264px; top: 20px; width: 34px; height: 92px"></i><i class="spill" style="left: 264px; top: 108px; width: 150px; height: 48px"></i></span>
+        <span class="name" style="font-size: 26px">GAME ROOM</span>
+        <span class="sub" style="font-size: 15px">Juhendatud stsenaariumid teile kahele</span>
+        <span class="cap">1 pakk, 2 stsenaariumi</span>
+      </a>
+    </section>
+
+    <section class="sec" aria-labelledby="jr">
+      <div class="sec__h"><h2 id="jr" class="h2">The Sassy Journal</h2><a class="link" href="#">Vaata kõiki</a></div>
+      <a class="row row--last" href="#" style="align-items: flex-start; padding: 0">
+        <span class="photo" style="width: 96px; height: 96px; flex: none; border-radius: 14px"></span>
+        <span class="row__b" style="gap: 4px"><span class="ttl">Miks küsimused toovad lähemale</span><span class="sub">Hea küsimus avab ukse, mida igapäevane jutt ei ava.</span><span class="cap">3 min lugemist</span></span>
+      </a>
+    </section>
+
+    <p class="cap">Kõik mängud on vabatahtlikud. Mängige ainult seda, mis sobib teile mõlemale.</p>
+  </main>
+<nav class="tabs" aria-label="Menüü">
+  <a href="BHome.dc.html" aria-current="page"><i class="ico ico-home"></i>Avaleht</a>
+  <a href="BStore.dc.html"><i class="ico ico-store"></i>Pood</a>
+  <a href="BMyGames.dc.html"><i class="ico ico-my"></i>Minu mängud</a>
+  <a href="BAccount.dc.html"><i class="ico ico-me"></i>Konto</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1590}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

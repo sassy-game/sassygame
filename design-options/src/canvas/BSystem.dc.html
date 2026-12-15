@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: system</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}.sys{display:flex;flex-direction:column;gap:56px;padding:72px 0 96px}.blk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding-top:28px;border-top:1px solid var(--hair)}.blk>div:first-child{display:flex;flex-direction:column;gap:10px}.note{font-size:14px;line-height:1.55;color:var(--muted)}.cmp{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}.cmp th{padding:0 20px 12px 0;text-align:left;font-size:13px;font-weight:500;color:var(--faint);border-bottom:1px solid var(--hair)}.cmp td{padding:12px 20px 12px 0;border-bottom:1px solid var(--hair);vertical-align:top}.cmp td:first-child{width:170px;color:var(--faint)}.cmp td:nth-child(2){width:340px;color:var(--muted)}.g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}.lab{display:flex;flex-direction:column;gap:2px;padding-top:10px;font-size:13px;line-height:1.4;color:var(--muted)}.lab b{font-size:14px;font-weight:600;color:var(--bone)}.sw{display:block;height:44px;border-radius:10px;background:var(--lc)}.swf{display:block;height:44px;border-radius:10px;border:1px solid var(--hair)}.spec{display:flex;flex-direction:column;gap:16px}.spec .r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline}.spec .t{font-size:13px;line-height:1.4;color:var(--faint);font-variant-numeric:tabular-nums}.st{width:100%;border-collapse:collapse}.st th{padding:0 8px 10px;text-align:left;font-size:13px;font-weight:500;color:var(--faint)}.st td{padding:8px;vertical-align:middle}.mini{position:relative;isolation:isolate;overflow:hidden;height:236px;border-radius:16px;background:var(--velvet);box-shadow:0 0 0 1px var(--hair)}.mini p{position:absolute;z-index:2;left:14px;right:14px;bottom:12px;font-size:13px;line-height:1.35}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:var(--bone)}</style>
+</helmet>
+<div class="bd" style="width: 1440px; height: 5700px">
+  <div class="lt" style="height: 530px"><i class="glow glow--soft" style="left: 86%; top: 60px; width: 900px"></i></div>
+  <main class="wrap sys">
+    <header style="display: flex; flex-direction: column; gap: 16px; max-width: 800px">
+      <span class="logo"><i class="s"></i>sassygame</span>
+      <h1 class="say-xl" style="font-size: 56px">Direction B: Low light</h1>
+      <p class="lede" style="font-size: 19px">The moodboard is photographs of red light in a dark room. Direction A answers it with an object, a playing card on velvet. Direction B answers it with the light itself: the screen is the card, and the light carries the world, the kind of game and how deep you are.</p>
+    </header>
+
+    <section class="blk" aria-labelledby="b-cmp">
+      <div><h2 id="b-cmp" class="h2">A and B side by side</h2><p class="note">Same brand colours, same two fonts, same screens and copy. The data model does not change either: both directions read the same pack kind, intensity and card level.</p></div>
+      <table class="cmp">
+        <thead><tr><th></th><th>A: Velvet card table</th><th>B: Low light</th></tr></thead>
+        <tbody>
+          <tr><td>The idea</td><td>A playing card on a velvet table.</td><td>A room with the lights low. The screen is the card; the light is the brand.</td></tr>
+          <tr><td>What you remember</td><td>The card: frame, corner index, suits.</td><td>The light: its colour, its shape and how low it hangs.</td></tr>
+          <tr><td>Sentences</td><td>Yeseva One, centred on the card.</td><td>Onest Light, large, hanging from the bottom left like a subtitle.</td></tr>
+          <tr><td>Yeseva One</td><td>Headings, card text, world names.</td><td>The three world names only.</td></tr>
+          <tr><td>Surfaces</td><td>Plum panels, chips, pills, borders.</td><td>No panels. Space and hairlines; only windows and the main button are filled.</td></tr>
+          <tr><td>Main button</td><td>Accent-coloured pill.</td><td>Bone, radius 14, the same on every screen.</td></tr>
+          <tr><td>A pack looks like</td><td>A card with its title and suit.</td><td>A window with its light inside. Six light shapes, one per pack kind.</td></tr>
+          <tr><td>Depth and intensity</td><td>Five flame pips and a depth track.</td><td>The light sinks and reddens. Five dots and the level word stay as the readable signal.</td></tr>
+          <tr><td>Passing the phone</td><td>A pass screen with a face-down card.</td><td>Lights off: the darkest screen in the app.</td></tr>
+          <tr><td>Surprise cards</td><td>The inverse card, filled with the accent.</td><td>Lights on: the whole screen fills with the world colour.</td></tr>
+          <tr><td>Scenario timer</td><td>A ring.</td><td>A door of light that narrows.</td></tr>
+          <tr><td>Feels</td><td>Playful, tactile, like a game on a table.</td><td>Quiet and cinematic, closest to the moodboard photographs.</td></tr>
+          <tr><td>Cost to build</td><td>The card component, suits, panels and chips.</td><td>One light layer and six gradients. No new fonts and no images; one 200px grain tile.</td></tr>
+          <tr><td>Watch out for</td><td>Can look like other card games.</td><td>Large gradients need care on slow phones, and contrast depends on keeping the shade rule.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="blk" aria-labelledby="b-col">
+      <div><h2 id="b-col" class="h2">Light colours</h2><p class="note">Each world has one light. Levels 1 to 5 mix it toward crimson, so every game ends at the same ember red however it started. Level is the card level in QUESTIONS and the pack intensity elsewhere.</p><p class="note">All the fixes from direction A apply here too: <code>--faint</code>, <code>--crimson-ink</code>, <code>--error</code>.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <div data-world="questions" style="display: grid; grid-template-columns: 110px repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start"><span class="name" style="font-size: 16px; padding-top: 14px">QUESTIONS</span><div><span class="sw" data-depth="1"></span><span class="lab"><b>1</b>#e8a0b4</span></div><div><span class="sw" data-depth="2"></span><span class="lab"><b>2</b>#e18097</span></div><div><span class="sw" data-depth="3"></span><span class="lab"><b>3</b>#da5f78</span></div><div><span class="sw" data-depth="4"></span><span class="lab"><b>4</b>#d23e59</span></div><div><span class="sw" data-depth="5"></span><span class="lab"><b>5</b>#cb1e3b</span></div></div>
+        <div data-world="games" style="display: grid; grid-template-columns: 110px repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start"><span class="name" style="font-size: 16px; padding-top: 14px">GAMES</span><div><span class="sw" data-depth="1"></span><span class="lab"><b>1</b>#e0162f</span></div><div><span class="sw" data-depth="2"></span><span class="lab"><b>2</b>#db152f</span></div><div><span class="sw" data-depth="3"></span><span class="lab"><b>3</b>#d5132f</span></div><div><span class="sw" data-depth="4"></span><span class="lab"><b>4</b>#d0122e</span></div><div><span class="sw" data-depth="5"></span><span class="lab"><b>5</b>#ca112e</span></div></div>
+        <div data-world="room" style="display: grid; grid-template-columns: 110px repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start"><span class="name" style="font-size: 16px; padding-top: 14px">GAME ROOM</span><div><span class="sw" data-depth="1"></span><span class="lab"><b>1</b>#b9a6e8</span></div><div><span class="sw" data-depth="2"></span><span class="lab"><b>2</b>#bc85bf</span></div><div><span class="sw" data-depth="3"></span><span class="lab"><b>3</b>#c06394</span></div><div><span class="sw" data-depth="4"></span><span class="lab"><b>4</b>#c3406a</span></div><div><span class="sw" data-depth="5"></span><span class="lab"><b>5</b>#c61f41</span></div></div>
+        <div style="display: grid; grid-template-columns: 110px repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; padding-top: 10px">
+          <span class="sub" style="padding-top: 12px">New in B</span>
+          <div><span class="swf" style="background: #0b0509"></span><span class="lab"><b>night</b>#0b0509<span>Lights-off ground, inside of windows</span></span></div>
+          <div><span class="swf" style="background: rgba(244, 236, 232, .5)"></span><span class="lab"><b>edge</b>bone at 50%<span>Control borders, 4.7:1</span></span></div>
+          <div><span class="swf" style="background: rgba(244, 236, 232, .13)"></span><span class="lab"><b>hair</b>bone at 13%<span>Dividers only</span></span></div>
+          <div><span class="swf" style="background: linear-gradient(180deg, #c8102e, #a30d26)"></span><span class="lab"><b>lit, GAMES</b>#c8102e to #a30d26<span>White text 5.9 to 8.0</span></span></div>
+          <div><span class="swf" style="background: linear-gradient(180deg, #e8a0b4, #d98aa1)"></span><span class="lab"><b>lit, QUESTIONS</b>#e8a0b4 to #d98aa1<span>#2a0f1a text 8.6 to 6.9</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-six">
+      <div><h2 id="b-six" class="h2">Six lights</h2><p class="note">A pack kind is recognised by the shape of its light, before its name is read. Each shape says how the game works. They are drawn in percent, so the same CSS fills a 46px thumbnail and a full screen.</p></div>
+      <div class="g6">
+        <div data-world="questions"><span class="win" style="width: 100%"><i class="sig sig--glow"></i></span><span class="lab"><b>Glow</b>Questions<span style="color: var(--faint)">One light that sinks as the questions go deeper.</span></span></div>
+        <div data-world="games"><span class="win" style="width: 100%"><i class="sig sig--pair"></i></span><span class="lab"><b>Pair</b>This or that<span style="color: var(--faint)">Two lights facing each other: two picks.</span></span></div>
+        <div data-world="games"><span class="win" style="width: 100%"><i class="sig sig--eclipse"></i></span><span class="lab"><b>Eclipse</b>Guess<span style="color: var(--faint)">The answer is hidden behind the disc.</span></span></div>
+        <div data-world="games"><span class="win" style="width: 100%"><i class="sig sig--beam"></i></span><span class="lab"><b>Beam</b>Challenge<span style="color: var(--faint)">A spotlight on whoever has the turn.</span></span></div>
+        <div data-world="games"><span class="win" style="width: 100%"><i class="sig sig--bokeh"></i></span><span class="lab"><b>Scatter</b>Surprise<span style="color: var(--faint)">Lights that land somewhere new on every draw.</span></span></div>
+        <div data-world="room"><span class="win" style="width: 100%"><i class="sig sig--door"></i></span><span class="lab"><b>Door</b>Game Room<span style="color: var(--faint)">A door left open. In play it is the timer.</span></span></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-dep">
+      <div><h2 id="b-dep" class="h2">The light is the depth meter</h2><p class="note">In the questions player the light sits level with the current tick on the rail. It gets smaller and redder on the way down and ends as an ember behind the text.</p><p class="note">Where the light ends up behind the text, the shade is the soft one and small text turns bone. Bone passes on every light from level 3 down, at 5.2:1 or more. The pale level 1 and 2 lights stay above the text.</p></div>
+      <div class="g5" data-world="questions">
+        <div class="mini" data-depth="1"><span class="lt"><i class="glow" style="left: 62%; top: 30px; width: 250px"></i></span><span class="shade shade--soft"></span><span class="rail" style="top: 30px; height: 150px; right: 8px"><i class="on"></i><i></i><i></i><i></i><i></i></span><p><b style="font-weight: 600">1</b> Light</p></div><div class="mini" data-depth="2"><span class="lt"><i class="glow" style="left: 62%; top: 68px; width: 230px"></i></span><span class="shade shade--soft"></span><span class="rail" style="top: 30px; height: 150px; right: 8px"><i></i><i class="on"></i><i></i><i></i><i></i></span><p><b style="font-weight: 600">2</b> Closer</p></div><div class="mini" data-depth="3"><span class="lt"><i class="glow" style="left: 62%; top: 105px; width: 210px"></i></span><span class="shade shade--soft"></span><span class="rail" style="top: 30px; height: 150px; right: 8px"><i></i><i></i><i class="on"></i><i></i><i></i></span><p><b style="font-weight: 600">3</b> Personal</p></div><div class="mini" data-depth="4"><span class="lt"><i class="glow" style="left: 62%; top: 142px; width: 190px"></i></span><span class="shade shade--soft"></span><span class="rail" style="top: 30px; height: 150px; right: 8px"><i></i><i></i><i></i><i class="on"></i><i></i></span><p><b style="font-weight: 600">4</b> Intimate</p></div><div class="mini" data-depth="5"><span class="lt"><i class="glow" style="left: 62%; top: 180px; width: 170px"></i></span><span class="shade shade--soft"></span><span class="rail" style="top: 30px; height: 150px; right: 8px"><i></i><i></i><i></i><i></i><i class="on"></i></span><p><b style="font-weight: 600">5</b> Deep</p></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-off">
+      <div><h2 id="b-off" class="h2">Lights off, lights on</h2><p class="note">Two screens break the rule on purpose, and each means one thing. Lights off is the hand-off: nothing of the first pick can be seen. Lights on is a surprise card that interrupts a game.</p></div>
+      <div class="g5">
+        <div><div class="mini" style="background: var(--night)"><span class="lt"><i class="ember" style="left: 50%; top: 70px"></i></span><p>Pass the phone to Player 2</p></div><span class="lab"><b>Lights off</b><span>Ground <code>--night</code>, one standby ember, no other light.</span></span></div>
+        <div><div class="mini" data-world="games" style="background: linear-gradient(180deg, #c8102e, #a30d26)"><p style="color: #fff">Tell your partner three things you like about them today.</p></div><span class="lab"><b>Lights on</b><span>Ground is the world colour. Text and button swap to <code>--lit-ink</code>.</span></span></div>
+        <div><div class="mini" data-world="games"><span class="lt"><i class="glow" style="left: 40%; top: 80px; width: 170px"></i><i class="glow" style="left: 60%; top: 80px; width: 170px"></i></span><span class="shade"></span><p>Same choice</p></div><span class="lab"><b>Reveal, same</b>The two lights slide into one.</span></div>
+        <div><div class="mini" data-world="games"><span class="lt"><i class="glow" style="left: 22%; top: 80px; width: 130px"></i><i class="glow" style="left: 78%; top: 80px; width: 130px"></i></span><span class="shade"></span><p>Different choices</p></div><span class="lab"><b>Reveal, different</b>Two lights stay apart.</span></div>
+        <div><div class="mini" data-world="room"><span class="lt"><i class="ghost" style="left: 60px; top: 28px; width: 74px; height: 120px"></i><i class="door" style="left: 60px; top: 28px; width: 30px; height: 120px"></i></span><p class="num">05:10 left of 20</p></div><span class="lab"><b>Door timer</b>Width follows the time left. The outline is the starting width.</span></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-type">
+      <div><h2 id="b-type" class="h2">Type</h2><p class="note">One voice: Onest Light for everything said out loud, from 21px up. Weight 300 needs size, so nothing lighter than 400 is set below 20px. Yeseva One stays for QUESTIONS, GAMES and GAME ROOM, like a logo. No new font files.</p></div>
+      <div class="g2">
+        <div class="spec">
+          <div class="r"><span class="t">say-xl 44/1.06<br>-0.022em</span><span class="say-xl">Get closer, one card at a time.</span></div>
+          <div class="r"><span class="t">say-lg 34/1.14</span><span class="say-lg">What was the first thing you noticed about me?</span></div>
+          <div class="r"><span class="t">say 28/1.2</span><span class="say">Why questions bring you closer</span></div>
+          <div class="r"><span class="t">say-sm 21/1.4</span><span class="say-sm">Tonight you don't know each other. One of you sits at the bar, the other walks in.</span></div>
+          <div class="r"><span class="t">fig 72, tabular</span><span class="fig">14:32</span></div>
+        </div>
+        <div class="spec">
+          <div class="r"><span class="t">h2 24/1.2, 300</span><span class="h2">Continue playing</span></div>
+          <div class="r"><span class="t">lede 17/1.5</span><span class="lede">Questions, games and guided scenarios for two.</span></div>
+          <div class="r"><span class="t">ttl 17, 500</span><span class="ttl">Strangers at the Bar</span></div>
+          <div class="r"><span class="t">sub 14 · cap 13</span><span><span class="sub">Card 4 of 8</span> <span class="cap" style="padding-left: 12px">3 min read</span></span></div>
+          <div class="r"><span class="t">world names</span><span style="display: flex; gap: 18px; white-space: nowrap"><span class="name" data-world="questions" style="font-size: 20px">QUESTIONS</span><span class="name" data-world="games" style="font-size: 20px">GAMES</span><span class="name" data-world="room" style="font-size: 20px">GAME ROOM</span></span></div>
+          <div class="r"><span class="t">Estonian</span><span class="say">Lähemale, kaart kaardi haaval. Šš Žž Õõ Ää Öö Üü</span></div>
+          <div class="r"><span class="t">Russian</span><span class="say">Попробовать 2 карты бесплатно. Ёё Жж Щщ Ыы</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-ctl">
+      <div><h2 id="b-ctl" class="h2">Controls</h2><p class="note">The lit button is the brightest thing on a screen after the light, so there is one per screen. Fields are a label and a line. Tabs are underlined words. Touch targets stay 44px or more.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 36px">
+        <table class="st">
+          <thead><tr><th></th><th>Default</th><th>Hover</th><th>Pressed</th><th>Focus</th><th>Disabled</th><th>Loading</th></tr></thead>
+          <tbody>
+            <tr><td class="cap">Lit</td><td><span class="btn btn--lit">Next card</span></td><td><span class="btn btn--lit btn--hover" style="background: #fff">Next card</span></td><td><span class="btn btn--lit btn--pressed">Next card</span></td><td><span class="btn btn--lit btn--focus">Next card</span></td><td><button class="btn btn--lit" type="button" disabled>Next card</button></td><td><span class="btn btn--lit" aria-busy="true"><span class="spinner"></span>Next card</span></td></tr>
+            <tr><td class="cap">Line</td><td><span class="btn btn--line">Skip</span></td><td><span class="btn btn--line btn--dim">Skip</span></td><td><span class="btn btn--line btn--dim btn--pressed">Skip</span></td><td><span class="btn btn--line btn--focus">Skip</span></td><td><button class="btn btn--line" type="button" disabled>Skip</button></td><td><span class="btn btn--line" aria-busy="true"><span class="spinner"></span>Skip</span></td></tr>
+            <tr><td class="cap">Plain, danger, price</td><td><span class="btn btn--plain">Leave</span></td><td><span class="btn btn--plain" style="color: var(--bone)">Leave</span></td><td><span class="btn btn--danger">Delete account</span></td><td><span class="price">€6.90</span></td><td><span class="price">Free</span></td><td data-world="games"><span class="price price--own"><i class="ico ico--sm ico-check"></i>Yours</span></td></tr>
+          </tbody>
+        </table>
+        <div class="g2">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <div class="fld"><label>E-mail address</label><span class="in" style="color: var(--faint)">you@example.com</span></div>
+            <div class="fld"><label style="color: var(--bone)">E-mail address, focus</label><span class="in is-focus">anna@exam<span class="caret"></span></span></div>
+            <div class="fld"><label>E-mail address, error</label><span class="in is-error">anna@example</span><span class="msg-err" role="alert">Check the address. It needs a domain, like example.com.</span></div>
+            <div class="fld"><label>Discount code, applied</label><span class="in is-ok">DEMO10</span><span class="msg-ok">DEMO10 applied: 10% off.</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 26px">
+            <div class="code" style="width: 380px"><span>4</span><span>2</span><span>9</span><span class="cur"><span class="caret" style="height: 34px"></span></span><span></span><span></span></div>
+            <div style="display: flex; align-items: center; gap: 28px">
+              <span class="chk"><span class="box"></span>Off</span>
+              <span class="chk"><span class="box on"><i class="ico ico--sm ico-check"></i></span>On</span>
+              <span class="chk"><span class="radio"></span>Radio</span>
+              <span class="chk"><span class="radio on"></span>Selected</span>
+            </div>
+            <div class="utabs" role="tablist" style="width: 380px"><button type="button" role="tab" aria-selected="true">Owned</button><button type="button" role="tab" aria-selected="false">Favourites</button><button type="button" role="tab" aria-selected="false">Recent</button></div>
+            <div style="display: flex; flex-direction: column; gap: 10px" data-world="games">
+              <span class="sub" style="display: flex; align-items: center; gap: 12px"><span class="dots" data-n="1"><i></i><i></i><i></i><i></i><i></i></span>1 Light · Kerge · Лёгкая</span>
+              <span class="sub" style="display: flex; align-items: center; gap: 12px"><span class="dots" data-n="3"><i></i><i></i><i></i><i></i><i></i></span>3 Bold · Julge · Смелая</span>
+              <span class="sub" style="display: flex; align-items: center; gap: 12px"><span class="dots" data-n="5"><i></i><i></i><i></i><i></i><i></i></span>5 Unfiltered · Filtreerimata · Без фильтров</span>
+            </div>
+            <div style="width: 390px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair)"><nav class="tabs" aria-label="Menüü">
+  <a href="BHome.dc.html" aria-current="page"><i class="ico ico-home"></i>Avaleht</a>
+  <a href="BStore.dc.html"><i class="ico ico-store"></i>Pood</a>
+  <a href="BMyGames.dc.html"><i class="ico ico-my"></i>Minu mängud</a>
+  <a href="BAccount.dc.html"><i class="ico ico-me"></i>Konto</a>
+</nav></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="b-mo">
+      <div><h2 id="b-mo" class="h2">Motion</h2><p class="note">Text is quick, light is slow. The words change in 200ms so the game never waits; the light takes its time behind them and can always be interrupted by the next tap.</p></div>
+      <table class="cmp">
+        <thead><tr><th>Moment</th><th>Timing</th><th>What moves</th></tr></thead>
+        <tbody>
+          <tr><td>Next card</td><td>Text 200ms, light 700ms</td><td>Text crossfades. The light glides to its new height, size and colour with <code>--glide</code>.</td></tr>
+          <tr><td>Lights off</td><td>300ms</td><td>After the first pick the lights fade to night. Only the standby ember stays.</td></tr>
+          <tr><td>Reveal</td><td>500ms</td><td>Both lights come up together. The same choice slides them into one; different choices leave two.</td></tr>
+          <tr><td>Lights on</td><td>380ms</td><td>The world colour grows from where the light was until it fills the screen. A scaled circle, not a clip-path.</td></tr>
+          <tr><td>Draw</td><td>420ms</td><td>The scattered lights move to new random places while the text crossfades.</td></tr>
+          <tr><td>Door timer</td><td>1s steps, linear</td><td>Door width follows the time left. At zero it closes, the phone vibrates once where supported, and the last step opens.</td></tr>
+          <tr><td>Sheet and press</td><td>280ms in, 200ms out; 90ms</td><td>As in direction A: sheet from the bottom, buttons scale to 0.98.</td></tr>
+          <tr><td>Reduced motion</td><td>150ms</td><td>Lights jump to their new place without gliding; everything else crossfades. The timer keeps counting.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="blk" aria-labelledby="b-build">
+      <div><h2 id="b-build" class="h2">How to build the light</h2><p class="note">Everything on this page is CSS that already runs in the canvas. Nothing needs an image, a canvas element or WebGL.</p></div>
+      <ul class="rows" style="font-size: 16px; line-height: 1.5">
+        <li class="row" style="display: block">One <code>&lt;Light kind level /&gt;</code> component per screen, absolutely positioned behind the content, <code>aria-hidden</code>. It reads the world, the pack kind and the level.</li>
+        <li class="row" style="display: block">Every light is a gradient: radial for glow, eclipse and scatter, conic with a mask for pair and beam, a rectangle with a box-shadow for the door. No <code>filter: blur()</code>.</li>
+        <li class="row" style="display: block">Animate <code>transform</code> and <code>opacity</code> only. The canvas moves <code>top</code> to keep the demo short; in the app use <code>translate</code> and <code>scale</code>.</li>
+        <li class="row" style="display: block">Grain is one 200px tile at <code>mix-blend-mode: overlay</code> over the light layer. It gives the photographic feel and hides banding in the dark gradients.</li>
+        <li class="row" style="display: block">Contrast rule: muted and faint text only on the bare ground or under the full shade. Over a light, small text is bone. Bone on a bare level 1 rose or lavender core is only 3.3:1, so those lights stay above the text.</li>
+        <li class="row" style="display: block">Not redrawn for B: the admin and the desktop pack page. The admin is a work tool and keeps direction A's layout with B's buttons and fields.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

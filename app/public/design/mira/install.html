@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Mira: Add to home screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sg.css">
+<link rel="stylesheet" href="../proto.css">
+<link rel="stylesheet" href="../fx/mira.css?v=1796251395">
+</head>
+<body class="proto proto--phone" data-option="mira" data-screen="install">
+<div class="ph" data-world="games" style="width: 390px">
+  <header class="bar bar--sub">
+    <a class="ib" href="account.html" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <span class="bar__mid"><span class="bar__title">Add to home screen</span></span>
+    <span style="width: 44px"></span>
+  </header>
+
+  <main class="ph-main" style="gap: 26px">
+    <div aria-hidden="true" style="position: relative; align-self: center; width: 236px; padding: 20px 22px 16px; border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(180deg, var(--plum), var(--velvet)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px">
+      <i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i><i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i><i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i><i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i>
+      <i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i>
+      <span style="display: flex; flex-direction: column; align-items: center; gap: 5px">
+        <span style="width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; background: #140b12; border: 1px solid #5a1020; box-shadow: 0 0 0 3px color-mix(in srgb, var(--crimson) 35%, transparent), 0 10px 24px -6px rgba(200, 16, 46, .7)"><svg viewBox="0 0 104 140" style="width: 20px; height: 27px; fill: var(--crimson-hi)"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg></span>
+        <span style="font-size: 8px; letter-spacing: .02em; color: var(--bone)">SASSYGAME</span>
+      </span>
+      <i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i><i style="aspect-ratio: 1; border-radius: 12px; background: var(--plum-3)"></i>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1 class="d2">Keep SASSYGAME on your home screen</h1>
+      <p class="lead">It opens full screen, like an app. No app store, no download.</p>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="Your phone">
+      <button type="button" role="tab" aria-selected="true" data-act="showIos">iPhone</button>
+      <button type="button" role="tab" aria-selected="false" data-act="showAndroid">Android</button>
+    </div>
+
+    <div class="if" data-if="isIos">
+      <section role="tabpanel" aria-label="iPhone" style="display: flex; flex-direction: column; gap: 20px">
+        <ol class="steps">
+          <li>Open this page in Safari.</li>
+          <li><span>Tap Share <svg class="i i--sm" viewBox="0 0 24 24" aria-label="Share icon" role="img" style="vertical-align: -3px; color: var(--crimson-ink)"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"></path></svg> in the toolbar.</span></li>
+          <li>Scroll down and tap Add to Home Screen.</li>
+          <li>Tap Add. The SASSYGAME icon appears on your home screen.</li>
+        </ol>
+        <p class="sg-note">On an iPhone, other browsers may not offer this. If you can't find it, open the page in Safari.</p>
+      </section>
+    </div>
+    <div class="if" data-if="isAndroid" hidden>
+      <section role="tabpanel" aria-label="Android" style="display: flex; flex-direction: column; gap: 20px">
+        <button type="button" class="sg-btn sg-btn--primary sg-btn--lg sg-btn--block"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Install SASSYGAME</button>
+        <p class="fine" style="text-align: center; margin-top: -8px">No button? Do it by hand:</p>
+        <ol class="steps">
+          <li>Open this page in Chrome.</li>
+          <li><span>Tap the menu <svg class="i i--sm" viewBox="0 0 24 24" aria-label="Menu icon" role="img" style="vertical-align: -3px; color: var(--crimson-ink); stroke-width: 3"><path d="M12 5h.01M12 12h.01M12 19h.01"></path></svg> at the top right.</span></li>
+          <li>Tap Install app or Add to Home screen.</li>
+          <li>Tap Install. The icon appears on your home screen.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+<script defer src="../fx/core.js?v=1796251395"></script>
+<script defer src="../fx/mira.js?v=1796251395"></script>
+</body>
+</html>

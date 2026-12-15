@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Mira: Game Room: in play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sg.css">
+<link rel="stylesheet" href="../proto.css">
+<link rel="stylesheet" href="../fx/mira.css?v=1796251395">
+</head>
+<body class="proto proto--phone" data-option="mira" data-screen="room-play">
+<div class="ph is-screen" data-world="room" style="width: 390px">
+  <div class="spot" style="top: 160px; height: 620px"></div>
+  <header class="bar bar--sub">
+    <a class="ib" href="room.html" aria-label="Stop the scenario"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+    <span class="bar__mid"><span class="bar__title">Strangers at the Bar</span><span class="bar__sub">Step 3 of 4</span></span>
+    <span style="width: 44px"></span>
+  </header>
+  <div class="prog" style="padding: 4px 20px 0" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+
+  <main style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 0 20px">
+    <div role="timer" aria-label="14 minutes 32 seconds left of 20" style="position: relative; width: 148px; height: 148px; display: grid; place-items: center">
+      <svg viewBox="0 0 148 148" aria-hidden="true" style="position: absolute; inset: 0; width: 148px; height: 148px; transform: rotate(-90deg)">
+        <circle class="ring ring--track" cx="74" cy="74" r="68"></circle>
+        <circle class="ring ring--val" cx="74" cy="74" r="68" style="stroke-dasharray: 427; stroke-dashoffset: 117"></circle>
+      </svg>
+      <span style="position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1.1">
+        <span class="num" style="font-size: 36px; font-weight: 500; letter-spacing: -.01em">14:32</span>
+        <span class="xs muted">of 20 min</span>
+      </span>
+    </div>
+    <div class="sg-card" style="width: 246px">
+      <span class="sg-card__idx" style="font-size: 13px"><span>3</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg></span>
+      <span class="sg-card__eyebrow">Step 3 of 4</span>
+      <p class="sg-card__text" style="font-size: 23px">Ask each other three questions as if meeting for the first time.</p>
+      <span class="sg-card__idx sg-card__idx--br" style="font-size: 13px"><span>3</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg></span>
+    </div>
+  </main>
+
+  <footer style="display: flex; align-items: center; gap: 12px; padding: 22px 20px 40px">
+    <button class="ib ib--ring" type="button" aria-label="Previous step"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <button class="sg-btn sg-btn--primary sg-btn--lg" type="button" style="flex: 1">Next step</button>
+    <button class="ib ib--ring" type="button" aria-label="Pause the timer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg></button>
+  </footer>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+<script defer src="../fx/core.js?v=1796251395"></script>
+<script defer src="../fx/mira.js?v=1796251395"></script>
+</body>
+</html>

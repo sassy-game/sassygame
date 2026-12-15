@@ -2,7 +2,9 @@
 
 **Design canvas:** a private Claude artifact. Its link is in the private handover notes, not in this repository. Do not post it anywhere public.
 
-The canvas holds two directions. This file describes direction A, the velvet card table, which the app follows. Direction B, "Low light", is an alternative on two more canvas pages; it is described in [direction-b.md](direction-b.md).
+The canvas holds six directions. This file describes direction A, the velvet card table, which the app follows. Direction B, "Low light", is an alternative on two more canvas pages; it is described in [direction-b.md](direction-b.md).
+
+Three more directions came in on 02.12.2026 as working prototypes: C, "Your turn. My turn." ([direction-c.md](direction-c.md)), D, "Lacquer and light" ([direction-d.md](direction-d.md)), and E, "Closer, after dark." ([direction-e.md](direction-e.md)), a dark look on the prototype of C. Each has one canvas page ("C: ...", "D: ..." and "E: ...") of stills taken from its prototype; the prototype stays the reference for motion. On 15.12.2026 a sixth, F, "Quiet red" ([direction-f.md](direction-f.md)), was drawn on the canvas from the owner's brief: calm, Apple-like dark, one red. All six can be compared at `/design` in the app (static review pages built from `design-options/`, behind the staging passphrase). None of B to F is implemented in the app's own screens.
 
 The admin has its own redesign on the canvas pages "Admin: desktop" and "Admin: phone"; its interaction spec is [admin.md](admin.md). It replaces the admin frame of direction A.
 
@@ -194,6 +196,10 @@ Only `transform` and `opacity` animate. Exits are faster than entries. A new tap
 | `prefers-reduced-motion` | 150ms | Every slide, lift and flip becomes a crossfade. |
 
 `--ease` is `cubic-bezier(.2, .7, .2, 1)`, as it is now. The 900ms deal animation in `hero.module.css` is fine as the single page-load moment, but it needs a reduced-motion fallback.
+
+### More motion, on the options site (03.12.2026)
+
+After the feedback "more animation, a sexier feel" option A got a motion layer with one idea, touch: the velvet keeps the trace of a hand and lets it go, the spotlight flickers like a candle and leans towards the finger, cards are dealt with weight and tip under a press, a band of gold foil crosses each card, the questions card can be swiped away, and on the reveal both cards lie face down, turn over together and throw a few sparks. It is a layer on the options site (`design-options/src/fx/`, see `design-options/README.md`), it is off for a device that asks for less motion, and it is a sketch of the feel, not a specification: if this direction is chosen, pick the two or three moments that matter and build those in the app.
 
 ## Space
 

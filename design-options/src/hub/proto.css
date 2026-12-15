@@ -1,0 +1,20 @@
+/* Shell around one design screen. Not part of any design. */
+html { background: #0b0509; }
+body.proto { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; background: #0b0509; }
+html.in-frame { scrollbar-width: none; }
+html.in-frame::-webkit-scrollbar { display: none; }
+
+/* Phone screens: 390 wide. Long pages scroll; the tab bar stays at the bottom, as in the app. */
+body.proto--phone > .ph, body.proto--phone > .b { flex: 1 0 auto; min-height: 100vh; min-height: 100dvh; overflow-x: clip; overflow-y: visible; }
+body.proto--phone > .is-screen { flex: none; height: 100vh; height: 100dvh; min-height: 620px; }
+body.proto--phone .tabbar, body.proto--phone .tabs { position: sticky; bottom: 0; z-index: 5; }
+/* Vera (F) draws its long screens at a fixed height with the tab bar and the buy bar pinned to the bottom.
+   Here the page grows with its content instead; clip, not hidden, so the bars can stick to the window. */
+body.proto--phone > .vr { flex: 1 0 auto; min-height: 100vh; min-height: 100dvh; overflow: clip; }
+body.proto--phone > .vr:not(.is-screen) > .vr-tabs, body.proto--phone > .vr:not(.is-screen) > .vr-buy { position: sticky; bottom: 0; }
+.if { display: contents; }
+.if[hidden] { display: none; }
+
+/* Desktop boards keep their drawn size and are scaled to the window by proto.js */
+body.proto--desk { align-items: flex-start; overflow-x: hidden; }
+body.proto--desk > .fit { flex: none; transform-origin: 0 0; }

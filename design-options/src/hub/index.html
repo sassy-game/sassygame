@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME: design options</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0f1112; color: #fff; font: 400 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 2300px; margin: 0 auto; padding: 36px clamp(16px, 3vw, 36px) 72px; }
+  .kicker { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+  h1 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
+  .intro { max-width: 62ch; margin: 10px 0 0; color: rgba(255, 255, 255, .68); }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 36px 28px; margin: 40px auto 0; }
+  .phone { width: 418px; scroll-margin-top: 20px; }
+  .phone__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0 4px 12px; }
+  .phone__h h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; }
+  .phone__h small { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, .5); }
+  .letter { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .15); font-size: 12px; font-weight: 700; }
+  .phone.is-focus .letter { background: #fff; color: #151718; }
+  select { height: 40px; max-width: 190px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: #151718; color: #fff; font: 600 13px/1 system-ui, sans-serif; }
+  .shell { padding: 14px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 46px; background: #000; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
+  .phone.is-focus .shell { border-color: rgba(255, 255, 255, .42); }
+  .screen { width: 390px; height: 844px; overflow: hidden; border-radius: 32px; background: #140b12; }
+  .screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .soon { display: grid; place-items: center; height: 100%; padding: 40px; text-align: center; color: rgba(255, 255, 255, .45); }
+  .phone__f { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 4px 0; font-size: 13px; color: rgba(255, 255, 255, .55); }
+  .phone__f a { font-weight: 600; color: rgba(255, 255, 255, .85); text-underline-offset: 3px; }
+  .list { display: none; }
+  .hint { margin-top: 44px; font-size: 13px; color: rgba(255, 255, 255, .5); text-align: center; }
+  /* Six phones (418 px each, 28 px apart): all six in one row on a very wide window, then two rows of three,
+     then pairs. The sizes are worked out for six options: check them again when the number changes. */
+  @media (min-width: 2300px) { .phone { zoom: .82; } }
+  @media (max-width: 2299px) and (min-width: 1400px) { .row { max-width: 1400px; } }
+  @media (max-width: 1399px) and (min-width: 1100px) { .phone { zoom: .76; } .row { max-width: 1200px; } }
+  @media (max-width: 1099px) and (min-width: 940px) { .phone { zoom: .84; } .row { max-width: 760px; } }
+  @media (max-width: 939px) and (min-width: 701px) { .row { max-width: 900px; } }
+  /* On a real phone there is no point in a phone inside a phone: show a plain list instead. */
+  @media (max-width: 700px) {
+    .row { display: none; }
+    .list { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+    .list a, .list span { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 18px; background: #151718; text-decoration: none; }
+    .list span { color: rgba(255, 255, 255, .4); }
+    .list b { display: block; font-size: 17px; }
+    .list small { font-size: 13px; color: rgba(255, 255, 255, .55); }
+    .list .letter { width: 34px; height: 34px; flex: none; font-size: 14px; }
+    .hint { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="kicker">SASSYGAME</p>
+  <h1>Design options</h1>
+  <p class="intro">Every phone below is live: tap, scroll and play inside it. For the real feel, open an option on your own phone. Names are just labels, in no order of preference.</p>
+  <div class="row" id="row"></div>
+  <div class="list" id="list"></div>
+  <p class="hint">Which one feels right? Tell Dim the letter, and what you would take from the others.</p>
+</main>
+<script src="options.js"></script>
+<script src="feedback.js" defer></script>
+<script>
+(function () {
+  var O = window.SG_OPTIONS || [], q = new URLSearchParams(location.search), focus = q.get('o'), want = q.get('s');
+  var row = document.getElementById('row'), list = document.getElementById('list');
+  var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  var pending = O.filter(function (o) { return !o.ready; });
+  if (pending.length) {
+    document.querySelector('.hint').insertAdjacentText('afterbegin', 'More options are on their way: ' + pending.map(function (o) { return o.letter + ' ' + o.name; }).join(', ') + '. ');
+  }
+  O.filter(function (o) { return o.ready; }).forEach(function (o) {
+    var phones = o.screens.filter(function (s) { return s.kind === 'phone'; });
+    var desk = o.screens.filter(function (s) { return s.kind === 'desk'; });
+    var start = phones.filter(function (s) { return s.slug === (o.id === focus && want ? want : 'home'); })[0] || phones[0];
+
+    var sec = el('section', 'phone' + (o.id === focus ? ' is-focus' : ''));
+    sec.id = o.id;
+    var head = el('div', 'phone__h'), h2 = el('h2');
+    h2.appendChild(el('span', 'letter', o.letter));
+    h2.appendChild(document.createTextNode(o.name));
+    h2.appendChild(el('small', '', o.ready ? o.tagline : ''));
+    head.appendChild(h2);
+    var shell = el('div', 'shell'), screen = el('div', 'screen');
+    shell.appendChild(screen);
+    sec.appendChild(head); sec.appendChild(shell);
+    if (o.ready && start) {
+      var frame = el('iframe'); frame.title = o.name + ' on a phone'; frame.src = start.href;
+      screen.appendChild(frame);
+      var sel = el('select'); sel.setAttribute('aria-label', o.name + ': screen shown in the phone');
+      phones.forEach(function (s) { var op = el('option', '', s.title); op.value = s.href; if (s === start) op.selected = true; sel.appendChild(op); });
+      var foot = el('p', 'phone__f'), full = el('a', '', 'Open full screen');
+      full.href = start.href;
+      sel.addEventListener('change', function () {
+        frame.src = sel.value; full.href = sel.value;
+        if (sel.value.indexOf('#') > -1) setTimeout(function () { frame.contentWindow.location.reload(); }, 30);
+      });
+      head.appendChild(sel);
+      foot.appendChild(full);
+      var deck = phones.filter(function (s) { return s.slug === 'cards'; })[0];
+      if (deck) {
+        var see = el('a', '', 'See the cards'); see.href = deck.href;
+        see.addEventListener('click', function (e) { e.preventDefault(); sel.value = deck.href; sel.dispatchEvent(new Event('change')); });
+        foot.appendChild(see);
+      }
+      desk.forEach(function (s) { var a = el('a', '', s.title); a.href = s.href; foot.appendChild(a); });
+      sec.appendChild(foot);
+    } else {
+      screen.appendChild(el('div', 'soon', 'This option is on its way.'));
+    }
+    row.appendChild(sec);
+
+    var item = el(o.ready ? 'a' : 'span');
+    if (o.ready && start) item.href = start.href;
+    item.appendChild(el('span', 'letter', o.letter));
+    var txt = el('div'); txt.appendChild(el('b', '', o.name)); txt.appendChild(el('small', '', o.ready ? o.tagline + '. Tap to open.' : 'On its way.'));
+    item.appendChild(txt);
+    list.appendChild(item);
+  });
+  var f = focus && document.getElementById(focus);
+  if (f) f.scrollIntoView({ block: 'start', inline: 'center' });
+})();
+</script>
+</body>
+</html>

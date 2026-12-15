@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Mira: Admin: pack editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sg.css">
+<link rel="stylesheet" href="../proto.css">
+<style>.adm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;padding:28px 32px 40px}
+.adm-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.ph-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ph-h h2{font-size:16px;font-weight:600}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.hint{font-size:12.8px;color:var(--faint)}
+.cnt{float:right;font-size:12.8px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ltabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
+.ltabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:-1px}
+.ltabs button[aria-selected="true"]{color:var(--bone);font-weight:600;border-bottom-color:var(--crimson-ink)}
+.ok-dot,.miss-dot{justify-content:center;align-items:center;font-size:12px;font-weight:700}
+.ok-dot svg,.miss-dot svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hdl{color:var(--faint);cursor:grab;width:16px}
+.lvl{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:var(--plum-2);font-size:12.8px;font-weight:600;font-variant-numeric:tabular-nums}
+.tbl td.t{line-height:1.45}
+.tbl .free{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--rose) 50%,transparent);color:var(--rose);font-size:12px;vertical-align:1px;white-space:nowrap}
+.ibs{width:36px;height:36px;display:inline-grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.ibs.on{background:var(--plum-3);color:var(--bone)}
+.edit td{padding:0 12px 18px;background:var(--plum-2)}
+.edit-in{display:flex;flex-direction:column;gap:14px;padding:14px 16px 16px;border:1px solid var(--line-2);border-radius:10px;background:var(--plum)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sel{position:relative}
+.sel .sg-input{display:flex;align-items:center;justify-content:space-between}
+.sel svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8}
+.suffix{position:relative}
+.suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mini-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--plum)}
+.mini-seg button{min-height:34px;border:0;border-radius:6px;background:none;color:var(--muted);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
+.mini-seg button[aria-pressed="true"]{background:var(--plum-3);color:var(--bone);font-weight:600}
+.stat{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:3px 12px 3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:13px;font-weight:600}
+.stat i{width:8px;height:8px;border-radius:50%;background:currentColor}</style>
+</head>
+<body class="proto proto--desk" data-option="mira" data-screen="admin">
+<div class="adm" style="height: 1560px">
+  <aside class="adm-side" aria-label="Haldusmenüü">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 22px">
+      <span class="logo"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true" style="height: 22px; width: 16px"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg><span class="word" style="font-size: 17px">sassygame</span></span>
+      <span class="xs faint">Haldus</span>
+    </div>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg>Ülevaade</a>
+    <a href="#" aria-current="page"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h10a1 1 0 0 1 1 1v13M5 6h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"></path></svg>Pakid</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"></path></svg>Ajakiri</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"></path></svg>Lehed</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"></path></svg>Sooduskoodid</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg>Loojad</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"></path></svg>Tellimused</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6"></path></svg>Kasutajad</a>
+    <div style="flex: 1"></div>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Ava sait</a>
+    <a href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"></path></svg>Logi välja</a>
+  </aside>
+
+  <main class="adm-main">
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <nav aria-label="Asukoht" class="xs muted" style="display: flex; gap: 8px"><a href="#" style="text-decoration: none">Pakid</a><span aria-hidden="true">/</span><span style="color: var(--bone)" aria-current="page">Pärast pimedat</span></nav>
+        <div style="display: flex; align-items: center; gap: 14px">
+          <h1 class="d2" style="font-size: 30px">Pärast pimedat</h1>
+          <span class="stat"><i></i>Avaldatud</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span class="xs faint" style="margin-right: 6px">Salvestatud kell 12:40</span>
+        <a class="sg-btn sg-btn--ghost" href="#"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>Eelvaade</a>
+        <button class="sg-btn sg-btn--primary" type="button">Salvesta</button>
+      </div>
+    </header>
+
+    <div class="adm-grid">
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <section class="sg-panel" aria-labelledby="pa">
+          <div class="ph-h"><h2 id="pa">Põhiandmed</h2><span class="hint">Kuvatakse poes ja paki lehel</span></div>
+          <div class="ltabs" role="tablist" aria-label="Keel">
+            <button type="button" role="tab" aria-selected="true">Eesti <span class="ok-dot" aria-label="täidetud"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></button>
+            <button type="button" role="tab" aria-selected="false">Inglise <span class="ok-dot" aria-label="täidetud"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></button>
+            <button type="button" role="tab" aria-selected="false">Vene <span class="ok-dot" aria-label="täidetud"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div class="f2">
+              <div class="sg-field"><label for="t1">Pealkiri <span class="cnt">14/40</span></label><input id="t1" class="sg-input" value="Pärast pimedat"></div>
+              <div class="sg-field"><label for="t2">Kasutus <span class="cnt">23/40</span></label><input id="t2" class="sg-input" value="Kodune õhtu · 30–60 min"></div>
+            </div>
+            <div class="sg-field"><label for="t3">Tunnuslause <span class="cnt">37/80</span></label><input id="t3" class="sg-input" value="Ausamad küsimused hilisteks tundideks"></div>
+            <div class="sg-field"><label for="t4">Kirjeldus</label><textarea id="t4" class="ta" style="min-height: 76px">Küsimused soovidest, piiridest ja sellest, mis teid tegelikult köidab. Vastake ainult sellele, mis tundub õige.</textarea><span class="hint">Kaks kuni kolm lauset. Kirjelda, kuidas mäng tundub, mitte mida see sisaldab.</span></div>
+          </div>
+        </section>
+
+        <section class="sg-panel" aria-labelledby="ka" style="padding-bottom: 8px">
+          <div class="ph-h" style="margin-bottom: 6px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 id="ka">Kaardid (8)</h2>
+              <span class="hint">Lohista järjekorra muutmiseks. Esimesed 2 kaarti on tasuta eelvaates. 1 tõlge puudub.</span>
+            </div>
+            <button class="sg-btn sg-btn--quiet" type="button"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lisa kaart</button>
+          </div>
+          <table class="tbl">
+            <thead><tr><th style="width: 28px"><span class="sr" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Järjekord</span></th><th style="width: 34px">#</th><th style="width: 64px">Tase</th><th>Tekst (ET)</th><th style="width: 44px">EN</th><th style="width: 44px">RU</th><th style="width: 48px"></th></tr></thead>
+            <tbody>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">1</td><td><span class="lvl">2</span></td><td class="t">Mis tekitab sinus tunde, et oled ihaldatud?<span class="free">Tasuta</span></td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 1"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">2</td><td><span class="lvl">2</span></td><td class="t">Milline puudutus ütleb sulle rohkem kui sõnad?<span class="free">Tasuta</span></td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 2"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr class="sel"><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">3</td><td><span class="lvl">3</span></td><td class="t b">Mis on üks asi, mida oled tahtnud proovida, aga pole julgenud küsida?</td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs on" type="button" aria-label="Sulge kaart 3" aria-expanded="true"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></td></tr>
+              <tr class="edit"><td colspan="7">
+                <div class="edit-in">
+                  <div class="f3">
+                    <div class="sg-field"><label for="c3et">Eesti</label><textarea id="c3et" class="ta" style="min-height: 92px">Mis on üks asi, mida oled tahtnud proovida, aga pole julgenud küsida?</textarea></div>
+                    <div class="sg-field"><label for="c3en">Inglise</label><textarea id="c3en" class="ta" style="min-height: 92px">What is something you have wanted to try but never dared to ask?</textarea></div>
+                    <div class="sg-field"><label for="c3ru">Vene</label><textarea id="c3ru" class="ta" style="min-height: 92px">Что ты давно хотел(а) попробовать, но не решался(ась) попросить?</textarea></div>
+                  </div>
+                  <div class="row">
+                    <div style="display: flex; align-items: center; gap: 12px">
+                      <span class="sg-label" id="lv3">Tase</span>
+                      <div class="mini-seg" role="group" aria-labelledby="lv3" style="width: 200px"><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="true">3</button><button type="button" aria-pressed="false">4</button><button type="button" aria-pressed="false">5</button></div>
+                      <span class="xs faint">Isiklik</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <button class="sg-btn sg-btn--danger" type="button" style="padding-inline: 10px">Kustuta kaart</button>
+                      <button class="sg-btn sg-btn--ghost" type="button">Tühista</button>
+                      <button class="sg-btn sg-btn--quiet" type="button">Valmis</button>
+                    </div>
+                  </div>
+                </div>
+              </td></tr>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">4</td><td><span class="lvl">3</span></td><td class="t">Millal mõtlesid minule viimati nii, et pidid naeratust varjama?</td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 4"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">5</td><td><span class="lvl">4</span></td><td class="t">Mis on sinu jaoks kõige ahvatlevam osa ootamisest?</td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 5"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">6</td><td><span class="lvl">4</span></td><td class="t">Kus on koht, kus tahaksid, et ma sind ootamatult suudleksin?</td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 6"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr><td><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint">7</td><td><span class="lvl">5</span></td><td class="t">Milline on fantaasia, mille üle sa tavaliselt naljaga mööda räägid?</td><td><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><span class="ok-dot" aria-label="RU olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td><button class="ibs" type="button" aria-label="Muuda kaarti 7"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+              <tr style="border: 0"><td style="border: 0"><svg class="hdl" viewBox="0 0 16 24" aria-hidden="true" style="height: 20px; fill: currentColor"><circle cx="5" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></td><td class="num faint" style="border: 0">8</td><td style="border: 0"><span class="lvl">5</span></td><td class="t" style="border: 0">Mis paneb sind tundma end täiesti turvaliselt ja samas elevil?</td><td style="border: 0"><span class="ok-dot" aria-label="EN olemas"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"></path></svg></span></td><td style="border: 0"><span class="miss-dot" role="img" aria-label="RU puudub">!</span></td><td style="border: 0"><button class="ibs" type="button" aria-label="Muuda kaarti 8"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></button></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <section class="sg-panel" aria-labelledby="ee" style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: 22px; overflow: hidden; position: relative" data-world="questions">
+          <div class="ph-h" style="align-self: stretch; margin-bottom: 0"><h2 id="ee">Eelvaade</h2><span class="hint">Kaart 3, eesti keeles</span></div>
+          <div class="spot" style="top: -80px; height: 520px"></div>
+          <div class="sg-card" style="width: 236px">
+            <span class="sg-card__idx" style="font-size: 12px"><span>3</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+            <span class="sg-card__idx sg-card__idx--br" style="font-size: 12px"><span>3</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+            <span class="sg-card__eyebrow" style="top: 20px; font-size: 11px">Isiklik</span>
+            <span class="sg-card__text" style="font-size: 19px">Mis on üks asi, mida oled tahtnud proovida, aga pole julgenud küsida?</span>
+          </div>
+          <div class="seg" role="tablist" aria-label="Eelvaate keel" style="width: 200px"><button type="button" role="tab" aria-selected="true">ET</button><button type="button" role="tab" aria-selected="false">EN</button><button type="button" role="tab" aria-selected="false">RU</button></div>
+        </section>
+
+        <section class="sg-panel" aria-labelledby="se" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="ph-h" style="margin-bottom: 0"><h2 id="se">Seaded</h2></div>
+          <div class="f2" style="gap: 12px">
+            <div class="sg-field sel"><label for="s1">Maailm</label><div id="s1" class="sg-input" role="button" tabindex="0">QUESTIONS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+            <div class="sg-field sel"><label for="s2">Tüüp</label><div id="s2" class="sg-input" role="button" tabindex="0">Küsimused<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+          </div>
+          <div class="sg-field">
+            <span class="sg-label" id="int" style="font-size: 13px">Intensiivsus</span>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div class="mini-seg" role="group" aria-labelledby="int" style="flex: 1"><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="true">3</button><button type="button" aria-pressed="false">4</button><button type="button" aria-pressed="false">5</button></div>
+              <span class="sm" style="width: 60px">Julge</span>
+            </div>
+          </div>
+          <div class="f2" style="gap: 12px">
+            <div class="sg-field"><label for="s3">Hind</label><div class="suffix"><input id="s3" class="sg-input num" value="6,90"><span>€</span></div></div>
+            <div class="sg-field"><label for="s4">Tasuta eelvaade</label><div class="suffix"><input id="s4" class="sg-input num" value="2"><span>kaarti</span></div></div>
+          </div>
+          <div class="sg-field">
+            <span class="sg-label" style="font-size: 13px">Aktsentvärv</span>
+            <div style="display: flex; gap: 12px; padding: 4px 2px" role="radiogroup" aria-label="Aktsentvärv">
+              <button class="swatch on" type="button" role="radio" aria-checked="true" aria-label="Roosa" style="background: #e8a0b4"></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Karmiinpunane" style="background: #c8102e"></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Lavendel" style="background: #b9a6e8"></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Kuld" style="background: #f0c27a"></button>
+            </div>
+          </div>
+          <div class="row" style="padding: 4px 0">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span class="sm">Esiletõstetud</span><span class="hint">Näita avalehel ja poe alguses</span></div>
+            <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Esiletõstetud"></button>
+          </div>
+          <div class="sg-field"><label for="s5">Lühinimi (URL)</label><input id="s5" class="sg-input" value="after-dark" style="font-family: ui-monospace, Consolas, monospace; font-size: 13.5px"><span class="hint">Paki aadressi viimane osa. Ära muuda pärast avaldamist.</span></div>
+          <div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: center">
+            <button class="sg-btn sg-btn--text" type="button" style="padding-inline: 0">Eemalda avaldamisest</button>
+            <span class="xs faint">Ostjad säilitavad ligipääsu</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+</body>
+</html>

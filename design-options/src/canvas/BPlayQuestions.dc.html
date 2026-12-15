@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: questions player</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="questions" data-depth="{{level}}" style="width: 390px; height: 844px">
+  <div class="lt"><i class="glow" style="left: 66%; top: {{ly}}; width: {{ld}}"></i></div>
+  <div class="shade shade--soft"></div>
+  <header class="top top--sub"><a class="ic" href="BPack.dc.html" aria-label="Close and return to the pack"><i class="ico ico-close"></i></a><span class="top__mid">First Spark<small>{{counter}}</small></span><button class="ic" type="button" aria-label="Save this card to favourites"><i class="ico ico-heart"></i></button></header>
+  <div class="pline" aria-hidden="true"><i style="width: {{pct}}"></i></div>
+  <div class="rail" aria-hidden="true"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="5"><i class="{{t.cls}}"></i></sc-for></div>
+
+  <main class="stage on-light" style="padding-right: 48px">
+    <p class="cap">{{levelName}}</p>
+    <p class="say-lg" aria-live="polite">{{text}}</p>
+    <p class="cap" style="padding-top: 6px">Swipe left for the next card, right to go back</p>
+  </main>
+  <footer class="dock">
+    <button class="ic ic--ring" type="button" aria-label="Previous card" onClick="{{back}}" disabled="{{atStart}}" style="opacity: {{backOpacity}}"><i class="ico ico-back"></i></button>
+    <button class="btn btn--lit" type="button" style="flex: 1" onClick="{{next}}">{{nextLabel}}</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cards = [
+      [1, 'What made you smile for the first time today?'],
+      [1, 'What does your perfect Sunday morning look like?'],
+      [1, 'What is one small thing that always makes you happy?'],
+      [2, 'What was the first thing you noticed about me?'],
+      [2, 'When did you last feel completely free?'],
+      [2, 'What is a compliment you will never forget?'],
+      [3, "What would you like me to know about you that I don't yet?"],
+      [3, 'Which moment of ours has stayed with you the most?']
+    ];
+    const names = ['Light', 'Closer', 'Personal', 'Intimate', 'Deep'];
+    const tops = [150, 260, 370, 480, 590];
+    const sizes = [470, 430, 390, 350, 310];
+    const i = (this.state && typeof this.state.i === 'number') ? this.state.i : 3;
+    const last = cards.length - 1;
+    const level = cards[i][0];
+    return {
+      level: String(level),
+      text: cards[i][1],
+      counter: (i + 1) + ' of ' + cards.length,
+      levelName: 'Level ' + level + ' of 5: ' + names[level - 1],
+      ly: tops[level - 1] + 'px',
+      ld: sizes[level - 1] + 'px',
+      pct: Math.round((i + 1) / cards.length * 100) + '%',
+      ticks: names.map((x, k) => ({ cls: k === level - 1 ? 'on' : '' })),
+      atStart: i === 0,
+      backOpacity: i === 0 ? 0.4 : 1,
+      nextLabel: i === last ? 'Finish' : 'Next card',
+      next: () => this.setState({ i: i === last ? 0 : i + 1 }),
+      back: () => this.setState({ i: Math.max(0, i - 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

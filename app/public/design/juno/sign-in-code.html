@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Juno: Sign in: code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="../proto.css">
+</head>
+<body class="proto proto--phone" data-option="juno" data-screen="sign-in-code">
+<div class="b is-screen" style="width: 390px">
+  <div class="lt" style="height: 490px"><i class="glow" style="left: 108%; top: 190px; width: 560px"></i></div>
+  <header class="top top--sub"><a class="ic" href="sign-in.html" aria-label="Back"><i class="ico ico-back"></i></a></header>
+  <main class="main" style="gap: 26px; padding-top: 116px">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h1 class="say-xl">Check your inbox</h1>
+      <p class="lede">We sent a link and a 6-digit code to <span style="color: var(--bone)">you@example.com</span>. Tap the link, or type the code here.</p>
+    </section>
+    <div class="fld" style="gap: 6px">
+      <span class="lbl" id="cl">Code</span>
+      <div class="code" role="group" aria-labelledby="cl"><span>4</span><span>2</span><span>9</span><span class="cur"><span class="caret" style="height: 34px"></span></span><span></span><span></span></div>
+    </div>
+    <button class="btn btn--lit btn--block" type="button" disabled>Sign in</button>
+    <div style="display: flex; justify-content: space-between; margin-top: -10px">
+      <button class="btn btn--plain" type="button">Send a new code</button>
+      <button class="btn btn--plain" type="button">Use another address</button>
+    </div>
+    <p class="cap">Can't find it? Look in the spam folder. The link and code work for 30 minutes.</p>
+  </main>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+</body>
+</html>

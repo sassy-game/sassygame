@@ -10,7 +10,7 @@ The B frames were rendered once in a desktop browser from static copies, and wha
 
 The moodboard is photographs of red light in a dark room. A answers it with an object, a playing card on velvet. B answers it with the light itself.
 
-- **The screen is the card.** There is no card component. A question fills the screen as one large sentence.
+- **The screen is the card.** There is no card component. A question fills the screen as one large sentence. (Withdrawn in the live prototype on 29.11.2026: cards are glass objects there. See "Cards" under "Live prototype".)
 - **The light is the brand.** Its colour is the world, its shape is the pack kind, and its height is how deep the game has gone.
 - **Text hangs from the bottom left** in Onest Light, like a subtitle. Controls sit under it, in thumb reach.
 - **Two screens break the rule on purpose:** lights off for passing the phone, lights on for a surprise card.
@@ -155,6 +155,10 @@ Text is quick and light is slow. The words change in 200ms so the game never wai
 | Sheet, press | 280ms in, 200ms out; 90ms | As in A. |
 | `prefers-reduced-motion` | 150ms | Lights jump to their new place. Everything else crossfades. The timer keeps counting. |
 
+### More motion, on the options site (03.12.2026)
+
+The prototype's light got a pulse. It beats like a heart (two beats, then a rest): about 54 a minute on the first level, quicker with every level, quicker again while "Hold to reveal" is held, and racing after a match before it settles. A touch leaves warmth that lingers for about three seconds and cools from white to the world's colour; a resting finger warms its place more and more. A new screen arrives on a breath of mist, and the words of a title arrive warm and cool down. It is a layer on the options site (`design-options/src/fx/`, see `design-options/README.md`), it is off for a device that asks for less motion, and it is a sketch of the feel, not a specification: if this direction is chosen, pick the two or three moments that matter and build those in the app.
+
 ## Live prototype
 
 Direction B also exists as a working prototype with motion, in `design-options/src/juno/` (see `design-options/README.md`). It was built after the feedback "more animation, more movement, a sexier feel". What it adds to the frames:
@@ -168,14 +172,67 @@ Direction B also exists as a working prototype with motion, in `design-options/s
 - **The games can be played:** this or that end to end, guess (the eclipse slides away to show the answer), challenge (the beam swings to the other player), surprise draw (the lights scatter to new places), and the scenario timer (the door narrows; the demo clock runs 20 times faster).
 - **Small touches:** a two-beat pulse on the hold button, a short vibration on picks and reveals where the phone supports it.
 
-Checked in a desktop Chromium browser only. Not checked on a phone, in Safari, or with `prefers-reduced-motion` on.
+Checked in a desktop Chromium browser only. Not checked on a phone or in Safari.
+
+### Cards (added 29.11.2026)
+
+Feedback after the first prototype: the product is made of cards, a lot of them, so the cards must be objects worth looking at and they must move. The first rule of this direction ("the screen is the card, there is no card component") is therefore withdrawn in the prototype. The frames on the canvas still show the older, card-less screens.
+
+**The card is smoked glass.** The light of the screen passes through it. Nothing else about the direction changes: the light still carries the world, the pack kind and the level.
+
+| Part | What it is |
+| --- | --- |
+| Shape | 5:7, corner radius 7.2% of the width. Every size hangs on one number, the card's width (`--cw`). |
+| Face | Dark glass at 60% (`rgba(17, 8, 14, .6)`), darker under the words, clear at the top. A glow in the level colour rises from the bottom edge. |
+| Rim | 1px. Brightest where the light comes from; the bright part moves round the edge as the card tilts. |
+| Sheen | One soft diagonal band that slides across the face with the tilt. |
+| Index | Top left: the card's number over the sign of its pack kind, as on a playing card. The same again bottom right, turned over. |
+| Words | Bottom left, Onest Light, 9.8% of the card's width (8.4% for long texts). The level name sits above as a caption. |
+| Level | Five marks, bottom left, rising in height. As many are lit as the level. The whole card takes the level colour (`--lc`). |
+| Back | Night ground, the light sign of the pack kind (the same drawing as a store tile), fine engraved lines over it, a thin frame, the S. |
+| Engraved lines | Two sets of fine lines, almost alike, laid over each other. They make slow moiré bands that shift when the card tilts. Rings for questions, guess and this or that; rays for challenge; dots for surprise; upright lines for the Game Room. |
+| Lights-on card | The surprise card inside a game is pale (`#fffaf7` to `#ecd9d3`) with velvet text, on the flooded screen. |
+
+**Six decks.** Questions, This or that, Guess, Challenge, Surprise, Game Room. Each has its own back and its own sign in the index. The prototype has a screen that shows all six at all five levels ("Cards: the six decks").
+
+**How cards move.** A card's place is five numbers (`--x`, `--y`, `--rz`, `--flip`, `--s`) and one transition between them, 740ms with a slight overshoot. That keeps every movement in the same hand.
+
+| Movement | When | How |
+| --- | --- | --- |
+| Deal | A new card | The top card of the deck rises, grows to full size and turns face up in one movement, with a small hop. |
+| Throw | Next card, or a swipe | The card follows the finger and leans with it (0.055° per pixel). Past 30% of its width, or a fast flick, it flies off and fades. Short of that it comes back. |
+| Tuck | Back, or skip | Going back, the card returns to the top of the deck and the earlier card comes in from the left. A skipped card slides under the deck. |
+| Flip | Tap, reveal, guess | A half turn about the upright axis. |
+| Shuffle | Before a random draw | The cards fan apart, cross and gather, in three steps of 170ms. |
+| Fan | Pack page | Five backs spread from one stack, 13° apart, 70ms after each other. Their colours run from the pack's first level to its last. |
+| Tilt | Always | The top card leans up to 7.5° toward the finger or the mouse, or with the phone itself where the browser allows. Left alone it sways slowly. |
+| Flare | A level deeper than the last card | The card brightens once and its level marks light up one after another. |
+| Rise | A challenge done | The card lifts up into the beam and fades. |
+
+**The deck under the top card** shows only its lower edges, so the glass above stays clear. It opens up while the top card is dragged, thrown or shuffled.
+
+**Screens that changed in the prototype**
+
+- Questions, challenge, surprise draw: the words are on a card on a deck. Swipe or use the buttons.
+- This or that: the two choices are two wide cards. The picked one straightens and turns face down before the phone changes hands.
+- Pass the phone: the pick lies face down in the dark, in a faint halo.
+- Reveal: two small cards, face down. Holding the button turns both. The same choice brings them together; different choices leave them apart.
+- Guess: the answer is a face-down card in front of the eclipse. A guess turns it over.
+- Surprise card: the pale card, on the flooded screen.
+- Pack page: the fan, in the light at the top.
+
+**Less motion.** A device that asks for less motion gets a still prototype: no tilt, no sway, cards and lights change place at once. A note at the top says so and lets the reviewer play the motion anyway. This matters for review: on Windows the setting is often off without the owner knowing (a remote session, a performance setting), and then none of the above is visible.
+
+Checked on 29.11.2026 in desktop Chromium at 390×844 and 375×667 (no sideways scroll, touch targets 44px or more, no script errors), and on the live site in desktop Chrome with the less-motion setting on, both still and with the motion played. Not checked: a real phone, Safari, the tilt from the phone's own movement.
+
+For the build: the card and the deck are `design-options/src/juno/cards.css` and `cards.js`. One thing found on the way: animating the separate CSS `rotate` property on a card that is turned over made Chrome draw its empty face as well as its back, so every movement goes through the transform's own variables.
 
 When this is built into the app, the light layer needs three things the prototype skips: a pause when the tab is hidden for long, a cap on the canvas size for very large screens, and a test on a low-end Android phone. The prototype already lowers the canvas resolution when frames get slow.
 
 ## How to choose
 
 - **A** is the safer shop. A pack looks like a thing you can buy, and the card matches the words the product uses: packs, cards, draw.
-- **B** is the more distinctive brand and is closer to the moodboard. It is also less to build: no card component, no suits, no panels or chips.
+- **B** is the more distinctive brand and is closer to the moodboard. As first drawn it was also less to build (no card component, no suits, no panels or chips). With the glass cards of the prototype that no longer holds: the card, the deck and their movement are real work.
 - **They mix.** The split that holds together is A for the shelf (world page, store, pack cover) and B for play (player, hand-off, surprise card, scenario timer): you pick a card from the table, and the room goes dark when the game starts.
 - If time allows only one, stay with A and take two screens from B: lights off for passing the phone and lights on for a surprise card. They are one background each and they are the two moments people will remember.
 

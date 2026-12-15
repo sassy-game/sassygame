@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in: code</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" data-world="games" style="width: 390px; height: 844px">
+  <div class="spot" style="top: -260px; opacity: .8"></div>
+  <header class="bar bar--sub">
+    <a class="ib" href="SignIn.dc.html" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <span class="bar__mid"></span>
+    <span style="width: 44px"></span>
+  </header>
+
+  <main style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 28px; padding: 28px 24px 40px">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <span style="width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--plum-2); color: var(--crimson-ink)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 6l9 7 9-7"></path></svg></span>
+      <h1 class="d1">Check your inbox</h1>
+      <p class="lead">We sent a link and a 6-digit code to <span style="color: var(--bone)">you@example.com</span>. Tap the link, or type the code here.</p>
+    </div>
+
+    <form style="display: flex; flex-direction: column; gap: 22px">
+      <div class="sg-field">
+        <label for="otp">Code</label>
+        <div class="code" aria-hidden="true">
+          <span>4</span><span>2</span><span>9</span><span class="cur"><i class="caret"></i></span><span></span><span></span>
+        </div>
+        <input id="otp" class="sg-visually-hidden" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="429" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+      </div>
+      <button type="submit" class="sg-btn sg-btn--primary sg-btn--lg sg-btn--block" disabled="">Sign in</button>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <button type="button" class="sg-btn sg-btn--text" style="min-height: 44px; padding: 0">Send a new code</button>
+        <a class="sg-btn sg-btn--text" href="SignIn.dc.html" style="min-height: 44px; padding: 0">Use another address</a>
+      </div>
+    </form>
+
+    <p class="sg-note" style="margin-top: auto">Can't find it? Look in the spam folder. The link and code work for 30 minutes.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

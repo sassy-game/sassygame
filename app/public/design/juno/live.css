@@ -1,0 +1,62 @@
+/* Juno, live prototype: layout shell and motion on top of b.css. */
+html, body { height: 100%; }
+html { background: #0b0509; }
+body { margin: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; background: #0b0509; }
+#light { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; display: none; background: #140b12; }
+.gl #light { display: block; }
+#app { position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%; max-width: 430px; margin: 0 auto; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
+#app::-webkit-scrollbar { display: none; }
+#app > .b { width: 100%; min-height: 100%; overflow: visible; transition: opacity .18s ease; }
+#app > .is-screen { height: 100%; min-height: 560px; overflow: hidden; }
+#app > .leave { opacity: 0; }
+#app .tabs { position: sticky; bottom: 0; }
+#app button, #app a { -webkit-user-select: none; user-select: none; }
+
+/* With WebGL the canvas is the ground and the light. The CSS lights of the frames step aside. */
+.gl #app > .b { background: transparent; isolation: auto; }
+.gl #app > .b::after { display: none; }
+.gl #app > .b > .lt > i:not(.ghost) { display: none; }
+.gl #app > .b > .lt { overflow: visible; }
+
+/* Things arrive like eyes adjusting to the dark: a little late, a little soft, then sharp. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes breathe { 0%, 100% { opacity: .84; scale: 1; } 50% { opacity: 1; scale: 1.06; } }
+@keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 22, 47, 0); } 10% { box-shadow: 0 0 0 7px rgba(224, 22, 47, .34); } 22% { box-shadow: 0 0 0 0 rgba(224, 22, 47, 0); } 32% { box-shadow: 0 0 0 5px rgba(224, 22, 47, .24); } 46% { box-shadow: 0 0 0 0 rgba(224, 22, 47, 0); } }
+.enter [data-in] { animation: rise .8s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 140ms); }
+.swap { animation: rise .55s var(--ease) both; }
+#app .sig, #app .pane .glow, #app .pane .door { animation: breathe 7s ease-in-out infinite; }
+#app .tile:nth-child(2n) .sig, #app .pane:nth-child(2n) .glow { animation-duration: 9s; animation-delay: -3s; }
+#app .tile:nth-child(3n) .sig, #app .pane:nth-child(3n) .door { animation-duration: 11s; animation-delay: -5s; }
+#app .scrim { animation: fade .28s ease both; }
+#app .sheet { animation: sheet .36s var(--ease) both; }
+#app .sheet > * { animation: rise .6s var(--ease) both; animation-delay: .16s; }
+
+/* Press, pick, hold */
+#app .btn, #app .price, #app .ic { transition: transform .14s ease, filter .14s ease, background-color .2s ease, opacity .2s ease; }
+#app .btn:active, #app .price:active, #app .ic:active { transform: scale(.97); }
+#app .tile .win, #app .pane, #app .row { transition: transform .22s var(--ease); }
+#app .tile:active .win, #app .pane:active { transform: scale(.985); }
+.half .say-lg { transition: transform .5s var(--ease), opacity .4s ease, letter-spacing .5s var(--ease); }
+.half.is-picked .say-lg { transform: scale(1.12); }
+.half.is-out .say-lg { opacity: .18; transform: scale(.94); }
+.hold { position: relative; overflow: hidden; touch-action: none; animation: beat 1.9s ease-in-out infinite; }
+.hold::before { content: ""; position: absolute; inset: 0; background: var(--crimson); transform: scaleX(0); transform-origin: 0 50%; transition: transform .28s ease; }
+.hold.is-holding::before { transform: scaleX(1); transition: transform .9s linear; }
+.hold.is-holding { color: #fff; animation: none; }
+.hold > span { position: relative; transition: color .2s; }
+.enter .solo, .enter .fan, .enter .duo { animation: fade .7s ease .12s both; }
+.fav-on { color: var(--crimson-ink); }
+.box.on .ico { color: var(--velvet); }
+.demo-note { font-size: 12px; color: var(--faint); }
+.code span { transition: border-color .2s; }
+.code span.pop { animation: rise .35s var(--ease) both; }
+
+/* Less motion: set by the page when the device asks for it and the reviewer has not chosen to play it. */
+.calm #app *, .calm #app *::before, .calm #app *::after { animation: none !important; transition: none !important; }
+
+/* The note that says so, with the switch. Not part of the design: review furniture, like the bar above. */
+#motion { position: relative; z-index: 2; flex: none; width: 100%; max-width: 430px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 16px; background: #1d1f20; color: rgba(255, 255, 255, .78); font: 400 13px/1.35 system-ui, sans-serif; }
+#motion[hidden] { display: none; }
+#motion button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #fff; font: 600 13px/1 system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

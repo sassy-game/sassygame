@@ -1,0 +1,120 @@
+/* Tess, motion layer: "flirt".
+   Ink that blushes under a finger, print that slides into register, paper that flutters down, a pen that circles and
+   underlines, a deck that peeks, a kiss stamped on a match. Quick and light, a little cheeky.
+   Everything here is gated by html.fx-on, which follows the design's own "less motion" switch. */
+html.fx-on { --fx-pop: cubic-bezier(.2, 1.4, .36, 1); --fx-paper: cubic-bezier(.2, .8, .25, 1); }
+
+/* ---- Print: a headline arrives as two colour plates and slides into register. ---- */
+html.fx-on #app.fx-arrive .hero-copy h1, html.fx-on #app.fx-arrive .pack-hero h1, html.fx-on #app.fx-arrive main > h1,
+html.fx-on .handoff-panel h2, html.fx-on .finish-panel h1 { animation: fx-register 820ms var(--fx-paper) both; }
+html.fx-on .hero-copy h1:hover { animation: fx-misprint 520ms var(--fx-paper); }
+@keyframes fx-register {
+  0% { opacity: .2; text-shadow: -.11em .06em 0 #aa173eb8, .1em -.05em 0 #593981a8; }
+  45% { opacity: 1; text-shadow: -.03em .016em 0 #aa173e9c, .028em -.014em 0 #5939818f; }
+  72% { text-shadow: .008em -.004em 0 #aa173e66, -.008em .004em 0 #5939815c; }
+  100% { opacity: 1; text-shadow: 0 0 0 #aa173e00, 0 0 0 #59398100; }
+}
+@keyframes fx-misprint {
+  0%, 100% { text-shadow: 0 0 0 #aa173e00, 0 0 0 #59398100; }
+  35% { text-shadow: -.035em .02em 0 #aa173e8c, .03em -.016em 0 #59398180; }
+}
+
+/* ---- Paper: tiles and panels flutter down and settle. ---- */
+html.fx-on #app.fx-arrive .world-tile, html.fx-on #app.fx-arrive .deck-tile, html.fx-on #app.fx-arrive .resume-row,
+html.fx-on #app.fx-arrive main:not(.player-screen) .panel {
+  animation: fx-flutter 780ms var(--fx-paper) backwards; animation-delay: calc(var(--fx-n, 0) * 62ms + 90ms); }
+@keyframes fx-flutter {
+  0% { opacity: 0; translate: 0 36px; rotate: var(--fx-tilt, -4deg); }
+  55% { opacity: 1; translate: 0 -4px; rotate: calc(var(--fx-tilt, -4deg) * -.3); }
+  78% { translate: 0 1px; rotate: calc(var(--fx-tilt, -4deg) * .12); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+/* The cover: two cards are dropped, the third does a little shimmy now and then. */
+html.fx-on #app.fx-arrive .hero-paper.paper-one { animation: fx-dropped 900ms var(--fx-paper) 120ms backwards; }
+html.fx-on #app.fx-arrive .hero-paper.paper-two { animation: fx-dropped 900ms var(--fx-paper) 260ms backwards; }
+@keyframes fx-dropped { 0% { opacity: 0; translate: 0 -130%; rotate: 34deg; } 62% { opacity: 1; translate: 0 5%; rotate: -4deg; } 82% { translate: 0 -1%; rotate: 1.5deg; } 100% { translate: 0 0; rotate: 0deg; } }
+html.fx-on .hero-paper.paper-main { animation: fx-shimmy 6.4s ease-in-out 1.4s infinite; }
+@keyframes fx-shimmy {
+  0%, 76%, 100% { rotate: 0deg; translate: 0 0; }
+  80% { rotate: -5deg; translate: -3px -8px; } 84% { rotate: 4.5deg; translate: 3px -11px; }
+  88% { rotate: -3deg; translate: -1px -6px; } 93% { rotate: 1.5deg; translate: 0 -1px; }
+}
+html.fx-on .hero-art::before { animation: fx-drift-a 12s ease-in-out infinite alternate; }
+html.fx-on .hero-art::after { animation: fx-drift-b 15s ease-in-out infinite alternate; }
+@keyframes fx-drift-a { to { translate: -5% 3%; } }
+@keyframes fx-drift-b { to { translate: 6% -4%; scale: 1.06; } }
+
+/* A deck lifts its top card for a peek. */
+html.fx-on .deck-tile .leaf-top, html.fx-on .world-tile .leaf-top { animation: fx-peek 7.2s var(--fx-paper) infinite; }
+html.fx-on .catalogue-grid > :nth-child(2n) .leaf-top, html.fx-on .world-grid > :nth-child(2n) .leaf-top { animation-delay: -2.6s; }
+html.fx-on .catalogue-grid > :nth-child(3n) .leaf-top, html.fx-on .world-grid > :nth-child(3n) .leaf-top { animation-delay: -4.9s; }
+@keyframes fx-peek { 0%, 84%, 100% { translate: 0 0; rotate: 0deg; } 89% { translate: 2px -11px; rotate: -6deg; } 94% { translate: 0 -3px; rotate: 1.5deg; } }
+
+/* A corner of a world tile curls up under the pointer, and once on arrival. */
+html.fx-on .world-tile::after { content: ''; position: absolute; right: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none;
+  background: linear-gradient(225deg, var(--canvas) 0 50%, #27192e2e 50%, #fffaf2 60% 100%); box-shadow: -2px 2px 4px #27192e26; border-bottom-left-radius: 5px;
+  transition: width 260ms var(--fx-paper), height 260ms var(--fx-paper); }
+html.fx-on .world-tile:hover::after, html.fx-on .world-tile:focus-visible::after { width: 30px; height: 30px; }
+html.fx-on #app.fx-arrive .world-tile::after { animation: fx-curl 1100ms var(--fx-paper) calc(var(--fx-n, 0) * 62ms + 760ms); }
+@keyframes fx-curl { 0%, 100% { width: 0; height: 0; } 45% { width: 26px; height: 26px; } }
+
+/* The eye on the back of a guessing card winks. */
+html.fx-on .card-back.kind-guess .back-seal svg { transform-origin: 50% 50%; animation: fx-wink 5.4s ease-in-out 1.2s infinite; }
+@keyframes fx-wink { 0%, 91%, 100% { scale: 1 1; } 94.5% { scale: 1 .08; } 97% { scale: 1 1.07; } }
+
+/* ---- Controls: pressed like type into paper, released with a small bounce. ---- */
+html.fx-on .button, html.fx-on .icon-button, html.fx-on .filter { transition: background-color 140ms ease, transform 190ms var(--fx-pop), box-shadow 140ms ease; }
+html.fx-on .button.primary:hover { transform: translateY(-1px) rotate(-.7deg); }
+html.fx-on .button.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 #701431; }
+html.fx-on #app.fx-arrive .tabs-inner [aria-current] svg { animation: fx-hop 620ms var(--fx-pop) 200ms both; }
+
+/* ---- Play ---- */
+/* Whose turn: the tag pops and its dot hops. */
+html.fx-on .turn-tag[data-active="true"] { animation: fx-tab 440ms var(--fx-pop) both; }
+html.fx-on .turn-tag[data-active="true"] i { animation: fx-hop 640ms var(--fx-pop) 140ms both; }
+@keyframes fx-tab { from { scale: .93; rotate: -1.6deg; } }
+@keyframes fx-hop { 0%, 100% { translate: 0 0; scale: 1 1; } 34% { translate: 0 -7px; scale: .9 1.14; } 68% { translate: 0 0; scale: 1.2 .82; } }
+/* A new card lands and gives a small wiggle. */
+html.fx-on .card-stage:not(.shuffling) > .card-motion:not(.flight) { animation: fx-wiggle 580ms var(--fx-pop) 440ms backwards; }
+@keyframes fx-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -2.4deg; } 62% { rotate: 1.7deg; } }
+/* The hand-over is a folded note that opens; the lock says "shh". */
+html.fx-on .play-body { perspective: 900px; }
+html.fx-on .handoff-panel { transform-origin: 50% 0; animation: fx-unfold 740ms var(--fx-paper) both; }
+@keyframes fx-unfold { 0% { rotate: x -76deg; } 60% { rotate: x 9deg; } 82% { rotate: x -3deg; } 100% { rotate: x 0deg; } }
+html.fx-on .handoff-panel .handoff-icon { animation: fx-shh 3s ease-in-out 900ms infinite; }
+@keyframes fx-shh { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -9deg; } 82% { rotate: 7deg; } 88% { rotate: -5deg; } 94% { rotate: 2deg; } }
+/* The reveal: the same choice brings the two cards cheek to cheek; different choices get a shake of the head. */
+html.fx-on .pick-layout.fx-match .reveal-slot:first-child { animation: fx-cheek-l 900ms var(--fx-pop) 720ms both; }
+html.fx-on .pick-layout.fx-match .reveal-slot:last-child { animation: fx-cheek-r 900ms var(--fx-pop) 720ms both; }
+@keyframes fx-cheek-l { to { translate: 7px 0; rotate: 3deg; } }
+@keyframes fx-cheek-r { to { translate: -7px 0; rotate: -3deg; } }
+html.fx-on .pick-layout.fx-differ .reveal-slot { animation: fx-headshake 640ms ease 760ms; }
+html.fx-on .pick-layout.fx-differ .reveal-slot:last-child { animation-delay: 850ms; animation-direction: reverse; }
+@keyframes fx-headshake { 0%, 100% { rotate: 0deg; } 20% { rotate: -3deg; } 45% { rotate: 2.6deg; } 70% { rotate: -1.6deg; } }
+
+/* ---- The pen: lines that draw themselves. ---- */
+@keyframes fx-draw { to { stroke-dashoffset: 0; } }
+@keyframes fx-fade { to { opacity: 0; } }
+.fx-pen { position: fixed; z-index: 870; pointer-events: none; }
+.fx-pen svg { display: block; overflow: visible; }
+.fx-pen path { fill: none; stroke: var(--fx-ink, #aa173e); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: fx-draw 420ms cubic-bezier(.5, 0, .3, 1) forwards, fx-fade 320ms ease 820ms forwards; }
+.fx-under { position: relative; }
+.fx-squiggle { position: absolute; left: 0; bottom: -8px; height: 9px; overflow: visible; pointer-events: none; }
+.fx-squiggle--mid { left: 50%; margin-left: -60px; }
+.fx-squiggle path { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .78; }
+html.fx-on .fx-seen > .fx-squiggle path { animation: fx-draw 700ms cubic-bezier(.5, 0, .3, 1) 260ms forwards; }
+html.fx-on .fx-squiggle--mid path { stroke: currentColor; animation: fx-draw 620ms cubic-bezier(.5, 0, .3, 1) 560ms forwards; }
+html.fx-on .hero-copy { position: relative; }
+.fx-heart { position: absolute; right: 7%; top: 8%; width: 34px; height: 30px; rotate: 14deg; overflow: visible; pointer-events: none; }
+.fx-heart path { fill: none; stroke: var(--brand); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+html.fx-on .fx-heart { animation: fx-beat 3.8s ease-in-out 2.4s infinite; }
+html.fx-on .fx-heart path { animation: fx-draw 900ms cubic-bezier(.5, 0, .3, 1) 950ms forwards; }
+@keyframes fx-beat { 0%, 76%, 100% { scale: 1; } 82% { scale: 1.24; } 88% { scale: .96; } 93% { scale: 1.12; } }
+html:not(.fx-on) .fx-squiggle, html:not(.fx-on) .fx-heart { display: none; }
+
+/* ---- The kiss: stamped between two cards that made the same choice. ---- */
+.fx-kiss { position: fixed; z-index: 872; width: 116px; height: 72px; margin: -36px 0 0 -58px; pointer-events: none; mix-blend-mode: multiply; rotate: -11deg;
+  animation: fx-stamp 2700ms var(--fx-paper) both; }
+.fx-kiss svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes fx-stamp { 0% { opacity: 0; scale: 2.2; } 8% { opacity: .96; scale: .9; } 13% { scale: 1.05; } 18%, 80% { opacity: .93; scale: 1; } 100% { opacity: 0; scale: 1.03; } }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: checkout</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="questions" data-depth="3" style="width: 390px; height: 844px">
+  <div class="lt" style="height: 540px"><i class="glow" style="left: 64%; top: 196px; width: 470px"></i></div>
+  <header class="top top--sub"><span class="ic"><i class="ico ico-back"></i></span></header>
+  <div class="scrim"></div>
+
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="co">
+    <span class="grab"></span>
+    <div class="sec__h" style="align-items: center"><h2 id="co" class="h2">Checkout</h2><button class="ic" type="button" aria-label="Close checkout" style="margin-right: -12px"><i class="ico ico-close"></i></button></div>
+    <div class="row" style="padding-top: 0">
+      <span class="win win--xs"><i class="sig sig--glow"></i></span>
+      <span class="row__b"><span class="ttl">After Dark</span><span class="sub">QUESTIONS, 8 cards</span></span>
+      <span class="ttl num">€6.90</span>
+    </div>
+    <div class="fld">
+      <label for="dc">Discount code</label>
+      <div style="display: flex; align-items: center; gap: 12px"><span id="dc" class="in is-ok" style="flex: 1">DEMO10</span><button class="btn btn--plain btn--sm" type="button">Remove</button></div>
+      <span class="msg-ok" role="status" style="display: inline-flex; align-items: center; gap: 6px"><i class="ico ico--sm ico-check"></i>DEMO10 applied: 10% off.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p class="sum"><span>Price</span><span class="num">€6.90</span></p>
+      <p class="sum"><span>Discount</span><span class="num">−€0.69</span></p>
+      <p class="sum" style="align-items: baseline; padding-top: 10px; border-top: 1px solid var(--hair); color: var(--bone)"><span class="ttl">Total</span><span class="say num">€6.21</span></p>
+    </div>
+    <label class="chk"><span class="box on" role="checkbox" aria-checked="true" tabindex="0"><i class="ico ico--sm ico-check"></i></span><span>Open the pack right away. I understand that once it opens, I lose the 14-day right of withdrawal.</span></label>
+    <button class="btn btn--lit btn--block" type="button">Pay <span class="num">€6.21</span></button>
+    <p class="cap">You pay on the secure payment page. Prices include VAT. The pack opens as soon as the payment is confirmed.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 
 # Offer, pricing, Maria's brief and moodboard: private, never committed.
 /materials/
+# The stand-alone build of the design options (python design-options/src/build.py). The copy that is committed is
+# the one in the app, app/public/design (build.py --app). This folder also holds the Vercel link and its .env.local.
+/design-options/site/
 
 # Local Claude Code settings
 /.claude/settings.local.json

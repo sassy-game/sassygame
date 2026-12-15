@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: scenario in play</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="room" style="width: 390px; height: 844px">
+  <div class="lt"><i class="ghost" style="left: 236px; top: 96px; width: 118px; height: 300px"></i><i class="door" style="left: 236px; top: 96px; width: 86px; height: 300px"></i><i class="spill" style="left: 236px; top: 388px; width: 300px; height: 104px"></i></div>
+  <div class="shade" style="height: 40%"></div>
+<header class="top top--sub"><a class="ic" href="BRoomIntro.dc.html" aria-label="Stop the scenario"><i class="ico ico-close"></i></a><span class="top__mid">Strangers at the Bar<small>Step 3 of 4</small></span><button class="ic" type="button" aria-label="Pause the timer"><i class="ico ico-pause"></i></button></header>
+  <div style="position: absolute; z-index: 1; left: 24px; top: 176px; display: flex; flex-direction: column; gap: 8px" role="timer" aria-label="14 minutes 32 seconds left of 20 minutes">
+    <span class="fig" style="font-size: 64px">14:32</span>
+    <span class="sub">left of 20 minutes</span>
+    <span class="bar" style="width: 150px; margin-top: 6px"><i style="width: 73%"></i></span>
+  </div>
+  <main class="stage">
+    <p class="cap">Step 3 of 4</p>
+    <h1 class="say-lg">Ask each other three questions as if meeting for the first time.</h1>
+  </main>
+  <footer class="dock">
+    <button class="ic ic--ring" type="button" aria-label="Previous step"><i class="ico ico-back"></i></button>
+    <button class="btn btn--lit" type="button" style="flex: 1">Next step</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

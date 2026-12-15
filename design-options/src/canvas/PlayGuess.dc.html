@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player: guess</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" data-world="games" style="width: 390px; height: 844px">
+  <div class="spot" style="top: 80px; height: 520px"></div>
+  <header class="bar bar--sub">
+    <a class="ib" href="World.dc.html" aria-label="Close and return to the pack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+    <span class="bar__mid"><span class="bar__title">How Well Do You Know Me?</span><span class="bar__sub num">5 of 6</span></span>
+    <button class="ib" type="button" aria-label="Save this card to favourites"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+  </header>
+  <div class="prog" style="padding: 4px 20px 0" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+
+  <section aria-label="Score" style="position: relative; margin: 16px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: color-mix(in srgb, var(--plum) 80%, transparent)">
+    <span style="display: flex; align-items: center; gap: 10px">
+      <span class="who who--now" style="border: 0; padding: 0; min-height: 0"><b>1</b></span>
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span class="xs muted">Player 1</span><span class="d3 num">2</span></span>
+    </span>
+    <span class="xs faint">Score</span>
+    <span style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; text-align: right">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span class="xs muted">Player 2</span><span class="d3 num">1</span></span>
+      <span class="who" style="border: 0; padding: 0; min-height: 0"><b>2</b></span>
+    </span>
+  </section>
+
+  <main style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 0 20px">
+    <div class="sg-card" style="width: 236px">
+      <span class="sg-card__idx" style="font-size: 13px"><span>5</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+      <span class="sg-card__eyebrow">Player 2 asks</span>
+      <p class="sg-card__text" style="font-size: 24px">Do I prefer surprises or plans?</p>
+      <span class="sg-card__foot" style="color: var(--bone)"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--crimson-ink)"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg>Answer locked</span>
+      <span class="sg-card__idx sg-card__idx--br" style="font-size: 13px"><span>5</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+    </div>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 10px">
+      <p class="sm" style="text-align: center"><span class="b">Player 1, guess.</span> <span class="muted">What did Player 2 answer?</span></p>
+      <div role="group" aria-label="Player 1, guess the answer" style="display: flex; gap: 12px">
+        <button type="button" class="opt" aria-pressed="false" style="min-height: 92px">Surprises</button>
+        <button type="button" class="opt" aria-pressed="false" style="min-height: 92px">Plans</button>
+      </div>
+    </div>
+  </main>
+
+  <p class="fine" style="text-align: center; padding: 18px 32px 40px">Every right guess is a point. The loser plans the next date.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

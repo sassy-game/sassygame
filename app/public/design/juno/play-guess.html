@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Juno: Play: guess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="../proto.css">
+</head>
+<body class="proto proto--phone" data-option="juno" data-screen="play-guess">
+<div class="b is-screen" data-world="games" style="width: 390px">
+  <div class="lt"><i class="glow" style="top: 262px; width: 430px"></i><i class="moon" style="top: 268px; width: 236px"></i></div>
+  <div class="shade" style="height: 48%"></div>
+<header class="top top--sub"><a class="ic" href="pack.html" aria-label="Close and return to the pack"><i class="ico ico-close"></i></a><span class="top__mid">How Well Do You Know Me?<small>5 of 6</small></span><span style="width: 44px; flex: none"></span></header>
+  <div style="position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; padding: 6px 24px 0" role="group" aria-label="Score">
+    <span class="sub" style="display: inline-flex; align-items: baseline; gap: 10px">Player 1<b class="num" style="font: 300 28px/1 var(--font-sans); color: var(--bone)">2</b></span>
+    <span class="sub" style="display: inline-flex; align-items: baseline; gap: 10px"><b class="num" style="font: 300 28px/1 var(--font-sans); color: var(--bone)">1</b>Player 2</span>
+  </div>
+  <p class="cap" style="position: absolute; z-index: 1; left: 0; right: 0; top: 244px; display: flex; flex-direction: column; align-items: center; gap: 8px"><i class="ico ico-lock"></i>Answer locked</p>
+  <main class="stage" style="padding-bottom: 34px">
+    <p class="cap">Player 2 asks</p>
+    <h1 class="say-lg">Do I prefer surprises or plans?</h1>
+    <p class="sub">Player 1, guess. What did Player 2 answer?</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 6px">
+      <button class="btn btn--line" type="button">Surprises</button>
+      <button class="btn btn--line" type="button">Plans</button>
+    </div>
+    <p class="cap">Every right guess is a point. The loser plans the next date.</p>
+  </main>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+</body>
+</html>

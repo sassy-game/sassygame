@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player: this or that, pass the phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" data-world="games" style="width: 390px; height: 844px">
+  <header class="bar bar--sub">
+    <a class="ib" href="Pack.dc.html" aria-label="Close and return to the pack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+    <span class="bar__mid"><span class="bar__title">This or That: Date Night</span><span class="bar__sub num">3 of 10</span></span>
+    <span style="width: 44px"></span>
+  </header>
+
+  <main style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 0 28px; text-align: center">
+    <div style="position: relative; width: 220px; height: 260px">
+      <div class="spot" style="left: -100px; right: -100px; top: -160px; height: 560px; opacity: .7"></div>
+      <div class="sg-card sg-card--back" style="position: absolute; left: 30px; top: 0; width: 160px; transform: rotate(-5deg)">
+        <svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg>
+      </div>
+      <span class="who who--now" style="position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); background: var(--velvet); white-space: nowrap"><b>1</b>Player 1 has chosen</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1 class="d2">Pass the phone to Player 2</h1>
+      <p class="lead">The pick stays face down. Nobody sees it until you have both chosen.</p>
+    </div>
+  </main>
+
+  <footer style="display: flex; flex-direction: column; gap: 12px; padding: 0 20px 40px">
+    <a class="sg-btn sg-btn--primary sg-btn--lg sg-btn--block" href="PlayChoiceReveal.dc.html">I'm Player 2, show the card</a>
+    <p class="fine" style="text-align: center">Tap when Player 1 can't see the screen.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

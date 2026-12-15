@@ -17,6 +17,8 @@ const OPTIONAL = [
   "PAYMENT_PROVIDER",
   "SITE_GATE",
   "CRON_SECRET",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
 ] as const;
 
 type Optional = (typeof OPTIONAL)[number];

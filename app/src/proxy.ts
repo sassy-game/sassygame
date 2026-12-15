@@ -5,10 +5,11 @@ import { GATE_COOKIE, gateValue } from "@/lib/site-gate";
 // 1. Staging gate: when SITE_GATE (a passphrase) is set, every page and API asks for it first (/gate), except what must work
 //    without a browser: the gate itself, the payment provider's notifications and the cron.
 // 2. Languages: public pages live under /<locale>/… . A page path without a locale gets one: the saved choice (cookie), else
-//    the browser's language, else Estonian. /admin, /api, /media, /r/<slug> and /gate are not localised.
+//    the browser's language, else Estonian. /admin, /api, /media, /r/<slug>, /gate and /design (the design review
+//    pages, static files in public/design) are not localised.
 
 const GATE_FREE = [/^\/gate$/, /^\/api\/gate$/, /^\/api\/cron\//, /^\/api\/payments\/notify$/];
-const NOT_LOCALISED = /^\/(api|admin|media|r|gate)(\/|$)/;
+const NOT_LOCALISED = /^\/(api|admin|media|r|gate|design)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

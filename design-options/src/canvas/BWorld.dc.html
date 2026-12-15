@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: world page, GAMES</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="games" style="width: 390px; height: 1060px">
+  <div class="lt" style="height: 470px"><i class="glow" style="left: 108%; top: 170px; width: 560px"></i></div>
+  <header class="top top--sub"><a class="ic" href="BHome.dc.html" aria-label="Back to home"><i class="ico ico-back"></i></a><button class="lang" type="button" aria-label="Language: English"><i class="ico ico--sm ico-globe"></i>EN</button></header>
+
+  <main class="main" style="gap: 26px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding-top: 64px">
+      <h1 class="name" style="font-size: 46px">GAMES</h1>
+      <p class="lede">Choices, guesses and challenges</p>
+    </section>
+
+    <div class="utabs" role="group" aria-label="Kind of game">
+      <button type="button" aria-pressed="true">All 4</button><button type="button" aria-pressed="false">This or that</button><button type="button" aria-pressed="false">Guess</button><button type="button" aria-pressed="false">Challenge</button><button type="button" aria-pressed="false">Surprise</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px">
+      <a class="tile" href="BChoicePick.dc.html">
+        <span class="win"><i class="sig sig--pair"></i><span class="win__t"><small>This or that</small><b>This or That: Date Night</b></span></span>
+        <span class="sub">Date · 15–30 min</span>
+        <span class="ttl num" style="font-size: 15px">€4.90</span>
+      </a>
+      <a class="tile" href="BGuess.dc.html">
+        <span class="win"><i class="sig sig--eclipse"></i><span class="win__t"><small>Guess</small><b>How Well Do You Know Me?</b></span></span>
+        <span class="sub">Any time · 15 min</span>
+        <span class="ttl" style="font-size: 15px">Free</span>
+      </a>
+      <a class="tile" href="BChallenge.dc.html">
+        <span class="win"><i class="sig sig--beam"></i><span class="win__t"><small>Challenge</small><b>Dare a Little</b></span></span>
+        <span class="sub">Night in · 20–40 min</span>
+        <span class="ttl" style="font-size: 15px; display: inline-flex; align-items: center; gap: 6px; color: var(--light-ink)"><i class="ico ico--sm ico-check"></i>Yours</span>
+      </a>
+      <a class="tile" href="BSurprise.dc.html">
+        <span class="win"><i class="sig sig--bokeh"></i><span class="win__t"><small>Surprise</small><b>Surprise Draw</b></span></span>
+        <span class="sub">Any time · 5–15 min</span>
+        <span class="ttl num" style="font-size: 15px">€3.90</span>
+      </a>
+    </div>
+
+    <p class="cap">Every game is voluntary. Skip any card, any time.</p>
+  </main>
+<nav class="tabs" aria-label="Menu">
+  <a href="BHome.dc.html" aria-current="page"><i class="ico ico-home"></i>Home</a>
+  <a href="BStore.dc.html"><i class="ico ico-store"></i>Store</a>
+  <a href="BMyGames.dc.html"><i class="ico ico-my"></i>My games</a>
+  <a href="BAccount.dc.html"><i class="ico ico-me"></i>Account</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

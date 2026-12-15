@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: this or that, reveal</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="games" style="width: 390px; height: 844px">
+  <div class="lt"><i class="glow" style="left: 41%; top: 210px; width: 340px"></i><i class="glow" style="left: 59%; top: 210px; width: 340px"></i></div>
+  <div class="shade" style="height: 56%"></div>
+<header class="top top--sub"><a class="ic" href="BPack.dc.html" aria-label="Close and return to the pack"><i class="ico ico-close"></i></a><span class="top__mid">This or That: Date Night<small>3 of 10</small></span><span style="width: 44px; flex: none"></span></header>
+  <main class="stage">
+    <p class="cap">A kiss</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span class="cap">Player 1</span><span class="say">Slow</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding-left: 20px; border-left: 1px solid var(--hair)"><span class="cap">Player 2</span><span class="say">Slow</span></div>
+    </div>
+    <h1 class="say-xl">Same choice</h1>
+    <p class="lede">Tell each other why, then go on.</p>
+  </main>
+  <footer class="dock"><button class="btn btn--lit btn--block" type="button">Next card</button></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System: tokens and components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#140b12}
+.sys{display:flex;flex-direction:column;gap:56px;padding:64px 0 96px}
+.s{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding-top:28px;border-top:1px solid var(--line)}
+.s>div:first-child{display:flex;flex-direction:column;gap:10px}
+.s .note{font-size:14px;line-height:1.55;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 14px}
+.tile{display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35}
+.tile b{font-size:14px;font-weight:600}
+.tile .c{height:64px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line)}
+.tile .hx{color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .cr{color:var(--faint)}
+.mk{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;vertical-align:1px}
+.mk--new{border:1px solid color-mix(in srgb,var(--crimson-ink) 60%,transparent);color:var(--crimson-ink)}
+.mk--chg{border:1px solid color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.wt{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:radial-gradient(80% 110% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),var(--plum)}
+.spec{display:flex;flex-direction:column;gap:18px}
+.spec .r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:baseline}
+.spec .t{font-size:12.8px;color:var(--faint);font-variant-numeric:tabular-nums;line-height:1.4}
+.st{width:100%;border-collapse:collapse;font-size:14px}
+.st th{padding:0 8px 12px;text-align:left;font-size:12.8px;font-weight:500;color:var(--faint)}
+.st td{padding:8px;vertical-align:middle}
+.mt{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+.mt th{padding:0 10px 10px 0;text-align:left;font-size:12.8px;font-weight:500;color:var(--faint);border-bottom:1px solid var(--line)}
+.mt td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.mt td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.pin{position:absolute;z-index:3;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--bone);color:var(--velvet);font-size:12px;font-weight:700;box-shadow:0 0 0 3px var(--velvet)}
+.key{display:flex;flex-direction:column;gap:12px;counter-reset:k}
+.key li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.5;counter-increment:k}
+.key li::before{content:counter(k);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--bone);color:var(--velvet);font-size:12px;font-weight:700}
+.key li span{color:var(--muted)}
+.cap{font-size:12.8px;color:var(--faint);text-align:center;font-variant-numeric:tabular-nums}
+.sp{display:flex;align-items:flex-end;gap:14px}
+.sp div{display:flex;flex-direction:column;align-items:center;gap:8px}
+.sp i{display:block;background:color-mix(in srgb,var(--rose) 55%,transparent);border-radius:2px}
+.rd{display:flex;gap:16px;align-items:flex-end}
+.rd div{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rd i{display:block;width:72px;height:72px;border:1.5px solid var(--line-2);background:var(--plum)}
+</style>
+</helmet>
+<div class="dk" style="width: 1440px; height: 3960px">
+  <main class="dk-wrap sys">
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px">
+        <span class="logo"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg><span class="word">sassygame</span></span>
+        <h1 class="d1">The velvet card table</h1>
+        <p class="lead">Dark velvet ground, one pool of light per screen, and the playing card as the thing you remember. Everything else stays quiet: one display face, one text face, three world accents, no decoration that does not carry meaning.</p>
+      </div>
+      <p class="sm muted" style="display: flex; gap: 14px; white-space: nowrap"><span><span class="mk mk--new" style="margin: 0 6px 0 0">new</span>added token</span><span><span class="mk mk--chg" style="margin: 0 6px 0 0">changed</span>value changed</span></p>
+    </header>
+
+    <section class="s" aria-labelledby="h-col">
+      <div><h2 id="h-col" class="d3">Colour</h2><p class="note">Contrast is shown against velvet, then plum-2 (the darkest and lightest grounds text sits on). Text needs 4.5:1; borders of controls need 3:1.</p></div>
+      <div class="sw">
+        <div class="tile"><span class="c" style="background: #140b12"></span><b>velvet</b><span class="hx">#140b12</span><span class="cr">Page ground</span></div>
+        <div class="tile"><span class="c" style="background: #21141d"></span><b>plum</b><span class="hx">#21141d</span><span class="cr">Panels, inputs, tab bar</span></div>
+        <div class="tile"><span class="c" style="background: #2c1b27"></span><b>plum-2</b><span class="hx">#2c1b27</span><span class="cr">Raised: quiet buttons, rows</span></div>
+        <div class="tile"><span class="c" style="background: #3a2433"></span><b>plum-3<span class="mk mk--new">new</span></b><span class="hx">#3a2433</span><span class="cr">Selected and pressed</span></div>
+        <div class="tile"><span class="c" style="background: #3b2634"></span><b>line</b><span class="hx">#3b2634</span><span class="cr">Dividers only (1.4:1)</span></div>
+        <div class="tile"><span class="c" style="background: #7a5a6e"></span><b>line-2<span class="mk mk--new">new</span></b><span class="hx">#7a5a6e</span><span class="cr">Control borders 3.2:1</span></div>
+
+        <div class="tile"><span class="c" style="background: #f4ece8"></span><b>bone</b><span class="hx">#f4ece8</span><span class="cr">16.6 / 13.9</span></div>
+        <div class="tile"><span class="c" style="background: #b3a2ab"></span><b>muted</b><span class="hx">#b3a2ab</span><span class="cr">8.0 / 6.7</span></div>
+        <div class="tile"><span class="c" style="background: #9a8794"></span><b>faint<span class="mk mk--chg">changed</span></b><span class="hx">#9a8794, was #7d6a75</span><span class="cr">5.8 / 4.9 (was 3.9 / 3.2)</span></div>
+        <div class="tile"><span class="c" style="background: #c8102e"></span><b>crimson</b><span class="hx">#c8102e</span><span class="cr">Fills only. White on it 5.9</span></div>
+        <div class="tile"><span class="c" style="background: #e0162f"></span><b>crimson-hi</b><span class="hx">#e0162f</span><span class="cr">The S mark, hover fill</span></div>
+        <div class="tile"><span class="c" style="background: #f25a70"></span><b>crimson-ink<span class="mk mk--new">new</span></b><span class="hx">#f25a70</span><span class="cr">Crimson text, icons 6.0 / 5.0</span></div>
+
+        <div class="tile"><span class="c" style="background: #e8a0b4"></span><b>rose</b><span class="hx">#e8a0b4</span><span class="cr">9.3 / 7.8, focus ring</span></div>
+        <div class="tile"><span class="c" style="background: #b9a6e8"></span><b>lavender</b><span class="hx">#b9a6e8</span><span class="cr">8.9 / 7.5</span></div>
+        <div class="tile"><span class="c" style="background: #8fd1a8"></span><b>ok</b><span class="hx">#8fd1a8</span><span class="cr">10.9 / 9.2</span></div>
+        <div class="tile"><span class="c" style="background: #f0c27a"></span><b>warn</b><span class="hx">#f0c27a</span><span class="cr">11.7 / 9.8</span></div>
+        <div class="tile"><span class="c" style="background: #ff8a9b"></span><b>error<span class="mk mk--new">new</span></b><span class="hx">#ff8a9b</span><span class="cr">8.6 / 7.2. Crimson text fails</span></div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-w">
+      <div><h2 id="h-w" class="d3">Worlds</h2><p class="note">Set <code>data-world</code> on a subtree; it swaps <code>--accent</code>, <code>--accent-ink</code> and <code>--on-accent</code>. Each world has a suit, used in the card corner and in navigation.</p></div>
+      <div class="g3">
+        <div class="wt" data-world="questions">
+          <div style="display: flex; align-items: center; justify-content: space-between"><span class="wname" style="font-size: 24px">QUESTIONS</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; color: var(--rose)"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></div>
+          <span class="sm muted">Crescent suit. Accent rose #e8a0b4, ink rose, on-accent #2a0f1a (8.6:1).</span>
+          <div style="display: flex; gap: 10px"><span class="sg-btn sg-btn--primary sg-btn--sm">Next card</span><span class="sg-chip sg-chip--accent">Light</span></div>
+        </div>
+        <div class="wt" data-world="games">
+          <div style="display: flex; align-items: center; justify-content: space-between"><span class="wname" style="font-size: 24px">GAMES</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; color: var(--crimson-ink)"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></div>
+          <span class="sm muted">Diamond suit. Accent crimson #c8102e, ink #f25a70, on-accent white (5.9:1).</span>
+          <div style="display: flex; gap: 10px"><span class="sg-btn sg-btn--primary sg-btn--sm">Reveal</span><span class="sg-chip sg-chip--accent">Playful</span></div>
+        </div>
+        <div class="wt" data-world="room">
+          <div style="display: flex; align-items: center; justify-content: space-between"><span class="wname" style="font-size: 24px">GAME ROOM</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; color: var(--lavender)"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg></div>
+          <span class="sm muted">Keyhole suit. Accent lavender #b9a6e8, ink lavender, on-accent #1d1530 (8.1:1).</span>
+          <div style="display: flex; gap: 10px"><span class="sg-btn sg-btn--primary sg-btn--sm">Start</span><span class="sg-chip sg-chip--accent">Bold</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-t">
+      <div><h2 id="h-t" class="d3">Type</h2><p class="note">Yeseva One for display, card text and world names only, never below 18px. Onest for everything else. Scale ratio 1.25 from 16px. Both faces carry Estonian and Cyrillic.</p></div>
+      <div class="g2">
+        <div class="spec">
+          <div class="r"><span class="t">d0 64/1.04<br>desktop hero</span><span class="d0" style="font-size: 56px">Get closer</span></div>
+          <div class="r"><span class="t">d1 40/1.08</span><span class="d1">One card at a time</span></div>
+          <div class="r"><span class="t">d2 31/1.12</span><span class="d2">After Dark</span></div>
+          <div class="r"><span class="t">d3 25/1.18</span><span class="d3">Continue playing</span></div>
+          <div class="r"><span class="t">card 26/1.24</span><span class="sg-card__text">What makes you feel desired?</span></div>
+          <div class="r"><span class="t">d4 20/1.3</span><span class="d4">How it plays</span></div>
+        </div>
+        <div class="spec">
+          <div class="r"><span class="t">lead 17/1.5</span><span class="lead">Questions, games and guided scenarios for two.</span></div>
+          <div class="r"><span class="t">body 16/1.55</span><span>One phone, both of you. Skip any card.</span></div>
+          <div class="r"><span class="t">input 17</span><span style="font-size: 17px">you@example.com</span></div>
+          <div class="r"><span class="t">sm 14</span><span class="sm muted">Buy once. It stays on your account.</span></div>
+          <div class="r"><span class="t">xs 13</span><span class="xs faint">3 min read</span></div>
+          <div class="r"><span class="t">tab 12, the floor</span><span style="font-size: 12px; color: var(--faint)">Minu mängud · Мои игры</span></div>
+          <div class="r"><span class="t">glyph test</span><span style="display: flex; flex-direction: column; gap: 6px"><span class="d3">Šš Žž Õõ Ää Öö Üü</span><span class="d3">Ёё Жж Щщ Ыы Ээ Юю</span><span>Šš Žž Õõ Ää Öö Üü · Ёё Жж Щщ Ыы · 6,90 € · 14:32</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-c">
+      <div><h2 id="h-c" class="d3">The card</h2><p class="note">Ratio 5:7 at every size. The corner index carries the card number plus the world suit. Task and surprise cards (<code>type: "task"</code>) use the inverse card, filled with the accent, so they read as a different kind of moment.</p></div>
+      <div style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start">
+        <div data-world="questions" style="position: relative">
+          <div class="sg-card" style="width: 300px">
+            <span class="sg-card__idx" style="font-size: 13px"><span>4</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+            <span class="sg-card__idx sg-card__idx--br" style="font-size: 13px"><span>4</span><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+            <span class="sg-card__eyebrow">Closer</span>
+            <span class="sg-card__text">What was the first thing you noticed about me?</span>
+          </div>
+          <span class="pin" style="left: 44px; top: 12px">1</span>
+          <span class="pin" style="left: 139px; top: 46px">2</span>
+          <span class="pin" style="left: 262px; top: 200px">3</span>
+          <span class="pin" style="left: -11px; top: 300px">4</span>
+          <span class="pin" style="left: 270px; top: 380px">5</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 32px">
+          <ol class="key">
+            <li><div><b>Corner index</b><br><span>Card number over the world suit, 13px semibold in accent-ink. Repeated rotated 180° bottom right.</span></div></li>
+            <li><div><b>Eyebrow</b><br><span>Depth or player, 12px muted. Optional.</span></div></li>
+            <li><div><b>Card text</b><br><span>Yeseva 26/1.24, balanced, centred. Down to 21px for long Russian lines, never smaller.</span></div></li>
+            <li><div><b>Inner frame</b><br><span>1px accent at 30%, inset 10 / 7 / 4px on play / small / thumb sizes.</span></div></li>
+            <li><div><b>Glow and radius</b><br><span>Radius 22 / 16 / 8. Accent glow from the bottom edge and a soft accent shadow.</span></div></li>
+          </ol>
+          <div style="display: flex; align-items: flex-end; gap: 22px" data-world="games">
+            <div style="display: flex; flex-direction: column; gap: 8px"><span class="sg-card sg-card--sm" style="width: 168px"><span class="sg-card__idx"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span><span class="sg-card__title">Dare a Little</span></span><span class="cap">List 168, r16</span></div>
+            <div style="display: flex; flex-direction: column; gap: 8px"><span class="sg-card sg-card--sm sg-card--back" style="width: 120px"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg></span><span class="cap">Back</span></div>
+            <div style="display: flex; flex-direction: column; gap: 8px"><span class="sg-card sg-card--sm sg-card--inverse" style="width: 120px; padding: 14%"><span class="sg-card__idx"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span><span class="sg-card__title" style="font-size: 15px">Surprise card</span></span><span class="cap">Inverse, task</span></div>
+            <div style="display: flex; flex-direction: column; gap: 8px"><span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span><span class="cap">Thumb 44–56</span></div>
+          </div>
+          <p class="sm muted">Sizes: play 300 (phone width minus 2 × 45), cover 216 on phone and 380 on desktop, list 168 in the two-column grid, thumb 44–56 in rows.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-b">
+      <div><h2 id="h-b" class="d3">Buttons</h2><p class="note">Pill shape. Heights 48 default, 56 for the one main action on a screen, 44 compact. One primary per screen. Labels say what happens.</p></div>
+      <table class="st" data-world="games">
+        <thead><tr><th></th><th>Default</th><th>Hover</th><th>Pressed</th><th>Focus</th><th>Disabled</th><th>Loading</th></tr></thead>
+        <tbody>
+          <tr><td class="xs faint">Primary</td><td><span class="sg-btn sg-btn--primary">Continue</span></td><td><span class="sg-btn sg-btn--primary sg-btn--hover">Continue</span></td><td><span class="sg-btn sg-btn--primary sg-btn--pressed">Continue</span></td><td><span class="sg-btn sg-btn--primary sg-btn--focus">Continue</span></td><td><button class="sg-btn sg-btn--primary" type="button" disabled>Continue</button></td><td><span class="sg-btn sg-btn--primary" aria-busy="true"><span class="spinner"></span>Continue</span></td></tr>
+          <tr><td class="xs faint">Ghost</td><td><span class="sg-btn sg-btn--ghost">Try free</span></td><td><span class="sg-btn sg-btn--ghost" style="background: var(--plum-2)">Try free</span></td><td><span class="sg-btn sg-btn--ghost sg-btn--pressed" style="background: var(--plum-3)">Try free</span></td><td><span class="sg-btn sg-btn--ghost sg-btn--focus">Try free</span></td><td><button class="sg-btn sg-btn--ghost" type="button" disabled>Try free</button></td><td><span class="sg-btn sg-btn--ghost" aria-busy="true"><span class="spinner"></span>Try free</span></td></tr>
+          <tr><td class="xs faint">Quiet</td><td><span class="sg-btn sg-btn--quiet">Skip</span></td><td><span class="sg-btn sg-btn--quiet" style="background: var(--plum-3)">Skip</span></td><td><span class="sg-btn sg-btn--quiet sg-btn--pressed" style="background: var(--plum-3)">Skip</span></td><td><span class="sg-btn sg-btn--quiet sg-btn--focus">Skip</span></td><td><button class="sg-btn sg-btn--quiet" type="button" disabled>Skip</button></td><td><span class="sg-btn sg-btn--quiet" aria-busy="true"><span class="spinner"></span>Skip</span></td></tr>
+          <tr><td class="xs faint">Text, danger</td><td><span class="sg-btn sg-btn--text">Leave</span></td><td><span class="sg-btn sg-btn--text" style="color: var(--bone)">Leave</span></td><td colspan="2"><span class="sg-btn sg-btn--danger">Delete account</span></td><td colspan="2" class="xs faint">Danger sits apart from other actions and always asks to confirm.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="s" aria-labelledby="h-f">
+      <div><h2 id="h-f" class="d3">Forms</h2><p class="note">Visible label above, 52px field, 17px text (stops iOS zoom). Errors sit under the field, say what to do, and use <code>role="alert"</code>. Validate on blur.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 28px">
+        <div class="g2" style="gap: 20px 32px">
+          <div class="sg-field"><label>E-mail</label><span class="sg-input" style="color: var(--faint)">you@example.com</span></div>
+          <div class="sg-field"><label>E-mail, focus</label><span class="sg-input is-focus">anna@exam<span class="caret" style="display: inline-block; height: 20px; vertical-align: -4px; margin-left: 1px"></span></span></div>
+          <div class="sg-field"><label>E-mail, error</label><span class="sg-input is-error">anna@example</span><span class="sg-error" role="alert">Check the address. It needs a domain, like example.com.</span></div>
+          <div class="sg-field"><label>Discount code, applied</label><span class="sg-input is-ok">DEMO10</span><span class="sg-ok">DEMO10 applied: 10% off.</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 40px; flex-wrap: wrap">
+          <span class="sg-check"><span class="box" aria-hidden="true"></span>Off</span>
+          <span class="sg-check"><span class="box on" aria-hidden="true"><svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12l4 4 10-10"></path></svg></span>On</span>
+          <span style="display: inline-flex; align-items: center; gap: 10px" class="sm muted"><span class="radio"></span>Radio</span>
+          <span style="display: inline-flex; align-items: center; gap: 10px" class="sm muted"><span class="radio on"></span>Selected</span>
+          <span style="display: inline-flex; align-items: center; gap: 10px" class="sm muted"><span class="switch" aria-hidden="true"></span>Off</span>
+          <span style="display: inline-flex; align-items: center; gap: 10px" class="sm muted"><span class="switch on" aria-hidden="true"></span>On</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 24px">
+          <div class="code" style="width: 420px"><span>4</span><span>2</span><span>9</span><span class="cur"><span class="caret"></span></span><span></span><span></span></div>
+          <p class="sm muted" style="max-width: 300px">Six slots, one input underneath with <code>autocomplete="one-time-code"</code> and <code>inputmode="numeric"</code>. Paste fills all six.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-k">
+      <div><h2 id="h-k" class="d3">Controls</h2><p class="note">Intensity is five flames, always with its word beside it so colour is never the only signal. Chips inform; filter chips and segments act and are 44px tall.</p></div>
+      <div class="g2">
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 10px" data-world="games">
+            <span class="sm" style="display: flex; align-items: center; gap: 14px"><span class="pips" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span>1 Light · Kerge · Лёгкая</span>
+            <span class="sm" style="display: flex; align-items: center; gap: 14px"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>2 Playful · Mänguline · Игривая</span>
+            <span class="sm" style="display: flex; align-items: center; gap: 14px"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3 Bold · Julge · Смелая</span>
+            <span class="sm" style="display: flex; align-items: center; gap: 14px"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>4 Hot · Kuum · Горячая</span>
+            <span class="sm" style="display: flex; align-items: center; gap: 14px"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 Unfiltered · Filtreerimata · Без фильтров</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap" data-world="questions"><span class="sg-chip sg-chip--accent"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Bold</span><span class="sg-chip">Night in · 30–60 min</span><span class="sg-chip sg-chip--solid">8 cards</span></div>
+          <div class="fchips"><button class="fchip" type="button" aria-pressed="true">All</button><button class="fchip" type="button" aria-pressed="false">Free</button><button class="fchip" type="button" aria-pressed="false">Mine</button><button class="fchip" type="button" aria-pressed="false">Light</button></div>
+          <div class="seg" role="tablist" style="width: 360px"><button type="button" role="tab" aria-selected="true">Owned</button><button type="button" role="tab" aria-selected="false">Favourites</button><button type="button" role="tab" aria-selected="false">Recent</button></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div style="width: 390px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden">
+            <nav class="tabbar" aria-label="Sample tab bar" style="padding-bottom: 20px">
+              <a class="tab" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg><span>Avaleht</span></a>
+              <a class="tab" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>Pood</span></a>
+              <a class="tab" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z"></path></svg><span>Minu mängud</span></a>
+              <a class="tab" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0"></path></svg><span>Konto</span></a>
+            </nav>
+          </div>
+          <p class="sm muted" style="max-width: 390px">Tab labels 12px, the smallest text in the app (was 0.7rem, 11.2px). The current tab gets bone text, a crimson-ink icon and a 2px bar above. Longest label, "Minu mängud", fits at 390px.</p>
+          <div style="display: flex; align-items: center; gap: 16px; padding-top: 8px">
+            <div class="who"><b>1</b>Player 1</div>
+            <div class="who who--now" data-world="games"><b>2</b>Player 2, your turn</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="h-m">
+      <div><h2 id="h-m" class="d3">Motion</h2><p class="note">Motion answers an action: the card moves because you asked for the next one. Only transform and opacity. Exits are faster than entries. Every animation can be interrupted by the next tap.</p></div>
+      <table class="mt" data-world="questions">
+        <thead><tr><th style="width: 190px">Moment</th><th style="width: 200px">Timing</th><th>What moves</th></tr></thead>
+        <tbody>
+          <tr><td>Next card</td><td class="n">260ms in · 180ms out</td><td>Outgoing card slides 24px left and fades with ease-in; the new one comes from 24px right with <code>--ease</code>. Back reverses direction.</td></tr>
+          <tr><td>Reveal (this or that, guess)</td><td class="n">420ms</td><td>Both cards flip on the Y axis at once, <code>--ease</code>, backface hidden. Matching picks then get a 150ms accent border.</td></tr>
+          <tr><td>Draw (surprise)</td><td class="n">200ms + 420ms</td><td>Top card lifts 12px and scales to 1.02, then flips face up.</td></tr>
+          <tr><td>Sheet (checkout)</td><td class="n">280ms in · 200ms out</td><td>Slides up from the bottom; scrim fades in 200ms. Drag down or tap the scrim to close.</td></tr>
+          <tr><td>Press</td><td class="n">90ms · 140ms release</td><td>Buttons and tappable cards scale to 0.98.</td></tr>
+          <tr><td>Selection</td><td class="n">150ms</td><td>Colour and background only: chips, segments, pips, options.</td></tr>
+          <tr><td>Timer ring</td><td class="n">1s steps, linear</td><td>Stroke offset per second. At zero the ring fills and the phone vibrates once where supported. No pulsing.</td></tr>
+          <tr><td>Reduced motion</td><td class="n">150ms</td><td>Every slide, lift and flip becomes a crossfade. The timer keeps counting.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="s" aria-labelledby="h-sp">
+      <div><h2 id="h-sp" class="d3">Space and radii</h2><p class="note">4px base. Phone gutter 20px. Section gap 36–40px on phone, 56–72px on desktop. Desktop content width 1200px. Touch targets 44px minimum with 8px between them.</p></div>
+      <div class="g2">
+        <div class="sp">
+          <div><i style="width: 4px; height: 4px"></i><span class="cap">4</span></div>
+          <div><i style="width: 8px; height: 8px"></i><span class="cap">8</span></div>
+          <div><i style="width: 12px; height: 12px"></i><span class="cap">12</span></div>
+          <div><i style="width: 16px; height: 16px"></i><span class="cap">16</span></div>
+          <div><i style="width: 20px; height: 20px"></i><span class="cap">20 gutter</span></div>
+          <div><i style="width: 24px; height: 24px"></i><span class="cap">24</span></div>
+          <div><i style="width: 32px; height: 32px"></i><span class="cap">32</span></div>
+          <div><i style="width: 40px; height: 40px"></i><span class="cap">40</span></div>
+          <div><i style="width: 56px; height: 56px"></i><span class="cap">56</span></div>
+        </div>
+        <div class="rd">
+          <div><i style="border-radius: 6px"></i><span class="cap">xs 6 · chips in admin</span></div>
+          <div><i style="border-radius: 10px"></i><span class="cap">sm 10 · inputs</span></div>
+          <div><i style="border-radius: 16px"></i><span class="cap">md 16 · panels</span></div>
+          <div><i style="border-radius: 22px"></i><span class="cap">card 22</span></div>
+          <div><i style="border-radius: 24px 24px 0 0"></i><span class="cap">lg 24 · sheet</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

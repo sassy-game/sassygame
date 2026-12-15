@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Juno: Add to home screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="../proto.css">
+</head>
+<body class="proto proto--phone" data-option="juno" data-screen="install">
+<div class="b" style="width: 390px">
+  <div class="lt" style="height: 380px"><i class="glow glow--soft" style="left: 20%; top: 130px; width: 420px"></i></div>
+  <header class="top top--sub"><a class="ic" href="account.html" aria-label="Back"><i class="ico ico-back"></i></a><span class="top__mid">Add to home screen</span><span style="width: 44px; flex: none"></span></header>
+  <main class="main" style="gap: 26px">
+    <div style="display: inline-flex; flex-direction: column; align-items: center; align-self: flex-start; gap: 10px; padding-top: 36px" role="img" aria-label="The SASSYGAME icon on a home screen">
+      <span style="width: 84px; height: 84px; display: grid; place-items: center; border-radius: 20px; background: var(--night); box-shadow: 0 0 0 1px var(--hair), 0 18px 50px -10px rgba(224, 22, 47, .6)"><i class="s" style="width: 34px; height: 46px"></i></span>
+      <span style="font-size: 13px">SASSYGAME</span>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h1 class="say-lg">Keep SASSYGAME on your home screen</h1>
+      <p class="lede">It opens full screen, like an app. No app store, no download.</p>
+    </section>
+    <div class="utabs" role="tablist" aria-label="Your phone">
+      <button type="button" role="tab" aria-selected="true" data-act="showIos">iPhone</button><button type="button" role="tab" aria-selected="false" data-act="showAndroid">Android</button>
+    </div>
+
+    <div class="if" data-if="isIos">
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-top: -14px">
+        <ol class="steps">
+          <li>Open this page in Safari.</li>
+          <li><span>Tap Share <i class="ico ico--sm ico-share" style="vertical-align: -3px"></i> in the toolbar.</span></li>
+          <li>Scroll down and tap Add to Home Screen.</li>
+          <li>Tap Add. The SASSYGAME icon appears on your home screen.</li>
+        </ol>
+        <p class="cap">On an iPhone, other browsers may not offer this. If you can't find it, open the page in Safari.</p>
+      </div>
+    </div>
+
+    <div class="if" data-if="isAndroid" hidden>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <button class="btn btn--lit btn--block" type="button">Install SASSYGAME</button>
+        <p class="sub">No button? Do it by hand:</p>
+        <ol class="steps" style="margin-top: -14px">
+          <li>Open this page in Chrome.</li>
+          <li><span>Tap the menu <i class="ico ico--sm ico-more" style="vertical-align: -3px"></i> at the top right.</span></li>
+          <li>Tap Install app or Add to Home screen.</li>
+          <li>Tap Install. The icon appears on your home screen.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+</body>
+</html>

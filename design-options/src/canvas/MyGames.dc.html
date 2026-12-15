@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My games</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" style="width: 390px; height: 1000px">
+  <header class="bar">
+    <a class="logo" href="Main.dc.html" aria-label="SASSYGAME home"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg><span class="word">sassygame</span></a>
+    <button class="lang" type="button" aria-label="Language: English"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z"></path></svg>EN</button>
+  </header>
+
+  <main class="ph-main" style="gap: 22px">
+    <h1 class="d1">My games</h1>
+    <div class="seg" role="tablist" aria-label="My games">
+      <button type="button" role="tab" aria-selected="{{selOwned}}" onClick="{{showOwned}}">Owned</button>
+      <button type="button" role="tab" aria-selected="{{selFav}}" onClick="{{showFav}}">Favourites</button>
+      <button type="button" role="tab" aria-selected="{{selRecent}}" onClick="{{showRecent}}">Recent</button>
+    </div>
+
+    <sc-if value="{{isOwned}}" hint-placeholder-val="{{true}}">
+      <div role="tabpanel" aria-label="Owned">
+        <a class="li" data-world="questions" href="PlayQuestions.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+          <span class="li__body"><span class="li__title">First Spark</span><span class="li__sub">Card 4 of 8</span><span class="bar-prog" style="margin-top: 6px; width: 120px"><i style="width: 50%"></i></span></span>
+          <span class="sg-btn sg-btn--primary sg-btn--sm">Continue</span>
+        </a>
+        <a class="li" data-world="room" href="RoomPlay.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg></span>
+          <span class="li__body"><span class="li__title" style="letter-spacing: .04em">STARTER</span><span class="li__sub">Strangers at the Bar, step 2 of 4</span><span class="bar-prog" style="margin-top: 6px; width: 120px"><i style="width: 50%"></i></span></span>
+          <span class="sg-btn sg-btn--quiet sg-btn--sm">Continue</span>
+        </a>
+        <a class="li" data-world="games" href="PlayChallenge.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+          <span class="li__body"><span class="li__title">Dare a Little</span><span class="li__sub">Played to the end</span></span>
+          <span class="sg-btn sg-btn--quiet sg-btn--sm">Play again</span>
+        </a>
+        <a class="li" data-world="games" href="PlayGuess.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+          <span class="li__body"><span class="li__title">How Well Do You Know Me?</span><span class="li__sub">Free, not started</span></span>
+          <span class="sg-btn sg-btn--quiet sg-btn--sm">Play</span>
+        </a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isFav}}" hint-placeholder-val="{{false}}">
+      <div role="tabpanel" aria-label="Favourites" style="display: flex; flex-direction: column; gap: 22px">
+        <div>
+          <a class="li" data-world="questions" href="Pack.dc.html">
+            <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+            <span class="li__body"><span class="li__title">After Dark</span><span class="li__sub">Bolder questions for the late hours</span></span>
+            <span class="price-btn">€6.90</span>
+          </a>
+          <a class="li" data-world="games" href="PlayChoicePick.dc.html">
+            <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+            <span class="li__body"><span class="li__title">This or That: Date Night</span><span class="li__sub">You both choose, then reveal together</span></span>
+            <span class="price-btn">€4.90</span>
+          </a>
+        </div>
+        <section style="display: flex; flex-direction: column; gap: 12px" aria-labelledby="saved">
+          <h2 id="saved" class="d4">Saved cards</h2>
+          <a data-world="questions" href="PlayQuestions.dc.html" class="sg-panel" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; border-color: color-mix(in srgb, var(--rose) 30%, var(--line))">
+            <span class="d4" style="font-size: 19px">What was the first thing you noticed about me?</span>
+            <span class="xs muted" style="display: flex; align-items: center; gap: 6px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true" style="width: 11px; height: 11px; color: var(--rose)"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>First Spark, card 4</span>
+          </a>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRecent}}" hint-placeholder-val="{{false}}">
+      <div role="tabpanel" aria-label="Recent">
+        <a class="li" data-world="questions" href="PlayQuestions.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+          <span class="li__body"><span class="li__title">First Spark</span><span class="li__sub">Stopped at card 4 of 8</span></span>
+          <span class="xs faint">Today</span>
+        </a>
+        <a class="li" data-world="room" href="RoomPlay.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 0-2.1 8.5L8.5 21h7l-1.4-9.5A4.5 4.5 0 0 0 12 3z"></path></svg></span>
+          <span class="li__body"><span class="li__title">Strangers at the Bar</span><span class="li__sub">Stopped at step 2 of 4</span></span>
+          <span class="xs faint">Yesterday</span>
+        </a>
+        <a class="li" data-world="games" href="PlayChallenge.dc.html">
+          <span class="sg-card sg-card--xs" style="width: 48px"><svg class="suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.6 4.4 6.9 7.5 10-3.1 3.1-5.7 6.4-7.5 10-1.8-3.6-4.4-6.9-7.5-10C7.6 8.9 10.2 5.6 12 2z"></path></svg></span>
+          <span class="li__body"><span class="li__title">Dare a Little</span><span class="li__sub">Played to the end</span></span>
+          <span class="xs faint">24 Nov</span>
+        </a>
+      </div>
+    </sc-if>
+  </main>
+
+  <nav class="tabbar" aria-label="Menu">
+    <a class="tab" href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a>
+    <a class="tab" href="Store.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>Store</span></a>
+    <a class="tab" href="MyGames.dc.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z"></path></svg><span>My games</span></a>
+    <a class="tab" href="Account.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0"></path></svg><span>Account</span></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'owned';
+    return {
+      isOwned: tab === 'owned',
+      isFav: tab === 'fav',
+      isRecent: tab === 'recent',
+      selOwned: tab === 'owned' ? 'true' : 'false',
+      selFav: tab === 'fav' ? 'true' : 'false',
+      selRecent: tab === 'recent' ? 'true' : 'false',
+      showOwned: () => this.setState({ tab: 'owned' }),
+      showFav: () => this.setState({ tab: 'fav' }),
+      showRecent: () => this.setState({ tab: 'recent' })
+    };
+  }
+}
+</script>
+</body>
+</html>

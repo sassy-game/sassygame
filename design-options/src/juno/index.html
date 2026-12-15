@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#140b12">
+<title>SASSYGAME design option Juno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="cards.css">
+<script>
+// A device that asks for less motion gets a still prototype ("calm"). The reviewer can play the motion anyway.
+(function () {
+  var asks = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), play = false;
+  try { play = localStorage.getItem('sg-motion') === 'play'; } catch (e) {}
+  window.SG_MOTION = { asks: asks, calm: asks && !play };
+  if (window.SG_MOTION.calm) document.documentElement.classList.add('calm');
+})();
+</script>
+<!--fx-head-->
+</head>
+<body data-option="juno" data-screen="home" data-root="../">
+<p id="motion" hidden><span></span><button type="button"></button></p>
+<canvas id="light" aria-hidden="true"></canvas>
+<div id="app"></div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="screens.js"></script>
+<script src="light.js"></script>
+<script src="cards.js"></script>
+<script src="live.js"></script>
+<!--fx-tail-->
+</body>
+</html>

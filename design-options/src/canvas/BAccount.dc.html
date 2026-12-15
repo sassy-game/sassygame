@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: account</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" style="width: 390px; height: 1290px">
+  <header class="top"><a class="logo" href="BHome.dc.html" aria-label="SASSYGAME"><i class="s"></i>sassygame</a><button class="lang" type="button" aria-label="Language: English"><i class="ico ico--sm ico-globe"></i>EN</button></header>
+  <main class="main" style="gap: 32px">
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="say-lg">Account</h1>
+      <p class="sub">Signed in as <span style="color: var(--bone)">you@example.com</span></p>
+    </section>
+
+    <section class="sec" style="gap: 0">
+      <h2 class="lbl" style="font-weight: 400">Language</h2>
+      <div class="rows" role="radiogroup" aria-label="Language">
+        <label class="row" lang="et"><span class="radio" role="radio" aria-checked="false" tabindex="0"></span>Eesti</label>
+        <label class="row"><span class="radio on" role="radio" aria-checked="true" tabindex="0"></span>English</label>
+        <label class="row" lang="ru"><span class="radio" role="radio" aria-checked="false" tabindex="0"></span>Русский</label>
+      </div>
+    </section>
+
+    <section class="sec" style="gap: 0">
+      <h2 class="lbl" style="font-weight: 400">On this phone</h2>
+      <a class="row row--last" href="BInstall.dc.html"><span class="row__b"><span class="ttl">Add to home screen</span></span><i class="ico ico--sm ico-next" style="color: var(--faint)"></i></a>
+    </section>
+
+    <section class="sec" style="gap: 0">
+      <h2 class="lbl" style="font-weight: 400">Purchases</h2>
+      <div class="rows">
+        <div class="row"><span class="row__b"><span class="ttl">STARTER</span><span class="sub">18 Nov 2026</span></span><span class="ttl num">€9.90</span></div>
+        <div class="row"><span class="row__b"><span class="ttl">Dare a Little</span><span class="sub">12 Nov 2026, code DEMO10</span></span><span class="ttl num">€5.31</span></div>
+      </div>
+      <p class="cap" style="padding-top: 10px">Receipts go to your e-mail. Bought packs stay on your account.</p>
+    </section>
+
+    <section class="sec" style="gap: 0">
+      <h2 class="lbl" style="font-weight: 400">Terms</h2>
+      <div class="rows">
+        <a class="row" href="#"><span class="row__b">Terms of use</span><i class="ico ico--sm ico-next" style="color: var(--faint)"></i></a>
+        <a class="row" href="#"><span class="row__b">Privacy</span><i class="ico ico--sm ico-next" style="color: var(--faint)"></i></a>
+        <a class="row" href="#"><span class="row__b">Purchase and refund terms</span><i class="ico ico--sm ico-next" style="color: var(--faint)"></i></a>
+      </div>
+    </section>
+
+    <button class="btn btn--line btn--block" type="button">Sign out</button>
+
+    <section style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 20px; border-top: 1px solid var(--hair)">
+      <button class="btn btn--danger" type="button" style="padding-left: 0">Delete account</button>
+      <p class="cap">Removes your account, purchases and progress for good. We ask once more before anything is deleted.</p>
+    </section>
+  </main>
+<nav class="tabs" aria-label="Menu">
+  <a href="BHome.dc.html"><i class="ico ico-home"></i>Home</a>
+  <a href="BStore.dc.html"><i class="ico ico-store"></i>Store</a>
+  <a href="BMyGames.dc.html"><i class="ico ico-my"></i>My games</a>
+  <a href="BAccount.dc.html" aria-current="page"><i class="ico ico-me"></i>Account</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1290}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

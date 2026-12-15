@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SASSYGAME design option Juno: My games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="../proto.css">
+</head>
+<body class="proto proto--phone" data-option="juno" data-screen="my-games">
+<div class="b is-screen" style="width: 390px">
+  <header class="top"><a class="logo" href="home.html" aria-label="SASSYGAME"><i class="s"></i>sassygame</a><button class="lang" type="button" aria-label="Language: English"><i class="ico ico--sm ico-globe"></i>EN</button></header>
+  <main class="main" style="gap: 6px">
+    <h1 class="say-lg" style="padding-bottom: 8px">My games</h1>
+    <div class="utabs" role="tablist" aria-label="My games">
+      <button type="button" role="tab" aria-selected="true" data-act="showOwned">Owned</button><button type="button" role="tab" aria-selected="false" data-act="showFav">Favourites</button><button type="button" role="tab" aria-selected="false" data-act="showRecent">Recent</button>
+    </div>
+
+    <div class="if" data-if="isOwned">
+      <div class="rows">
+        <a class="row" href="play-questions.html" data-world="questions">
+          <span class="win win--xs"><i class="sig sig--glow"></i></span>
+          <span class="row__b"><span class="ttl">First Spark</span><span class="sub">Card 4 of 8</span><span class="bar" style="margin-top: 8px"><i style="width: 50%"></i></span></span>
+          <span class="btn btn--lit btn--sm">Continue</span>
+        </a>
+        <a class="row" href="room-play.html" data-world="room">
+          <span class="win win--xs"><i class="sig sig--door"></i></span>
+          <span class="row__b"><span class="ttl">STARTER</span><span class="sub">Strangers at the Bar, step 2 of 4</span><span class="bar" style="margin-top: 8px"><i style="width: 50%"></i></span></span>
+          <span class="btn btn--line btn--sm">Continue</span>
+        </a>
+        <a class="row" href="play-challenge.html" data-world="games">
+          <span class="win win--xs"><i class="sig sig--beam"></i></span>
+          <span class="row__b"><span class="ttl">Dare a Little</span><span class="sub">Played to the end</span></span>
+          <span class="btn btn--line btn--sm">Play again</span>
+        </a>
+        <a class="row" href="play-guess.html" data-world="games">
+          <span class="win win--xs"><i class="sig sig--eclipse"></i></span>
+          <span class="row__b"><span class="ttl">How Well Do You Know Me?</span><span class="sub">Free, not started</span></span>
+          <span class="btn btn--line btn--sm">Play</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="if" data-if="isFav" hidden>
+      <div style="display: flex; flex-direction: column; gap: 28px">
+        <div class="rows">
+          <a class="row" href="pack.html" data-world="questions" data-depth="3">
+            <span class="win win--xs"><i class="sig sig--glow"></i></span>
+            <span class="row__b"><span class="ttl">After Dark</span><span class="sub">Bolder questions for the late hours</span></span>
+            <span class="price">€6.90</span>
+          </a>
+          <a class="row" href="play-choice.html" data-world="games">
+            <span class="win win--xs"><i class="sig sig--pair"></i></span>
+            <span class="row__b"><span class="ttl">This or That: Date Night</span><span class="sub">You both choose, then reveal together</span></span>
+            <span class="price">€4.90</span>
+          </a>
+        </div>
+        <section class="sec" style="gap: 4px">
+          <h2 class="h2">Saved cards</h2>
+          <a class="row row--last" href="play-questions.html" style="flex-direction: column; align-items: flex-start; gap: 6px">
+            <span class="say-sm">What was the first thing you noticed about me?</span>
+            <span class="cap">First Spark, card 4</span>
+          </a>
+        </section>
+      </div>
+    </div>
+
+    <div class="if" data-if="isRecent" hidden>
+      <div class="rows">
+        <a class="row" href="play-questions.html" data-world="questions">
+          <span class="win win--xs"><i class="sig sig--glow"></i></span>
+          <span class="row__b"><span class="ttl">First Spark</span><span class="sub">Stopped at card 4 of 8</span></span>
+          <span class="cap">Today</span>
+        </a>
+        <a class="row" href="room-play.html" data-world="room">
+          <span class="win win--xs"><i class="sig sig--door"></i></span>
+          <span class="row__b"><span class="ttl">Strangers at the Bar</span><span class="sub">Stopped at step 2 of 4</span></span>
+          <span class="cap">Yesterday</span>
+        </a>
+        <a class="row" href="play-challenge.html" data-world="games">
+          <span class="win win--xs"><i class="sig sig--beam"></i></span>
+          <span class="row__b"><span class="ttl">Dare a Little</span><span class="sub">Played to the end</span></span>
+          <span class="cap">24 Nov</span>
+        </a>
+      </div>
+    </div>
+  </main>
+<nav class="tabs" aria-label="Menu">
+  <a href="home.html"><i class="ico ico-home"></i>Home</a>
+  <a href="store.html"><i class="ico ico-store"></i>Store</a>
+  <a href="my-games.html" aria-current="page"><i class="ico ico-my"></i>My games</a>
+  <a href="account.html"><i class="ico ico-me"></i>Account</a>
+</nav>
+</div>
+<script src="../options.js"></script>
+<script src="../bar.js"></script>
+<script src="../proto.js"></script>
+</body>
+</html>

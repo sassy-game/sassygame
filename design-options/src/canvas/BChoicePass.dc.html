@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: pass the phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b b--off" data-world="games" style="width: 390px; height: 844px">
+  <div class="lt"><i class="ember" style="left: 192px; top: 250px"></i></div>
+<header class="top top--sub"><a class="ic" href="BPack.dc.html" aria-label="Close and return to the pack"><i class="ico ico-close"></i></a><span class="top__mid">This or That: Date Night<small>3 of 10</small></span><span style="width: 44px; flex: none"></span></header>
+  <main class="stage">
+    <p class="cap">Player 1 has chosen</p>
+    <h1 class="say-xl">Pass the phone to Player 2</h1>
+    <p class="lede">The pick stays hidden. Nobody sees it until you have both chosen.</p>
+  </main>
+  <footer class="dock dock--col">
+    <button class="btn btn--lit btn--block" type="button">I'm Player 2, show the card</button>
+    <p class="cap" style="text-align: center">Tap when Player 1 can't see the screen.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

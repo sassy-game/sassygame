@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B: scenario intro</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./b.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="b" data-world="room" style="width: 390px; height: 2180px">
+  <div class="lt" style="height: 540px"><i class="glow glow--soft" style="left: 74%; top: 190px; width: 520px"></i><i class="door" style="left: 250px; top: 78px; width: 78px; height: 204px"></i><i class="spill" style="left: 250px; top: 274px; width: 270px; height: 92px"></i></div>
+  <header class="top top--sub"><a class="ic" href="BHome.dc.html" aria-label="Back"><i class="ico ico-back"></i></a><span class="top__mid">STARTER<small>Scenario 1 of 2</small></span><button class="ic" type="button" aria-label="Add to favourites" aria-pressed="false"><i class="ico ico-heart"></i></button></header>
+
+  <main class="main" style="gap: 36px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding-top: 320px">
+      <h1 class="say-xl">Strangers at the Bar</h1>
+      <p class="lede">Meet again, for the first time</p>
+      <p class="facts" style="padding-top: 8px"><span><span class="dots" data-n="2" role="img" aria-label="Intensity 2 of 5"><i></i><i></i><i></i><i></i><i></i></span>Playful</span><span>4 steps</span><span>10–30 min</span></p>
+    </section>
+
+    <p class="say-sm">Tonight you don't know each other. One of you sits at the bar, the other walks in. Everything you know about each other has to be discovered again.</p>
+
+    <section class="sec" style="gap: 4px">
+      <h2 class="h2">Set the scene</h2>
+      <ul class="rows">
+        <li class="row"><span class="box" role="checkbox" aria-checked="false" tabindex="0" aria-label="Two glasses"></span>Two glasses</li>
+        <li class="row"><span class="box" role="checkbox" aria-checked="false" tabindex="0" aria-label="Dim light"></span>Dim light</li>
+        <li class="row"><span class="box" role="checkbox" aria-checked="false" tabindex="0" aria-label="Music in the background"></span>Music in the background</li>
+      </ul>
+    </section>
+
+    <section class="sec" style="gap: 4px">
+      <h2 class="h2">Rules</h2>
+      <ul class="rows">
+        <li class="row">Don't use your real names.</li>
+        <li class="row">Each of you invents one secret.</li>
+        <li class="row">Either of you can stop the game at any moment.</li>
+      </ul>
+    </section>
+
+    <section class="sec" style="gap: 4px">
+      <h2 class="h2">The steps</h2>
+      <ol class="steps">
+        <li>Pick new names and one sentence that describes you.</li>
+        <li>The one who walks in has to start the conversation.</li>
+        <li>Ask each other three questions as if meeting for the first time.</li>
+        <li>When the timer rings, reveal your secret.</li>
+      </ol>
+    </section>
+
+    <section class="sec" style="gap: 14px">
+      <h2 class="h2">Set the timer</h2>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)" role="group" aria-label="Timer length">
+        <button class="ic ic--ring" type="button" aria-label="5 minutes less"><i class="ico ico-minus"></i></button>
+        <span style="display: inline-flex; align-items: baseline; gap: 10px" aria-live="polite"><span class="fig" style="font-size: 64px">20</span><span class="sub">minutes</span></span>
+        <button class="ic ic--ring" type="button" aria-label="5 minutes more"><i class="ico ico-plus"></i></button>
+      </div>
+      <p class="cap">Between 10 and 30 minutes, in steps of 5. When the timer rings, it's time for the last step. You can pause it whenever you like.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <a class="btn btn--lit btn--block" href="BRoomPlay.dc.html">Start: 20 minutes</a>
+      <p class="cap">Phones stay away once you start. This one stays face up on the table.</p>
+    </section>
+  </main>
+<nav class="tabs" aria-label="Menu">
+  <a href="BHome.dc.html" aria-current="page"><i class="ico ico-home"></i>Home</a>
+  <a href="BStore.dc.html"><i class="ico ico-store"></i>Store</a>
+  <a href="BMyGames.dc.html"><i class="ico ico-my"></i>My games</a>
+  <a href="BAccount.dc.html"><i class="ico ico-me"></i>Account</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

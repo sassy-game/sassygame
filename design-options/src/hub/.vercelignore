@@ -1,0 +1,3 @@
+# Never upload local secrets (vercel link writes .env.local here).
+.env
+.env.*

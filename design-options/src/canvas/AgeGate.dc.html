@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Age gate</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sg.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&amp;family=Yeseva+One&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#140b12}</style>
+</helmet>
+<div class="ph" data-world="games" style="width: 390px; height: 844px">
+  <div class="spot" style="top: -40px; height: 620px"></div>
+  <header class="bar">
+    <span class="logo"><svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg><span class="word">sassygame</span></span>
+    <div class="seg" role="tablist" aria-label="Language" style="width: 150px; padding: 3px">
+      <button type="button" role="tab" aria-selected="false" style="min-height: 36px">ET</button>
+      <button type="button" role="tab" aria-selected="true" style="min-height: 36px">EN</button>
+      <button type="button" role="tab" aria-selected="false" style="min-height: 36px">RU</button>
+    </div>
+  </header>
+
+  <main role="dialog" aria-modal="true" aria-labelledby="age-title" style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 28px 40px; text-align: center">
+    <div class="sg-card sg-card--back" style="width: 168px">
+      <svg class="mark" viewBox="0 0 104 140" aria-hidden="true"><path d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"></path></svg>
+      <span class="sg-card__idx" style="font-size: 13px">18+</span>
+      <span class="sg-card__idx sg-card__idx--br" style="font-size: 13px">18+</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h1 id="age-title" class="d1">Adults only</h1>
+      <p class="lead">SASSYGAME contains content for adults. By continuing you confirm that you are at least 18 years old.</p>
+    </div>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
+      <button type="button" class="sg-btn sg-btn--primary sg-btn--block sg-btn--lg sg-btn--focus">I am 18+</button>
+      <a class="sg-btn sg-btn--ghost sg-btn--block" href="#">Leave</a>
+    </div>
+    <p class="fine" style="max-width: 300px">We keep one cookie to remember your answer for a year. Signed-in members confirm once, at sign-in.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

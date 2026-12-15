@@ -1,0 +1,310 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Remote fonts are linked in src/routes/__root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Prata", "Onest", system-ui, sans-serif;
+  --font-sans: "Onest", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-crimson: var(--crimson);
+  --color-crimson-bright: var(--crimson-bright);
+  --color-rose: var(--rose);
+  --color-lavender: var(--lavender);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-raised: var(--obsidian-raised);
+  --color-obsidian-edge: var(--obsidian-edge);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 1rem;
+  --background: oklch(0.155 0.024 340);
+  --foreground: oklch(0.946 0.012 38);
+  --card: oklch(0.195 0.026 342);
+  --card-foreground: oklch(0.946 0.012 38);
+  --popover: oklch(0.195 0.026 342);
+  --popover-foreground: oklch(0.946 0.012 38);
+  --primary: oklch(0.525 0.214 19.5);
+  --primary-foreground: oklch(0.965 0.008 38);
+  --secondary: oklch(0.225 0.03 342);
+  --secondary-foreground: oklch(0.946 0.012 38);
+  --muted: oklch(0.22 0.022 342);
+  --muted-foreground: oklch(0.77 0.022 18);
+  --accent: oklch(0.27 0.045 348);
+  --accent-foreground: oklch(0.946 0.012 38);
+  --destructive: oklch(0.55 0.21 22);
+  --destructive-foreground: oklch(0.965 0.008 38);
+  --border: oklch(0.38 0.045 345 / 48%);
+  --input: oklch(0.34 0.04 345 / 70%);
+  --ring: oklch(0.68 0.19 19.5);
+  --crimson: oklch(0.525 0.214 19.5);
+  --crimson-bright: oklch(0.61 0.22 19.5);
+  --rose: oklch(0.776 0.088 358);
+  --lavender: oklch(0.755 0.098 295);
+  --obsidian: oklch(0.155 0.024 340);
+  --obsidian-raised: oklch(0.205 0.028 342);
+  --obsidian-edge: oklch(0.38 0.04 345);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.155 0.024 340);
+  --sidebar-foreground: oklch(0.946 0.012 38);
+  --sidebar-primary: oklch(0.525 0.214 19.5);
+  --sidebar-primary-foreground: oklch(0.965 0.008 38);
+  --sidebar-accent: oklch(0.235 0.028 342);
+  --sidebar-accent-foreground: oklch(0.946 0.012 38);
+  --sidebar-border: oklch(0.32 0.032 345 / 55%);
+  --sidebar-ring: oklch(0.58 0.21 19.5);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background: var(--color-background);
+  }
+
+  body {
+    background:
+      radial-gradient(70% 45% at 50% -5%, oklch(0.34 0.11 15 / 22%), transparent 75%),
+      var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: oklch(0.525 0.214 19.5 / 55%);
+    color: var(--color-foreground);
+  }
+}
+
+@keyframes sassy-breathe {
+  0%, 100% { transform: translateY(0) rotate(-0.25deg); }
+  50% { transform: translateY(-5px) rotate(0.25deg); }
+}
+
+@keyframes sassy-halo-pulse {
+  0%, 100% { opacity: 0.42; transform: scale(0.98); }
+  50% { opacity: 0.76; transform: scale(1.05); }
+}
+
+@keyframes sassy-light-drift {
+  0%, 100% { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(5%, 3%, 0) scale(1.08); opacity: 0.82; }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility sassy-plaque {
+  background:
+    radial-gradient(95% 58% at 4% 0%, oklch(0.48 0.15 18 / 25%), transparent 62%),
+    radial-gradient(75% 60% at 100% 100%, oklch(0.38 0.1 335 / 18%), transparent 68%),
+    linear-gradient(148deg, oklch(0.235 0.035 346) 0%, oklch(0.165 0.024 340) 44%, oklch(0.115 0.018 336) 100%);
+  box-shadow:
+    0 30px 58px -22px oklch(0.04 0.015 340 / 92%),
+    inset 0 1px 0 oklch(0.95 0.02 38 / 17%),
+    inset 1px 0 0 oklch(0.61 0.22 19.5 / 12%),
+    inset 0 -1px 0 oklch(0.05 0.02 340 / 90%);
+}
+
+@utility sassy-plaque-silk {
+  background-image:
+    repeating-linear-gradient(112deg, oklch(0.95 0.01 38 / 2%) 0, oklch(0.95 0.01 38 / 2%) 1px, transparent 1px, transparent 5px),
+    radial-gradient(95% 58% at 4% 0%, oklch(0.48 0.15 18 / 25%), transparent 62%),
+    linear-gradient(148deg, oklch(0.235 0.035 346) 0%, oklch(0.165 0.024 340) 44%, oklch(0.115 0.018 336) 100%);
+}
+
+@utility sassy-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.375rem;
+  border: 1px solid oklch(0.72 0.17 19.5 / 42%);
+  border-radius: 999px;
+  background: linear-gradient(115deg, var(--crimson-bright), var(--crimson) 58%, oklch(0.43 0.18 19.5));
+  color: var(--primary-foreground);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  box-shadow: 0 14px 32px -14px oklch(0.525 0.214 19.5 / 80%), inset 0 1px 0 oklch(0.96 0.01 38 / 25%);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+@utility sassy-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: oklch(0.23 0.03 342 / 72%);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 oklch(0.95 0.02 38 / 7%);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+@utility sassy-icon-button {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: oklch(0.21 0.028 342 / 76%);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 oklch(0.95 0.02 38 / 7%);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+@utility sassy-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+@utility sassy-breathe-slow {
+  animation: sassy-breathe 6.2s ease-in-out infinite;
+}
+
+@utility sassy-halo-breathe {
+  animation: sassy-halo-pulse 6.4s ease-in-out infinite;
+}
+
+@utility sassy-light-drift {
+  animation: sassy-light-drift 9s ease-in-out infinite;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@layer components {
+  .sassy-primary-button:hover,
+  .sassy-secondary-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  .sassy-primary-button:active,
+  .sassy-secondary-button:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .sassy-primary-button:disabled,
+  .sassy-secondary-button:disabled {
+    opacity: 0.42;
+    transform: none;
+  }
+
+  .sassy-icon-button:hover {
+    border-color: oklch(0.61 0.22 19.5 / 60%);
+    background: var(--accent);
+  }
+
+  .sassy-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image: repeating-radial-gradient(circle at 20% 30%, transparent 0, oklch(0.95 0.01 38 / 5%) 0.6px, transparent 1.2px, transparent 4px);
+    mix-blend-mode: soft-light;
+  }
+
+  .sassy-phone-frame {
+    isolation: isolate;
+    background:
+      radial-gradient(90% 34% at 85% 0%, oklch(0.42 0.14 17 / 15%), transparent 74%),
+      var(--background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sassy-light-drift,
+  .sassy-breathe-slow,
+  .sassy-halo-breathe {
+    animation: none;
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="sassygame icon">
+  <!-- Draft app icon: the flame-shaped S on a near-black tile with a deep red glow. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="78%" r="75%">
+      <stop offset="0" stop-color="#5a0a16"/>
+      <stop offset="0.55" stop-color="#1a0709"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <g transform="translate(131 81) scale(2.5)">
+    <path fill="#e0162f" d="M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z"/>
+  </g>
+</svg>
