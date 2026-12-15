@@ -1,0 +1,24 @@
+/* A pack as a photo tile: the title on the photo, the world and the price under it. */
+
+.tile { display: flex; flex-direction: column; gap: 10px; color: var(--text); text-decoration: none; min-width: 0; }
+.image {
+  position: relative; display: block; overflow: hidden; isolation: isolate;
+  height: 200px; border-radius: var(--r-md); background: var(--wine);
+  container-type: inline-size;
+}
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale 600ms var(--ease); }
+.image::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 55%));
+}
+.tile:hover .photo { scale: 1.04; }
+.title {
+  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  font-size: min(22px, 13.5cqi); line-height: 1.05;
+  text-wrap: balance; overflow-wrap: anywhere; hyphens: auto;
+}
+.meta { font-size: 13px; line-height: 1.35; color: var(--text-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover .photo { scale: none; }
+}

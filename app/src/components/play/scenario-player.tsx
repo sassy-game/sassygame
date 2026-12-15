@@ -81,7 +81,7 @@ export function ScenarioPlayer({
           {tagline && <p className={styles.introTagline}>{tagline}</p>}
         </header>
         {intro && (
-          <article className={`sg-card ${scenario.story}`} aria-labelledby="story-title">
+          <article className={`${styles.card} ${scenario.story}`} aria-labelledby="story-title">
             <h2 id="story-title" className={scenario.label}>
               {ts.story}
             </h2>
@@ -114,7 +114,7 @@ export function ScenarioPlayer({
             {t.timer.title}: {timer.min === timer.max ? fill(ts.minutesFixed, { n: timer.min }) : fill(ts.minutes, { min: timer.min, max: timer.max })}
           </p>
         )}
-        <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={begin}>
+        <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={begin}>
           {ts.begin}
         </button>
       </>
@@ -124,16 +124,16 @@ export function ScenarioPlayer({
     const last = i === steps.length - 1;
     content = (
       <>
-        <PlayBar exitHref={packHref} t={{ ...t, progressLabel: ts.step }} n={i + 1} total={steps.length} />
+        <PlayBar exitHref={packHref} t={{ ...t, progressLabel: ts.step }} n={i + 1} total={steps.length} steps />
         <p className={scenario.stepTitle}>{title}</p>
         <div className={styles.stage} data-room="m" aria-live="polite">
           <PlayCard key={i} eyebrow={<span>{fill(ts.step, { n: i + 1, total: steps.length })}</span>} text={steps[i]} />
         </div>
         <div className={styles.actions} ref={actions}>
-          <button type="button" className="sg-btn sg-btn--ghost" onClick={() => setPhase(i === 0 ? { at: "intro" } : { at: "step", i: i - 1 })}>
+          <button type="button" className="sg-btn sg-btn--glass" onClick={() => setPhase(i === 0 ? { at: "intro" } : { at: "step", i: i - 1 })}>
             {t.back}
           </button>
-          <button type="button" className="sg-btn sg-btn--primary" onClick={() => (last ? finish() : setPhase({ at: "step", i: i + 1 }))} data-main="">
+          <button type="button" className="sg-btn sg-btn--white" onClick={() => (last ? finish() : setPhase({ at: "step", i: i + 1 }))} data-main="">
             {last ? ts.finish : t.next}
           </button>
         </div>
@@ -144,7 +144,7 @@ export function ScenarioPlayer({
       <>
         <PlayBar exitHref={packHref} t={t} />
         <div className={styles.stage}>
-          <section className={`sg-card ${styles.card} ${styles.endCard} ${styles.deal}`} aria-labelledby="scenario-done">
+          <section className={`${styles.card} ${styles.endCard} ${styles.deal}`} aria-labelledby="scenario-done">
             <div className={styles.cardTop} />
             <div className={styles.cardBody}>
               <h2 id="scenario-done" className={styles.endTitle}>
@@ -154,7 +154,7 @@ export function ScenarioPlayer({
             </div>
             <div className={styles.endActions} ref={actions}>
               {next ? (
-                <Link href={next.href} className="sg-btn sg-btn--primary sg-btn--block" data-main="">
+                <Link href={next.href} className="sg-btn sg-btn--white sg-btn--block" data-main="">
                   {ts.nextScenario}: {next.title}
                 </Link>
               ) : lockedAfter > 0 ? (
@@ -165,7 +165,7 @@ export function ScenarioPlayer({
                   </Link>
                 </>
               ) : null}
-              <Link href={collectionHref} className="sg-btn sg-btn--ghost sg-btn--block">
+              <Link href={collectionHref} className="sg-btn sg-btn--glass sg-btn--block">
                 {ts.all}
               </Link>
             </div>

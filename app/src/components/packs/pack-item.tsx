@@ -1,25 +1,18 @@
 import Link from "next/link";
-import { Suit, SiteIcon } from "@/components/site/icons";
+import { Photo } from "@/components/photo/photo";
+import { packPhoto } from "@/components/photo/photos";
+import { SiteIcon } from "@/components/site/icons";
 import type { Pack } from "@/domain/packs";
-import { WORLD_OF_KIND } from "@/domain/game-kinds";
 import type { Locale } from "@/i18n/config";
 import { pick } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
-import type { PackCardTexts } from "./pack-card";
+import type { Dict } from "@/i18n/dict";
 import styles from "./pack-item.module.css";
 
-/** A small deck: the pack as three stacked cards, its suit on the top one. */
-export function MiniDeck({ pack }: { pack: Pick<Pack, "kind" | "accent"> }) {
-  return (
-    <span className={styles.mini} aria-hidden="true">
-      <i />
-      <i />
-      <b>
-        <Suit world={WORLD_OF_KIND[pack.kind]} size={16} />
-      </b>
-    </span>
-  );
+/** The pack's photo as a small rounded thumb (rows on My games). */
+export function PackThumb({ pack }: { pack: Pick<Pack, "slug" | "kind" | "coverKey"> }) {
+  return <Photo photo={packPhoto(pack)} className={styles.thumb} sizes="60px" />;
 }
 
 /** The intensity as five marks, for the eye; the word next to it says it for everyone. */
@@ -34,7 +27,7 @@ export function Pips({ level }: { level: number }) {
 }
 
 /**
- * A pack as a row (phone lists: store, world pages, My games): small deck, title, tagline, intensity and, on the right,
+ * A pack as a row of a grouped list (My games): its photo, title, tagline, intensity and, on the right,
  * the price ("Free", "€4.90", or "Yours" with a tick) or `action` in its place. The whole row opens `href`.
  */
 export function PackItem({
@@ -48,7 +41,7 @@ export function PackItem({
 }: {
   pack: Pack;
   locale: Locale;
-  t: PackCardTexts;
+  t: Pick<Dict["common"], "price" | "intensity">;
   owned?: boolean;
   href?: string;
   /** A line in place of the tagline and intensity (My games: "Played yesterday"). */
@@ -61,10 +54,8 @@ export function PackItem({
     <Link
       href={href ?? routes.pack(locale, pack.slug)}
       className={styles.item}
-      data-world={WORLD_OF_KIND[pack.kind]}
-      style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}
     >
-      <MiniDeck pack={pack} />
+      <PackThumb pack={pack} />
       <span className={styles.body}>
         <span className={styles.title}>{pick(pack.title, locale)}</span>
         {sub ? (

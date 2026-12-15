@@ -48,10 +48,10 @@ export function QuestionsBoard({ cards, start, t, name, lockedCount, packHref, e
         />
       </div>
       <div className={styles.actions} ref={actions}>
-        <button type="button" className="sg-btn sg-btn--ghost" onClick={() => go(index - 1)} disabled={index === 0}>
+        <button type="button" className="sg-btn sg-btn--glass" onClick={() => go(index - 1)} disabled={index === 0}>
           {t.back}
         </button>
-        <button type="button" className="sg-btn sg-btn--primary" onClick={() => go(index + 1)} data-main="">
+        <button type="button" className="sg-btn sg-btn--white" onClick={() => go(index + 1)} data-main="">
           {t.next}
         </button>
       </div>

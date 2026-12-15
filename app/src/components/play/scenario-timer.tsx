@@ -128,22 +128,22 @@ export function ScenarioTimer({ bounds, t }: { bounds: TimerBounds; t: GameTexts
 
       <div className={styles.timerActions}>
         {state.status === "idle" && (
-          <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => act(startTimer)}>
+          <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => act(startTimer)}>
             {t.start}
           </button>
         )}
         {state.status === "running" && (
-          <button type="button" className="sg-btn sg-btn--primary" onClick={() => act(pauseTimer)}>
+          <button type="button" className="sg-btn sg-btn--white" onClick={() => act(pauseTimer)}>
             {t.pause}
           </button>
         )}
         {state.status === "paused" && (
-          <button type="button" className="sg-btn sg-btn--primary" onClick={() => act(startTimer)}>
+          <button type="button" className="sg-btn sg-btn--white" onClick={() => act(startTimer)}>
             {t.resume}
           </button>
         )}
         {state.status !== "idle" && (
-          <button type="button" className={`sg-btn sg-btn--ghost ${state.status === "done" ? "sg-btn--block" : ""}`} onClick={() => setTo(minutes)}>
+          <button type="button" className={`sg-btn sg-btn--glass ${state.status === "done" ? "sg-btn--block" : ""}`} onClick={() => setTo(minutes)}>
             {t.reset}
           </button>
         )}

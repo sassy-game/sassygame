@@ -1,61 +1,65 @@
-/* One GAME ROOM scenario: the story, setup and rules, the steps (cards from play.module.css) and the timer. */
+/* One GAME ROOM scenario (direction F): the story, setup and rules, the steps (cards from play.module.css) and the timer,
+   over the scenario's photo. */
 
-.head { display: grid; gap: 0.4rem; justify-items: center; text-align: center; }
-.number { font-family: var(--font-display); font-size: var(--t-xl); color: var(--accent-text); }
+.head { display: grid; gap: 0.5rem; justify-items: center; text-align: center; padding-top: 1.5rem; }
+.number { font-size: 12px; font-weight: 500; letter-spacing: 0.34em; padding-left: 0.34em; color: var(--red-ink); }
 
 .story {
-  aspect-ratio: auto;
-  overflow: visible;
+  width: auto; aspect-ratio: auto; grid-template-rows: none; text-align: left;
   display: grid; gap: 0.75rem;
-  padding: 1.75rem 1.5rem;
+  padding: 1.6rem 1.5rem;
 }
-.story > * { position: relative; z-index: 1; }
-.storyText { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.45; }
+.storyText { margin: 0; font-size: var(--t-lg); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; }
 
-.label { margin: 0; font-family: var(--font-sans); font-size: var(--t-sm); font-weight: 600; color: var(--accent-text); }
+.label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--red-ink); }
 
 .section {
-  display: grid; gap: 0.4rem;
+  display: grid; gap: 0.5rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--plum);
+  border-radius: var(--r-md);
+  background: rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.section p { margin: 0; }
-.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.section p { margin: 0; color: var(--text-2); }
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; color: var(--text-2); }
 .rules li { display: grid; grid-template-columns: auto 1fr; gap: 0.65rem; }
-.rules li::before { content: ""; width: 6px; height: 6px; margin-top: 0.65em; border-radius: 50%; background: var(--accent); }
+.rules li::before { content: ""; width: 6px; height: 6px; margin-top: 0.65em; border-radius: 50%; background: var(--red-hi); }
 
-.stepTitle { margin: 0; text-align: center; color: var(--muted); font-size: var(--t-sm); }
+.stepTitle {
+  margin: 0; text-align: center;
+  font-family: var(--font-title); font-weight: 600; font-size: 1.25rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
 
 /* ---------------------------------------------------------------- timer */
 
 .timer {
   display: grid; gap: 0.75rem; justify-items: center;
   padding: 1.25rem;
-  border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--plum);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: var(--r-md);
+  background: rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
 .timer[data-state="done"] {
-  border-color: var(--accent);
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), var(--plum);
-  box-shadow: 0 0 0 1px var(--accent), 0 18px 50px -20px var(--accent);
+  border-color: var(--red);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--red) 30%, transparent), transparent 70%), rgb(0 0 0 / 60%);
 }
-.timerTitle { margin: 0; font-family: var(--font-sans); font-size: var(--t-sm); font-weight: 600; color: var(--muted); }
+.timerTitle { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-2); }
 
 .clock { position: relative; width: 168px; aspect-ratio: 1; display: grid; place-items: center; }
 .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-.ringTrack { fill: none; stroke: var(--line); stroke-width: 6; }
-.ringFill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
-.clockText { font-family: var(--font-display); font-size: var(--t-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.ringTrack { fill: none; stroke: color-mix(in srgb, var(--text) 18%, transparent); stroke-width: 4; }
+.ringFill { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
+.timer[data-state="done"] .ringFill { stroke: var(--red-hi); }
+.clockText { font-size: 2.75rem; font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
-.timerStatus { margin: 0; min-height: 1.5em; color: var(--muted); font-size: var(--t-sm); }
-.timer[data-state="done"] .timerStatus { color: var(--accent-text); font-size: var(--t-lg); font-weight: 600; }
+.timerStatus { margin: 0; min-height: 1.5em; color: var(--text-2); font-size: var(--t-sm); }
+.timer[data-state="done"] .timerStatus { color: var(--red-ink); font-size: var(--t-lg); font-weight: 600; }
 
 .minutes { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; }
 .step { min-width: 48px; padding: 0; font-size: var(--t-xl); }
 .slider { display: grid; gap: 0.25rem; justify-items: center; }
-.slider input { width: 100%; min-height: 28px; accent-color: var(--accent); }
+.slider input { width: 100%; min-height: 28px; accent-color: var(--red); }
 .minutesValue { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.timerActions { width: 100%; display: flex; justify-content: center; gap: 0.75rem; }
+.timerActions { width: 100%; display: flex; justify-content: center; gap: 10px; }
 .timerActions > * { flex: 1; }

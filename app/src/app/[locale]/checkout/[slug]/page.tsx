@@ -41,7 +41,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   return (
     <>
     <SubBar back={routes.pack(locale, pack.slug)} backLabel={t.common.actions.back} label={c.title} />
-    <div className={`sg-narrow ${styles.page}`} data-world={world} style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}>
+    <div className={`sg-narrow ${styles.page}`} data-world={world}>
       <h1>{c.title}</h1>
       <p className="sg-muted">{c.lead}</p>
 

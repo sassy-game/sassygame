@@ -1,0 +1,44 @@
+/* Direction F's photo card (docs/design/direction-f.md): the photo carries the mood, the type sits on it in white. */
+
+.card {
+  position: relative; display: block; overflow: hidden; isolation: isolate;
+  height: 210px; border-radius: var(--r-card);
+  background: var(--wine); color: var(--text); text-decoration: none;
+  container-type: inline-size;
+}
+.card[data-size="l"] { height: 236px; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale 600ms var(--ease); }
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 12%) 20%, rgb(0 0 0 / 55%));
+}
+.card:hover .photo { scale: 1.03; }
+
+.body {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px 20px 48px; text-align: center;
+}
+.kicker { padding-left: 0.34em; }
+.title {
+  margin: 10px 0 8px; max-width: 100%;
+  font-size: min(46px, 13cqi);
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.title[data-long] { font-size: min(36px, 9.6cqi); line-height: 1.04; }
+.sub { font-size: 12px; font-weight: 500; line-height: 1.35; letter-spacing: 0.22em; padding-left: 0.22em; text-transform: uppercase; text-wrap: balance; }
+
+.tag {
+  position: absolute; top: 14px; right: 14px; z-index: 1;
+  padding: 6px 12px; border-radius: 9px; background: var(--red); font-size: 13px; font-weight: 500;
+}
+.chips { position: absolute; left: 16px; bottom: 16px; right: 76px; display: flex; flex-wrap: wrap; gap: 8px; }
+.go {
+  position: absolute; right: 14px; bottom: 14px;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--text); color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .photo { scale: none; }
+}

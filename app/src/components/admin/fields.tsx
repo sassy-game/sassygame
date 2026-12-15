@@ -342,7 +342,7 @@ export function AccentInput({ defaultValue }: { defaultValue: string | null }) {
           name="accent"
           defaultValue={defaultValue ?? "#c8102e"}
           disabled={!own}
-          style={{ width: 44, height: 34, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--plum)" }}
+          style={{ width: 44, height: 34, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)" }}
         />
         <label className="sg-check">
           <input type="checkbox" name="ownAccent" checked={own} onChange={(e) => setOwn(e.target.checked)} />

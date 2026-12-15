@@ -109,7 +109,7 @@ export function Player({
   return (
     <div className={styles.screen}>
       <PlayBar exitHref={packHref} t={t} />
-      <section className={`sg-card ${styles.intro}`} aria-labelledby="play-title">
+      <section className={`${styles.card} ${styles.intro}`} aria-labelledby="play-title">
         <h1 id="play-title" className={styles.introTitle}>
           {title}
         </h1>
@@ -159,15 +159,15 @@ export function Player({
             {resume !== null && <p className={styles.hint}>{fill(t.continueAt, { n: stoppedAt, total: cards.length })}</p>}
             {resume !== null ? (
               <div className={styles.actions}>
-                <button type="button" className="sg-btn sg-btn--ghost" onClick={() => begin(0)}>
+                <button type="button" className="sg-btn sg-btn--glass" onClick={() => begin(0)}>
                   {t.restart}
                 </button>
-                <button type="button" className="sg-btn sg-btn--primary" onClick={() => begin(resume)}>
+                <button type="button" className="sg-btn sg-btn--white" onClick={() => begin(resume)}>
                   {t.continue}
                 </button>
               </div>
             ) : (
-              <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => begin(0)}>
+              <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => begin(0)}>
                 {t.start}
               </button>
             )}
@@ -176,7 +176,7 @@ export function Player({
       )}
 
       {cards.length === 0 && (
-        <Link href={packHref} className="sg-btn sg-btn--ghost sg-btn--block">
+        <Link href={packHref} className="sg-btn sg-btn--glass sg-btn--block">
           {t.backToPack}
         </Link>
       )}

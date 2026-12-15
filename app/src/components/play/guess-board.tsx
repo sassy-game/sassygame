@@ -77,7 +77,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
   );
   const optionButtons = (onPick: (c: Choice) => void) => <ChoiceButtons a={card.a} b={card.b} onPick={onPick} />;
   const skip = (
-    <button type="button" className={`sg-btn sg-btn--ghost ${styles.skip}`} onClick={() => advance(scores)}>
+    <button type="button" className={`sg-btn sg-btn--glass ${styles.skip}`} onClick={() => advance(scores)}>
       {t.skip}
     </button>
   );
@@ -100,7 +100,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
     case "pass":
       stage = <CardBack title={t.pass.title} text={fill(t.pass.to, { name: name(guesser) })} hint={t.pass.hint} />;
       buttons = (
-        <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => setStep({ step: "guess", answer: step.answer })} data-main="">
+        <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => setStep({ step: "guess", answer: step.answer })} data-main="">
           {t.ready}
         </button>
       );
@@ -134,7 +134,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
         </span>,
       );
       buttons = (
-        <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => advance(shown)} data-main="">
+        <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => advance(shown)} data-main="">
           {t.next}
         </button>
       );
@@ -146,7 +146,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
         <>
           <p className={styles.hint}>{fill(tg.openThink, { answerer: name(answerer) })}</p>
           <p className={styles.prompt}>{fill(tg.openGuess, { guesser: name(guesser) })}</p>
-          <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => setStep({ step: "mark" })} data-main="">
+          <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => setStep({ step: "mark" })} data-main="">
             {tg.openSaid}
           </button>
           {skip}
@@ -160,7 +160,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
           <p className={styles.hint}>{fill(tg.openReveal, { answerer: name(answerer) })}</p>
           <p className={styles.prompt}>{fill(tg.openAsk, { guesser: name(guesser) })}</p>
           <div className={styles.choiceButtons}>
-            <button type="button" className="sg-btn sg-btn--primary" onClick={() => setStep({ step: "result", right: true })} data-main="">
+            <button type="button" className="sg-btn sg-btn--white" onClick={() => setStep({ step: "result", right: true })} data-main="">
               {tg.right}
             </button>
             <button type="button" className="sg-btn sg-btn--quiet" onClick={() => setStep({ step: "result", right: false })}>
@@ -180,7 +180,7 @@ export function GuessBoard({ cards, start, t, name, saved, lockedCount, packHref
         </span>,
       );
       buttons = (
-        <button type="button" className="sg-btn sg-btn--primary sg-btn--block" onClick={() => advance(shown)} data-main="">
+        <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={() => advance(shown)} data-main="">
           {t.next}
         </button>
       );

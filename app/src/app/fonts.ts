@@ -1,9 +1,9 @@
-import { Onest, Yeseva_One } from "next/font/google";
+import { Onest, Oswald } from "next/font/google";
 
-/** Headings, world names and the text on cards: a voluptuous high-contrast display serif (Latin incl. š/ž, Cyrillic). */
-export const display = Yeseva_One({ weight: "400", subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-display", display: "swap" });
-
-/** Everything else: interface, body text. */
+/** Everything: interface, headings, body text (direction F). */
 export const sans = Onest({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-sans", display: "swap" });
 
-export const fontVars = `${display.variable} ${sans.variable}`;
+/** Pack and world titles set on photos, in capitals only (.sg-title). */
+export const title = Oswald({ weight: "600", subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-title", display: "swap" });
+
+export const fontVars = `${sans.variable} ${title.variable}`;

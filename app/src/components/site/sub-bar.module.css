@@ -1,20 +1,25 @@
+/* A sub-page's phone top bar (direction F): round 48px buttons. Over a photo (overlay) the bar is see-through, the
+   buttons are glass and the page runs up under it; elsewhere it is black with a blur like the header. */
 .bar {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; gap: 0.5rem; min-height: 60px; padding: 0 0.5rem;
-  background: color-mix(in srgb, var(--velvet) 88%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  display: flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0 1rem;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
+.bar[data-overlay] { min-height: 72px; margin-bottom: -72px; padding-top: 8px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .btn, .spacer {
-  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px;
-  border: 0; border-radius: var(--r-pill); background: none; color: var(--bone); cursor: pointer; text-decoration: none;
+  flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; text-decoration: none;
 }
-.btn:hover { background: var(--plum-2); }
-.btn[aria-pressed="true"] { color: var(--accent-ink); }
+.btn:hover { background: var(--surface-2); }
+.bar[data-overlay] .btn { background: rgb(0 0 0 / 34%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.btn[aria-pressed="true"] { color: var(--red-ink); }
+.btn[aria-pressed="true"] svg path { fill: currentColor; }
 .mid {
   flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
-  font-size: var(--t-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--t-sm); font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.bar[data-overlay] .mid { visibility: hidden; }
 
 @media (min-width: 900px) {
   .bar { display: none; }

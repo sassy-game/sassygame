@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { mediaUrl } from "@/components/content/format";
 import { pageMetadata } from "@/components/content/metadata";
 import { Pips } from "@/components/packs/pack-item";
-import { SiteIcon, Suit } from "@/components/site/icons";
+import { Photo } from "@/components/photo/photo";
+import { packPhoto } from "@/components/photo/photos";
+import { SiteIcon } from "@/components/site/icons";
 import { SubBar, subBarStyles } from "@/components/site/sub-bar";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
@@ -45,8 +47,9 @@ const paragraphs = (text: string) =>
 const SHOWN_WHEN_OPEN = 3;
 
 /**
- * A pack: the deck (which is the free preview), title, tagline, the facts, the description, and one primary action.
- * On a phone the price and that action sit in a bar fixed to the bottom, in place of the tab bar.
+ * A pack (direction F): its photo full-bleed with the title in capitals, then the title, tagline, the facts, the
+ * description, the deck (which is the free preview) and one primary action. On a phone the price and that action sit in
+ * a bar fixed to the bottom, in place of the tab bar.
  */
 export default async function PackPage({ params }: { params: Params }) {
   const { slug } = await params;
@@ -104,61 +107,58 @@ export default async function PackPage({ params }: { params: Params }) {
   );
 
   const primary = canPlay ? (
-    <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--primary sg-btn--lg">
+    <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--primary">
       {t.common.actions.play}
     </Link>
   ) : (
-    <Link href={routes.checkout(locale, pack.slug)} className="sg-btn sg-btn--primary sg-btn--lg">
+    <Link href={routes.checkout(locale, pack.slug)} className="sg-btn sg-btn--primary">
       {s.buyPlay}
     </Link>
   );
 
   return (
-    <div data-world={world} style={pack.accent ? ({ "--accent": pack.accent } as React.CSSProperties) : undefined}>
-      <SubBar
-        back={routes.store(locale)}
-        backLabel={s.back}
-        label={
-          <span className={styles.worldLabel}>
-            <Suit world={world} size={16} />
-            {t.common.worlds[world].title}
+    <div className={styles.pack}>
+      <SubBar back={routes.store(locale)} backLabel={s.back} end={favForm(styles.favCompact, true)} overlay />
+      <header className={styles.hero}>
+        <Photo photo={packPhoto(pack)} className={styles.heroPhoto} sizes="(min-width: 900px) 1120px, 100vw" priority />
+        <div className={styles.heroText} aria-hidden="true">
+          <span className="sg-kicker">{t.common.worlds[world].title}</span>
+          <span className={`sg-title ${styles.heroTitle}`} data-long={title.length > 14 ? "" : undefined}>
+            {title}
           </span>
-        }
-        end={favForm(styles.favCompact, true)}
-      />
+        </div>
+      </header>
+
       <div className={`sg-page ${styles.page}`}>
         <Link href={routes.store(locale)} className={styles.back}>
           <SiteIcon name="back" size={18} /> {s.back}
         </Link>
-        <div className={styles.hero}>
-          <PreviewDeck
-            cards={faces}
-            left={Math.max(0, n - faces.length)}
-            locked={!canPlay}
-            title={title}
-            t={{ preview: s.preview, previewHint: s.previewHint, more: s.more, locked: s.locked }}
-          />
-
+        <div className={styles.layout}>
           <div className={styles.info}>
+            <div className={styles.chips}>
+              <span className="sg-chip sg-chip--glass">{t.common.worlds[world].title}</span>
+              <span className="sg-chip sg-chip--glass">{level}</span>
+              {pack.featured && <span className="sg-chip sg-chip--red">{t.store.catalogue.featured}</span>}
+            </div>
             <div className={styles.heading}>
               <h1 className={styles.title}>{title}</h1>
               <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
             </div>
 
             <dl className={styles.facts}>
-              <div className={styles.fact}>
+              <div>
                 <dt>{t.common.intensity.label}</dt>
                 <dd>
                   <Pips level={pack.intensity} />
                   {fill(s.level, { level, n: pack.intensity })}
                 </dd>
               </div>
-              <div className={styles.fact}>
+              <div>
                 <dt>{s.inPack}</dt>
                 <dd>{fill(scenarioPack ? s.scenariosN : s.cardsN, { n })}</dd>
               </div>
               {usage && (
-                <div className={styles.fact}>
+                <div className={styles.wide}>
                   <dt>{s.usage}</dt>
                   <dd>{usage}</dd>
                 </div>
@@ -170,7 +170,16 @@ export default async function PackPage({ params }: { params: Params }) {
                 <p key={i}>{p}</p>
               ))}
             </div>
+          </div>
 
+          <div className={styles.side}>
+            <PreviewDeck
+              cards={faces}
+              left={Math.max(0, n - faces.length)}
+              locked={!canPlay}
+              title={title}
+              t={{ preview: s.preview, previewHint: s.previewHint, more: s.more, locked: s.locked }}
+            />
             <div className={styles.buy}>
               <span className={styles.buyPrice}>
                 <b>{isOwned ? t.common.price.owned : free ? t.common.price.free : priceText}</b>
@@ -178,7 +187,7 @@ export default async function PackPage({ params }: { params: Params }) {
               </span>
               {primary}
               {!canPlay && pack.previewCount > 0 && (
-                <Link href={routes.play(locale, pack.slug)} className={`sg-btn sg-btn--ghost sg-btn--lg ${styles.desktopOnly}`}>
+                <Link href={routes.play(locale, pack.slug)} className={`sg-btn sg-btn--ghost ${styles.desktopOnly}`}>
                   {t.common.actions.tryFree}
                 </Link>
               )}

@@ -17,7 +17,7 @@ export function SiteHeader({ locale, t, signedIn }: { locale: Locale; t: Dict["c
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href={routes.home(locale)} className={styles.brand} aria-label={t.brand}>
-          <Logo size={26} />
+          <Logo size={23} />
         </Link>
         <nav className={styles.nav} aria-label={t.nav.menu}>
           <Link href={routes.world(locale, "questions")} data-world="questions">{t.nav.questions}</Link>

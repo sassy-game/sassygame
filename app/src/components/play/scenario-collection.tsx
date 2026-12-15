@@ -1,21 +1,31 @@
 import Link from "next/link";
+import { Photo } from "@/components/photo/photo";
+import type { PhotoSource } from "@/components/photo/photos";
 import type { TimerBounds } from "@/domain/play/timer";
 import { LockIcon } from "./end-screen";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
 import { fill, type GameTexts } from "./texts";
 
-export type ScenarioTile = { href: string; title: string; tagline: string; timer: TimerBounds | null };
+export type ScenarioTile = { href: string; title: string; tagline: string; timer: TimerBounds | null; photo: PhotoSource };
 
 export function minutesLabel(t: GameTexts["scenarios"], timer: TimerBounds) {
   return timer.min === timer.max ? fill(t.minutesFixed, { n: timer.min }) : fill(t.minutes, { min: timer.min, max: timer.max });
 }
 
+const Chevron = () => (
+  <svg className={styles.chevron} viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+
 /**
- * A GAME ROOM collection: its playable scenarios as cards, then one locked card with the count of the rest (their
- * texts are never sent). `continueAt`: the scenario a signed-in player was on.
+ * A GAME ROOM collection (direction F): its name low on the pack's photo, the note that every card is optional, then its
+ * playable scenarios as a grouped list with their photos, and one locked row with the count of the rest (their texts
+ * are never sent). `continueAt`: the scenario a signed-in player was on.
  */
 export function ScenarioCollection({
+  kicker,
   title,
   tagline,
   tiles,
@@ -24,6 +34,7 @@ export function ScenarioCollection({
   packHref,
   t,
 }: {
+  kicker: string;
   title: string;
   tagline: string;
   tiles: ScenarioTile[];
@@ -37,43 +48,47 @@ export function ScenarioCollection({
     <div className={styles.screen} data-wide="">
       <PlayBar exitHref={packHref} t={t} />
       <header className={styles.collectionHead}>
-        <h1 className={styles.introTitle}>{title}</h1>
-        {tagline && <p className={styles.introTagline}>{tagline}</p>}
-        <p className={styles.consent}>{t.consent}</p>
+        <span className="sg-kicker">{kicker}</span>
+        <h1 className={styles.collectionTitle}>{title}</h1>
+        {tagline && <p className="sg-lead">{tagline}</p>}
+        <div className={styles.stopNote}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          <p>{t.consent}</p>
+        </div>
       </header>
 
-      <h2 className="sg-visually-hidden">{ts.heading}</h2>
+      <h2 className={styles.listTitle}>{ts.heading}</h2>
       {tiles.length === 0 && lockedCount === 0 ? (
         <p className="sg-note">{ts.empty}</p>
       ) : (
-        <ol className={styles.tiles}>
+        <ol className={styles.rows}>
           {tiles.map((s, i) => (
             <li key={s.href}>
-              <Link href={s.href} className={`sg-card ${styles.tile}`}>
-                <span className={styles.tileTop}>
-                  <span className={styles.tileNumber} aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {continueAt === i && <span className="sg-chip sg-chip--accent">{ts.continueHere}</span>}
+              <Link href={s.href} className={styles.row}>
+                <Photo photo={s.photo} className={styles.rowPhoto} sizes="56px" />
+                <span className={styles.rowText}>
+                  <b className={styles.rowTitle}>{s.title}</b>
+                  <span className={styles.rowSub}>{[s.tagline, s.timer && minutesLabel(ts, s.timer)].filter(Boolean).join(", ")}</span>
+                  {continueAt === i && <span className={styles.rowCta}>{ts.continueHere}</span>}
                 </span>
-                <span className={styles.tileBody}>
-                  <span className={styles.tileTitle}>{s.title}</span>
-                  {s.tagline && <span className={styles.tileTagline}>{s.tagline}</span>}
-                  {s.timer && <span className="sg-chip">{minutesLabel(ts, s.timer)}</span>}
-                </span>
+                <Chevron />
               </Link>
             </li>
           ))}
           {lockedCount > 0 && (
             <li>
-              <Link href={packHref} className={`sg-card ${styles.tile}`} data-locked="">
-                <span className={styles.tileTop}>
-                  <LockIcon size={24} />
+              <Link href={packHref} className={styles.row}>
+                <span className={styles.rowLock}>
+                  <LockIcon size={22} />
                 </span>
-                <span className={styles.tileBody}>
-                  <span className={styles.tileTagline}>{fill(ts.lockedMore, { n: lockedCount })}</span>
-                  <span className={styles.tileCta}>{t.locked.cta}</span>
+                <span className={styles.rowText}>
+                  <span className={styles.rowSub}>{fill(ts.lockedMore, { n: lockedCount })}</span>
+                  <span className={styles.rowCta}>{t.locked.cta}</span>
                 </span>
+                <Chevron />
               </Link>
             </li>
           )}

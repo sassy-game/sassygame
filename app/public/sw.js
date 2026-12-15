@@ -1,7 +1,7 @@
 // SASSYGAME service worker: makes the site installable and shows a friendly page when offline.
 // Pages and data are never cached (they depend on the account and on purchases); only the offline page and the icons are.
 
-const CACHE = "sg-v1";
+const CACHE = "sg-v2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {

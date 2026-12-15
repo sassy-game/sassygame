@@ -1,6 +1,6 @@
 # Direction F: Quiet red
 
-A sixth design direction, drawn on the design canvas on 15.12.2026 from the owner's own brief and reference photos. It is calmer than A to E: Apple-like dark, one red, white type, lots of air. The photos carry the mood; the interface stays out of their way. Direction A ([README.md](README.md)) is unchanged and is still the one the app follows. Nothing in `app/` implements F.
+A sixth design direction, drawn on the design canvas on 15.12.2026 from the owner's own brief and reference photos. It is calmer than A to E: Apple-like dark, one red, white type, lots of air. The photos carry the mood; the interface stays out of their way. Since 15.12.2026 F is the direction the app's public screens follow (the owner approved it as drawn); the mapping below is what was built. Direction A ([README.md](README.md)) stays on the canvas for reference, and its rules not named here still apply. The admin keeps its own design ([admin.md](admin.md)).
 
 - **On the canvas** as the page "F: Quiet red (Vera)": 14 frames (13 phone, 1 desktop board with the tokens, the photos and the parts).
 - **In the app at `/design`** as option F, "Vera": 10 phone screens and the tokens board, linked to each other like the app. The copy is in Estonian.
@@ -38,3 +38,65 @@ Welcome and age, Home with the three worlds (Questions, Challenges, Game Room), 
 ## The comment button
 
 Every design review page (all six options and the overview) has a white "Kommentaar" pill at the bottom right. It opens a sheet: Meeldib / Ei meeldi / Muuda, "Märgi koht lehel" to point at a place on the screen, a text field and a name field (remembered in the browser). The comment goes to the team's Telegram through the app's route `/api/design-feedback`, with the option, the screen, the device and a link that opens the page with the place marked. How it is built: `design-options/README.md`, "The comment button".
+
+## Moving the app to F: the mapping
+
+Plan for the app's own public screens (not `/admin`, not `/design`), written before the build on 15.12.2026. Direction A's rules in [README.md](README.md) that are not named here stay: 44 px touch targets, 52 px inputs with 17 px text, labels above fields, one primary action per screen, reduced motion.
+
+### Tokens (`app/src/app/globals.css`)
+
+The token names say what they are in F. The admin maps the same names onto its own colours (`.desk` in `app/src/components/admin/admin.module.css`), so that bridge is renamed in the same change and the admin looks the same as before.
+
+| A token | F token | F value | Note |
+|---|---|---|---|
+| `--velvet` | `--black` | `#000000` | Ground. `themeColor` becomes `#000`. |
+| `--plum` / `--plum-2` / `--plum-3` | `--surface` / `--surface-2` / `--surface-3` | `#141415` / `#1C1C1E` / `#2C2C2E` | Grouped lists and rows / sheets, segment track / pressed and selected. |
+| `--bone` / `--muted` / `--faint` | `--text` / `--text-2` / `--text-3` | `#FFFFFF` / 76 % / 60 % white | 60 % white on black is 7.4:1, so the smallest text stays readable. |
+| `--line` | `--line` | 14 % white | Dividers only. |
+| `--line-2` | `--line-2` | 42 % white | Borders that must be seen (inputs, ghost buttons): 3.9:1 on black. |
+| `--crimson` / `--crimson-hi` / `--crimson-ink` | `--red` / `--red-hi` / `--red-ink` | `#C8102E` / `#E0162F` / `#FF4D5E` | Fills / the flame / red as text and thin lines. |
+| none | `--wine` | `#3A020C` | Empty photo slot, behind a photo while it loads. |
+| `--rose` (focus) | `--focus` | `#FFFFFF` | Focus ring and focused input border. The admin maps it to its iris. |
+| `--rose`, `--lavender` (worlds) | none | | One red: the worlds no longer have colours of their own. `--accent` is `--red`, `--accent-ink` is `--red-ink`, `--on-accent` is white, on every world. |
+| `--error`, `--ok`, `--warn` | same | same | |
+| `--font-display` (Yeseva One) | `--font-title` (Oswald 600) | | Only for pack and world titles set in capitals on photos. Every heading is Onest 500. Yeseva One is no longer loaded. |
+| `--r-sm` / `--r-md` / `--r-card` / `--r-lg` | same names | 14 / 20 / 26 / 30 px | Inputs / grouped lists and tiles / photo cards / sheets and the card in play. |
+
+- **Type:** h1 40/1.08 Onest 500 at -0.028em (`clamp` down to 34 px on a 320 px phone), h2 28/500, h3 20/600, lead 17, body 16, small 13. Pack titles on photos: Oswald 600 in capitals, 40 to 62 px. Kickers in spaced capitals stay at 12 px: A's rule "no text under 12 px" is kept, so F's 10 and 11 px labels become 12.
+- **Buttons (`.sg-btn`):** pill, 54 px high by default, 17 px semibold; `--sm` stays 44 px for rows. `--primary` is the red fill. New `--white` (white fill, black text: the main action on a photo or in play) and `--glass` (13 % white with blur, beside a white or red one). `--ghost` keeps a `--line-2` border, `--quiet` is `--surface-2`, `--text` loses the underline.
+
+### Components
+
+| Component | Change |
+|---|---|
+| `Logo` | F wordmark: red flame S, "**sassy**" bold and "game" light. |
+| `SiteHeader` (phone) | Black at 78 % with blur, no border, 64 px; the menu button is a 48 px ring. |
+| `SubBar` | Transparent over the page's photo, round 48 px glass buttons (back, heart). Pack, world and Game Room pages use it on a phone. |
+| `TabBar` | F's bar: blur on 78 % black, white for the current tab and 60 % for the others, no red bar above. Labels 12 px. |
+| `AgeGate` | Full screen: the photo (`mask`), the flame, the tagline in spaced capitals, red "I'm 18+" and a text button. Same texts and cookie. |
+| New `PhotoCard` | F's photo card: one photo, a dark fade, kicker, title in Oswald, a line under it, glass chips bottom left, white round arrow bottom right, optional red tag ("New", "Popular"). Replaces `PackCard` and the world cards. |
+| New `PackTile` | Photo tile, 200 px, title on the photo, world and price under it. The store grid (two columns) and the Home row. |
+| New `PackPhoto` | Which photo a pack shows: its own cover from the admin (`coverKey`) when it has one, else one of the generated photos (fixed for the demo packs, picked by slug for the rest). |
+| `PackItem` (row) | Grouped-list row: 60 px photo thumb, title, line, price chip (My games, Game Room scenarios). `MiniDeck` goes. |
+| Store filter | F's segmented control for the world; the Free and intensity chips stay in their scrolling row, restyled. |
+| `Sheet` | `--surface-2`, 30 px top corners, F grab handle. |
+| Players | Ground: the pack's photo, dimmed. The card in play is glass (questions, guess, challenge) or solid `--surface` (this or that); a surprise task card is a photo card (`blindfold`) with a red-ink frame. The pass-the-phone screen is plain black. Top bar: glass close button, pack title and count in the middle, a 3 px white progress line. Buttons: glass Skip beside a white Next. |
+| GAME ROOM | Collection: hero photo, stop-word note, scenarios as a grouped list with thumbs. Scenario: dimmed photo, step bars, "Stop" in red ink at the top right, timer pill beside a white "Next step". |
+
+### Screens with photos
+
+| Screen | Photo |
+|---|---|
+| Home | Three world cards, 236 px (`whisper` Questions, `dance` Challenges, `mirror` Game Room); "Continue where you left off" rows with the pack's photo; featured packs as a row of tiles. The hand of three cards and the velvet light go. |
+| Store | Featured pack as a photo card with price and "See more"; every pack as a tile in two columns. |
+| World pages | Full-bleed photo at the top (`whisper`, `dance`, `rope`) fading to black, kicker, title, the world's intro; its packs as photo cards. |
+| Pack page | Full-bleed photo with the title in Oswald; chips, the facts as a 2 x 2 grid, the description, the free preview cards (glass) and the buy bar. |
+| Players and GAME ROOM | See above. |
+
+Not on this list, so they only get the new tokens, buttons and fields: sign-in, checkout, My games, account, journal, install guide, legal pages, 404.
+
+**Photos:** only the 18 generated `q-*.jpg` photos, never the owner's references. The ones the app uses are copied to `app/public/photos/` as WebP (1000 px and 480 px wide), and pages ask for the size they need.
+
+**World names:** the owner's brief names the worlds Küsimused, Väljakutsed and Mängutuba. Today every language says QUESTIONS, GAMES and GAME ROOM. Proposed: ET Küsimused / Väljakutsed / Mängutuba, EN Questions / Challenges / Game Room, RU Вопросы / Вызовы / Игровая комната.
+
+**A pack's own accent colour** (set in the admin) is no longer shown on the public screens, because F has one red. It stays in the database and the admin.

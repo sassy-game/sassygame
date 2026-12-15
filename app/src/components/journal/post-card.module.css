@@ -1,7 +1,7 @@
 .card { min-width: 0; }
 .link {
   display: grid; gap: 0.9rem; height: 100%;
-  text-decoration: none; color: var(--bone);
+  text-decoration: none; color: var(--text);
 }
 .link:hover .title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .link:hover .cover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
@@ -12,16 +12,16 @@
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   background:
     radial-gradient(90% 90% at 80% 110%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--plum-2), var(--velvet));
+    linear-gradient(160deg, var(--surface-2), var(--black));
   transition: border-color 180ms var(--ease);
 }
 .image { object-fit: cover; }
 .pip { color: color-mix(in srgb, var(--accent) 55%, transparent); height: 46%; width: auto; transform: rotate(-8deg); }
 
 .body { display: grid; gap: 0.35rem; }
-.date { color: var(--faint); font-size: var(--t-xs); }
+.date { color: var(--text-3); font-size: var(--t-xs); }
 .title { font-size: var(--t-xl); margin: 0; }
-.excerpt { color: var(--muted); margin: 0; }
+.excerpt { color: var(--text-2); margin: 0; }
 
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; }
 @media (min-width: 720px) {

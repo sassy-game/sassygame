@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MiniDeck, PackItem } from "@/components/packs/pack-item";
+import { PackItem, PackThumb } from "@/components/packs/pack-item";
 import { Mark } from "@/components/brand/logo";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
@@ -108,12 +108,10 @@ export default async function MyGames({ params, searchParams }: { params: Promis
       {current && cp && (
         <section
           className={styles.cont}
-          data-world={WORLD_OF_KIND[current.pack.kind]}
-          style={current.pack.accent ? ({ "--accent": current.pack.accent } as React.CSSProperties) : undefined}
           aria-labelledby="my-continue"
         >
           <div className={styles.contTop}>
-            <MiniDeck pack={current.pack} />
+            <PackThumb pack={current.pack} />
             <span className={styles.contBody}>
               <span id="my-continue" className={styles.kicker}>
                 {m.continue}

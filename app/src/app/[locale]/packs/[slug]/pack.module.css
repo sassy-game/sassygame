@@ -1,80 +1,111 @@
-/* The pack page. Phone: the deck, the text, and a buy bar fixed to the bottom (docs/design/phone-pass.md, frame 7).
-   From 900px: the deck on the left, the text and the actions on the right. */
+/* The pack page (direction F). Phone: the photo full-bleed with the title in capitals, the text, the preview deck and a
+   buy bar fixed to the bottom. From 900px: the photo as a wide banner, the text left, the deck and the actions right. */
 
-.page { padding-top: 0.5rem; padding-bottom: 7.5rem; }
+/* ---------------------------------------------------------------- the photo */
+
+.hero { position: relative; isolation: isolate; height: 480px; display: grid; place-items: center; }
+.heroPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; background: var(--wine); }
+.hero::after { content: ""; position: absolute; inset: 250px 0 0; z-index: -1; background: var(--fade); }
+.heroText {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: min(100% - 2rem, 640px); padding-bottom: 40px; text-align: center;
+  container-type: inline-size;
+}
+.heroText :global(.sg-kicker) { padding-left: 0.34em; }
+.heroTitle { font-size: min(62px, 17cqi); text-wrap: balance; overflow-wrap: anywhere; }
+.heroTitle[data-long] { font-size: min(46px, 11.5cqi); line-height: 1.04; }
+
+/* ---------------------------------------------------------------- text */
+
+.page { padding-top: 0; padding-bottom: 8rem; }
 .back {
   display: none; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: 0.75rem;
-  color: var(--muted); font-size: var(--t-sm); text-decoration: none;
+  color: var(--text-2); font-size: var(--t-sm); text-decoration: none;
 }
-.back:hover { color: var(--bone); }
-.worldLabel { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent-ink); letter-spacing: 0.05em; font-size: var(--t-xs); }
+.back:hover { color: var(--text); }
 
-.hero { display: grid; gap: 1.25rem; }
-.info { display: grid; gap: 1.25rem; align-content: start; }
-.heading { display: grid; gap: 0.5rem; }
-.title { margin: 0; font-size: clamp(var(--t-2xl), 7vw, var(--t-3xl)); }
-.tagline { margin: 0; color: var(--muted); font-size: var(--t-lg); line-height: 1.4; }
-.description { max-width: 62ch; color: var(--bone); line-height: 1.6; }
+.layout { display: grid; gap: 36px; }
+.info { display: grid; gap: 26px; align-content: start; padding-inline: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.heading { display: grid; gap: 10px; }
+.title { margin: 0; font-size: clamp(1.5rem, 7.2vw, 1.75rem); }
+.tagline { margin: 0; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
+.description { max-width: 62ch; color: var(--text-2); line-height: 1.6; }
 .description p:last-child { margin-bottom: 0; }
 
-/* Facts: intensity, size, best for. */
-.facts { display: grid; margin: 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--plum); max-width: 62ch; }
-.fact { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 52px; padding: 0.5rem 0; }
-.fact + .fact { border-top: 1px solid var(--line); }
-.fact dt { color: var(--muted); font-size: var(--t-sm); }
-.fact dd { margin: 0; text-align: right; display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--t-sm); }
-
-/* The deck: the top card is the preview; two card backs behind it fan out once, and it floats a little at rest. */
-.deck { position: relative; height: 304px; }
-.deck > :global(.sg-card) {
-  position: absolute; left: 50%; top: 14px; width: 200px; margin-left: -100px; transform-origin: 50% 110%;
+/* Facts: a 2 x 2 grid of small tiles (intensity, size, best for). */
+.facts {
+  margin: 0 -8px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  border-radius: var(--r-md); overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); max-width: 62ch;
 }
-.deck > :global(.sg-card):nth-child(1) { transform: rotate(-11deg); animation: fan-l 900ms var(--ease) both; }
-.deck > :global(.sg-card):nth-child(2) { transform: rotate(11deg); animation: fan-r 900ms var(--ease) 60ms both; }
+.facts > div { padding: 14px 16px; background: var(--surface); }
+.facts > .wide { grid-column: 1 / -1; }
+.facts dt { font-size: 13px; color: var(--text-3); }
+.facts dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--t-md); font-weight: 500; }
+
+.side { display: grid; gap: 1.25rem; align-content: start; }
+
+/* ---------------------------------------------------------------- the deck: the free preview */
+
+/* The top card is the preview; two cards behind it fan out once, and it floats a little at rest. */
+.deck { position: relative; height: 330px; }
+.deck > :global(.sg-card) {
+  position: absolute; left: 50%; top: 14px; width: 210px; margin-left: -105px; transform-origin: 50% 110%;
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.deck > :global(.sg-card):nth-child(1) { transform: rotate(-10deg); animation: fan-l 900ms var(--ease) both; }
+.deck > :global(.sg-card):nth-child(2) { transform: rotate(10deg); animation: fan-r 900ms var(--ease) 60ms both; }
 .top {
-  display: grid; grid-template-rows: 1fr auto; padding: 1.4rem 1.25rem 1.1rem; border: 0; font: inherit;
-  color: var(--bone); text-align: left; cursor: pointer;
+  display: grid; grid-template-rows: 1fr auto; padding: 1.5rem 1.3rem 1.2rem; font: inherit;
+  color: var(--text); text-align: left; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent) !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 17%, var(--surface)), var(--surface)) !important;
+  box-shadow: 0 30px 70px -30px var(--black);
   animation: rise 300ms var(--ease) both, float 6s ease-in-out 1s infinite;
 }
 .top:disabled { cursor: default; }
 .cardText {
   position: relative; z-index: 1; align-self: center;
-  font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.25; overflow-wrap: break-word;
+  font-size: var(--t-lg); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: break-word;
   display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
 }
-.cover .cardText { text-align: center; font-size: var(--t-xl); }
-.foot { position: relative; z-index: 1; font-size: var(--t-xs); color: var(--muted); }
-.backFace { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 0.6rem; height: 100%; text-align: center; color: var(--accent-ink); }
-.more { font-family: var(--font-display); font-size: var(--t-lg); color: var(--bone); }
-@keyframes fan-l { from { transform: rotate(-2deg); } to { transform: rotate(-11deg); } }
-@keyframes fan-r { from { transform: rotate(2deg); } to { transform: rotate(11deg); } }
+.cover .cardText { text-align: center; font-family: var(--font-title); font-weight: 600; text-transform: uppercase; font-size: var(--t-xl); }
+.foot { position: relative; z-index: 1; font-size: 12px; color: var(--text-3); }
+.backFace { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 0.6rem; height: 100%; text-align: center; color: var(--red-ink); }
+.more { font-size: var(--t-lg); font-weight: 600; color: var(--text); }
+@keyframes fan-l { from { transform: rotate(-2deg); } to { transform: rotate(-10deg); } }
+@keyframes fan-r { from { transform: rotate(2deg); } to { transform: rotate(10deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes float { 50% { transform: translateY(-5px); } }
+
+/* ---------------------------------------------------------------- buy */
 
 /* Phone: price and the one primary action in a bar on the bottom edge. */
 .buy {
   position: fixed; inset: auto 0 0; z-index: 30;
-  display: flex; align-items: center; gap: 1rem;
-  padding: 0.75rem 1rem max(env(safe-area-inset-bottom), 0.75rem);
-  border-top: 1px solid var(--line); background: color-mix(in srgb, var(--plum) 94%, transparent); backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 20px max(env(safe-area-inset-bottom), 14px) 24px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
-.buy > :global(.sg-btn) { flex: 1; }
+.buy > :global(.sg-btn) { flex: none; min-width: 150px; }
 .buyPrice { flex: none; display: grid; gap: 2px; line-height: 1.2; }
-.buyPrice b { font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
-.buyPrice small { font-size: var(--t-xs); color: var(--muted); }
+.buyPrice b { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--red-ink); }
+.buyPrice small { font-size: 12px; color: var(--text-3); }
 .desktopOnly { display: none !important; }
 
 .fav { display: none; }
 .favCompact { display: contents; }
 
 @media (min-width: 900px) {
-  .page { padding-top: 1.5rem; padding-bottom: 3rem; }
+  .hero { width: var(--page); height: 460px; margin: 1.5rem auto 0; border-radius: var(--r-card); overflow: hidden; }
+  .hero::after { inset: 200px 0 0; }
+  .page { padding-top: 2rem; padding-bottom: 3rem; }
   .back { display: inline-flex; }
-  .hero { grid-template-columns: minmax(300px, 400px) 1fr; gap: 3rem; align-items: start; }
+  .layout { grid-template-columns: 1fr minmax(300px, 380px); gap: 4rem; align-items: start; }
   .deck { height: 380px; }
   .deck > :global(.sg-card) { width: 240px; margin-left: -120px; }
-  .buy { position: static; padding: 0; border: 0; background: none; backdrop-filter: none; flex-wrap: wrap; }
-  .buy > :global(.sg-btn) { flex: none; }
+  .buy { position: static; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; flex-wrap: wrap; justify-content: flex-start; }
   .desktopOnly { display: inline-flex !important; }
   .fav { display: block; }
 }

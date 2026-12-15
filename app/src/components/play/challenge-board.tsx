@@ -43,10 +43,10 @@ export function ChallengeBoard({ cards, start, t, name, lockedCount, packHref, e
         <PlayCard key={card.id} text={card.body} />
       </div>
       <div className={styles.actions} ref={actions}>
-        <button type="button" className="sg-btn sg-btn--ghost" onClick={next}>
+        <button type="button" className="sg-btn sg-btn--glass" onClick={next}>
           {t.skip}
         </button>
-        <button type="button" className="sg-btn sg-btn--primary" onClick={next} data-main="">
+        <button type="button" className="sg-btn sg-btn--white" onClick={next} data-main="">
           {t.done}
         </button>
       </div>

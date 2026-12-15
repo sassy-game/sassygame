@@ -1,62 +1,34 @@
-/* The world pages, the store and My games: a page head, pack lists, filters, empty states. */
+/* The store and the world pages (direction F): photo tiles and photo cards, a segmented control, a lot of air. */
 
-.head { display: grid; gap: 0.25rem; margin-bottom: 1.75rem; }
-.head h1 { margin: 0; }
-.head p { margin: 0; }
-.worldTitle { color: var(--accent); letter-spacing: 0.03em; }
+/* ---------------------------------------------------------------- store */
 
-/* Title and a count on one line (store). */
-.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+/* Title and a count on one line. */
+.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 24px 8px 0; }
 .titleRow h1 { margin: 0; }
-.count { color: var(--faint); font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count { color: var(--text-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.storeLead { margin: 12px 0 0; padding-inline: 8px; }
 
-/* Phone: rows. From 640px: a grid of cards. */
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows > li:last-child > a { border-bottom: 0; }
-.grid {
-  display: none;
-  list-style: none; margin: 0; padding: 0;
-  gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (min-width: 640px) {
-  .rows { display: none; }
-  .grid { display: grid; }
-}
-@media (min-width: 980px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
-.item { display: grid; gap: 0.6rem; align-content: start; }
-
-.section + .section { margin-top: 2rem; }
-.sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
-.sectionHead h2 { margin: 0; font-size: var(--t-xl); }
-@media (min-width: 640px) {
-  .section + .section { margin-top: 2.75rem; }
-  .sectionHead { margin-bottom: 1rem; }
-}
-/* A world's name with its suit, in its colour. */
-.worldHead { display: flex; align-items: center; gap: 0.5rem; color: var(--accent-ink); letter-spacing: 0.04em; font-size: var(--t-lg); }
-@media (min-width: 640px) { .worldHead { font-size: var(--t-xl); } }
-
-.empty { display: grid; gap: 1rem; justify-items: start; }
-.empty p { margin: 0; color: var(--muted); max-width: 52ch; }
+/* The featured pack, as a photo card. */
+.featured { margin-top: 28px; }
+@media (min-width: 900px) { .featured { max-width: 560px; } }
 
 /* Filters: the world as one segmented control, then one row of chips (Free | intensities) that scrolls sideways. */
-.filters { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+.filters { display: grid; gap: 12px; margin: 40px 0 22px; }
 .filters > * { min-width: 0; }
 .seg {
-  display: flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--plum);
+  display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--surface-2);
   max-width: 560px;
 }
 .seg a {
   flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 0.6rem; border-radius: var(--r-pill);
-  color: var(--muted); font-size: var(--t-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
+  min-height: 44px; padding: 0 0.5rem; border-radius: 10px;
+  color: var(--text-2); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
 }
-.seg a:hover { color: var(--bone); }
-.seg a[aria-current="true"] { background: var(--plum-3); color: var(--bone); }
+.seg a:hover { color: var(--text); }
+.seg a[aria-current="true"] { background: color-mix(in srgb, var(--text) 22%, var(--surface-2)); color: var(--text); }
 /* the smallest phones: four worlds still fit on one line */
-@media (max-width: 400px) {
-  .seg a { padding: 0 0.4rem; font-size: var(--t-xs); }
+@media (max-width: 380px) {
+  .seg a { padding: 0 0.3rem; font-size: 12px; }
 }
 
 .scroll {
@@ -65,36 +37,55 @@
   -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent);
 }
 .scroll::-webkit-scrollbar { display: none; }
-.chips { display: flex; align-items: center; gap: 0.5rem; width: max-content; padding-right: 3rem; }
+.chips { display: flex; align-items: center; gap: 8px; width: max-content; padding-right: 3rem; }
 @media (min-width: 900px) {
   .scroll { margin-right: 0; -webkit-mask-image: none; mask-image: none; }
   .chips { padding-right: 0; }
 }
-.sep { flex: none; width: 1px; height: 24px; margin: 0 0.25rem; background: var(--line-2); }
+.sep { flex: none; width: 1px; height: 24px; margin: 0 4px; background: var(--line); }
 .chip {
-  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 1rem;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: var(--r-pill);
-  color: var(--muted); font-size: var(--t-sm); text-decoration: none; white-space: nowrap;
+  color: var(--text-2); font-size: var(--t-sm); text-decoration: none; white-space: nowrap;
 }
-.chip:hover { border-color: var(--muted); color: var(--bone); }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip:hover { border-color: var(--text-3); color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--black); }
 
-/* The featured pack, above the lists. */
-.featured {
-  display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.5rem; padding: 1rem;
-  color: inherit; text-decoration: none; overflow: hidden;
-  background:
-    radial-gradient(70% 120% at 0% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
-    var(--plum);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+/* Every pack as a photo tile: two columns on a phone. */
+.grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px;
 }
-.featuredCard {
-  flex: none; width: 92px; display: grid; place-items: center; padding: 0.5rem; text-align: center;
-  font-family: var(--font-display); font-size: var(--t-sm); line-height: 1.15; color: var(--bone);
+@media (min-width: 720px) { .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px 18px; } }
+
+.empty { display: grid; gap: 1rem; justify-items: start; }
+.empty p { margin: 0; color: var(--text-2); max-width: 52ch; }
+
+/* ---------------------------------------------------------------- a world's page */
+
+/* The photo runs full-bleed under the see-through top bar and fades into the page. */
+.worldHero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 520px; }
+.worldPhoto {
+  position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: 500px; object-fit: cover;
 }
-.featuredCard > span { position: relative; z-index: 1; overflow-wrap: anywhere; }
-.featuredBody { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
-.featuredKicker { font-size: var(--t-xs); font-weight: 600; color: var(--accent-ink); }
-.featuredTitle { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.1; }
-.featuredSub { color: var(--muted); font-size: var(--t-sm); line-height: 1.35; }
-.featuredPrice { margin-top: 0.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.worldHero::after { content: ""; position: absolute; inset: 250px 0 0; z-index: -1; background: var(--fade); }
+.worldText {
+  display: grid; gap: 14px; width: var(--page); margin-inline: auto; padding: 268px 8px 0;
+}
+.worldText :global(.sg-kicker) { color: var(--text-2); }
+.worldText :global(.sg-lead) { margin: 0; }
+.worldTitle { margin: 0; font-size: clamp(2.5rem, 11.8vw, 2.875rem); }
+.worldPacks { padding-top: 8px; }
+
+.section { padding-top: 36px; }
+.sectionTitle { margin: 0 0 16px; padding-inline: 8px; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.012em; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+@media (min-width: 900px) {
+  .worldHero { min-height: 560px; }
+  .worldPhoto { height: 560px; }
+  .worldHero::after { inset: 300px 0 0; }
+  .worldText { padding-top: 300px; max-width: 720px; margin-left: max(1rem, (100% - 1120px) / 2); }
+}
