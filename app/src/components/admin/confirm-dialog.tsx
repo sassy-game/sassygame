@@ -44,7 +44,7 @@ export function ConfirmDialog({
           <button type="button" className="sg-btn sg-btn--ghost" onClick={() => onAnswer(false, "")}>
             Loobu
           </button>
-          <button type="button" className={danger ? `sg-btn ${styles.dangerBtn}` : "sg-btn sg-btn--primary"} disabled={!ready} onClick={() => onAnswer(true, text)}>
+          <button type="button" className={danger ? `sg-btn ${styles.dangerFill}` : "sg-btn sg-btn--primary"} disabled={!ready} onClick={() => onAnswer(true, text)}>
             {confirmLabel}
           </button>
         </>
