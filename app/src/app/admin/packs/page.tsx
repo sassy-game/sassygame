@@ -4,6 +4,8 @@ import { getDb } from "@/db/client";
 import { deleteEmptyDraftPacks, listPacks, packFilterSchema } from "@/domain/admin/packs";
 import { WORLDS } from "@/domain/game-kinds";
 import { Icon } from "@/components/admin/icons";
+import { Photo } from "@/components/photo/photo";
+import { packPhoto } from "@/components/photo/photos";
 import { InlineSwitch } from "@/components/admin/inline-switch";
 import { NewPackButton } from "@/components/admin/kind-picker";
 import { ListSearch } from "@/components/admin/list-search";
@@ -12,7 +14,6 @@ import { SortRows } from "@/components/admin/sort-rows";
 import { BarAction } from "@/components/admin/shell";
 import { Badge, CONTENT_STATUS_LABEL, Empty, euro, Langs, Meters, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick, type I18n } from "@/i18n/field";
-import { mediaUrl } from "@/server/media-url";
 import { deletePackAction, movePackOntoAction, packChecksAction, setPackFeaturedAction, setPackStatusAction } from "../_actions/packs";
 import { adminPage } from "../_lib/guard";
 import { cardCoverage, textCoverage } from "./coverage";
@@ -104,7 +105,6 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
           >
             {rows.map(({ pack, cardCount, scenarioCount, hasOrders }) => {
               const title = pick(pack.title, "et") || "Nimetu pakk";
-              const cover = mediaUrl(pack.coverKey);
               const content = pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`;
               const price = pack.priceCents === 0 ? "tasuta" : euro(pack.priceCents);
               const cards = coverage.get(pack.id);
@@ -120,12 +120,8 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                       <Icon name="grip" size={16} />
                     </span>
                     <span data-main className={ui.thumbCell}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- a 40 px thumbnail from our own /media */}
-                      {cover ? <img className={`${ui.thumb} ${ui.cardThumb}`} src={cover} alt="" width={40} height={40} loading="lazy" /> : (
-                        <span className={`${ui.thumb} ${ui.cardThumb}`} title="Kaanepilt puudub">
-                          <Icon name="packs" size={18} />
-                        </span>
-                      )}
+                      {/* the photo the store shows: its own cover, or a ready photo until it has one */}
+                      <Photo photo={packPhoto(pack)} className={`${ui.thumb} ${ui.cardThumb}`} sizes="40px" />
                       <span style={{ minWidth: 0 }}>
                         <Link href={`/admin/packs/${pack.id}`} className={ui.rowLink} aria-describedby="packs-sort-help">
                           {title}

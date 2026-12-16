@@ -12,6 +12,9 @@ import { ActionButton } from "@/components/admin/admin-form";
 import { CardCount } from "@/components/admin/card-count";
 import { Disclosure } from "@/components/admin/disclosure";
 import { EditorPhone } from "@/components/admin/editor-phone";
+import { PlayerPreview } from "@/components/admin/player-preview";
+import { packPhoto } from "@/components/photo/photos";
+import { toPlayCard } from "@/domain/play/cards";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
 import { StatusButton } from "@/components/admin/publish";
 import { euro, PageHead, StatusBadge, ui } from "@/components/admin/ui";
@@ -114,6 +117,11 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
                 </a>
               ) : null}
             </InspectorSection>
+            {pack.kind !== "scenarios" && cards.length > 0 ? (
+              <InspectorSection title="Nii näeb mängija">
+                <PlayerPreview photo={packPhoto(pack)} card={toPlayCard(cards[0], "et")} />
+              </InspectorSection>
+            ) : null}
             <InspectorSection title="Kustuta pakk">
               <p className={ui.hint}>
                 {sold

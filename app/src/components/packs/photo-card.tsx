@@ -7,7 +7,8 @@ import styles from "./photo-card.module.css";
 /**
  * Direction F's photo card: one photo, white type on it, nothing else. A kicker in spaced capitals, the title in Oswald,
  * a line under it; glass chips bottom left, a white round arrow bottom right, an optional red tag ("New", "Popular").
- * Used for the three worlds on Home and for packs on the world pages and the store.
+ * Used for the three worlds on Home and for packs on the world pages and the store; without `href` it is a picture of
+ * one (the admin's "Nii näeb poes").
  */
 export function PhotoCard({
   href,
@@ -20,7 +21,7 @@ export function PhotoCard({
   size = "m",
   priority = false,
 }: {
-  href: string;
+  href?: string;
   photo: PhotoSource;
   title: string;
   kicker?: string;
@@ -31,8 +32,8 @@ export function PhotoCard({
   size?: "m" | "l";
   priority?: boolean;
 }) {
-  return (
-    <Link href={href} className={styles.card} data-size={size}>
+  const inside = (
+    <>
       <Photo photo={photo} className={styles.photo} sizes="(min-width: 900px) 520px, 100vw" priority={priority} />
       {tag && <span className={styles.tag}>{tag}</span>}
       <span className={styles.body}>
@@ -54,6 +55,15 @@ export function PhotoCard({
       <span className={styles.go} aria-hidden="true">
         <SiteIcon name="arrow" />
       </span>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={styles.card} data-size={size}>
+      {inside}
     </Link>
+  ) : (
+    <div className={styles.card} data-size={size}>
+      {inside}
+    </div>
   );
 }

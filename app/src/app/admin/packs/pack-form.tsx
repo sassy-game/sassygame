@@ -4,7 +4,10 @@ import { CoverUpload } from "@/components/admin/cover-upload";
 import { AccentInput, CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import type { Pack } from "@/domain/admin/packs";
+import { packPhoto } from "@/components/photo/photos";
 import { PACK_KINDS, WORLD_OF_KIND } from "@/domain/game-kinds";
+import { getDict } from "@/i18n/dict";
+import { pick } from "@/i18n/field";
 import { savePackPartAction } from "../_actions/packs";
 import { INTENSITY_LABEL, KIND_HINT, KIND_LABEL, WORLD_LABEL } from "./labels";
 
@@ -68,7 +71,15 @@ export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boo
       <Group title="Välimus" order={3}>
         <AccentInput defaultValue={pack.accent} />
         <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack.featured} />
-        <CoverUpload defaultValue={pack.coverKey} />
+        <CoverUpload
+          defaultValue={pack.coverKey}
+          store={{
+            title: pick(pack.title, "et") || "Nimetu pakk",
+            kicker: getDict("et").common.worlds[WORLD_OF_KIND[pack.kind]].title,
+            sub: pick(pack.tagline, "et"),
+            fallback: packPhoto(pack),
+          }}
+        />
       </Group>
     </AdminForm>
   );

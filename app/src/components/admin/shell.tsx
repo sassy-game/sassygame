@@ -94,7 +94,8 @@ function useTheme(initial: Theme) {
     setTheme(t);
     if (t === "auto") delete document.body.dataset.theme;
     else document.body.dataset.theme = t;
-    document.cookie = t === "auto" ? `${THEME_COOKIE}=; path=/admin; max-age=0; samesite=lax` : `${THEME_COOKIE}=${t}; path=/admin; max-age=31536000; samesite=lax`;
+    // no cookie means night, so "Auto" is remembered too
+    document.cookie = `${THEME_COOKIE}=${t}; path=/admin; max-age=31536000; samesite=lax`;
   };
   return [theme, change] as const;
 }

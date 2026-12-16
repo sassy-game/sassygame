@@ -13,10 +13,8 @@ import { searchAction } from "./_actions/search";
 
 export const metadata: Metadata = { title: { default: "Haldus", template: "%s · Haldus · SASSYGAME" }, robots: { index: false, follow: false } };
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#140b12" },
-  ],
+  // night is the default, whatever the device's own setting
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
@@ -24,13 +22,14 @@ export const viewport: Viewport = {
 /**
  * The admin (Estonian only). Signed-in users whose address is in ADMIN_EMAILS. Every page, action and route handler
  * checks that again itself (app/admin/_lib/guard.ts): this layout is not rendered again on client-side navigation.
- * The look is "the desk" (light by default, night on request or by the system setting): see docs/design/admin.md.
+ * The look is direction F (night by default, day on request, or the device's own setting with "Auto"): see
+ * docs/design/admin.md and admin-f.md.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) redirect("/et/login?next=/admin");
   const saved = (await cookies()).get("sg-admin-theme")?.value;
-  const theme: Theme = saved === "light" || saved === "night" ? saved : "auto";
+  const theme: Theme = saved === "light" || saved === "auto" ? saved : "night";
   return (
     <html lang="et" className={fontVars}>
       <body className={styles.desk} data-theme={theme === "auto" ? undefined : theme}>
