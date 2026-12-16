@@ -6,7 +6,6 @@ import { CARD_TYPES_OF_KIND, PACK_KINDS, WORLD_OF_KIND, WORLDS, type PackKind } 
 import { isMediaKey } from "@/server/media-url";
 import {
   checkField,
-  colourField,
   eurosField,
   fail,
   type FormResult,
@@ -44,18 +43,15 @@ const packFields = z.object({
     intensity: intField(1, 5),
     price: eurosField(),
     previewCount: intField(0, 100),
-    ownAccent: checkField,
-    accent: colourField.optional(),
     featured: checkField,
     status: statusField,
     coverKey: coverField,
   });
 
-const settingsOut = <T extends { kind: PackKind; ownAccent: boolean; accent?: string; price: number }>({ ownAccent, accent, price, ...v }: T) => ({
+const settingsOut = <T extends { kind: PackKind; price: number }>({ price, ...v }: T) => ({
   ...v,
   world: WORLD_OF_KIND[v.kind],
   priceCents: price,
-  accent: ownAccent && accent ? accent : null,
 });
 
 export const packSchema = packFields.transform(settingsOut);
@@ -223,7 +219,7 @@ export type PackPart = (typeof PACK_PARTS)[number];
 
 const partSchemas = {
   texts: packFields.pick({ title: true, tagline: true, description: true, usage: true }),
-  settings: packFields.pick({ kind: true, intensity: true, price: true, previewCount: true, ownAccent: true, accent: true, featured: true, coverKey: true }).transform(settingsOut),
+  settings: packFields.pick({ kind: true, intensity: true, price: true, previewCount: true, featured: true, coverKey: true }).transform(settingsOut),
   address: packFields.pick({ slug: true }),
 } as const;
 

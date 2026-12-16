@@ -35,7 +35,6 @@ type PackSeed = {
   intensity: number;
   priceCents: number;
   previewCount: number;
-  accent: string;
   featured?: boolean;
   cards?: CardSeed[];
   scenarios?: ScenarioSeed[];
@@ -59,7 +58,6 @@ const PACKS: PackSeed[] = [
     intensity: 1,
     priceCents: 0,
     previewCount: 0,
-    accent: "#e8a0b4",
     featured: true,
     cards: [
       q(1, "Mis pani sind täna esimest korda naeratama?", "What made you smile for the first time today?", "Что сегодня впервые заставило тебя улыбнуться?"),
@@ -87,7 +85,6 @@ const PACKS: PackSeed[] = [
     intensity: 3,
     priceCents: 690,
     previewCount: 2,
-    accent: "#e8a0b4",
     cards: [
       q(2, "Mis tekitab sinus tunde, et oled ihaldatud?", "What makes you feel desired?", "Что даёт тебе почувствовать себя желанным(ой)?"),
       q(2, "Milline puudutus ütleb sulle rohkem kui sõnad?", "Which touch says more to you than words?", "Какое прикосновение говорит тебе больше, чем слова?"),
@@ -114,7 +111,6 @@ const PACKS: PackSeed[] = [
     intensity: 2,
     priceCents: 490,
     previewCount: 3,
-    accent: "#c8102e",
     featured: true,
     cards: [
       { type: "choice", body: t("Esimene kohting", "First date", "Первое свидание"), a: t("Küünlavalgusõhtusöök", "Candlelit dinner", "Ужин при свечах"), b: t("Öine jalutuskäik", "Midnight walk", "Ночная прогулка") },
@@ -144,7 +140,6 @@ const PACKS: PackSeed[] = [
     intensity: 1,
     priceCents: 0,
     previewCount: 0,
-    accent: "#c8102e",
     cards: [
       { type: "guess", body: t("Mida ma valiksin: mäed või meri?", "What would I choose: mountains or sea?", "Что я бы выбрал(а): горы или море?"), a: t("Mäed", "Mountains", "Горы"), b: t("Meri", "Sea", "Море") },
       { type: "guess", body: t("Kas ma olen pigem hommiku- või õhtuinimene?", "Am I more of a morning or a night person?", "Я скорее жаворонок или сова?"), a: t("Hommik", "Morning", "Жаворонок"), b: t("Õhtu", "Night", "Сова") },
@@ -169,7 +164,6 @@ const PACKS: PackSeed[] = [
     intensity: 3,
     priceCents: 590,
     previewCount: 2,
-    accent: "#c8102e",
     cards: [
       { type: "challenge", body: t("Sosista oma partnerile kõrva midagi, mida sa pole talle kunagi öelnud.", "Whisper something you have never told your partner into their ear.", "Прошепчи партнёру на ухо то, чего никогда ему не говорил(а).") },
       { type: "challenge", body: t("Tantsi ühe laulu jooksul nii, nagu keegi ei vaataks.", "Dance for one song as if nobody were watching.", "Станцуй одну песню так, будто никто не смотрит.") },
@@ -194,7 +188,6 @@ const PACKS: PackSeed[] = [
     intensity: 2,
     priceCents: 390,
     previewCount: 2,
-    accent: "#c8102e",
     cards: [
       { type: "task", body: t("Kirjuta oma partnerile lühike armastuskiri ja loe see ette.", "Write your partner a short love note and read it aloud.", "Напиши партнёру короткую любовную записку и прочитай вслух.") },
       { type: "task", body: t("Valmistage koos üks jook, mida te pole kunagi proovinud.", "Make a drink together that neither of you has tried.", "Приготовьте вместе напиток, который никто из вас не пробовал.") },
@@ -219,7 +212,6 @@ const PACKS: PackSeed[] = [
     intensity: 2,
     priceCents: 990,
     previewCount: 1,
-    accent: "#b9a6e8",
     featured: true,
     scenarios: [
       {
@@ -358,7 +350,6 @@ async function main() {
         intensity: p.intensity,
         priceCents: p.priceCents,
         previewCount: p.previewCount,
-        accent: p.accent,
         featured: p.featured ?? false,
         position: i,
         status: "published" as const,

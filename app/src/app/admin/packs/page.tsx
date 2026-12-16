@@ -137,7 +137,8 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                       </span>
                     </span>
                     <span data-wide className={`${ui.small} ${ui.clip}`}>
-                      <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span> · {KIND_LABEL[pack.kind]}
+                      <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span>
+                      {KIND_LABEL[pack.kind] !== WORLD_LABEL[pack.world] ? ` · ${KIND_LABEL[pack.kind]}` : null}
                     </span>
                     <span className={`${ui.num} ${ui.small}`}>{content}</span>
                     <span data-wide>

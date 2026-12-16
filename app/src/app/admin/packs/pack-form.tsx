@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
-import { AccentInput, CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput } from "@/components/admin/fields";
+import { CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import type { Pack } from "@/domain/admin/packs";
 import { packPhoto } from "@/components/photo/photos";
@@ -9,7 +9,7 @@ import { PACK_KINDS, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { savePackPartAction } from "../_actions/packs";
-import { INTENSITY_LABEL, KIND_HINT, KIND_LABEL, WORLD_LABEL } from "./labels";
+import { INTENSITY_LABEL, KIND_HINT, kindWithWorld } from "./labels";
 
 // The pack editor's three forms (docs/design/admin.md 6.3). Each saves itself and only its own fields, so a slow save of
 // the settings never holds back the texts. The price is locked while the pack is on sale (the next buyer pays it), the
@@ -31,7 +31,7 @@ export function PackTexts({ pack }: { pack: Pack }) {
 
 /** The inspector's settings: kind, intensity, price, preview, colour, featured, cover. */
 export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boolean }) {
-  const kinds = PACK_KINDS.map((k) => ({ value: k, label: `${KIND_LABEL[k]} (${WORLD_LABEL[WORLD_OF_KIND[k]]})` }));
+  const kinds = PACK_KINDS.map((k) => ({ value: k, label: kindWithWorld(k) }));
   // the price is locked while buyers can see it; a draft or archived pack takes a new price freely
   const onSale = pack.status === "published";
   return (
@@ -69,7 +69,6 @@ export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boo
         </div>
       </Group>
       <Group title="Välimus" order={3}>
-        <AccentInput defaultValue={pack.accent} />
         <CheckInput name="featured" label="Tõsta esile (avalehel ja poes ees)" defaultChecked={pack.featured} />
         <CoverUpload
           defaultValue={pack.coverKey}

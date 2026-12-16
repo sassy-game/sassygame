@@ -42,7 +42,6 @@ export const packForm = (over: Record<string, unknown> = {}) => ({
   intensity: "2",
   price: "6,90",
   previewCount: "2",
-  accent: "#e8a0b4",
   status: "draft",
   coverKey: "",
   ...over,
