@@ -8,7 +8,9 @@ import { safeNext } from "@/lib/safe-next";
 import { linkAddress } from "@/server/auth";
 import { currentUser } from "@/server/session";
 
-export const metadata: Metadata = { referrer: "no-referrer", robots: { index: false } };
+// "same-origin", not "no-referrer": the token in this address never goes to another site, and the sign-in form's POST keeps its
+// Origin header. Under "no-referrer" browsers send `Origin: null` on a POST, sameOrigin() refuses it and the link never signs in.
+export const metadata: Metadata = { referrer: "same-origin", robots: { index: false } };
 
 /** Where the sign-in e-mail's link lands: shows which account it opens and signs in only on a click (POST /api/auth/link). */
 export default async function ConfirmLogin({
