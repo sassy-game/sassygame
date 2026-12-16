@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { cards } from "@/db/schema";
 import { accessTo, cardsOf, ownedPackIds, grantPack } from "@/domain/packs";
-import { hasOptions, isSurpriseCard, toPlayCard } from "@/domain/play/cards";
+import { hasOptions, isSurpriseCard, toPlayCard, turnMode } from "@/domain/play/cards";
 import { cleanName, NAME_MAX, parseNames, partnerName } from "@/domain/play/names";
 import { isPlayable, previewSlice, resumeIndex } from "@/domain/play/preview";
 import { lines, textSize } from "@/domain/play/text";
@@ -83,6 +83,16 @@ describe("what reaches the browser", () => {
     expect(isSurpriseCard(card)).toBe(true);
     expect(isSurpriseCard({ type: "choice", a: "x", b: "y" })).toBe(false);
     expect(isSurpriseCard({ type: "task", a: "x", b: "y" })).toBe(true);
+  });
+
+  test("in CHALLENGES every card plays as a question, a choice or a surprise", () => {
+    expect(turnMode({ type: "question", a: "", b: "" })).toBe("question");
+    expect(turnMode({ type: "choice", a: "Magamistoas", b: "Kuskil avalikus kohas" })).toBe("choice");
+    expect(turnMode({ type: "choice", a: "Ainult üks", b: "" })).toBe("surprise");
+    expect(turnMode({ type: "task", a: "", b: "" })).toBe("surprise");
+    expect(turnMode({ type: "challenge", a: "", b: "" })).toBe("surprise");
+    expect(turnMode({ type: "guess", a: "", b: "" })).toBe("question");
+    expect(turnMode({ type: "guess", a: "Tee", b: "Kohv" })).toBe("choice");
   });
 });
 

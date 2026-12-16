@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/components/content/metadata";
 import { getDb } from "@/db/client";
-import { KINDS_OF_WORLD, type World } from "@/domain/game-kinds";
+import type { World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds } from "@/domain/packs";
 import { sitePhotosOrDefault, worldPlace } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -22,18 +22,15 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
 
 /**
  * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and the intro,
- * then its published packs as photo cards. Challenges is grouped by how a pack is played.
+ * then its published packs as photo cards. Challenges first says how its cards work (every pack plays the same way:
+ * turn by turn, the cards shuffled).
  */
 export async function WorldPage({ locale, world }: { locale: Locale; world: World }) {
   const t = getDict(locale);
   const db = getDb();
   const user = await currentUser();
   const [packs, owned, photos] = await Promise.all([listPublishedPacks(db, { world }), ownedPackIds(db, user?.id), sitePhotosOrDefault(db)]);
-  const groups =
-    world === "games"
-      ? KINDS_OF_WORLD.games.map((kind) => ({ kind, packs: packs.filter((p) => p.kind === kind) })).filter((g) => g.packs.length > 0)
-      : null;
-  const kindLabel = (kind: string) => t.store.kinds[kind as keyof typeof t.store.kinds] ?? t.common.worlds[world].title;
+  const kicker = world === "room" ? "Sassygame" : t.common.worlds[world].title;
 
   return (
     <div className={styles.world} data-world={world}>
@@ -47,23 +44,30 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
         </div>
       </header>
       <div className={`sg-page ${styles.worldPacks}`}>
+        {world === "games" ? (
+          <section className={styles.legend} aria-labelledby="world-legend">
+            <h2 id="world-legend" className="sg-visually-hidden">
+              {t.store.world.legendTitle}
+            </h2>
+            <dl>
+              {t.store.world.legend.map((l) => (
+                <div key={l.name}>
+                  <dt>{l.name}</dt>
+                  <dd>{l.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>{t.store.world.shuffled}</p>
+          </section>
+        ) : null}
         {packs.length === 0 ? (
           <EmptyState text={t.store.world.empty} href={routes.store(locale)} cta={t.store.world.toStore} />
-        ) : groups ? (
-          groups.map((g) => (
-            <section key={g.kind} className={styles.section} aria-labelledby={`kind-${g.kind}`}>
-              <h2 id={`kind-${g.kind}`} className={styles.sectionTitle}>
-                {kindLabel(g.kind)}
-              </h2>
-              <PackCards packs={g.packs} locale={locale} t={t.common} owned={owned} kicker={() => kindLabel(g.kind)} />
-            </section>
-          ))
         ) : (
           <section className={styles.section} aria-labelledby="world-packs">
             <h2 id="world-packs" className={styles.sectionTitle}>
               {t.store.world.packs}
             </h2>
-            <PackCards packs={packs} locale={locale} t={t.common} owned={owned} kicker={() => "Sassygame"} />
+            <PackCards packs={packs} locale={locale} t={t.common} owned={owned} kicker={() => kicker} />
           </section>
         )}
       </div>

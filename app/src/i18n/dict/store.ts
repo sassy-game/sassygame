@@ -9,12 +9,13 @@ export const store = area(
       empty: "Siin maailmas pole veel ühtegi paketti.",
       toStore: "Vaata poodi",
       packs: "Pakid",
-    },
-    kinds: {
-      this_or_that: "See või too",
-      guess: "Arva ära",
-      challenge: "Väljakutse",
-      surprise: "Üllatus",
+      legendTitle: "Kuidas Väljakutsed käivad",
+      legend: [
+        { name: "Küsimus", text: "Vastab see, kelle kord on." },
+        { name: "Valik", text: "„Kas eelistaksid …?“ Mängija valib ühe." },
+        { name: "Üllatus", text: "Peidetud tegevus. Avaneb puudutusega." },
+      ],
+      shuffled: "Kaardid tulevad segamini ja liiguvad kordamööda.",
     },
     catalogue: {
       lead: "Kõik paketid ühes kohas: küsimused, mängud ja juhendatud stsenaariumid.",
@@ -108,12 +109,13 @@ export const store = area(
       empty: "There are no packs in this world yet.",
       toStore: "Browse the store",
       packs: "Packs",
-    },
-    kinds: {
-      this_or_that: "This or that",
-      guess: "Guess",
-      challenge: "Challenge",
-      surprise: "Surprise",
+      legendTitle: "How Challenges work",
+      legend: [
+        { name: "Question", text: "Whoever's turn it is answers." },
+        { name: "Choice", text: "“Would you rather …?” The player picks one." },
+        { name: "Surprise", text: "A hidden action. It opens with a tap." },
+      ],
+      shuffled: "The cards come shuffled and go round turn by turn.",
     },
     catalogue: {
       lead: "Every pack in one place: questions, games and guided scenarios.",
@@ -207,12 +209,13 @@ export const store = area(
       empty: "В этом мире пока нет наборов.",
       toStore: "Открыть магазин",
       packs: "Наборы",
-    },
-    kinds: {
-      this_or_that: "То или это",
-      guess: "Угадай",
-      challenge: "Вызов",
-      surprise: "Сюрприз",
+      legendTitle: "Как устроены Вызовы",
+      legend: [
+        { name: "Вопрос", text: "Отвечает тот, чья очередь." },
+        { name: "Выбор", text: "«Что бы ты предпочёл(ла) …?» Игрок выбирает одно." },
+        { name: "Сюрприз", text: "Скрытое действие. Открывается касанием." },
+      ],
+      shuffled: "Карты перемешаны и переходят по очереди.",
     },
     catalogue: {
       lead: "Все наборы в одном месте: вопросы, игры и сценарии.",

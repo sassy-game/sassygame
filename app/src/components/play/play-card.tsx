@@ -65,10 +65,21 @@ export function Flame() {
 const STACK_AFTER_LETTERS = 13;
 
 /**
- * The two answer buttons of THIS OR THAT and GUESS. Side by side, or one under the other when an answer has a long word
+ * The two options of a choice card. Side by side, or one under the other when an answer has a long word
  * ("Küünlavalgusõhtusöök"); a label still too long for its button is set smaller instead of breaking in the middle.
+ * `picked` marks the chosen one (it stays on the card for the partner to see).
  */
-export function ChoiceButtons({ a, b, onPick }: { a: string; b: string; onPick: (choice: "a" | "b") => void }) {
+export function ChoiceButtons({
+  a,
+  b,
+  onPick,
+  picked,
+}: {
+  a: string;
+  b: string;
+  onPick: (choice: "a" | "b") => void;
+  picked?: "a" | "b" | null;
+}) {
   const stack = longestWord(`${a} ${b}`) > STACK_AFTER_LETTERS;
   return (
     <div className={styles.choiceButtons} data-stack={stack ? "" : undefined}>
@@ -78,7 +89,8 @@ export function ChoiceButtons({ a, b, onPick }: { a: string; b: string; onPick: 
           type="button"
           className={`sg-btn ${styles.choice}`}
           onClick={() => onPick(choice)}
-          data-main={choice === "a" ? "" : undefined}
+          aria-pressed={picked === undefined ? undefined : picked === choice}
+          data-main={choice === "a" && picked === undefined ? "" : undefined}
         >
           <span className={styles.choiceLabel} style={fitStyle(choice === "a" ? a : b, "button")}>
             {choice === "a" ? a : b}

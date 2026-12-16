@@ -68,14 +68,17 @@ describe("drafts", () => {
     expect(!s.ok && s.errors.slug).toMatch(/kasutusel/);
   });
 
-  test("settings: price in euros, the kind refused when the cards do not fit", async () => {
+  test("settings: price in euros; a kind change allowed when the cards fit, refused when they do not", async () => {
     const { id } = await createDraftPack(db, "questions");
     const settings = { kind: "questions", intensity: "3", price: "6,90", previewCount: "2", featured: "on", coverKey: "" };
     expect((await updatePackPart(db, id, "settings", settings)).ok).toBe(true);
     const p = (await getPack(db, id))!;
     expect([p.priceCents, p.intensity, p.featured]).toEqual([690, 3, true]);
     await addCard(db, id, { type: "question", level: 1, body: { et: "Küsimus" }, optionA: {}, optionB: {} });
-    const r = await updatePackPart(db, id, "settings", { ...settings, kind: "this_or_that" });
+    // a question also plays in CHALLENGES (one mixed deck)
+    expect((await updatePackPart(db, id, "settings", { ...settings, kind: "this_or_that" })).ok).toBe(true);
+    await addCard(db, id, { type: "choice", level: 1, body: {}, optionA: { et: "A" }, optionB: { et: "B" } });
+    const r = await updatePackPart(db, id, "settings", { ...settings, kind: "questions" });
     expect(!r.ok && r.errors.kind).toMatch(/Tüüpi ei saa muuta/);
   });
 

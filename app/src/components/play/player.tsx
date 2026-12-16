@@ -9,15 +9,12 @@ import { NAME_MAX } from "@/domain/play/names";
 import { resumeIndex } from "@/domain/play/preview";
 import type { SavedGame } from "@/domain/play/saved";
 import type { BoardProps } from "./board";
-import { ChallengeBoard } from "./challenge-board";
 import { LockedNote } from "./end-screen";
-import { GuessBoard } from "./guess-board";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
 import { QuestionsBoard } from "./questions-board";
-import { SurpriseBoard } from "./surprise-board";
 import { fill, type GameTexts } from "./texts";
-import { ThisOrThatBoard } from "./this-or-that-board";
+import { TurnsBoard } from "./turns-board";
 import { type SaveAction, useProgress } from "./use-progress";
 import { usePartners } from "./use-partners";
 
@@ -25,19 +22,9 @@ export type CardKind = "questions" | "this_or_that" | "guess" | "challenge" | "s
 
 type Game = { start: number; seed: number; saved: SavedGame; round: number };
 
+/** QUESTIONS in the admin's order; every CHALLENGES pack (whatever its kind) as one shuffled deck, turn by turn. */
 function Board({ kind, ...props }: BoardProps & { kind: CardKind }) {
-  switch (kind) {
-    case "questions":
-      return <QuestionsBoard {...props} />;
-    case "this_or_that":
-      return <ThisOrThatBoard {...props} />;
-    case "guess":
-      return <GuessBoard {...props} />;
-    case "challenge":
-      return <ChallengeBoard {...props} />;
-    case "surprise":
-      return <SurpriseBoard {...props} />;
-  }
+  return kind === "questions" ? <QuestionsBoard {...props} /> : <TurnsBoard {...props} />;
 }
 
 /**
@@ -107,8 +94,8 @@ export function Player({
     );
   }
 
-  // The card on the table when they stopped: SURPRISE counts drawn cards, the others the index of the next card.
-  const stoppedAt = resume === null ? 0 : kind === "surprise" ? resume : resume + 1;
+  // The card on the table when they stopped (the saved position is the index of the next card).
+  const stoppedAt = resume === null ? 0 : resume + 1;
 
   return (
     <div className={styles.screen}>

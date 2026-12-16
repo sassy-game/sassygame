@@ -101,7 +101,7 @@
 .cardText[data-size="m"] { font-size: min(clamp(var(--t-lg), 5.6vw, var(--t-xl)), var(--fit, 100cqi)); }
 .cardText[data-size="s"] { font-size: min(var(--t-lg), var(--fit, 100cqi)); line-height: 1.35; }
 /* The last resort for a word longer than any font size can fit. */
-.cardText, .optionText, .lead, .backTitle { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.cardText, .backTitle { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .cardFoot { min-height: 1.25rem; display: grid; justify-items: center; gap: 0.6rem; color: var(--text-2); font-size: 13px; }
 .cardFoot::before { content: ""; width: 40px; height: 1px; background: color-mix(in srgb, var(--text) 60%, transparent); }
 
@@ -110,13 +110,8 @@
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text) 30%, transparent); }
 .dots i[data-on] { background: var(--red-hi); }
 
-/* THIS OR THAT: the lead-in and the two options on the card */
-.lead { font-size: min(var(--t-lg), var(--fit, 100cqi)); font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--red-ink); }
-.options { display: grid; gap: 0.4rem; justify-items: center; max-width: 100%; }
-.optionText { font-size: min(clamp(var(--t-xl), 6.5vw, var(--t-2xl)), var(--fit, 100cqi)); font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
-.or { color: var(--text-3); font-size: var(--t-sm); }
 
-/* A photo card: a SURPRISE draw, or a surprise among the choices. The photo under a dark gradient, a red edge. */
+/* A photo card: a surprise (CHALLENGES), open. The photo under a dark gradient, a red edge. */
 .card[data-variant="photo"] {
   overflow: hidden; isolation: isolate; text-align: left;
   border-color: color-mix(in srgb, var(--red-ink) 50%, transparent);
@@ -134,20 +129,13 @@
 .flame { width: 15px; height: 20px; fill: var(--red-hi); }
 .card[data-variant="photo"] .flame { fill: var(--text); }
 
-/* Reveals: both choices, the answer and the guess */
-.reveal { margin: 0; width: 100%; display: grid; gap: 0.6rem; }
-.revealRow {
-  display: grid; gap: 0.15rem; padding: 0.6rem 0.9rem;
-  border-radius: var(--r-sm); background: rgb(0 0 0 / 40%); text-align: left;
+/* A closed card you open by tapping it (CHALLENGES: a surprise). */
+/* full width, so the card inside sizes itself from the stage (--card-w uses 100%), as an open card does */
+.cardButton {
+  width: 100%; display: grid; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: center; cursor: pointer; border-radius: var(--r-lg);
 }
-.revealRow dt { color: var(--text-3); font-size: 13px; }
-.revealRow dd { margin: 0; font-size: var(--t-lg); font-weight: 500; line-height: 1.25; }
-.verdict {
-  display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px;
-  border-radius: var(--r-pill); background: var(--glass);
-  color: var(--text); font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none;
-}
-.verdict[data-good] { background: var(--red); color: var(--on-accent); font-weight: 600; }
+.cardButton:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 
 /* The back of a card: pass the phone, the deck. Black, the red flame. */
 .back {
@@ -162,27 +150,6 @@
 .backTitle { margin: 0; font-size: min(var(--t-2xl), var(--fit, 100cqi)); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 .backText { margin: 0; font-size: var(--t-lg); font-weight: 600; }
 .backHint { margin: 0; color: var(--text-3); font-size: var(--t-sm); }
-
-/* SURPRISE: the cards still in the deck peek out under the top card. */
-.pile { isolation: isolate; }
-.pile > * { grid-area: 1 / 1; }
-.pile::before,
-.pile::after {
-  content: "";
-  grid-area: 1 / 1;
-  z-index: -1;
-  width: var(--card-w);
-  height: 100%;
-  border-radius: var(--r-lg);
-  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
-  background: color-mix(in srgb, var(--text) 6%, var(--black));
-  transform-origin: 50% 100%;
-}
-.pile::before { transform: translateY(8px) scale(0.96); }
-.pile::after { transform: translateY(16px) scale(0.92); opacity: 0.6; }
-.pile[data-left="0"]::before,
-.pile[data-left="0"]::after,
-.pile[data-left="1"]::after { display: none; }
 
 /* ---------------------------------------------------------------- motion */
 
@@ -209,7 +176,6 @@
 .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; }
 .actions > :only-child { grid-column: 1 / -1; }
 .stack { display: grid; gap: 10px; }
-.prompt { margin: 0; text-align: center; font-size: 1.0625rem; font-weight: 600; }
 .hint { margin: 0; text-align: center; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 
 /* minmax(0, …): a long one-word answer must not push the other button off the screen; it wraps inside its own button. */
@@ -224,24 +190,17 @@
   container-type: inline-size;
 }
 .choice:hover { border-color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.choice[aria-pressed="true"], .choice[aria-pressed="true"]:hover { border-color: var(--text); background: var(--text); color: var(--black); }
+/* inside a solid card (CHALLENGES): the card already is the glass, the options sit flat on it */
+.card .choiceButtons { width: 100%; }
+.card .choice { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; }
+.card .choice[aria-pressed="true"] { background: var(--text); }
 .choiceLabel { font-size: min(1.0625rem, var(--fit, 100cqi)); line-height: 1.3; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
-.skip { justify-self: center; min-height: 44px; background: none; color: var(--text-2); font-weight: 500; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.skip:hover { color: var(--text); }
 
-/* CHALLENGE: whose turn. Partner 1 a filled dot, partner 2 a ring. */
+/* CHALLENGES: whose turn. Partner 1 a filled dot, partner 2 a ring. */
 .turn { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.0625rem; font-weight: 600; }
 .turnDot { width: 11px; height: 11px; border-radius: 50%; background: var(--text); }
 .turn[data-partner="1"] .turnDot { background: transparent; box-shadow: inset 0 0 0 2px var(--text); }
-
-/* GUESS: the score of both */
-.scores { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.score {
-  min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
-  padding: 0.45rem 1rem; border-radius: var(--r-pill); background: var(--glass);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-}
-.score dt { overflow: hidden; color: var(--text-2); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
-.score dd { margin: 0; font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- start screen */
 

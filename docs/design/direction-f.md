@@ -80,7 +80,7 @@ The token names say what they are in F. The admin maps the same names onto its o
 | `PackItem` (row) | Grouped-list row: 60 px photo thumb, title, line, price chip (My games, Game Room scenarios). `MiniDeck` goes. |
 | Store filter | F's segmented control for the world; the Free and intensity chips stay in their scrolling row, restyled. |
 | `Sheet` | `--surface-2`, 30 px top corners, F grab handle. |
-| Players | Ground: the pack's photo, dimmed. The card in play is glass (questions, guess, challenge) or solid `--surface` (this or that); a surprise task card is a photo card (`blindfold`) with a red-ink frame. The pass-the-phone screen is plain black. Top bar: glass close button, pack title and count in the middle, a 3 px white progress line. Buttons: glass Skip beside a white Next. |
+| Players | Ground: the pack's photo, dimmed. Questions: a glass card in the admin's order. Challenges (every pack of that world, 16.12): one shuffled deck, turn by turn ("Kord: Anna"), each card for whoever's turn it is: a question on glass ("Vastatud"), a choice on solid `--surface` with two options to pick ("Valitud"), a surprise closed on black with the flame ("Puuduta, et avada", only the player whose turn it is looks) that opens as a photo card (the "task" photo from Pildid) with a red-ink frame ("Tehtud"). "Järgmisena: Marko" under the buttons. Top bar: glass close button, count in the middle, a 3 px white progress line. Buttons: glass Skip beside a white main button. |
 | GAME ROOM | Collection: hero photo, stop-word note, scenarios as a grouped list with thumbs. Scenario: dimmed photo, step bars, "Stop" in red ink at the top right, timer pill beside a white "Next step". |
 
 ### Screens with photos

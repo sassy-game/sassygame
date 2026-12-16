@@ -24,14 +24,17 @@ export const KINDS_OF_WORLD: Record<World, PackKind[]> = {
 export const CARD_TYPES = ["question", "choice", "task", "guess", "challenge"] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 
-/** The card types a pack of each kind may hold (the admin offers only these). */
+/**
+ * The card types a pack of each kind may hold (the admin offers only these; the first is a new card's type).
+ * Every CHALLENGES pack is one mixed deck played turn by turn (16.12): questions, choices and surprises ("task") side by
+ * side, next to the kind's own type.
+ */
 export const CARD_TYPES_OF_KIND: Record<PackKind, CardType[]> = {
   questions: ["question"],
-  // "task" cards mixed into a this-or-that pack are its surprise cards.
-  this_or_that: ["choice", "task"],
-  guess: ["guess"],
-  challenge: ["challenge"],
-  surprise: ["task"],
+  this_or_that: ["choice", "question", "task"],
+  guess: ["guess", "question", "choice", "task"],
+  challenge: ["challenge", "question", "choice", "task"],
+  surprise: ["task", "question", "choice"],
   scenarios: [],
 };
 
