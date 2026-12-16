@@ -328,33 +328,6 @@ export function I18nInput({
   );
 }
 
-/** The pack's own accent colour, or none (the world's colour is used). */
-export function AccentInput({ defaultValue }: { defaultValue: string | null }) {
-  const id = useId();
-  const [own, setOwn] = useState(!!defaultValue);
-  return (
-    <div className="sg-field">
-      <label htmlFor={id}>Aktsentvärv</label>
-      <span className={styles.row}>
-        <input
-          id={id}
-          type="color"
-          name="accent"
-          defaultValue={defaultValue ?? "#c8102e"}
-          disabled={!own}
-          style={{ width: 44, height: 34, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)" }}
-        />
-        <label className="sg-check">
-          <input type="checkbox" name="ownAccent" checked={own} onChange={(e) => setOwn(e.target.checked)} />
-          <span>Oma värv</span>
-        </label>
-      </span>
-      <span className={styles.hint}>Ilma oma värvita kasutab pakk oma maailma värvi.</span>
-      <FieldError name="accent" />
-    </div>
-  );
-}
-
 /**
  * A field that changes something outside the record when saved (a published pack's price or address): shown read-only
  * with a button; the button asks first, then the field opens and saves when the focus leaves it.

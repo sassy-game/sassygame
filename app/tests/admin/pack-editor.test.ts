@@ -73,7 +73,7 @@ describe("drafts", () => {
     const settings = { kind: "questions", intensity: "3", price: "6,90", previewCount: "2", featured: "on", coverKey: "" };
     expect((await updatePackPart(db, id, "settings", settings)).ok).toBe(true);
     const p = (await getPack(db, id))!;
-    expect([p.priceCents, p.intensity, p.featured, p.accent]).toEqual([690, 3, true, null]);
+    expect([p.priceCents, p.intensity, p.featured]).toEqual([690, 3, true]);
     await addCard(db, id, { type: "question", level: 1, body: { et: "Küsimus" }, optionA: {}, optionB: {} });
     const r = await updatePackPart(db, id, "settings", { ...settings, kind: "this_or_that" });
     expect(!r.ok && r.errors.kind).toMatch(/Tüüpi ei saa muuta/);

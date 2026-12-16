@@ -88,7 +88,7 @@ export async function createDraftScenarioAction(packId: string): Promise<ActionR
   return adminAction("create draft scenario", async (db) => {
     const pack = await packKindOf(db, idOf(packId));
     if (!pack) return invalid({ _: "Pakki ei leitud." });
-    if (pack.kind !== "scenarios") return invalid({ _: "Stsenaariumid käivad ainult GAME ROOM pakki." });
+    if (pack.kind !== "scenarios") return invalid({ _: "Stsenaariumid käivad ainult Mängutoa pakki." });
     const { id } = await createDraftScenario(db, pack.id);
     return { ok: true, redirectTo: `/admin/packs/${pack.id}/scenarios/${id}` };
   });

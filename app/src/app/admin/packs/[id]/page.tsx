@@ -21,7 +21,7 @@ import { euro, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { deletePackAction, packChecksAction, setPackStatusAction } from "../../_actions/packs";
 import { adminPage } from "../../_lib/guard";
-import { KIND_LABEL, WORLD_LABEL } from "../labels";
+import { kindWithWorld, WORLD_LABEL } from "../labels";
 import { PackAddress, PackSettings, PackTexts } from "../pack-form";
 import { CardsSection } from "./cards-section";
 import { ScenariosSection } from "./scenarios-section";
@@ -61,7 +61,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHead title={title} crumb={{ href: "/admin/packs", label: "Pakid" }} badge={<span className={ui.wideOnly}><StatusBadge status={pack.status} /></span>}>
         <span className={`${ui.headFacts} ${ui.wideOnly}`}>
-          {WORLD_LABEL[pack.world]} · {KIND_LABEL[pack.kind]} · {count} · {price}
+          {kindWithWorld(pack.kind)} · {count} · {price}
         </span>
         <span className={ui.wideOnly}>
           <InspectorToggle />

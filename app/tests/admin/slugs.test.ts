@@ -33,9 +33,9 @@ describe("slug rules", () => {
 
 describe("pack form", () => {
   test("kind decides world; euros become cents; own colour only when ticked", () => {
-    const v = pack({ kind: "this_or_that", price: "4,90", ownAccent: "on", accent: "#C8102E" });
-    expect(v).toMatchObject({ kind: "this_or_that", world: "games", priceCents: 490, accent: "#c8102e" });
-    expect(pack({ kind: "scenarios", price: "0" })).toMatchObject({ world: "room", priceCents: 0, accent: null });
+    const v = pack({ kind: "this_or_that", price: "4,90" });
+    expect(v).toMatchObject({ kind: "this_or_that", world: "games", priceCents: 490 });
+    expect(pack({ kind: "scenarios", price: "0" })).toMatchObject({ world: "room", priceCents: 0 });
   });
 
   test("Estonian title, intensity 1–5, a real price", () => {

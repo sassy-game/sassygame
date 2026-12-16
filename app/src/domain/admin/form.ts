@@ -148,9 +148,6 @@ export const uuidField = z.uuid("Vigane viide.");
 /** An id from a hidden field or a select; empty is null. */
 export const optionalUuid = z.preprocess((v) => cleanText(v) || null, z.uuid("Vigane valik.").nullable());
 
-/** "#rrggbb" (a colour input), lowercased. */
-export const colourField = z.preprocess((v) => cleanText(v).toLowerCase(), z.string().regex(/^#[0-9a-f]{6}$/, "Vali värv."));
-
 /** "draft" | "published" | "archived". */
 export const statusField = z.enum(["draft", "published", "archived"], { error: "Vali olek." });
 
