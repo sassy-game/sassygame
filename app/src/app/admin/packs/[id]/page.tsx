@@ -17,6 +17,10 @@ import { PlayerPreview } from "@/components/admin/player-preview";
 import { packPhoto } from "@/components/photo/photos";
 import { Inspector, InspectorSection, InspectorToggle } from "@/components/admin/inspector";
 import { StatusButton } from "@/components/admin/publish";
+import { TryGuide } from "@/components/admin/try-guide";
+import { TryLink } from "@/components/admin/try-link";
+import { fmtDateTime } from "@/domain/admin/form";
+import { packFingerprint, tryState } from "@/domain/play/tried";
 import { euro, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { deletePackAction, packChecksAction, setPackStatusAction } from "../../_actions/packs";
@@ -42,12 +46,15 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   if (!pack) notFound();
   // scenarios opened by "+ Lisa stsenaarium" and left empty go away after an hour
   if (pack.kind === "scenarios") await deleteEmptyDraftScenarios(db, pack.id);
-  const [cards, scenarios, [sold], photos] = await Promise.all([
+  const [cards, scenarios, [sold], photos, fp] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),
     db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
     sitePhotosOrDefault(db),
+    packFingerprint(db, pack),
   ]);
+  // "Proovi läbi": the game as a buyer sees it, in this tab (a pack that is not live yet shows the try bar there)
+  const tryHref = `/et/play/${pack.slug}`;
   const title = pick(pack.title, "et") || "Nimetu pakk";
   const n = scenarios.length;
   const content = `${n} ${n === 1 ? "stsenaarium" : "stsenaariumi"}`;
@@ -67,9 +74,11 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
         <span className={ui.wideOnly}>
           <InspectorToggle />
         </span>
-        <a className={`sg-btn sg-btn--ghost ${ui.wideOnly}`} href={`/et/play/${pack.slug}`} target="_blank" rel="noreferrer">
-          Eelvaade ↗
-        </a>
+        {pack.status === "published" ? (
+          <TryLink className={`sg-btn sg-btn--ghost ${ui.wideOnly}`} href={tryHref}>
+            Proovi läbi
+          </TryLink>
+        ) : null}
         <span className={ui.wideOnly}>
           <StatusButton what="pack" status={pack.status} checks={checks} setStatus={setStatus} />
         </span>
@@ -85,8 +94,8 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
         }
         checks={checks}
         setStatus={setStatus}
-        links={[{ href: `/et/play/${pack.slug}`, label: "Eelvaade" }, ...(pack.status === "published" ? [{ href: `/et/packs/${pack.slug}`, label: "Poe leht" }] : [])]}
-        menuLabel={pack.status === "published" ? "Paki menüü: eelvaade, peida poest" : "Paki menüü: eelvaade, avalda"}
+        links={[{ href: tryHref, label: "Proovi läbi", here: true }, ...(pack.status === "published" ? [{ href: `/et/packs/${pack.slug}`, label: "Poe leht" }] : [])]}
+        menuLabel={pack.status === "published" ? "Paki menüü: proovi läbi, peida poest" : "Paki menüü: proovi läbi, avalda"}
         views={[
           { value: "cards", label: pack.kind === "scenarios" ? "Stsenaariumid" : "Kaardid" },
           { value: "texts", label: "Tekstid" },
@@ -94,6 +103,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
         ]}
         initial={pack.title.et ? "cards" : "texts"}
       >
+        {pack.status !== "published" ? <TryGuide state={tryState(pack, fp)} at={pack.triedAt ? fmtDateTime(pack.triedAt) : null} href={tryHref} /> : null}
         <div className={ui.editor} data-editor>
           <div className={ui.editorMain}>
             <div data-pane="texts">

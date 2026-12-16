@@ -2,7 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { cards, packs, posts, scenarios } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
-import { fail, fmtDate, slugField, type FormResult } from "./form";
+import { packFingerprint, tryState, type TryState } from "@/domain/play/tried";
+import { fail, fmtDate, fmtDateTime, slugField, type FormResult } from "./form";
 import { RESERVED_PACK_SLUGS } from "./packs";
 import { POST_DRAFT_PREFIX } from "./posts";
 
@@ -10,7 +11,12 @@ import { POST_DRAFT_PREFIX } from "./posts";
 // The dialog shows this list; the server checks it again when the status changes, so nothing half-made reaches the store.
 
 export type Check = { ok: boolean; text: string };
-export type PublishChecks = { must: Check[]; warn: string[] };
+export type PublishChecks = {
+  must: Check[];
+  warn: string[];
+  /** A pack: whether it was played through before it goes live ("Proovi läbi"), when, and where to try it. */
+  tried?: { state: TryState; at: string | null; href: string };
+};
 export type ContentStatus = "draft" | "published" | "archived";
 
 const has = (v: I18n | undefined, l: "et" | "en" | "ru") => !!v?.[l]?.trim();
@@ -59,7 +65,8 @@ export async function packChecks(db: Q, packId: string): Promise<PublishChecks |
     const parts = [!has(pack.title, l) ? "pealkiri" : null, missing[l] ? count(missing[l], unit[0], unit[1]) : null].filter(Boolean);
     if (parts.length) warn.push(`${name} tekst puudub: ${parts.join(", ")}. Neile näidatakse eesti teksti.`);
   }
-  return { must, warn };
+  const tried = { state: tryState(pack, await packFingerprint(db, pack)), at: pack.triedAt ? fmtDateTime(pack.triedAt) : null, href: `/et/play/${pack.slug}` };
+  return { must, warn, tried };
 }
 
 export const canPublish = (c: PublishChecks) => c.must.every((m) => m.ok);

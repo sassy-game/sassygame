@@ -127,6 +127,9 @@ export const packs = pgTable(
     createdAt: created(),
     updatedAt: updated(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** When an admin last played the pack through to its end before it went live ("Proovi läbi"), and what it held then. */
+    triedAt: timestamp("tried_at", { withTimezone: true }),
+    triedHash: text("tried_hash"),
   },
   (t) => [
     uniqueIndex("packs_slug_key").on(t.slug),

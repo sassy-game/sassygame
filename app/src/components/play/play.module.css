@@ -30,6 +30,8 @@
   gap: 1rem;
 }
 .screen > * { min-width: 0; }
+/* an admin's try ("Proovi läbi"): the try bar above takes its height off the screen, so the buttons stay in view */
+:global(body:has([data-try])) .screen { min-height: calc(100dvh - 61px); }
 .screen[data-wide] { width: var(--page); }
 
 /* ---------------------------------------------------------------- the bar: exit, count and progress */

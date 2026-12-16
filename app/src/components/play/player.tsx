@@ -44,6 +44,7 @@ export function Player({
   t,
   saveAction,
   taskPhoto,
+  endNote,
 }: {
   kind: CardKind;
   slug: string;
@@ -56,6 +57,8 @@ export function Player({
   t: GameTexts;
   saveAction: SaveAction | null;
   taskPhoto: PhotoSource;
+  /** Shown under the last card (an admin's try of a pack that is not live yet). */
+  endNote?: React.ReactNode;
 }) {
   const { local, save } = useProgress(slug, saveAction);
   const { names, setName, name } = usePartners([t.names.partner1, t.names.partner2]);
@@ -89,6 +92,7 @@ export function Player({
           onProgress={(position, extra) => save(position, extra)}
           onRestart={() => begin(0)}
           taskPhoto={taskPhoto}
+          endNote={endNote}
         />
       </div>
     );

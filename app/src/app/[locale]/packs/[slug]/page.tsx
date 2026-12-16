@@ -6,11 +6,20 @@ import { pageMetadata } from "@/components/content/metadata";
 import { Pips } from "@/components/packs/pack-item";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto } from "@/components/photo/photos";
+import { TryBar } from "@/components/play/try-bar";
 import { SiteIcon } from "@/components/site/icons";
 import { SubBar, subBarStyles } from "@/components/site/sub-bar";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { cardsOf, contentCounts, favouritePackIds, getPackBySlug, getPlayablePack, ownedPackIds, scenariosOf } from "@/domain/packs";
+import {
+  cardsOf,
+  contentCounts,
+  favouritePackIds,
+  getPackBySlug,
+  getPlayablePack,
+  ownedPackIds,
+  scenariosOf,
+} from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -24,7 +33,11 @@ import { PreviewDeck } from "./preview-deck";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { locale, slug } = await params;
   const pack = await getPackBySlug(getDb(), slug).catch(() => null);
   if (!pack || !isLocale(locale)) return {};
@@ -81,11 +94,19 @@ export default async function PackPage({ params }: { params: Params }) {
   const title = pick(pack.title, locale);
 
   // the deck: free preview cards only (all of a card's text a player would see), or the first few when it is theirs
-  const shown = Math.min(canPlay ? SHOWN_WHEN_OPEN : Math.max(0, pack.previewCount), items.length);
+  const shown = Math.min(
+    canPlay ? SHOWN_WHEN_OPEN : Math.max(0, pack.previewCount),
+    items.length,
+  );
   const faces = items.slice(0, shown).map((it) => {
     if ("steps" in it) return pick(it.title, locale);
     const body = pick(it.body, locale);
-    return body || [pick(it.optionA, locale), pick(it.optionB, locale)].filter(Boolean).join(" / ");
+    return (
+      body ||
+      [pick(it.optionA, locale), pick(it.optionB, locale)]
+        .filter(Boolean)
+        .join(" / ")
+    );
   });
 
   const favForm = (className: string, compact: boolean) => (
@@ -94,7 +115,11 @@ export default async function PackPage({ params }: { params: Params }) {
       <input type="hidden" name="slug" value={pack.slug} />
       <input type="hidden" name="on" value={isFavourite ? "0" : "1"} />
       {compact ? (
-        <button className={subBarStyles.btn} aria-pressed={isFavourite} aria-label={s.favouriteAdd}>
+        <button
+          className={subBarStyles.btn}
+          aria-pressed={isFavourite}
+          aria-label={s.favouriteAdd}
+        >
           <SiteIcon name="heart" filled={isFavourite} />
         </button>
       ) : (
@@ -106,96 +131,144 @@ export default async function PackPage({ params }: { params: Params }) {
     </form>
   );
 
-  const primary = canPlay ? (
-    <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--primary">
-      {t.common.actions.play}
-    </Link>
-  ) : (
-    <Link href={routes.checkout(locale, pack.slug)} className="sg-btn sg-btn--primary">
-      {s.buyPlay}
-    </Link>
-  );
+  // an admin looking at a pack that is not live yet is trying it ("Proovi läbi"): the page is the buyer's, but its main
+  // button plays instead of paying
+  const trying = !!user?.isAdmin && pack.status !== "published";
+  const primary =
+    canPlay || trying ? (
+      <Link
+        href={routes.play(locale, pack.slug)}
+        className="sg-btn sg-btn--primary"
+      >
+        {t.common.actions.play}
+      </Link>
+    ) : (
+      <Link
+        href={routes.checkout(locale, pack.slug)}
+        className="sg-btn sg-btn--primary"
+      >
+        {s.buyPlay}
+      </Link>
+    );
 
   return (
-    <div className={styles.pack}>
-      <SubBar back={routes.store(locale)} backLabel={s.back} end={favForm(styles.favCompact, true)} overlay />
-      <header className={styles.hero}>
-        <Photo photo={packPhoto(pack)} className={styles.heroPhoto} sizes="(min-width: 900px) 1120px, 100vw" priority />
-        <div className={styles.heroText} aria-hidden="true">
-          <span className="sg-kicker">{t.common.worlds[world].title}</span>
-          <span className={`sg-title ${styles.heroTitle}`} data-long={title.length > 14 ? "" : undefined}>
-            {title}
-          </span>
-        </div>
-      </header>
-
-      <div className={`sg-page ${styles.page}`}>
-        <Link href={routes.store(locale)} className={styles.back}>
-          <SiteIcon name="back" size={18} /> {s.back}
-        </Link>
-        <div className={styles.layout}>
-          <div className={styles.info}>
-            <div className={styles.chips}>
-              <span className="sg-chip sg-chip--glass">{t.common.worlds[world].title}</span>
-              <span className="sg-chip sg-chip--glass">{level}</span>
-              {pack.featured && <span className="sg-chip sg-chip--red">{t.store.catalogue.featured}</span>}
-            </div>
-            <div className={styles.heading}>
-              <h1 className={styles.title}>{title}</h1>
-              <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
-            </div>
-
-            <dl className={styles.facts}>
-              <div>
-                <dt>{t.common.intensity.label}</dt>
-                <dd>
-                  <Pips level={pack.intensity} />
-                  {fill(s.level, { level, n: pack.intensity })}
-                </dd>
-              </div>
-              <div>
-                <dt>{s.inPack}</dt>
-                <dd>{fill(scenarioPack ? s.scenariosN : s.cardsN, { n })}</dd>
-              </div>
-              {usage && (
-                <div className={styles.wide}>
-                  <dt>{s.usage}</dt>
-                  <dd>{usage}</dd>
-                </div>
-              )}
-            </dl>
-
-            <div className={styles.description}>
-              {paragraphs(pick(pack.description, locale)).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+    <>
+      {trying ? (
+        <TryBar locale={locale} editHref={`/admin/packs/${pack.id}`} />
+      ) : null}
+      <div className={styles.pack}>
+        <SubBar
+          back={routes.store(locale)}
+          backLabel={s.back}
+          end={favForm(styles.favCompact, true)}
+          overlay
+        />
+        <header className={styles.hero}>
+          <Photo
+            photo={packPhoto(pack)}
+            className={styles.heroPhoto}
+            sizes="(min-width: 900px) 1120px, 100vw"
+            priority
+          />
+          <div className={styles.heroText} aria-hidden="true">
+            <span className="sg-kicker">{t.common.worlds[world].title}</span>
+            <span
+              className={`sg-title ${styles.heroTitle}`}
+              data-long={title.length > 14 ? "" : undefined}
+            >
+              {title}
+            </span>
           </div>
+        </header>
 
-          <div className={styles.side}>
-            <PreviewDeck
-              cards={faces}
-              left={Math.max(0, n - faces.length)}
-              locked={!canPlay}
-              title={title}
-              t={{ preview: s.preview, previewHint: s.previewHint, more: s.more, locked: s.locked }}
-            />
-            <div className={styles.buy}>
-              <span className={styles.buyPrice}>
-                <b>{isOwned ? t.common.price.owned : free ? t.common.price.free : priceText}</b>
-                {!canPlay && <small>{s.payOnce}</small>}
-              </span>
-              {primary}
-              {!canPlay && pack.previewCount > 0 && (
-                <Link href={routes.play(locale, pack.slug)} className={`sg-btn sg-btn--ghost ${styles.desktopOnly}`}>
-                  {t.common.actions.tryFree}
-                </Link>
-              )}
+        <div className={`sg-page ${styles.page}`}>
+          <Link href={routes.store(locale)} className={styles.back}>
+            <SiteIcon name="back" size={18} /> {s.back}
+          </Link>
+          <div className={styles.layout}>
+            <div className={styles.info}>
+              <div className={styles.chips}>
+                <span className="sg-chip sg-chip--glass">
+                  {t.common.worlds[world].title}
+                </span>
+                <span className="sg-chip sg-chip--glass">{level}</span>
+                {pack.featured && (
+                  <span className="sg-chip sg-chip--red">
+                    {t.store.catalogue.featured}
+                  </span>
+                )}
+              </div>
+              <div className={styles.heading}>
+                <h1 className={styles.title}>{title}</h1>
+                <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
+              </div>
+
+              <dl className={styles.facts}>
+                <div>
+                  <dt>{t.common.intensity.label}</dt>
+                  <dd>
+                    <Pips level={pack.intensity} />
+                    {fill(s.level, { level, n: pack.intensity })}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{s.inPack}</dt>
+                  <dd>{fill(scenarioPack ? s.scenariosN : s.cardsN, { n })}</dd>
+                </div>
+                {usage && (
+                  <div className={styles.wide}>
+                    <dt>{s.usage}</dt>
+                    <dd>{usage}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className={styles.description}>
+                {paragraphs(pick(pack.description, locale)).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
             </div>
-            {favForm(styles.fav, false)}
+
+            <div className={styles.side}>
+              <PreviewDeck
+                cards={faces}
+                left={Math.max(0, n - faces.length)}
+                locked={!canPlay}
+                title={title}
+                t={{
+                  preview: s.preview,
+                  previewHint: s.previewHint,
+                  more: s.more,
+                  locked: s.locked,
+                }}
+              />
+              <div className={styles.buy}>
+                <span className={styles.buyPrice}>
+                  <b>
+                    {isOwned
+                      ? t.common.price.owned
+                      : free
+                        ? t.common.price.free
+                        : priceText}
+                  </b>
+                  {!canPlay && <small>{s.payOnce}</small>}
+                </span>
+                {primary}
+                {!canPlay && pack.previewCount > 0 && (
+                  <Link
+                    href={routes.play(locale, pack.slug)}
+                    className={`sg-btn sg-btn--ghost ${styles.desktopOnly}`}
+                  >
+                    {t.common.actions.tryFree}
+                  </Link>
+                )}
+              </div>
+              {favForm(styles.fav, false)}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,50 @@
+/* "Proovi läbi" (docs/design/admin-f.md, 7): what only an admin sees while playing a pack that is not live yet.
+   Direction F's own parts: the bar glass, white for the main button, the warm warn colour for the "Proov" tag. */
+
+.bar {
+  position: relative; z-index: 21;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.inner { display: flex; align-items: center; gap: 10px; width: var(--page); min-height: 60px; margin-inline: auto; padding-block: 8px; }
+.tag {
+  flex: none; padding: 4px 11px; border-radius: var(--r-pill);
+  background: var(--warn); color: var(--black); font: 600 var(--t-xs)/1.3 var(--font-sans); letter-spacing: 0.02em;
+}
+.text { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-2); font-size: var(--t-sm); line-height: 1.35; }
+.langs { display: inline-flex; flex: none; gap: 2px; margin-left: auto; padding: 3px; border-radius: var(--r-pill); background: var(--glass); }
+.langs a {
+  display: grid; place-items: center; min-width: 40px; min-height: 36px; padding: 0 6px; border-radius: var(--r-pill);
+  color: var(--text-2); font: 600 var(--t-xs)/1 var(--font-sans); letter-spacing: 0.04em; text-decoration: none;
+}
+.langs a:hover { color: var(--text); }
+.langs a[aria-current="true"] { background: var(--text); color: var(--black); }
+.back { flex: none; gap: 6px; }
+.short { display: none; }
+
+@media (pointer: coarse) {
+  .langs a { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 699px) {
+  .text { display: none; }
+}
+@media (max-width: 419px) {
+  .inner { gap: 8px; }
+  .back { padding-inline: 0.9rem; }
+  .long { display: none; }
+  .short { display: inline; }
+}
+
+/* The note under the last card (as wide as the card): tried, or what is still left to try. A glass pane like the
+   card's own, so it reads over the photo. */
+.done {
+  display: grid; gap: 10px; width: min(100%, 360px); margin: 12px auto 0; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: rgb(0 0 0 / 55%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.doneHead { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.doneHead[data-tone="ok"] { color: var(--ok); }
+.doneHead[data-tone="warn"] { color: var(--warn); }
+.doneText { margin: 0; color: var(--text-2); font-size: var(--t-sm); line-height: 1.45; }
+.left { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.left a { color: var(--text); font-size: var(--t-sm); text-underline-offset: 3px; }

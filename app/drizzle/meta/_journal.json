@@ -15,6 +15,13 @@
       "when": 1797409380091,
       "tag": "0001_drop_pack_accent",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797422378295,
+      "tag": "0002_pack_tried",
+      "breakpoints": true
     }
   ]
 }

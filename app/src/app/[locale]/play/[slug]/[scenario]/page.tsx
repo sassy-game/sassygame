@@ -6,14 +6,17 @@ import { scenarioPhoto } from "@/components/photo/photos";
 import { PlayBar } from "@/components/play/play-bar";
 import styles from "@/components/play/play.module.css";
 import { ScenarioPlayer } from "@/components/play/scenario-player";
+import { TryBar } from "@/components/play/try-bar";
+import { TryDone } from "@/components/play/try-done";
 import { isPlayable, previewSlice } from "@/domain/play/preview";
 import { lines } from "@/domain/play/text";
 import { timerBounds } from "@/domain/play/timer";
+import { fingerprint } from "@/domain/play/tried";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { savePosition } from "../../_lib/actions";
+import { markTried, savePosition } from "../../_lib/actions";
 import { PackWorld } from "../../_lib/frame";
 import { loadPlay, loadScenarios } from "../../_lib/load";
 
@@ -82,8 +85,14 @@ export default async function ScenarioPage({ params }: { params: Params }) {
 
   const { playable, lockedCount } = previewSlice(all, access);
   const after = playable[index + 1];
+  // an admin playing a pack that is not live yet is trying it ("Proovi läbi"): every scenario played to its end counts
+  const trying = !!user?.isAdmin && pack.status !== "published";
+  const editHref = `/admin/packs/${pack.id}`;
+  const fp = trying ? fingerprint(pack, all) : "";
+  const parts = trying ? all.map((s) => ({ key: s.slug, title: pick(s.title, "et"), href: routes.scenario(locale, pack.slug, s.slug) })) : [];
   return (
     <PackWorld pack={pack} photo={scenarioPhoto(scenario)}>
+      {trying ? <TryBar locale={locale} editHref={editHref} /> : null}
       <ScenarioPlayer
         key={scenario.id}
         index={index}
@@ -99,7 +108,8 @@ export default async function ScenarioPage({ params }: { params: Params }) {
         next={after ? { href: routes.scenario(locale, pack.slug, after.slug), title: pick(after.title, locale) } : null}
         lockedAfter={lockedCount}
         t={t}
-        saveAction={user ? savePosition.bind(null, pack.slug) : null}
+        saveAction={user && !trying ? savePosition.bind(null, pack.slug) : null}
+        doneNote={trying ? <TryDone key="try" fp={fp} part={scenario.slug} parts={parts} mark={markTried.bind(null, pack.slug, fp)} editHref={editHref} /> : undefined}
       />
     </PackWorld>
   );
