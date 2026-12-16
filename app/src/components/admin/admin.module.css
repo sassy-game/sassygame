@@ -725,6 +725,8 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
   position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center;
   padding: 22px 16px; border-radius: 26px; background: var(--paper);
 }
+.playerHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.playerHead :global(.sg-btn) { min-width: 44px; padding: 0; font-size: 20px; }
 .playerPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; }
 .playerFrame::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6)); }
 
@@ -825,8 +827,11 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 6px 16px; max-height: 280px; overflow: auto; padding: 4px 0; }
 
 .danger { border-color: color-mix(in srgb, var(--red) 40%, var(--rule)) !important; }
-.dangerBtn { background: var(--red-fill); color: #fff; border: 1px solid var(--red-fill); }
-.dangerBtn:hover:not(:disabled) { filter: brightness(1.1); }
+/* a delete before it is confirmed: a red outline; the confirm dialog's own button is the red fill (admin-f.md) */
+.dangerBtn { background: transparent; color: var(--red); border: 1px solid var(--red); }
+.dangerBtn:hover:not(:disabled) { background: var(--red-bg); }
+.dangerFill { background: var(--red-fill); color: #fff; border: 1px solid var(--red-fill); }
+.dangerFill:hover:not(:disabled) { filter: brightness(1.1); }
 
 .dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; }
 .dl dt { color: var(--ink-2); font-size: 13.5px; padding-top: 1px; }

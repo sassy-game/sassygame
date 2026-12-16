@@ -13,6 +13,7 @@ import { INTENSITY_LABEL } from "@/app/admin/packs/labels";
 import type { CellField, StoredCard } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
+import { cardPreview } from "./card-preview";
 import type { I18n } from "@/i18n/field";
 import { CardComposer } from "./card-composer";
 import { useBlockDrag } from "./block-drag";
@@ -634,6 +635,26 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   const narrow = useNarrow();
   const picked: View = view ?? (phone ? "et" : width >= 1100 ? "all" : "en");
   const shown: View = narrow && picked === "all" ? (phone ? "et" : "en") : picked;
+  // "Nii näeb mängija" in the inspector (card-preview.ts): the cards as typed, the one in focus, the language picked
+  useEffect(() => {
+    cardPreview.cards(
+      packId,
+      rows.filter(hasText).map((r) => ({ key: r.key, type: r.type, level: r.level, body: r.texts.body, optionA: r.texts.optionA, optionB: r.texts.optionB })),
+    );
+  }, [packId, rows]);
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const mark = (e.target as Element | null)?.closest?.("[data-cell], [data-preview]");
+      const [key, ...rest] = (mark?.getAttribute("data-cell") ?? mark?.getAttribute("data-preview") ?? "").split("|");
+      const lang = rest.at(-1);
+      if (key && lang && (LOCALES as readonly string[]).includes(lang)) cardPreview.show(packId, key, lang as Locale);
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, [packId]);
+  useEffect(() => {
+    if (view && view !== "all") cardPreview.lang(packId, view);
+  }, [packId, view]);
   const langs: Locale[] = phone ? [shown === "all" ? "et" : shown] : shown === "all" ? [...LOCALES] : shown === "et" ? ["et"] : ["et", shown];
 
   const storedRows = rows.filter((r) => r.id);
@@ -1282,6 +1303,7 @@ function CardSheet({
                       </span>
                       <textarea
                         className="sg-textarea"
+                        data-preview={`${r.key}|${l}`}
                         rows={f === "body" && r.type !== "choice" ? 3 : 2}
                         value={r.texts[f][l] ?? ""}
                         aria-invalid={err ? true : undefined}
