@@ -23,6 +23,8 @@ const ICONS = {
   down: svg("%3Cpath d='M5 9l7 7 7-7'/%3E", "fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'"),
   up: svg("%3Cpath d='M5 15l7-7 7 7'/%3E", "fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'"),
   search: svg("%3Cpath d='M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20'/%3E"),
+  pencil: svg("%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'/%3E"),
+  upload: svg("%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E"),
   copy: svg("%3Cpath d='M8 8h11v12H8zM5 16V4h11'/%3E"),
   home: svg("%3Cpath d='M4 11 12 4l8 7M6 9.5V20h12V9.5'/%3E"),
   cloud: svg("%3Cpath d='M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3A3.5 3.5 0 0 1 17 18zM9.5 13.5l2 2 3.5-3.5'/%3E"),

@@ -20,7 +20,16 @@ export type NavCounts = { packs: number; posts: number; stuckOrders: number };
 export type Theme = "auto" | "light" | "night";
 type Crumb = { href: string; label: string };
 
-type Section = { href: string; label: string; icon: IconName; group?: string; count?: keyof NavCounts; hot?: boolean };
+type Section = {
+  href: string;
+  label: string;
+  icon: IconName;
+  group?: string;
+  count?: keyof NavCounts;
+  hot?: boolean;
+  /** The word under the icon in the tablet rail, where the full name does not fit. */
+  short?: string;
+};
 
 const SECTIONS: Section[] = [
   { href: "/admin", label: "Ülevaade", icon: "grid" },
@@ -29,7 +38,7 @@ const SECTIONS: Section[] = [
   { href: "/admin/pages", label: "Lehed", icon: "page", group: "Sisu" },
   { href: "/admin/photos", label: "Pildid", icon: "image", group: "Sisu" },
   { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: true },
-  { href: "/admin/codes", label: "Sooduskoodid", icon: "tag", group: "Müük" },
+  { href: "/admin/codes", label: "Sooduskoodid", icon: "tag", group: "Müük", short: "Koodid" },
   { href: "/admin/creators", label: "Loojad", icon: "link", group: "Müük" },
   { href: "/admin/users", label: "Kasutajad", icon: "users", group: "Inimesed" },
 ];
@@ -154,6 +163,7 @@ export function AdminShell({
                     <Link href={s.href} aria-current={current(s.href) ? "page" : undefined} title={s.label}>
                       <Icon name={s.icon} />
                       <span className={styles.navLabel}>{s.label}</span>
+                      {s.short ? <span className={styles.navShort}>{s.short}</span> : null}
                       {s.count && counts[s.count] > 0 ? (
                         <em data-hot={s.hot || undefined} title={s.hot ? "Ootel üle 30 minuti" : undefined}>
                           {counts[s.count]}

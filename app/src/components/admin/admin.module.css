@@ -263,15 +263,23 @@
 .moreSheet .sheetBody { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .moreSheet .sheetFoot .seg button { min-height: 44px; }
 
-/* compact sidebar: icons with their names as tooltips */
+.navShort { display: none; }
+/* a tablet: a rail, each icon with its word under it (touch has no hover to say what an icon means) */
 @media (max-width: 1199px) and (min-width: 768px) {
-  .shell { grid-template-columns: 68px minmax(0, 1fr); }
-  .side { padding: 16px 10px; align-items: center; }
-  .brand { padding: 4px 0 16px; }
-  .brandWord, .brand small, .navLabel, .navGroup, .sideEmail, .sideFoot .seg { display: none; }
-  .nav { width: 100%; }
-  .nav a, .sideFoot a { justify-content: center; padding: 0; min-height: 44px; position: relative; }
-  .nav a em { position: absolute; top: 2px; right: 2px; min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 17px; }
+  .shell { grid-template-columns: 92px minmax(0, 1fr); }
+  .side { padding: 16px 6px; align-items: center; }
+  .brand { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; margin-bottom: 10px; }
+  .brandWord, .brand small, .navGroup, .sideEmail, .sideFoot .seg { display: none; }
+  .nav { width: 100%; gap: 4px; }
+  .nav a, .sideFoot a {
+    position: relative; flex-direction: column; justify-content: center; gap: 4px; min-height: 58px; padding: 6px 2px;
+    border-radius: 18px; font-size: 12px; line-height: 1.15; text-align: center;
+  }
+  .sideFoot { width: 100%; }
+  .navLabel { max-width: 100%; overflow-wrap: anywhere; }
+  .navShort { display: block; }
+  .navLabel:has(+ .navShort) { display: none; }
+  .nav a em { position: absolute; top: 3px; right: 10px; min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 17px; }
 }
 
 @media (max-width: 767px) {
@@ -581,7 +589,8 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 }
 
 /* a switch that saves at once (inline-switch.tsx) */
-.switchWrap { display: inline-flex; align-items: center; gap: 8px; }
+/* top, not the baseline: a 44 px switch in a line of text would otherwise sit a few pixels below its row's middle */
+.switchWrap { display: inline-flex; align-items: center; gap: 8px; vertical-align: top; }
 .switch { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .switch span { position: relative; width: 36px; height: 20px; border-radius: 999px; background: var(--edge); transition: background 160ms ease-out; }
@@ -721,29 +730,142 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .coverPreview[data-wide] { width: 200px; aspect-ratio: 16 / 9; }
 .fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-/* a photo place (Pildid): the picture as it is now, what it is for, and the three ways to change it */
-.places { display: grid; gap: 14px; }
-.place {
-  display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start;
-  padding: 14px; border: 1px solid var(--panel-line); border-radius: 20px; background: var(--card);
+/* Pildid as a map of the site: every photo place in the spot and the shape it has on the site (the home collage, the
+   three worlds, the age screen and the surprise card). A tap opens the picker: a panel on the right on a wide screen,
+   with the map moving left so the changed photo stays in view, and a sheet from the bottom on a tablet and a phone. */
+.map { display: grid; gap: 28px; }
+.mapGroup { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.mapGroup h2 { margin: 0 !important; }
+.mapGroup h2 small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.mapPair { display: grid; gap: 28px; }
+.mapCollage { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: clamp(300px, 30vw, 460px); }
+.mapCollage > :first-child { grid-row: 1 / 3; }
+.mapRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mapRow > * { aspect-ratio: 3 / 4; max-height: 340px; }
+.mapCollage > *, .mapRow > * { min-width: 0; min-height: 0; height: 100%; }
+@media (min-width: 1200px) {
+  .mapPair { grid-template-columns: 3fr 2fr; }
+  .mapPair > :last-child .mapRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.placePreview { width: 120px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--sunk); }
-.placePreview[data-shape="wide"] { aspect-ratio: 4 / 3; }
-.placePreview img { width: 100%; height: 100%; object-fit: cover; }
-.placeBody { min-width: 0; display: grid; gap: 10px; }
-.placeHead { display: grid; gap: 3px; }
-.placeHead b { font-size: 16px; }
-.placeState { font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.placeChoices { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; max-width: 640px; }
-.placeChoice {
-  position: relative; aspect-ratio: 3 / 4; min-height: 44px; padding: 0; overflow: hidden; cursor: pointer;
-  border: 2px solid transparent; border-radius: 12px; background: var(--sunk);
+@media (max-width: 767px) {
+  .map { gap: 22px; }
+  .mapPair { gap: 22px; }
+  .mapCollage, .mapRow { gap: 8px; }
+  .mapGroup h2 small { display: none; }
 }
-.placeChoice img { width: 100%; height: 100%; object-fit: cover; }
-.placeChoice[aria-pressed="true"] { border-color: var(--iris); box-shadow: 0 0 0 2px var(--paper) inset; }
-@media (max-width: 520px) {
-  .place { grid-template-columns: 1fr; }
-  .placePreview { width: 100%; max-width: 220px; }
+
+/* one place: the photo fills it; its name and state sit on a shade at its foot, white on the photo in either theme */
+.mapTile {
+  position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 20px;
+  background: var(--sunk); color: var(--ink); text-align: left; cursor: pointer;
+}
+.mapTile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mapTile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.8)); }
+.mapText { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; display: grid; gap: 2px; color: var(--ink); }
+.mapText b { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.mapText small { font-size: 12.5px; color: var(--ink-2); }
+.mapEdit {
+  position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px); color: var(--ink);
+}
+.mapTile[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--iris); }
+.desk .mapTile { transition: box-shadow var(--dur-fast) ease-out, scale var(--dur-fast) ease-out; }
+.desk .mapTile:active { scale: 0.98; }
+@media (hover: hover) {
+  .mapTile img { transition: scale var(--dur-slow) var(--ease); }
+  .mapTile:hover img { scale: 1.03; }
+}
+@media (max-width: 767px) {
+  .mapTile { border-radius: 16px; }
+  .mapText { left: 10px; right: 10px; bottom: 9px; }
+  .mapText b { font-size: 13.5px; }
+  .mapText small { font-size: 11.5px; }
+  .mapEdit { display: none; }
+}
+
+/* the picker */
+.picker {
+  width: 100%; max-width: 720px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 26px 26px 0 0;
+  background: var(--card); color: var(--ink); box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.5);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.picker::backdrop { background: rgba(0, 0, 0, 0.45); }
+.picker[data-dragging] { transition: none !important; }
+.pickerBody { --view-h: 150px; display: grid; gap: 16px; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+.pickerHead {
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 12px;
+  margin: 0 -16px; padding: 6px 16px 12px; background: var(--card); touch-action: none;
+}
+.pickerHead .grab { grid-column: 1 / -1; margin-bottom: 6px; }
+.pickerHead h2 { margin: 0 0 4px !important; font-size: 20px !important; color: var(--ink) !important; }
+.pickerHead p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.pickerClose {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--sunk); color: var(--ink); cursor: pointer;
+}
+.pickerViews { display: flex; gap: 12px; align-items: flex-end; }
+.pickerViews figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pickerViews figure + figure { flex: 1; }
+.pickerViews figcaption { font-size: 12.5px; color: var(--ink-3); }
+.pickerFrame { position: relative; height: var(--view-h); overflow: hidden; border-radius: 16px; background: var(--sunk); }
+.pickerFrame[data-shape="phone"] { aspect-ratio: 9 / 16; }
+.pickerFrame[data-shape="card"] { aspect-ratio: 3 / 4; }
+.pickerFrame[data-shape="wide"] { aspect-ratio: 16 / 9; }
+.pickerViews figure + figure .pickerFrame { aspect-ratio: auto; }
+.pickerFrame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pickerState { margin: 0 !important; font-size: 14px; color: var(--ink-2); }
+.pickerState b { color: var(--ink); font-weight: 600; }
+.pickerActions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.pickerActions :global(.sg-btn) { min-height: 48px; }
+.pickerSub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pickerSub b { font-size: 15px; font-weight: 600; }
+.pickerSub small { font-size: 13px; color: var(--ink-3); }
+.pickerGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pickerGrid button {
+  position: relative; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: var(--sunk); cursor: pointer;
+}
+.pickerGrid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pickerGrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--iris); }
+.pickerCheck {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--iris); color: var(--on-ink);
+}
+.pickerDefault {
+  position: absolute; left: 6px; bottom: 6px; padding: 0 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.6);
+  font: 600 11px/20px var(--font-sans); color: var(--ink);
+}
+.desk .pickerGrid button { transition: box-shadow var(--dur-fast) ease-out, scale var(--dur-fast) ease-out; }
+.desk .pickerGrid button:active { scale: var(--press); }
+@media (min-width: 600px) { .pickerGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pickerBody { --view-h: 180px; padding-inline: 24px; } .pickerHead { margin-inline: -24px; padding-inline: 24px; } }
+@media (max-width: 359px) { .pickerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a wide screen: a panel on the right, the map stays in view and moves left of it */
+@media (min-width: 1200px) {
+  .picker { width: 480px; max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 0; border-left: 1px solid var(--rule); box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.5); }
+  .picker::backdrop { background: rgba(0, 0, 0, 0.25); }
+  .pickerBody { --view-h: 200px; gap: 18px; padding: 0 24px 24px; }
+  .pickerHead { padding-top: 22px; touch-action: auto; }
+  .pickerHead .grab { display: none; }
+  .pickerHead h2 { font-size: 22px !important; }
+  .desk:has(.picker[open]) .page { padding-right: calc(480px + 28px); }
+}
+.picker {
+  transition: opacity var(--dur-sheet) var(--ease), translate var(--dur-sheet) var(--ease),
+    overlay var(--dur-sheet) allow-discrete, display var(--dur-sheet) allow-discrete;
+}
+.picker::backdrop { transition: opacity var(--dur-mid) var(--ease), overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete; }
+.picker:not([open]) { opacity: 0; translate: 0 var(--rise); transition-duration: var(--dur-mid); transition-timing-function: var(--ease-in); }
+.picker:not([open])::backdrop { opacity: 0; transition-duration: var(--dur-fast); }
+@starting-style {
+  .picker[open] { opacity: 0; translate: 0 var(--rise); }
+  .picker[open]::backdrop { opacity: 0; }
+}
+@media (min-width: 1200px) {
+  .picker:not([open]) { translate: var(--rise) 0; }
+  @starting-style { .picker[open] { translate: var(--rise) 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .picker, .picker:not([open]), .picker::backdrop { transition-duration: var(--dur-fast); }
+  .mapTile img { transition: none; }
 }
 /* the public look inside the admin (admin-f.md 4.7): the store's photo card and the player's glass card, always in F's
    night (.night), whatever the admin's own theme */
@@ -1109,3 +1231,27 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; }
 .kinds button[aria-busy="true"] { border-color: var(--iris); box-shadow: inset 0 0 0 1px var(--iris); }
 .kindWorld { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-3); }
+
+/* ------------------------------------------------------------ touch, at any width
+
+   Width decides where the menu is; touch decides how big things are. An iPad, an Android tablet or a touch laptop gets
+   finger-sized controls (44 px) on a wide screen too; a mouse keeps the compact desk. No keyboard hints on touch. */
+@media (pointer: coarse) {
+  .desk :global(.sg-btn), .desk :global(.sg-btn--sm), .desk .linkCell :global(.sg-btn) { min-height: 44px; }
+  .desk :global(.sg-btn--sm) { padding: 0 14px; }
+  .shell :global(.sg-input), .shell :global(.sg-select), .shell :global(.sg-textarea) { font-size: 16px; min-height: 46px; }
+  .shell :global(.sg-check) { min-height: 44px; }
+  .nav a, .sideFoot a { min-height: 44px; }
+  .seg button, .discount .seg button, .scale .seg label { min-height: 44px; }
+  .chipLink { min-height: 44px; padding: 0 14px; }
+  .iconBtn { min-width: 44px; height: 44px; }
+  .rowToggle { width: 44px; height: 44px; }
+  .tabs { padding: 2px; }
+  .tab { min-width: 3rem; min-height: 40px; font-size: 12.5px; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+  .bannerBtn { min-height: 44px; }
+  .cmdOpen { min-height: 44px; }
+  .cmdItem { min-height: 52px; }
+  .kbd, .cmdFoot { display: none; }
+  .save { min-height: 36px; }
+}

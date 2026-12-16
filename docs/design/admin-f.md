@@ -79,3 +79,26 @@ Card texts, names, e-mail addresses and figures on the canvas are invented sampl
 8. Check contrast in both themes: `--ink-3` on `--card` and the warn and red texts on their backgrounds.
 
 This waits until the public screens are on F (the restyle in progress), so the shared tokens exist first.
+
+## 5. Every screen (16.12)
+
+Measured on the built admin at 1920 (full HD), 834 (iPad, touch), 390 (iPhone) and 412 (Android) px. The boards are on the canvas page "F: Admin on every screen (16.12)".
+
+**Width decides where the menu is.**
+
+| Width | Menu |
+|---|---|
+| 1200 px and wider | The sidebar with words and groups. |
+| 768 to 1199 px | A rail, 92 px: each icon with its word under it ("Sooduskoodid" is "Koodid" there). Touch has no hover, so an icon alone did not say where it leads. |
+| Under 768 px | The tab bar (Ülevaade, Pakid, Tellimused, Veel) and the Veel sheet, as in the phone pass. |
+
+**Touch decides how big things are.** `@media (pointer: coarse)` in `admin.module.css` and `card-table.module.css`: on any touch screen (an iPad, an Android tablet, a touch laptop) every button, chip, segmented control, language tab, row menu, level picker and breadcrumb link is at least 44 px; inputs are 16 px so iOS does not zoom; keyboard hints (Ctrl K, Ctrl+D, Enter) are not shown. A mouse keeps the compact desk.
+
+**Pildid is a map of the site.** Every photo place is drawn in the spot and shape it has on the site: the home collage (one tall photo and two stacked), the three worlds as cards, the age screen and the surprise card. A tap or a click opens the picker:
+
+- 1200 px and wider: a panel on the right, 480 px; the map moves left of it, so the changed photo stays in view.
+- Narrower: a sheet from the bottom (up to 92 % of the screen, a grab handle, drag down to close).
+- In it: the photo cut as on the site (phone, card or wide), its state, "Lae oma pilt üles", "Vaikimisi tagasi" and the 28 photos (5 columns, 4 on a phone, 3 under 360 px), the chosen one ringed with a check, the default marked "Vaikimisi". Every choice saves at once.
+- It is a native modal `<dialog>`: Escape, a tap beside it, "Sulge" and Android's back gesture close it.
+
+On a phone the whole page now fits in about one and a half screens (it was about five).
