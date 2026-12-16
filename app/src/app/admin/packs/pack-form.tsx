@@ -65,7 +65,7 @@ export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boo
           ) : (
             <TextInput name="price" label="Hind" defaultValue={euros(pack.priceCents)} inputMode="decimal" prefix="€" hint="0 = tasuta." />
           )}
-          <TextInput name="previewCount" label="Proovikaarte" defaultValue={pack.previewCount} inputMode="numeric" hint="Enne ostu proovida." />
+          <TextInput name="previewCount" label="Tasuta proovikaarte" defaultValue={pack.previewCount} inputMode="numeric" hint="Mitu kaarti saab enne ostu proovida." />
         </div>
       </Group>
       <Group title="Välimus" order={3}>

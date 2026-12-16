@@ -804,8 +804,10 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
         </div>
       )}
 
-      <p className={styles.keys}>
-        <span>
+      <div className={styles.keys}>
+        {/* shortcuts for those who want them, folded away; a touch screen has no keyboard to use them with */}
+        <details className={styles.keyHelp}>
+          <summary>Kiirklahvid</summary>
           <kbd>Enter</kbd> järgmine rida · <kbd>Shift</kbd>+<kbd>Enter</kbd> reavahetus · <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>5</kbd> tase · <kbd>Alt</kbd>+<kbd>↑</kbd>
           <kbd>↓</kbd> liiguta · <kbd>Ctrl</kbd>+<kbd>D</kbd> dubleeri · <kbd>Ctrl</kbd>+<kbd>⌫</kbd> kustuta
           {types.length > 1 ? (
@@ -814,9 +816,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
               · <kbd>Alt</kbd>+<kbd>T</kbd> tüüp
             </>
           ) : null}
-        </span>
+        </details>
         <span className={styles.levels}>{levels.map(([l, n]) => `tase ${l}: ${n}`).join(" · ")}</span>
-      </p>
+      </div>
 
       {composer ? (
         <CardComposer types={types} typeLabels={typeLabels} level={[...rows].reverse().find((r) => r.id)?.level ?? 1} watch={wrapRef} onAdd={addCard} />

@@ -42,7 +42,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHead title="Tellimused" />
+      <PageHead title="Tellimused" lead="Kõik ostud. Vajuta tellimusele, et näha selle sisu, anda pakk käsitsi või raha tagastada." />
 
       <div className={ui.toolbar}>
         <FilterChips

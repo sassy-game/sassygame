@@ -41,7 +41,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Ajakiri">
+      <PageHead title="Ajakiri" lead="Saidi ajakirja artiklid. Vajuta artiklile, et seda muuta; uus artikkel jääb mustandiks, kuni vajutad „Avalda“.">
         <span className={ui.wideOnly}>
           <ActionButton action={createDraftPostAction} variant="primary">
             + Uus artikkel

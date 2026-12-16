@@ -54,9 +54,8 @@ export default async function PhotosPage() {
   };
   return (
     <>
-      <PageHead title="Pildid" />
-      <p className={ui.hint}>
-        Iga foto on siin samas kohas ja kujus nagu saidil. Puuduta või klõpsa fotot, et see vahetada; valik salvestub kohe. Paki ja stsenaariumi
+      <PageHead title="Pildid" lead="Iga foto on siin samas kohas ja kujus nagu saidil. Vajuta fotole, et see vahetada; valik salvestub kohe." />
+      <p className={ui.hint}> Paki ja stsenaariumi
         pilt (ka mängu taust selle paki ajal) on paki enda lehel: <Link href="/admin/packs">Pakid</Link>, siis pakk, siis „Kaanepilt“.
       </p>
       <div className={ui.map}>

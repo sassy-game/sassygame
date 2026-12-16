@@ -28,6 +28,28 @@ const DEBOUNCE_MS = 800;
 const NOT_KEPT = [AUTOSAVE_FIELD];
 const KEPT_AT = new Intl.DateTimeFormat("et-EE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 const RETRY_MS = [2000, 5000, 10000, 20000];
+/** What counts as one field for the "Salvestatud" tick next to its label. */
+const FIELD = ".sg-field, fieldset";
+/** How long a field's own "Salvestatud" tick stays. */
+const TICK_MS = 2400;
+
+/** Shows a short "Salvestatud" by each field whose change just reached the server (CSS draws it from data-saved). */
+function tickSaved(fields: Iterable<HTMLElement>) {
+  for (const f of fields) {
+    if (!f.isConnected) continue;
+    const prev = ticks.get(f);
+    if (prev) clearTimeout(prev);
+    f.dataset.saved = "";
+    ticks.set(
+      f,
+      setTimeout(() => {
+        delete f.dataset.saved;
+        ticks.delete(f);
+      }, TICK_MS),
+    );
+  }
+}
+const ticks = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
 
 type Save =
   | { kind: "clean" }
@@ -77,6 +99,9 @@ export function AutosaveForm({
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshAfter = useRef(false);
   const store = useRef<{ key: string; sig: string } | null>(null);
+  /** fields changed since the last save started, and the ones the running save carries */
+  const touched = useRef(new Set<HTMLElement>());
+  const carried = useRef(new Set<HTMLElement>());
   const actionRef = useRef(action);
   useEffect(() => {
     actionRef.current = action;
@@ -109,6 +134,8 @@ export function AutosaveForm({
       clearTimer();
       dirty.current = false;
       busy.current = true;
+      carried.current = touched.current;
+      touched.current = new Set();
       setSave({ kind: "saving", at: Date.now() });
       const fd = new FormData(form, submitter ?? null);
       if (!explicit) fd.set(AUTOSAVE_FIELD, "1");
@@ -125,8 +152,11 @@ export function AutosaveForm({
             : { kind: "offline" };
       }
       busy.current = false;
+      const sent = carried.current;
+      carried.current = new Set();
 
       if (problem) {
+        for (const f of sent) touched.current.add(f);
         // Nothing was saved: keep the changes waiting and try again (not after a lost session: that needs the person).
         dirty.current = true;
         failedRef.current = true;
@@ -150,7 +180,10 @@ export function AutosaveForm({
         if (explicit || refreshAfter.current) router.refresh();
         refreshAfter.current = false;
         setSave(dirty.current ? { kind: "dirty" } : { kind: "saved", at: Date.now() });
+        // a field typed on while this save ran waits for its own save
+        tickSaved([...sent].filter((f) => !touched.current.has(f)));
       } else {
+        for (const f of sent) touched.current.add(f);
         const fieldCount = Object.keys(res.errors ?? {}).filter((k) => k !== "_").length;
         setSave({ kind: "invalid", message: res.errors?._ ?? (fieldCount ? "Ei salvestatud: paranda punaselt märgitud väli." : "Ei salvestatud.") });
       }
@@ -224,6 +257,8 @@ export function AutosaveForm({
       const el = target instanceof HTMLElement ? target : null;
       if (el?.closest("[data-autosave='off']")) return;
       dirty.current = true;
+      const field = el?.closest<HTMLElement>(FIELD);
+      if (field && formRef.current?.contains(field)) touched.current.add(field);
       setSave((s) => (s.kind === "saving" || s.kind === "offline" || s.kind === "failed" ? s : { kind: "dirty" }));
       clearTimer();
       if (el?.closest("[data-save='blur']")) return;

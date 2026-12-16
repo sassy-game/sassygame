@@ -10,7 +10,7 @@ import { CARD_TYPES_OF_KIND, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { bulkCardsAction } from "../../_actions/packs";
 
 const TURNS_NOTE =
-  "Väljakutsetes mängitakse kordamööda ja kaardid tulevad segamini. Küsimus: vastab see, kelle kord on. Valik: kaks varianti, mängija valib ühe. Üllatus: tegevus, mis on peidus, kuni mängija kaardi avab. Tüüpi saab vahetada rea nupuga või Alt+T.";
+  "Väljakutsetes mängitakse kordamööda ja kaardid tulevad segamini. Küsimus: vastab see, kelle kord on. Valik: kaks varianti, mängija valib ühe. Üllatus: tegevus, mis on peidus, kuni mängija kaardi avab. Tüüpi saab vahetada rea nupuga.";
 
 const stored = (c: Card): StoredCard => ({ id: c.id, type: c.type, level: c.level, position: c.position, body: c.body, optionA: c.optionA, optionB: c.optionB });
 

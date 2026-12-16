@@ -7,6 +7,7 @@ These rules apply to every new feature and every change, by anyone (including AI
 - Every new screen, component or feature follows the project's design system: the tokens and components already in `app/src` (see `docs/design/README.md`). Reuse what exists before adding anything new; no new colours, fonts, spacing values or one-off styles outside the tokens.
 - The admin (`/admin`) follows its own layout from the design notes in `docs/design/` (`admin.md` once it exists). New admin pages use the same building blocks as the existing ones (`app/src/components/admin`).
 - Phone first: every screen must work at 375 px wide, with touch targets of at least 44 px.
+- The admin is used by someone who is not a computer person: every list page has a one-sentence `lead` (what it is for, what to tap); visible hints say what to tap or drag, never a keyboard shortcut (those go in the folded "Kiirklahvid" or the search help); no technical word (CSV, slug, version, markdown) without plain words around it.
 
 ## Autosave
 

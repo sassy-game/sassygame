@@ -51,7 +51,7 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead title="Loojad">
+      <PageHead title="Loojad" lead="Inimesed, kes soovitavad mängu oma lingi või koodiga. All näed, kui palju igaüks on müünud.">
         <span className={ui.wideOnly}>
           <NewRowButton list="creators">+ Uus looja</NewRowButton>
         </span>

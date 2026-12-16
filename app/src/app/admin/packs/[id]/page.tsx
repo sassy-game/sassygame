@@ -97,7 +97,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
         <div className={ui.editor} data-editor>
           <div className={ui.editorMain}>
             <div data-pane="texts">
-              <Disclosure summary="Paki tekstid" defaultOpen={!pack.title.et || !cards.length}>
+              <Disclosure summary="Nimi ja kirjeldus" defaultOpen={!pack.title.et || !cards.length}>
                 <PackTexts pack={pack} />
               </Disclosure>
             </div>

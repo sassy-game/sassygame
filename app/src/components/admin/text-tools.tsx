@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { markFormChanged } from "./form-change";
 import styles from "./admin.module.css";
 
-// Text tools above an article's text on a phone (phone-pass 3.10). The text is plain: an empty line between paragraphs,
+// Text tools above an article's or a legal page's text, on every screen (phone-pass 3.10, beginner pass 16.12). The text is plain: an empty line between paragraphs,
 // a line that starts with "## " is a subheading (components/content/parse-body.ts). So the one tool makes the line under the
 // cursor a subheading, or plain again; there is no bold or link to give.
 
@@ -28,7 +28,7 @@ export function HeadingTool({ name }: { name: string }) {
     markFormChanged(ta);
   };
   return (
-    <div ref={ref} className={`${styles.textTools} ${styles.phoneOnly}`} role="toolbar" aria-label="Teksti tööriistad">
+    <div ref={ref} className={styles.textTools} role="toolbar" aria-label="Teksti tööriistad">
       {/* the text keeps its cursor: the tap does not take the focus */}
       <button type="button" className="sg-btn sg-btn--ghost sg-btn--sm" onPointerDown={(e) => e.preventDefault()} onClick={toggle}>
         Vahepealkiri

@@ -15,7 +15,7 @@ export default async function PagesPage() {
   const pages = new Map((await listPages(getDb())).map((p) => [p.key, p]));
   return (
     <>
-      <PageHead title="Lehed" />
+      <PageHead title="Lehed" lead="Tingimused ja privaatsus, mida iga ostja näeb. Vajuta lehele, et teksti muuta." />
       <div className={`${ui.tableWrap} ${ui.wideOnly}`}>
         <table className={ui.table}>
           <thead>
