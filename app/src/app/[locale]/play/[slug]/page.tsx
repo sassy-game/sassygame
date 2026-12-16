@@ -7,6 +7,7 @@ import { getDb } from "@/db/client";
 import { cardsOf } from "@/domain/packs";
 import { toPlayCard } from "@/domain/play/cards";
 import { previewSlice } from "@/domain/play/preview";
+import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { timerBounds } from "@/domain/play/timer";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
@@ -60,7 +61,9 @@ export default async function PlayPage({ params }: { params: Params }) {
     );
   }
 
-  const { playable, lockedCount } = previewSlice(await cardsOf(getDb(), pack.id), access);
+  const db = getDb();
+  const [all, photos] = await Promise.all([cardsOf(db, pack.id), sitePhotosOrDefault(db)]);
+  const { playable, lockedCount } = previewSlice(all, access);
   return (
     <PackWorld pack={pack}>
       <Player
@@ -75,6 +78,7 @@ export default async function PlayPage({ params }: { params: Params }) {
         packHref={packHref}
         t={t}
         saveAction={user ? savePosition.bind(null, pack.slug) : null}
+        taskPhoto={photos.task}
       />
     </PackWorld>
   );

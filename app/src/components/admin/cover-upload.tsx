@@ -57,6 +57,28 @@ async function shrink(file: File): Promise<File> {
   return new File([out], out.type === "image/webp" ? "cover.webp" : "cover.jpg", { type: out.type });
 }
 
+/**
+ * Uploads one picked image (made smaller first when big). The stored key, or the error to show, in Estonian.
+ * Also used by the photo places (Pildid).
+ */
+export async function uploadImage(picked: File): Promise<{ key: string } | { error: string }> {
+  if (!ACCEPT.includes(picked.type)) return { error: ERRORS.type };
+  try {
+    const file = await shrink(picked);
+    if (file.size > MAX_BYTES) return { error: ERRORS.size };
+    const body = new FormData();
+    body.set("file", file);
+    const res = await fetch("/admin/api/upload", { method: "POST", body, credentials: "same-origin" });
+    const json = (await res.json().catch(() => null)) as { ok?: boolean; key?: string; error?: string } | null;
+    if (res.ok && json?.ok && json.key) return { key: json.key };
+    return { error: ERRORS[json?.error ?? ""] ?? (res.status === 401 ? ERRORS.session : ERRORS.server) };
+  } catch {
+    return { error: ERRORS.server };
+  }
+}
+
+export const IMAGE_TYPES = ACCEPT;
+
 /** A pack's place in the store: shown as the store's photo card, with this ready photo until a cover is uploaded. */
 export type StoreLook = { title: string; kicker: string; sub: string; fallback: PhotoSource };
 
@@ -89,22 +111,11 @@ export function CoverUpload({
 
   async function upload(picked: File) {
     setError(null);
-    if (!ACCEPT.includes(picked.type)) return setError(ERRORS.type);
     setBusy(true);
-    try {
-      const file = await shrink(picked);
-      if (file.size > MAX_BYTES) return setError(ERRORS.size);
-      const body = new FormData();
-      body.set("file", file);
-      const res = await fetch("/admin/api/upload", { method: "POST", body, credentials: "same-origin" });
-      const json = (await res.json().catch(() => null)) as { ok?: boolean; key?: string; error?: string } | null;
-      if (res.ok && json?.ok && json.key) setKey(json.key);
-      else setError(ERRORS[json?.error ?? ""] ?? (res.status === 401 ? ERRORS.session : ERRORS.server));
-    } catch {
-      setError(ERRORS.server);
-    } finally {
-      setBusy(false);
-    }
+    const r = await uploadImage(picked);
+    setBusy(false);
+    if ("key" in r) setKey(r.key);
+    else setError(r.error);
   }
 
   const url = mediaUrl(key);

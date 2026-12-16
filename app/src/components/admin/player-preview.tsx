@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Photo } from "@/components/photo/photo";
-import { photo as namedPhoto, TASK, type PhotoSource } from "@/components/photo/photos";
+import type { PhotoSource } from "@/components/photo/photos";
 import { LevelDots, PlayCard } from "@/components/play/play-card";
 import play from "@/components/play/play.module.css";
 import { fill } from "@/components/play/texts";
@@ -23,7 +23,20 @@ const LANG_NAME = { et: "eesti", en: "inglise", ru: "vene" } as const;
  * whatever the admin's theme. It follows the card table: the card the focus is in, as it is typed, in the language of
  * the field (or the one picked over the table); the arrows step through the cards.
  */
-export function PlayerPreview({ packId, kind, photo, initial }: { packId: string; kind: PackKind; photo: PhotoSource; initial: PreviewCard[] }) {
+export function PlayerPreview({
+  packId,
+  kind,
+  photo,
+  taskPhoto,
+  initial,
+}: {
+  packId: string;
+  kind: PackKind;
+  photo: PhotoSource;
+  /** The photo behind a task card (Pildid). */
+  taskPhoto: PhotoSource;
+  initial: PreviewCard[];
+}) {
   const live = useSyncExternalStore(cardPreview.subscribe, cardPreview.get, () => null);
   const state = live?.packId === packId ? live : null;
   const cards = state?.cards ?? initial;
@@ -55,7 +68,7 @@ export function PlayerPreview({ packId, kind, photo, initial }: { packId: string
       </figcaption>
       <div className={`${styles.night} ${styles.playerFrame}`}>
         <Photo photo={photo} className={styles.playerPhoto} sizes="360px" />
-        <Shown kind={kind} card={card} lang={lang} />
+        <Shown kind={kind} card={card} lang={lang} taskPhoto={taskPhoto} />
       </div>
       {untranslated ? <p className={styles.hint}>Kaardil pole {LANG_NAME[lang]} teksti: mängija näeb eesti keelt.</p> : null}
     </figure>
@@ -63,7 +76,7 @@ export function PlayerPreview({ packId, kind, photo, initial }: { packId: string
 }
 
 /** The card the way its pack's board draws it, without the players' names. */
-function Shown({ kind, card, lang }: { kind: PackKind; card: Card; lang: Locale }) {
+function Shown({ kind, card, lang, taskPhoto }: { kind: PackKind; card: Card; lang: Locale; taskPhoto: PhotoSource }) {
   const t = game[lang];
   const options = (
     <span className={play.options}>
@@ -78,7 +91,7 @@ function Shown({ kind, card, lang }: { kind: PackKind; card: Card; lang: Locale 
   );
   if (kind === "surprise" || (kind === "this_or_that" && isSurpriseCard(card))) {
     const eyebrow = kind === "this_or_that" ? <span className={play.surpriseLabel}>{t.thisOrThat.surprise}</span> : undefined;
-    return <PlayCard motion="none" variant="photo" photo={namedPhoto(TASK)} eyebrow={eyebrow} text={card.body} />;
+    return <PlayCard motion="none" variant="photo" photo={taskPhoto} eyebrow={eyebrow} text={card.body} />;
   }
   if (kind === "this_or_that") {
     const lead = card.body ? <span className={play.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined;

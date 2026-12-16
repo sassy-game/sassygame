@@ -9,15 +9,29 @@
 .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale 600ms var(--ease); }
 .image::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 55%));
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 72%));
 }
 .tile:hover .photo { scale: 1.04; }
+.words { position: absolute; left: 14px; right: 14px; bottom: 14px; display: grid; gap: 6px; }
 .title {
-  position: absolute; left: 14px; right: 14px; bottom: 14px;
   font-size: min(22px, 13.5cqi); line-height: 1.05;
   text-wrap: balance; overflow-wrap: anywhere; hyphens: auto;
 }
+/* what the pack is about, in a line or two (the tagline from the admin, "Lühikirjeldus") */
+.tagline {
+  font-size: 12.5px; line-height: 1.3; color: var(--text-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
 .meta { font-size: 13px; line-height: 1.35; color: var(--text-3); }
+
+@media (min-width: 720px) {
+  .image { height: 240px; }
+}
+@media (min-width: 1440px) {
+  .image { height: 340px; }
+  .title { font-size: min(28px, 12cqi); }
+  .tagline { font-size: var(--t-sm); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tile:hover .photo { scale: none; }

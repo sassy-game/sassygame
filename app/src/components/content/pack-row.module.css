@@ -24,3 +24,9 @@
     overflow: visible;
   }
 }
+@media (min-width: 1440px) {
+  .row { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 32px 20px; }
+  .head { margin-bottom: 20px; }
+  .title { font-size: var(--t-2xl); }
+  .lead { font-size: var(--t-md); }
+}

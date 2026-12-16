@@ -1,22 +1,67 @@
 import Link from "next/link";
+import { Mark } from "@/components/brand/logo";
+import { Photo } from "@/components/photo/photo";
+import type { PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
 import styles from "./hero.module.css";
 
 /**
- * The opening of the home page (direction F): one big question-like line and one link under it, with a lot of air.
- * The link is the page's way in: the free starter pack when there is one, else the store.
+ * The first screen of the home page (direction F, 16.12). On a phone and a tablet the owner's photo fills the screen and
+ * the words sit at its foot; from 1200 px it is a collage: the photo, the words on black with a game card, two more
+ * photos. The photos are the owner's choice (admin, Pildid). The main action is the free starter pack, else the store.
  */
-export function Hero({ title, lead, cta }: { title: string; lead: string; cta: { href: string; label: string } }) {
+export function Hero({
+  kicker,
+  title,
+  lead,
+  cta,
+  browse,
+  card,
+  photos,
+}: {
+  kicker: string;
+  title: string;
+  lead: string;
+  cta: { href: string; label: string };
+  browse: { href: string; label: string };
+  /** The word on the game card of the wide collage ("Väljakutse"). */
+  card: string;
+  photos: { main: PhotoSource; side: readonly [PhotoSource, PhotoSource] };
+}) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <h1 id="hero-title" className={styles.title}>
-        {title}
-      </h1>
-      <p className={styles.lead}>{lead}</p>
-      <Link className={styles.link} href={cta.href}>
-        {cta.label}
-        <SiteIcon name="arrow" />
-      </Link>
+      <div className={styles.mainCell}>
+        <Photo photo={photos.main} className={styles.photo} sizes="(min-width: 1200px) 36vw, 100vw" priority />
+      </div>
+      <div className={styles.textCell}>
+        <div className={styles.card} aria-hidden="true">
+          <Mark size={34} />
+          <span className="sg-title">{card}</span>
+          <i />
+        </div>
+        <div className={styles.text}>
+          <span className={`sg-kicker ${styles.kicker}`}>{kicker}</span>
+          <h1 id="hero-title" className={styles.title}>
+            {title}
+          </h1>
+          <p className={styles.lead}>{lead}</p>
+          <div className={styles.actions}>
+            <Link className="sg-btn sg-btn--primary" href={cta.href}>
+              <SiteIcon name="play" />
+              {cta.label}
+            </Link>
+            <Link className={`sg-btn sg-btn--text ${styles.browse}`} href={browse.href}>
+              {browse.label}
+              <SiteIcon name="arrow" />
+            </Link>
+          </div>
+        </div>
+      </div>
+      {photos.side.map((p, i) => (
+        <div key={i} className={styles.sideCell}>
+          <Photo photo={p} className={styles.photo} sizes="(min-width: 1200px) 26vw, 1px" />
+        </div>
+      ))}
     </section>
   );
 }

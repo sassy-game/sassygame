@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { PhotoSource } from "@/components/photo/photos";
 import type { PlayCard } from "@/domain/play/cards";
 import { randomSeed } from "@/domain/play/deck";
 import { NAME_MAX } from "@/domain/play/names";
@@ -55,6 +56,7 @@ export function Player({
   packHref,
   t,
   saveAction,
+  taskPhoto,
 }: {
   kind: CardKind;
   slug: string;
@@ -66,6 +68,7 @@ export function Player({
   packHref: string;
   t: GameTexts;
   saveAction: SaveAction | null;
+  taskPhoto: PhotoSource;
 }) {
   const { local, save } = useProgress(slug, saveAction);
   const { names, setName, name } = usePartners([t.names.partner1, t.names.partner2]);
@@ -98,6 +101,7 @@ export function Player({
           exitHref={packHref}
           onProgress={(position, extra) => save(position, extra)}
           onRestart={() => begin(0)}
+          taskPhoto={taskPhoto}
         />
       </div>
     );

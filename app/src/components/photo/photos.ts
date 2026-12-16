@@ -2,13 +2,19 @@ import { mediaUrl } from "@/components/content/format";
 import { WORLD_OF_KIND, type PackKind, type World } from "@/domain/game-kinds";
 
 /**
- * The photos of direction F ("Quiet red", docs/design/direction-f.md): 18 photos generated for SASSYGAME, all with the
- * quiet red grade, in public/photos as WebP at 1000 px and 480 px wide. Never the owner's own reference photos.
+ * The photos of direction F ("Quiet red", docs/design/direction-f.md), in public/photos as WebP at up to 1000 px and
+ * 480 px wide, all in the site's colours (black, one red) and without any text on them.
+ *
+ * Two sets (16.12): the owner's own photos (FIRST) are what a visitor sees first: the home page, the three worlds, the
+ * age screen. The generated photos (GENERATED) dress the packs, the scenarios and the cards in play.
  */
-export const PHOTOS = [
-  "blindfold", "cherries", "dance", "embrace", "feet", "footsie", "glasses", "kiss", "kissred",
-  "mask", "mirror", "petal", "pomegranate", "rings", "rope", "shoulder", "tie", "whisper",
+export const FIRST = ["red-kiss", "red-hands", "silk", "rope-wrists", "silhouettes", "rose-petals", "hand", "tiptoe"] as const;
+export const GENERATED = [
+  "bare-back", "blindfold-close", "blindfold-coat", "closeness", "collar", "doorway", "feather", "feather-close",
+  "foreheads", "heel", "ice", "knee", "masquerade", "neck", "profile-left", "profile-red", "profile-right",
+  "ribbon-hands", "ribbon-wrists", "rose",
 ] as const;
+export const PHOTOS = [...FIRST, ...GENERATED] as const;
 export type PhotoName = (typeof PHOTOS)[number];
 
 /** What an <img> needs. `position` keeps the subject in frame when the photo is cropped (object-position). */
@@ -16,45 +22,68 @@ export type PhotoSource = { src: string; srcSet?: string; position?: string };
 
 /** Where the subject sits in the photos that are not centred. */
 const FOCUS: Partial<Record<PhotoName, string>> = {
-  dance: "50% 30%",
-  mirror: "50% 30%",
-  mask: "50% 30%",
-  rope: "50% 30%",
-  shoulder: "50% 35%",
-  blindfold: "50% 15%",
+  "red-kiss": "38% 30%",
+  silk: "40% 40%",
+  "rope-wrists": "35% 50%",
+  silhouettes: "50% 38%",
+  hand: "40% 55%",
+  "profile-left": "30% 25%",
+  "profile-right": "70% 25%",
+  "blindfold-coat": "50% 25%",
+  masquerade: "50% 30%",
+  neck: "50% 30%",
+  closeness: "50% 30%",
+  foreheads: "50% 30%",
 };
 
 export function photo(name: PhotoName): PhotoSource {
   return { src: `/photos/${name}.webp`, srcSet: `/photos/${name}-480.webp 480w, /photos/${name}.webp 1000w`, position: FOCUS[name] };
 }
 
-/** The world's photo card on Home. */
-export const WORLD_CARD: Record<World, PhotoName> = { questions: "whisper", games: "dance", room: "mirror" };
-/** The photo at the top of the world's page. */
-export const WORLD_HERO: Record<World, PhotoName> = { questions: "whisper", games: "dance", room: "rope" };
-/** The welcome (age) screen. */
-export const WELCOME: PhotoName = "mask";
-/** A task card ("surprise") in play. */
-export const TASK: PhotoName = "blindfold";
+/**
+ * The places on the site and in play that show one photo each (not a pack's or a scenario's own cover). The owner can
+ * change each in the admin (Pildid, domain/site-photos.ts); these are the defaults until she does.
+ */
+export const PHOTO_PLACES = ["home-hero", "home-side-1", "home-side-2", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export type PhotoPlace = (typeof PHOTO_PLACES)[number];
+
+export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
+  /** The first screen of Home; on a wide screen a collage with the two side photos. */
+  "home-hero": "red-kiss",
+  "home-side-1": "silhouettes",
+  "home-side-2": "tiptoe",
+  /** A world's photo card on Home and the top of its page. */
+  "world-questions": "silk",
+  "world-games": "red-hands",
+  "world-room": "rope-wrists",
+  /** The welcome (age) screen. */
+  welcome: "silhouettes",
+  /** A task card ("surprise") in play. */
+  task: "ice",
+};
+
+export const worldPlace = (w: World): PhotoPlace => `world-${w}`;
 
 /** The demo packs and scenarios (db/seed.ts) have a photo chosen for them. */
 const CHOSEN: Record<string, PhotoName> = {
-  "first-spark": "glasses",
-  "after-dark": "shoulder",
-  "date-night-choices": "pomegranate",
-  "how-well-do-you-know-me": "embrace",
-  "dare-a-little": "footsie",
-  "surprise-draw": "cherries",
-  "starter-room": "rope",
-  "strangers-at-the-bar": "mirror",
-  "slow-evening": "feet",
+  "first-spark": "rose",
+  "after-dark": "hand",
+  "date-night-choices": "heel",
+  "how-well-do-you-know-me": "neck",
+  "dare-a-little": "ribbon-wrists",
+  "surprise-draw": "collar",
+  "starter-room": "doorway",
+  "strangers-at-the-bar": "masquerade",
+  "slow-evening": "feather",
+  // the owner's own pack, until she uploads its cover
+  pussypedia: "rose-petals",
 };
 
 /** Every other pack gets one from its world's set, the same one each time (picked by its slug). */
 const POOL: Record<World, PhotoName[]> = {
-  questions: ["glasses", "shoulder", "embrace", "whisper", "kiss", "petal", "rings"],
-  games: ["pomegranate", "footsie", "cherries", "kissred", "dance", "kiss", "petal"],
-  room: ["rope", "mirror", "feet", "tie", "blindfold", "mask", "rings"],
+  questions: ["closeness", "foreheads", "neck", "profile-left", "profile-right", "bare-back", "rose"],
+  games: ["heel", "ribbon-wrists", "ice", "collar", "profile-red", "knee", "ribbon-hands"],
+  room: ["masquerade", "feather", "blindfold-close", "doorway", "blindfold-coat", "feather-close", "knee"],
 };
 
 function hash(s: string): number {
@@ -63,13 +92,13 @@ function hash(s: string): number {
   return h;
 }
 
-/** The generated photo for a slug: the chosen one for a demo pack, else one from the world's set. */
+/** The photo for a slug: the chosen one for a demo pack, else one from the world's set. */
 export function photoNameFor(slug: string, world: World): PhotoName {
   const pool = POOL[world];
   return CHOSEN[slug] ?? pool[hash(slug) % pool.length];
 }
 
-/** A pack's photo: its own cover from the admin when it has one, else a generated photo. */
+/** A pack's photo: its own cover from the admin when it has one, else one of ours. */
 export function packPhoto(pack: { slug: string; kind: PackKind; coverKey: string | null }): PhotoSource {
   if (pack.coverKey) return { src: mediaUrl(pack.coverKey) };
   return photo(photoNameFor(pack.slug, WORLD_OF_KIND[pack.kind]));

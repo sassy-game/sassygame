@@ -6,7 +6,6 @@ import { addRound, emptyTally, isMatch, type Choice, type Tally } from "@/domain
 import { fitStyle } from "@/domain/play/text";
 import type { BoardProps } from "./board";
 import { EndScreen } from "./end-screen";
-import { photo, TASK } from "@/components/photo/photos";
 import { CardBack, ChoiceButtons, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
@@ -26,7 +25,7 @@ const option = (card: Card, c: Choice) => (c === "a" ? card.a : card.b);
  * THIS OR THAT: the first partner picks in secret, passes the phone, the second picks, then both choices are shown at
  * once. "task" cards are SURPRISE CARDS with just "Done". The match count stays on the phone.
  */
-export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, packHref, exitHref, onProgress, onRestart }: BoardProps) {
+export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, packHref, exitHref, onProgress, onRestart, taskPhoto }: BoardProps) {
   const [index, setIndex] = useState(start);
   const [step, setStep] = useState<Step>({ step: "first" });
   const [tally, setTally] = useState<Tally>(() => (start > 0 && saved.tally ? saved.tally : emptyTally()));
@@ -61,7 +60,7 @@ export function ThisOrThatBoard({ cards, start, t, name, saved, lockedCount, pac
       <>
         {bar}
         <div className={styles.stage} aria-live="polite">
-          <PlayCard key={card.id} variant="photo" photo={photo(TASK)} eyebrow={<span className={styles.surpriseLabel}>{tt.surprise}</span>} text={card.body} />
+          <PlayCard key={card.id} variant="photo" photo={taskPhoto} eyebrow={<span className={styles.surpriseLabel}>{tt.surprise}</span>} text={card.body} />
         </div>
         <div className={styles.actions} ref={actions}>
           <button type="button" className="sg-btn sg-btn--white" onClick={() => advance(tally)} data-main="">
