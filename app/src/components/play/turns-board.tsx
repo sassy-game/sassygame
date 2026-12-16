@@ -18,7 +18,7 @@ import { useKeepFocus } from "./use-keep-focus";
  * (answered aloud), choices (pick one of two) and surprises (an action, closed until the player opens it). Skipping is
  * always fine. `start` is the index in the shuffled order.
  */
-export function TurnsBoard({ cards, start, seed, t, name, lockedCount, packHref, exitHref, onProgress, onRestart, taskPhoto }: BoardProps) {
+export function TurnsBoard({ cards, start, seed, t, name, lockedCount, packHref, exitHref, onProgress, onRestart, taskPhoto, endNote }: BoardProps) {
   const order = useMemo(() => shuffledOrder(cards.length, seed), [cards.length, seed]);
   const [index, setIndex] = useState(() => Math.min(Math.max(0, start), cards.length));
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
@@ -39,6 +39,7 @@ export function TurnsBoard({ cards, start, seed, t, name, lockedCount, packHref,
         <PlayBar exitHref={exitHref} t={t} />
         <div ref={actions}>
           <EndScreen t={t} lockedCount={lockedCount} packHref={packHref} onRestart={onRestart} />
+          {endNote}
         </div>
       </>
     );

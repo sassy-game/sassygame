@@ -9,7 +9,7 @@ import { Icon } from "@/components/admin/icons";
 import { statusLabel, StatusDialogs } from "@/components/admin/publish";
 import styles from "@/components/admin/admin.module.css";
 
-// A pack row's menu in the packs list (docs/design/admin.md 6.2): Eelvaade, Poe leht, Avalda / Peida poest, Kustuta.
+// A pack row's menu in the packs list (docs/design/admin.md 6.2): Proovi läbi (admin-f.md 7), Poe leht, Avalda / Peida poest, Kustuta.
 // The status change opens the same dialog as the editor's status button. Arrow keys move in the menu, Escape closes it.
 
 export function PackRowMenu({
@@ -101,8 +101,8 @@ export function PackRowMenu({
       </button>
       {open ? (
         <div id={menuId} role="menu" aria-label={title} className={styles.menuPanel} onKeyDown={onMenuKey}>
-          <a role="menuitem" href={previewHref} target="_blank" rel="noreferrer" onClick={() => close(false)}>
-            Eelvaade ↗
+          <a role="menuitem" href={previewHref} onClick={() => close(false)}>
+            Proovi läbi
           </a>
           {storeHref ? (
             <a role="menuitem" href={storeHref} target="_blank" rel="noreferrer" onClick={() => close(false)}>

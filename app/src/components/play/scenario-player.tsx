@@ -33,6 +33,7 @@ export function ScenarioPlayer({
   lockedAfter,
   t,
   saveAction,
+  doneNote,
 }: {
   /** Position of the scenario in its collection (0-based). */
   index: number;
@@ -51,6 +52,8 @@ export function ScenarioPlayer({
   lockedAfter: number;
   t: GameTexts;
   saveAction: SaveAction | null;
+  /** Shown under the card of a finished scenario (an admin's try of a pack that is not live yet). */
+  doneNote?: React.ReactNode;
 }) {
   const [phase, setPhase] = useState<Phase>({ at: "intro" });
   const actions = useKeepFocus<HTMLDivElement>(phase.at === "step" ? phase.i : phase.at);
@@ -171,6 +174,7 @@ export function ScenarioPlayer({
             </div>
           </section>
         </div>
+        {doneNote}
       </>
     );
   }

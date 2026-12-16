@@ -8,6 +8,7 @@ import type { ActionResult } from "./action-result";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 import { useSaveHub } from "./save-hub";
+import { TryLink } from "./try-link";
 import styles from "./admin.module.css";
 
 // The one status button of a pack or an article (docs/design/admin.md 6.3, 6.6, 8): "Avalda" for a draft, "Peida poest"
@@ -109,6 +110,8 @@ function PublishDialog({ title, lead, checks: load, setStatus, open, onClose }: 
     };
   }, [open, load]);
   const ready = !!checks && checks.must.every((m) => m.ok);
+  // a pack not played through since its last change: trying it is the main button, publishing stays possible
+  const untried = checks?.tried && checks.tried.state !== "ok" ? checks.tried : null;
   return (
     <Dialog
       open={open}
@@ -119,9 +122,20 @@ function PublishDialog({ title, lead, checks: load, setStatus, open, onClose }: 
           <button type="button" className="sg-btn sg-btn--ghost" onClick={onClose}>
             Loobu
           </button>
-          <button type="button" className="sg-btn sg-btn--primary" disabled={!ready || pending} aria-busy={pending || undefined} onClick={() => change("published")}>
-            Avalda
+          <button
+            type="button"
+            className={`sg-btn ${untried ? "sg-btn--ghost" : "sg-btn--primary"}`}
+            disabled={!ready || pending}
+            aria-busy={pending || undefined}
+            onClick={() => change("published")}
+          >
+            {untried ? "Avalda proovimata" : "Avalda"}
           </button>
+          {untried ? (
+            <TryLink href={untried.href} className="sg-btn sg-btn--primary">
+              Proovi läbi
+            </TryLink>
+          ) : null}
         </>
       }
     >
@@ -147,6 +161,19 @@ function PublishDialog({ title, lead, checks: load, setStatus, open, onClose }: 
                 </li>
               ))}
             </ul>
+          ) : null}
+          {checks.tried?.state === "ok" ? (
+            <ul className={styles.checks}>
+              <li data-ok>
+                <Icon name="check" size={16} />
+                Läbi proovitud {checks.tried.at}
+              </li>
+            </ul>
+          ) : untried ? (
+            <p className={styles.tryNote}>
+              <b>{untried.state === "changed" ? `Muudetud pärast proovimist (${untried.at})` : "Pole veel läbi proovitud"}</b>
+              Mängi pakk enne avaldamist läbi, nagu ostja seda näeb. Seda näed ainult sina.
+            </p>
           ) : null}
           {!ready ? <p className={styles.hint}>Paranda punasega märgitud read, siis saad avaldada.</p> : null}
         </>

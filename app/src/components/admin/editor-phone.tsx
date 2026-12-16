@@ -5,6 +5,7 @@ import type { ContentStatus } from "@/domain/admin/publish";
 import { Icon } from "./icons";
 import { StatusDialogs, statusLabel, type Checks, type SetStatus } from "./publish";
 import { BarAction } from "./shell";
+import { TryLink } from "./try-link";
 import styles from "./admin.module.css";
 
 // An editor on a phone (phone-pass 3.6, 3.9, 3.10): under the top bar its status tag (a tap publishes or hides) and one
@@ -41,8 +42,8 @@ export function EditorPhone({
   facts: ReactNode;
   checks: Checks;
   setStatus: SetStatus;
-  /** pages that open in a new tab: preview, the store page */
-  links: { href: string; label: string }[];
+  /** pages to open: in a new tab (the store page), or `here` in this one after the waiting saves ("Proovi läbi") */
+  links: { href: string; label: string; here?: boolean }[];
   /** the "…" button's name: what is in the menu */
   menuLabel: string;
   /** the menu opens the inspector ("Seaded") */
@@ -105,11 +106,17 @@ export function EditorPhone({
 
       <BarAction>
         <EditorMenu label={menuLabel}>
-          {links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noreferrer" role="menuitem">
-              {l.label} ↗
-            </a>
-          ))}
+          {links.map((l) =>
+            l.here ? (
+              <TryLink key={l.href} href={l.href} role="menuitem">
+                {l.label}
+              </TryLink>
+            ) : (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" role="menuitem">
+                {l.label} ↗
+              </a>
+            ),
+          )}
           {settings ? (
             <button type="button" role="menuitem" onClick={() => window.dispatchEvent(new Event("sg:inspector"))}>
               Seaded

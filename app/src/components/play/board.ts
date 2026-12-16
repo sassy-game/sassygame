@@ -25,4 +25,6 @@ export type BoardProps = {
   onRestart: () => void;
   /** The photo behind a task card ("surprise"): the owner's choice (admin, Pildid). */
   taskPhoto: PhotoSource;
+  /** Shown under the last card (an admin's try of a pack that is not live yet). */
+  endNote?: React.ReactNode;
 };

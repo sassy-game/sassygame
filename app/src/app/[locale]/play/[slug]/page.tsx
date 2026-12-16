@@ -3,17 +3,20 @@ import { notFound } from "next/navigation";
 import { scenarioPhoto } from "@/components/photo/photos";
 import { ScenarioCollection } from "@/components/play/scenario-collection";
 import { Player } from "@/components/play/player";
+import { TryBar } from "@/components/play/try-bar";
+import { TryDone } from "@/components/play/try-done";
 import { getDb } from "@/db/client";
 import { cardsOf } from "@/domain/packs";
 import { toPlayCard } from "@/domain/play/cards";
 import { previewSlice } from "@/domain/play/preview";
 import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { timerBounds } from "@/domain/play/timer";
+import { fingerprint } from "@/domain/play/tried";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { savePosition } from "../_lib/actions";
+import { markTried, savePosition } from "../_lib/actions";
 import { PackWorld } from "../_lib/frame";
 import { loadPlay, loadScenarios } from "../_lib/load";
 
@@ -36,11 +39,16 @@ export default async function PlayPage({ params }: { params: Params }) {
   const { pack, access, saved, user } = data;
   const t = getDict(locale).game;
   const packHref = routes.pack(locale, pack.slug);
+  // an admin playing a pack that is not live yet is trying it ("Proovi läbi"): a bar says so, nothing is saved as play
+  const trying = !!user?.isAdmin && pack.status !== "published";
+  const editHref = `/admin/packs/${pack.id}`;
+  const tryBar = trying ? <TryBar locale={locale} editHref={editHref} /> : null;
 
   if (pack.kind === "scenarios") {
     const { playable, lockedCount } = previewSlice(await loadScenarios(pack.id), access);
     return (
       <PackWorld pack={pack} ground="hero">
+        {tryBar}
         <ScenarioCollection
           kicker={getDict(locale).landing.worlds.kicker.room}
           title={pick(pack.title, locale)}
@@ -64,8 +72,10 @@ export default async function PlayPage({ params }: { params: Params }) {
   const db = getDb();
   const [all, photos] = await Promise.all([cardsOf(db, pack.id), sitePhotosOrDefault(db)]);
   const { playable, lockedCount } = previewSlice(all, access);
+  const fp = trying ? fingerprint(pack, all) : "";
   return (
     <PackWorld pack={pack}>
+      {tryBar}
       <Player
         key={pack.id}
         kind={pack.kind}
@@ -77,8 +87,9 @@ export default async function PlayPage({ params }: { params: Params }) {
         saved={saved}
         packHref={packHref}
         t={t}
-        saveAction={user ? savePosition.bind(null, pack.slug) : null}
+        saveAction={user && !trying ? savePosition.bind(null, pack.slug) : null}
         taskPhoto={photos.task}
+        endNote={trying ? <TryDone key="try" fp={fp} part="deck" parts={[{ key: "deck", title: "", href: "" }]} mark={markTried.bind(null, pack.slug, fp)} editHref={editHref} /> : undefined}
       />
     </PackWorld>
   );
