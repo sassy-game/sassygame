@@ -1,0 +1,81 @@
+# The admin in direction F ("Quiet red")
+
+Status: drawn on the design canvas, page "F: Admin (Vera)", 15.12.2026. Waiting for Dim and Maria to look at it. Nothing in `app/` has changed for it yet.
+
+The admin keeps everything in `admin.md`: the screens, the Estonian words, autosave, the explicit actions, the phone layout and the messages. Only the look changes, so the move is a token change in `app/src/components/admin/admin.module.css` plus a few component touches, not a rebuild.
+
+## 1. What changes
+
+| | The desk today | The admin in F |
+|---|---|---|
+| Default theme | Light ("bone" paper, velvet ink) | Night: F itself, true black |
+| Second theme | Night (plum) | Day: the same roles on light grey |
+| Main button | Ink fill | White fill, black text (black fill in day) |
+| Focus and selection | Iris (lavender) | White (black in day), like F's `--focus` |
+| Red | Brand mark and destructive actions | Unchanged: the flame, errors, what cannot be undone |
+| Green | Saved, paid | Unchanged, brighter on black |
+| Buttons | 10 px corners | Pills (999 px), like F |
+| Inputs | Bordered boxes | Filled (`--sunk`), no border until focus |
+| Panels | White cards with a border | Grouped panels without a border, radius 20 |
+| Headings | Onest 600, 24 px | Onest 500, 34 px, tight tracking, like F's titles |
+| Pack covers | A colour swatch | The pack's own photo with the Oswald title, as the store shows it |
+| Player preview | A plain card | F's glass card over the pack photo |
+
+Oswald stays for photo titles only: the store cover and nothing else. Every other word is Onest.
+
+## 2. Tokens
+
+The token names stay the admin's own, so no component has to change its CSS to follow. Night is the base; day is `[data-theme="light"]`; "Seade" follows `prefers-color-scheme`.
+
+| Token | Night (default) | Day | From F |
+|---|---|---|---|
+| `--paper` | `#000` | `#f2f2f7` | `--black` |
+| `--card` | `#141415` | `#fff` | `--surface` |
+| `--sunk` | `#1c1c1e` | `#ececf1` | `--surface-2` |
+| `--raise` (new) | `#2c2c2e` | `#e3e3e8` | `--surface-3`: selected nav item, pressed segment |
+| `--ink` | `#fff` | `#000` | `--text` |
+| `--ink-2` | white 76 % | black 72 % | `--text-2` |
+| `--ink-3` | white 60 % | black 56 % | `--text-3` |
+| `--rule` | white 14 % | black 10 % | `--line` |
+| `--edge` | white 42 % | black 42 % | `--line-2` |
+| `--iris` | `#fff` | `#000` | `--focus` (the name stays; it now means focus and selection) |
+| `--iris-bg` | `#2c2c2e` | `#e3e3e8` | |
+| `--red` | `#ff4d5e` | `#c8102e` | `--red-ink` on black, `--red` on light |
+| `--red-bg` | `#c8102e` at 20 % | `#fbe7ea` | |
+| `--ok` / `--ok-bg` | `#30d158` / 14 % | `#1c7a4c` / `#e2f3e9` | |
+| `--warn` / `--warn-bg` | `#ffb340` / 14 % | `#8a5200` / `#fbefd9` | |
+| `--brand` | `#e0162f` | `#c8102e` | `--red-hi` for the flame |
+| `--on-ink` | `#000` | `#fff` | text on the main button |
+| `--chart` | `#2c2c2e`, today's bar `--brand` | `#e3e3e8` | |
+
+Radii: controls 14, panels and sheets 20, covers and the player preview 26, buttons and chips 999. Spacing does not change.
+
+Destructive fills (the confirm button in a delete dialog) use F's `--red` `#c8102e` with white text in both themes. A destructive button that is not yet confirmed is a red outline, as today.
+
+## 3. The screens on the canvas
+
+1. **Ülevaade**: greeting, four figures, "Vajab tähelepanu" with one button per row, sales for 14 days with today's bar in red, "Jätka", the latest orders.
+2. **Pakid**: the store order with grips, the pack photo, address, world and kind, content, ET/EN/RU meters, price, "Esile" switch, status.
+3. **Tellimused**: status chips with counts, one row open with its details and the two buttons; the refund line beside them.
+4. **Paki muutmine, night**: pack texts in three languages, the card table with the active row and cell, the inspector: "Nii näeb poes" (cover photo, ready photos or upload), Seaded (price locked while published), Aadress (locked), "Nii näeb mängija", "Kustuta pakk" disabled with its reason.
+5. **The same, day theme.**
+6. **Saving, undo, errors, dialogs**: every save state in words, the offline banner, the undo toast, field errors with the suggested address, the delete dialog, the publish checklist.
+7. **Phone, Ülevaade**: attention rows, the money strip, three tiles, latest orders.
+8. **Phone, Pakid**: rows with the photo, status, facts and meters; the filter row scrolls sideways.
+9. **Phone, cards**: the Kaardid / Tekstid / Seaded switch, one language at a time, card blocks, the composer.
+10. **Phone, Veel**: the sheet with the other sections, the theme switch, "Ava sait", sign out.
+
+Card texts, names, e-mail addresses and figures on the canvas are invented samples.
+
+## 4. Building it
+
+1. Replace the values in `.desk`, `.desk[data-theme="night"]` and the `prefers-color-scheme` block of `admin.module.css` with the table above: night as the base, light under `[data-theme="light"]` and under `prefers-color-scheme: light` when no theme is chosen. The theme switch defaults to night.
+2. Buttons, chips and the segmented control: radius 999. Main button `--ink` on `--on-ink`.
+3. Inputs: `--sunk` fill, transparent border, `--iris` border on focus.
+4. Panels: drop the border in night, keep a hairline (`--rule`) in day; radius 20.
+5. Nav: the current item gets `--raise` and weight 600, no left bar.
+6. Save status: a pill with a coloured dot before the words.
+7. Pack cover in the editor and the player preview: reuse the store's photo card and F's glass card from the public pages rather than drawing new ones.
+8. Check contrast in both themes: `--ink-3` on `--card` and the warn and red texts on their backgrounds.
+
+This waits until the public screens are on F (the restyle in progress), so the shared tokens exist first.
