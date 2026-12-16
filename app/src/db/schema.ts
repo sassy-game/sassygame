@@ -119,8 +119,6 @@ export const packs = pgTable(
     /** 0 = free. */
     priceCents: integer("price_cents").notNull().default(0),
     coverKey: text("cover_key"),
-    // The database still has an unused "accent" column (the pack's own colour, dropped from the design): it goes in a
-    // later migration, once no live code reads it (preview builds migrate the same database).
     status: statusEnum("status").notNull().default("draft"),
     featured: boolean("featured").notNull().default(false),
     position: integer("position").notNull().default(0),
