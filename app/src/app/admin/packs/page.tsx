@@ -55,7 +55,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Pakid">
+      <PageHead title="Pakid" lead="Kõik mängupakid, samas järjekorras nagu poes. Vajuta pakile, et muuta selle kaarte, hinda ja pilti.">
         <span className={ui.wideOnly}>
           <NewPackButton />
         </span>
@@ -170,7 +170,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
           </RowList>
           <SortRows listId="packs" move={movePackOntoAction} label="Pakid" />
           <p className={ui.hint} style={{ marginTop: "0.6rem" }}>
-            Järjekord on sama, mis poes ja maailmade lehtedel; esile tõstetud pakid tulevad seal ette. Lohista käepidemest või vajuta Alt+↑/↓.
+            Järjekorra muutmiseks lohista pakki täppidega käepidemest üles või alla. Esile tõstetud pakid tulevad poes ette.
           </p>
         </>
       ) : (

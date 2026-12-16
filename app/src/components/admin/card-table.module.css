@@ -115,6 +115,10 @@
   background: var(--card); font: 500 11.5px/1.5 var(--font-sans); color: var(--ink-2); text-align: center;
 }
 .levels { font-variant-numeric: tabular-nums; }
+.keyHelp { max-width: 100%; }
+.keyHelp > summary { width: fit-content; padding: 4px 0; cursor: pointer; color: var(--ink-3); }
+.keyHelp > summary:hover { color: var(--ink); }
+.keyHelp[open] > summary { margin-bottom: 4px; }
 
 /* ------------------------------------------------------------ undo toast */
 
@@ -178,7 +182,7 @@
   .part textarea { font-size: 16px; }
   .rowMenu > summary { width: 44px; height: 44px; }
   .rowMenu button { min-height: 44px; }
-  .keys > span:first-child { display: none; }
+  .keyHelp { display: none; }
   .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
   :global(body[data-composer]) .toast { bottom: calc(var(--composer-h, 64px) + 12px); }
   :global(body[data-composer]) .part textarea { scroll-margin-bottom: calc(var(--composer-h, 64px) + 16px); }
@@ -273,6 +277,6 @@
   .part textarea { font-size: 16px; }
   .rowMenu > summary { width: 44px; height: 44px; }
   .rowMenu button { min-height: 44px; }
-  .rowMenu kbd, .keys > span:first-child { display: none; }
+  .rowMenu kbd, .keyHelp { display: none; }
   .toast button { min-height: 44px; }
 }

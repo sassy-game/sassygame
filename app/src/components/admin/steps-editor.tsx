@@ -177,7 +177,7 @@ export function StepsEditor({ defaultValue }: { defaultValue: I18n[] }) {
         <button type="button" className="sg-btn sg-btn--ghost" onClick={() => add(rows.length)}>
           + Lisa samm
         </button>
-        <span className={styles.hint}>Enter viib järgmisse sammu, viimases alustab uue. Tühjad sammud jäetakse salvestamisel välja.</span>
+        <span className={styles.hint}>Iga samm on oma kastis. Tühjad sammud jäetakse välja.</span>
       </p>
       <PrefixErrors prefix="steps" />
       {removed ? (

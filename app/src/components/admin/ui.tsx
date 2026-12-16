@@ -83,9 +83,12 @@ export function PageHead({
   crumb,
   trail,
   badge,
+  lead,
   children,
 }: {
   title: ReactNode;
+  /** one plain sentence: what the page is for and what to tap */
+  lead?: ReactNode;
   crumb?: { href: string; label: string };
   trail?: { href: string; label: string }[];
   badge?: ReactNode;
@@ -102,6 +105,7 @@ export function PageHead({
         </div>
         {children ? <div className={styles.actions}>{children}</div> : null}
       </div>
+      {lead ? <p className={styles.lead}>{lead}</p> : null}
     </div>
   );
 }

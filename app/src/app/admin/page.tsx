@@ -164,7 +164,7 @@ export default async function AdminHome() {
           {d.recent.length ? (
             <section className={ui.section}>
               <div className={ui.sectionHead}>
-                <h2>Jätka</h2>
+                <h2>Viimati muudetud</h2>
               </div>
               <ul className={ui.recent}>
                 {d.recent.map((r) => (

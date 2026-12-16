@@ -357,6 +357,8 @@
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 22px; }
 .headTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .headTitle h1 { overflow-wrap: anywhere; }
+/* one plain sentence under a page's title: what the page is for and what to tap */
+.lead { max-width: 64ch; margin: -12px 0 22px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 /* what only a phone shows, and what it leaves to the top bar or a sub-bar (phone-pass 3) */
 @media (min-width: 768px) { .phoneOnly { display: none !important; } }
@@ -365,6 +367,7 @@
   /* one title per screen: the top bar says it; the heading stays for screen readers */
   .headTitle h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .head { margin-bottom: 14px; }
+  .lead { margin: 0 0 14px; font-size: 14px; }
   .head:not(:has(.headTitle > :not(h1, .wideOnly), .actions > :not(.wideOnly))) { margin-bottom: 0; }
 }
 
@@ -694,6 +697,24 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 
 .fieldset { border: 1px solid var(--panel-line); border-radius: 20px; padding: 14px 16px 2px; margin: 0 0 14px; min-width: 0; background: var(--card); }
 .fieldset legend { padding: 0 6px; font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+
+/* A field's own "Salvestatud", for a moment after its change reached the server (autosave-form.tsx), so the person sees
+   the save where they typed, not only in the top bar. */
+.form [data-saved] > label:first-child::after,
+.form [data-saved] > .labelRow > label::after,
+.form [data-saved] > legend::after {
+  content: "✓ Salvestatud";
+  content: "✓ Salvestatud" / "";
+  display: inline-block; margin-left: 10px; padding: 0 9px; border-radius: 999px;
+  background: var(--ok-bg); color: var(--ok); font-size: 12px; font-weight: 600; line-height: 1.7; vertical-align: 1px;
+  animation: tickSaved 2.4s ease-out both;
+}
+@keyframes tickSaved { 0% { opacity: 0; } 6% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .form [data-saved] > label:first-child::after,
+  .form [data-saved] > .labelRow > label::after,
+  .form [data-saved] > legend::after { animation: none; }
+}
 
 /* Explicit actions of a form (create, "material change"). Edits save by themselves: the status is in the top bar. */
 .formBar {

@@ -40,7 +40,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Kasutajad" />
+      <PageHead title="Kasutajad" lead="Kõik kontod. Otsi e-posti järgi ja vajuta kontole, et anda pakk või konto kustutada." />
       {sp.deleted === "1" ? <p className="sg-note">Konto kustutati. Tellimused jäid alles koos e-postiga.</p> : null}
 
       <div className={ui.toolbar}>

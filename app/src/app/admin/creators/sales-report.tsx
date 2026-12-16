@@ -31,7 +31,7 @@ export function SalesReport({ report, all, month }: { report: Report; all: boole
       <div className={ui.sectionHead}>
         <h2>Müügiaruanne</h2>
         <a className="sg-btn sg-btn--ghost" href={csv}>
-          Laadi alla CSV
+          Laadi alla Exceli jaoks
         </a>
       </div>
       <nav className={ui.monthNav} aria-label="Kuu">

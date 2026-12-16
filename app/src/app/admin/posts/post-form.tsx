@@ -2,7 +2,6 @@ import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
 import { I18nInput, LockedField, MultiCheck, TextInput } from "@/components/admin/fields";
 import { HeadingTool } from "@/components/admin/text-tools";
-import { ui } from "@/components/admin/ui";
 import { tallinnDateString } from "@/domain/admin/form";
 import { POST_DRAFT_PREFIX, type Post } from "@/domain/admin/posts";
 import { pick, type I18n } from "@/i18n/field";
@@ -28,7 +27,7 @@ export function PostTexts({ post }: { post: Post }) {
         tools={<HeadingTool name="body" />}
         hint={
           <>
-            Lihttekst. Tühi rida lõikude vahel; rida, mis algab <span className={ui.code}>## </span>, on vahepealkiri.
+            Tühi rida alustab uue lõigu. Vahepealkirjaks vii kursor reale ja vajuta „Vahepealkiri“.
           </>
         }
       />

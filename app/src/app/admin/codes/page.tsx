@@ -46,7 +46,7 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Sooduskoodid">
+      <PageHead title="Sooduskoodid" lead="Koodid, millega ostja saab poes hinnast alla. Lüliti reas paneb koodi tööle või võtab maha.">
         <span className={ui.wideOnly}>
           <NewRowButton list="codes">+ Uus kood</NewRowButton>
         </span>

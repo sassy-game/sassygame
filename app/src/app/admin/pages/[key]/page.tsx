@@ -36,11 +36,11 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
           extra={
             <ExplicitSaveButton
               name="material"
-              confirm="Salvestada materiaalse muudatusena?"
+              confirm="Küsida kõigilt uuesti nõusolekut?"
               confirmBody={`Versioon tõuseb (${(page?.version ?? 1) + 1}) ja inimesed nõustuvad uue versiooniga järgmisel sisselogimisel.`}
-              confirmLabel="Tõsta versiooni"
+              confirmLabel="Jah, küsi uuesti"
             >
-              Materiaalne muudatus: tõsta versiooni
+              Oluline muudatus: küsi uuesti nõusolekut
             </ExplicitSaveButton>
           }
         >
@@ -55,13 +55,13 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
             tools={<HeadingTool name="body" />}
             hint={
               <>
-                Lihttekst. Tühi rida lõikude vahel; rida, mis algab <span className={ui.code}>## </span>, on vahepealkiri.
+                Tühi rida alustab uue lõigu. Vahepealkirjaks vii kursor reale ja vajuta „Vahepealkiri“.
               </>
             }
           />
           <p className={ui.hint}>
-            Muudatused salvestuvad ise ja versioon jääb samaks. Kui muutus sisuliselt see, millega inimesed nõustusid, vajuta all „Materiaalne
-            muudatus“. Kirjavigade parandus ei ole materiaalne muudatus.
+            Muudatused salvestuvad ise. Kui muutsid seda, millega inimesed on nõustunud, vajuta all „Oluline muudatus“: siis küsitakse
+            kõigilt järgmisel sisselogimisel uuesti nõusolekut. Kirjavea parandus pole oluline muudatus.
           </p>
         </AdminForm>
       </div>
