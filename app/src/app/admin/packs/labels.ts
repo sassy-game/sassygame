@@ -19,10 +19,10 @@ export const KIND_LABEL: Record<PackKind, string> = {
 
 export const KIND_HINT: Record<PackKind, string> = {
   questions: "Küsimuskaardid kergest sügavani.",
-  this_or_that: "Kaks varianti, mõlemad valivad, siis avavad korraga. Võib sisaldada üllatuskaarte.",
-  guess: "Üks vastab salaja, teine arvab.",
-  challenge: "Ülesandekaardid kordamööda.",
-  surprise: "Juhuslik ülesandekaart.",
+  this_or_that: "Kordamööda, kaardid segamini. Peamiselt valikud („Kas eelistaksid …?“), vahel küsimus või üllatus.",
+  guess: "Kordamööda, kaardid segamini. Küsimused teineteise kohta, vahel valik või üllatus.",
+  challenge: "Kordamööda, kaardid segamini. Peamiselt tegevused, vahel küsimus või valik.",
+  surprise: "Kordamööda, kaardid segamini. Peamiselt üllatused: tegevus on peidus, kuni mängija kaardi avab.",
   scenarios: "Juhendatud stsenaariumide kogu (Mängutuba).",
 };
 

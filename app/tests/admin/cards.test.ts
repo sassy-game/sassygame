@@ -92,7 +92,7 @@ describe("cards in a pack", () => {
     ]);
 
     // a type the pack does not hold falls back to its first type
-    await bulkCards(db, pack, bulkSchema.parse({ mode: "add", lang: "et", type: "question", level: "1", text: "C | D" }));
+    await bulkCards(db, pack, bulkSchema.parse({ mode: "add", lang: "et", type: "challenge", level: "1", text: "C | D" }));
     expect((await listCards(db, pack.id)).at(-1)?.type).toBe("choice");
   });
 

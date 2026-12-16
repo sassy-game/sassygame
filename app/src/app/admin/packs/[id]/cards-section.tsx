@@ -6,20 +6,21 @@ import { ui } from "@/components/admin/ui";
 import { cardTypeLabel, type Card } from "@/domain/admin/cards";
 import type { StoredCard } from "@/domain/admin/card-cells";
 import type { Pack } from "@/domain/admin/packs";
-import { CARD_TYPES_OF_KIND } from "@/domain/game-kinds";
+import { CARD_TYPES_OF_KIND, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { bulkCardsAction } from "../../_actions/packs";
 
-const SURPRISE_NOTE = "„Üllatuskaart“ on see-või-too paki vahele segatud ülesanne: valikute asemel tuleb väike ülesanne. Vaheta tüüpi reas oleva nupuga või Alt+T.";
+const TURNS_NOTE =
+  "Väljakutsetes mängitakse kordamööda ja kaardid tulevad segamini. Küsimus: vastab see, kelle kord on. Valik: kaks varianti, mängija valib ühe. Üllatus: tegevus, mis on peidus, kuni mängija kaardi avab. Tüüpi saab vahetada rea nupuga või Alt+T.";
 
 const stored = (c: Card): StoredCard => ({ id: c.id, type: c.type, level: c.level, position: c.position, body: c.body, optionA: c.optionA, optionB: c.optionB });
 
 /** The cards of a pack: the table you type in (each row saves itself), and pasting many at once. */
 export function CardsSection({ pack, cards }: { pack: Pack; cards: Card[] }) {
   const types = CARD_TYPES_OF_KIND[pack.kind];
-  const typeLabels = Object.fromEntries(types.map((t) => [t, cardTypeLabel(t, pack.kind)]));
-  // the row's type button is small: "Valik (see-või-too)" → "Valik"
+  const typeLabels = Object.fromEntries(types.map((t) => [t, cardTypeLabel(t)]));
+  // the row's type button is small: "Valik (kaks varianti)" → "Valik"
   const shortLabels = Object.fromEntries(types.map((t) => [t, typeLabels[t].replace(/\s*\(.*\)$/, "")]));
-  const note = pack.kind === "this_or_that" ? SURPRISE_NOTE : undefined;
+  const note = WORLD_OF_KIND[pack.kind] === "games" ? TURNS_NOTE : undefined;
 
   return (
     <section className={ui.section} id="kaardid">

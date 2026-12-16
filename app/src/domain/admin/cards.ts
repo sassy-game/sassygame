@@ -14,16 +14,16 @@ import { moveInOrder } from "./order";
 
 export type Card = typeof cards.$inferSelect;
 
-/** What each card type is called in the admin. "task" in a this_or_that pack is its surprise card. */
+/** What each card type is called in the admin: the words the player sees on the card in CHALLENGES. */
 export const CARD_TYPE_LABEL: Record<CardType, string> = {
   question: "Küsimus",
-  choice: "Valik (see või too)",
-  task: "Ülesanne",
-  guess: "Arvamine",
-  challenge: "Väljakutse",
+  choice: "Valik (kaks varianti)",
+  task: "Üllatus (peidetud tegevus)",
+  guess: "Küsimus teise kohta",
+  challenge: "Tegevus (peidetud)",
 };
 
-export const cardTypeLabel = (type: CardType, kind: PackKind) => (kind === "this_or_that" && type === "task" ? "Üllatuskaart" : CARD_TYPE_LABEL[type]);
+export const cardTypeLabel = (type: CardType) => CARD_TYPE_LABEL[type];
 
 const hasEt = (v: I18n) => !!v.et;
 

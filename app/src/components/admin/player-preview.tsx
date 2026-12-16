@@ -3,12 +3,11 @@
 import { useSyncExternalStore } from "react";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
-import { LevelDots, PlayCard } from "@/components/play/play-card";
+import { ChoiceButtons, LevelDots, PlayCard } from "@/components/play/play-card";
 import play from "@/components/play/play.module.css";
 import { fill } from "@/components/play/texts";
 import type { PackKind } from "@/domain/game-kinds";
-import { hasOptions, isSurpriseCard, toPlayCard, type PlayCard as Card } from "@/domain/play/cards";
-import { fitStyle } from "@/domain/play/text";
+import { toPlayCard, turnMode, type PlayCard as Card } from "@/domain/play/cards";
 import type { Locale } from "@/i18n/config";
 import { game } from "@/i18n/dict/game";
 import { hasLocale } from "@/i18n/field";
@@ -75,32 +74,9 @@ export function PlayerPreview({
   );
 }
 
-/** The card the way its pack's board draws it, without the players' names. */
+/** The card the way its pack's board draws it, without the players' names (a surprise shown open). */
 function Shown({ kind, card, lang, taskPhoto }: { kind: PackKind; card: Card; lang: Locale; taskPhoto: PhotoSource }) {
   const t = game[lang];
-  const options = (
-    <span className={play.options}>
-      <span className={play.optionText} style={fitStyle(`${card.a} ${card.b}`)}>
-        {card.a}
-      </span>
-      <span className={play.or}>{t.thisOrThat.or}</span>
-      <span className={play.optionText} style={fitStyle(`${card.a} ${card.b}`)}>
-        {card.b}
-      </span>
-    </span>
-  );
-  if (kind === "surprise" || (kind === "this_or_that" && isSurpriseCard(card))) {
-    const eyebrow = kind === "this_or_that" ? <span className={play.surpriseLabel}>{t.thisOrThat.surprise}</span> : undefined;
-    return <PlayCard motion="none" variant="photo" photo={taskPhoto} eyebrow={eyebrow} text={card.body} />;
-  }
-  if (kind === "this_or_that") {
-    const lead = card.body ? <span className={play.lead} style={fitStyle(card.body)}>{card.body}</span> : undefined;
-    return (
-      <PlayCard motion="none" variant="solid" eyebrow={lead}>
-        {options}
-      </PlayCard>
-    );
-  }
   if (kind === "questions") {
     const level = (
       <span className={play.level}>
@@ -110,12 +86,15 @@ function Shown({ kind, card, lang, taskPhoto }: { kind: PackKind; card: Card; la
     );
     return <PlayCard motion="none" eyebrow={level} text={card.body} />;
   }
-  if (kind === "guess" && hasOptions(card)) {
+  const mode = turnMode(card);
+  const label = <span className={play.surpriseLabel}>{t.turns[mode]}</span>;
+  if (mode === "surprise") return <PlayCard motion="none" variant="photo" photo={taskPhoto} eyebrow={label} text={card.body} />;
+  if (mode === "choice") {
     return (
-      <PlayCard motion="none" text={card.body}>
-        {options}
+      <PlayCard motion="none" variant="solid" eyebrow={label} text={card.body || undefined}>
+        <ChoiceButtons a={card.a} b={card.b} picked={null} onPick={() => {}} />
       </PlayCard>
     );
   }
-  return <PlayCard motion="none" text={card.body} />;
+  return <PlayCard motion="none" eyebrow={label} text={card.body} />;
 }
