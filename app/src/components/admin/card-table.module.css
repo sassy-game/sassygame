@@ -173,7 +173,7 @@
 
 @media (max-width: 767px) {
   .chip { min-height: 40px; }
-  .level { width: 44px; height: 44px; padding-left: 12px; font-size: 16px; }
+  .level { width: 52px; height: 44px; padding-left: 14px; font-size: 16px; }
   .type { min-height: 32px; }
   .part textarea { font-size: 16px; }
   .rowMenu > summary { width: 44px; height: 44px; }
@@ -260,3 +260,19 @@
   margin-top: 4px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--card);
 }
 .sheetSpace { flex: 1; }
+
+/* ------------------------------------------------------------ touch, at any width (an iPad, an Android tablet): the
+   table keeps its columns, its controls grow to a finger's 44 px and the keyboard hints go */
+@media (pointer: coarse) {
+  .table { --lv: 68px; }
+  .table[data-two] { --lv: 124px; }
+  .head, .row { grid-template-columns: 26px 30px var(--lv) repeat(var(--langs, 3), minmax(0, 1fr)) 52px; }
+  .chip { min-height: 44px; padding: 0 14px; }
+  .level { width: 52px; height: 44px; padding-left: 14px; font-size: 16px; }
+  .type { min-height: 32px; }
+  .part textarea { font-size: 16px; }
+  .rowMenu > summary { width: 44px; height: 44px; }
+  .rowMenu button { min-height: 44px; }
+  .rowMenu kbd, .keys > span:first-child { display: none; }
+  .toast button { min-height: 44px; }
+}
