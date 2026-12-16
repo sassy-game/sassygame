@@ -11,6 +11,7 @@ const ICONS = {
   grid: svg("%3Cpath d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/%3E"),
   packs: svg("%3Cpath d='M9 3h10a1 1 0 0 1 1 1v13M5 6h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z'/%3E"),
   doc: svg("%3Cpath d='M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7'/%3E"),
+  image: svg("%3Cpath d='M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17'/%3E%3Ccircle cx='15.5' cy='9' r='1.5'/%3E"),
   page: svg("%3Cpath d='M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'/%3E"),
   tag: svg("%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E"),
   link: svg("%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E"),

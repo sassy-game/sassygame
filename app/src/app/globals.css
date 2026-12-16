@@ -57,13 +57,18 @@
 
   --space: 1rem;
   --gutter: 20px;
-  --page: min(1120px, 100% - 2rem);
+  --page: min(1120px, 100% - 2rem);   /* from 1440 px: up to 1600 px (below) */
   --tabbar-h: 58px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* The dark fade under a photo, so white type stays readable on it. */
   --fade: linear-gradient(180deg, rgb(0 0 0 / 0%), var(--black) 92%);
 
   color-scheme: dark;
+}
+
+/* Full screens use the width (full HD: 1600 px of content, 160 px each side). */
+@media (min-width: 1440px) {
+  :root { --page: min(1600px, 100% - 10rem); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

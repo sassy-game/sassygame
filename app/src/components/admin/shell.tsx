@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { QuietResult } from "@/app/admin/_lib/action";
+import { Mark } from "@/components/brand/logo";
 import type { Hit } from "@/domain/admin/search";
 import { CommandSearch } from "./command-search";
 import { Icon, type IconName } from "./icons";
@@ -26,6 +27,7 @@ const SECTIONS: Section[] = [
   { href: "/admin/packs", label: "Pakid", icon: "packs", group: "Sisu", count: "packs" },
   { href: "/admin/posts", label: "Ajakiri", icon: "doc", group: "Sisu", count: "posts" },
   { href: "/admin/pages", label: "Lehed", icon: "page", group: "Sisu" },
+  { href: "/admin/photos", label: "Pildid", icon: "image", group: "Sisu" },
   { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: true },
   { href: "/admin/codes", label: "Sooduskoodid", icon: "tag", group: "Müük" },
   { href: "/admin/creators", label: "Loojad", icon: "link", group: "Müük" },
@@ -139,8 +141,10 @@ export function AdminShell({
           <div className={styles.shell}>
             <aside className={styles.side} aria-label="Haldus">
               <Link href="/admin" className={styles.brand} aria-label="SASSYGAME haldus">
-                <Icon name="s" className={styles.brandMark} />
-                <span className={styles.brandWord}>sassygame</span>
+                <Mark size={20} className={styles.brandMark} />
+                <span className={styles.brandWord}>
+                  <b>sassy</b>game
+                </span>
                 <small>Haldus</small>
               </Link>
               <nav className={styles.nav}>

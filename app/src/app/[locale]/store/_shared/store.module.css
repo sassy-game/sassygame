@@ -63,6 +63,7 @@
 
 /* ---------------------------------------------------------------- a world's page */
 
+.world { position: relative; isolation: isolate; }
 /* The photo runs full-bleed under the see-through top bar and fades into the page. */
 .worldHero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 520px; }
 .worldPhoto {
@@ -74,7 +75,14 @@
 }
 .worldText :global(.sg-kicker) { color: var(--text-2); }
 .worldText :global(.sg-lead) { margin: 0; }
-.worldTitle { margin: 0; font-size: clamp(2.5rem, 11.8vw, 2.875rem); }
+.worldTitle { margin: 0; font-size: clamp(3rem, 15vw, 3.75rem); }
+
+/* GAME ROOM: the room itself, red light over the photo and a wine glow under the words (board VxRoom, 16.12) */
+.world[data-world="room"] { background: radial-gradient(90% 520px at 50% 420px, rgb(58 2 12 / 85%), transparent 72%); }
+.world[data-world="room"] .worldHero::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 500px; z-index: -1; pointer-events: none;
+  background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
+}
 .worldPacks { padding-top: 8px; }
 
 .section { padding-top: 36px; }
@@ -87,5 +95,13 @@
   .worldHero { min-height: 560px; }
   .worldPhoto { height: 560px; }
   .worldHero::after { inset: 300px 0 0; }
-  .worldText { padding-top: 300px; max-width: 720px; margin-left: max(1rem, (100% - 1120px) / 2); }
+  .worldText { padding-top: 300px; max-width: 720px; margin-left: calc((100% - var(--page)) / 2); }
+  .world[data-world="room"] .worldHero::before { height: 560px; }
+}
+@media (min-width: 1200px) {
+  .worldHero { min-height: clamp(560px, 72vh, 780px); }
+  .worldPhoto, .world[data-world="room"] .worldHero::before { height: clamp(560px, 72vh, 780px); }
+  .worldHero::after { inset: 40% 0 0; }
+  .worldText { padding-top: 0; padding-bottom: 24px; }
+  .worldTitle { font-size: 5rem; }
 }

@@ -35,6 +35,10 @@
 /* A page with its own phone top bar (SubBar) hides this one under 900px. */
 :global(body:has([data-subbar])) .header { display: none; }
 
+@media (min-width: 1440px) {
+  .inner { width: var(--page); }
+}
+
 @media (min-width: 900px) {
   .nav { display: flex; }
   .desktopOnly { display: flex !important; }

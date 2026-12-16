@@ -1,6 +1,16 @@
-.section { padding-top: 34px; }
+.section { padding-top: 40px; }
+.head { display: grid; gap: 6px; padding: 0 4px 18px; }
+.head h2 { margin: 0; }
+.lead { margin: 0; color: var(--text-2); }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1200px) {
+  .section { padding-top: 110px; }
+  .head { padding-bottom: 28px; }
+  .head h2 { font-size: var(--t-4xl); }
+  .lead { font-size: var(--t-lg); }
+  .grid { gap: 24px; }
 }

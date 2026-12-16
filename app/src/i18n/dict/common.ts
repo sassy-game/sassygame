@@ -21,9 +21,9 @@ export const common = area(
       languages: { et: "Eesti", en: "Inglise", ru: "Vene" },
     },
     worlds: {
-      questions: { title: "Küsimused", tagline: "Küsimused, mis viivad sügavamale" },
-      games: { title: "Väljakutsed", tagline: "Valikud, äraarvamised ja väljakutsed" },
-      room: { title: "Mängutuba", tagline: "Juhendatud stsenaariumid teile kahele" },
+      questions: { title: "Küsimused", tagline: "Vestlus, mis viib sügavamale" },
+      games: { title: "Väljakutsed", tagline: "Küsimused ja teod kordamööda" },
+      room: { title: "Mängutuba", tagline: "Fantaasia ja stsenaariumid" },
     },
     actions: {
       start: "Alusta",
@@ -81,8 +81,8 @@ export const common = area(
     },
     worlds: {
       questions: { title: "Questions", tagline: "Questions that take you deeper" },
-      games: { title: "Challenges", tagline: "Choices, guesses and challenges" },
-      room: { title: "Game Room", tagline: "Guided scenarios for the two of you" },
+      games: { title: "Challenges", tagline: "Questions and actions, turn by turn" },
+      room: { title: "Game Room", tagline: "Fantasy and scenarios" },
     },
     actions: {
       start: "Start",
@@ -140,8 +140,8 @@ export const common = area(
     },
     worlds: {
       questions: { title: "Вопросы", tagline: "Вопросы, которые ведут глубже" },
-      games: { title: "Вызовы", tagline: "Выборы, догадки и вызовы" },
-      room: { title: "Игровая комната", tagline: "Сценарии для вас двоих" },
+      games: { title: "Вызовы", tagline: "Вопросы и действия по очереди" },
+      room: { title: "Игровая комната", tagline: "Фантазии и сценарии" },
     },
     actions: {
       start: "Начать",

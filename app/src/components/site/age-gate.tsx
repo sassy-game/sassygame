@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Mark } from "@/components/brand/logo";
 import { Photo } from "@/components/photo/photo";
-import { photo, WELCOME } from "@/components/photo/photos";
+import type { PhotoSource } from "@/components/photo/photos";
 import styles from "./age-gate.module.css";
 
 type Texts = { title: string; text: string; confirm: string; leave: string };
@@ -14,7 +14,7 @@ type Texts = { title: string; text: string; confirm: string; leave: string };
  * (src/server/session.ts AGE_COOKIE); a signed-in account that confirmed at sign-in never sees it.
  * Direction F: a full screen with one photo, the flame, and the question under the thumb.
  */
-export function AgeGate({ t }: { t: Texts }) {
+export function AgeGate({ t, photo }: { t: Texts; /** The owner's choice (admin, Pildid). */ photo: PhotoSource }) {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
 
@@ -34,7 +34,7 @@ export function AgeGate({ t }: { t: Texts }) {
 
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="age-title">
-      <Photo photo={photo(WELCOME)} className={styles.photo} sizes="(min-width: 600px) 600px, 100vw" priority />
+      <Photo photo={photo} className={styles.photo} sizes="(min-width: 600px) 600px, 100vw" priority />
       <div className={styles.box}>
         <span className={styles.mark}>
           <Mark size={32} />

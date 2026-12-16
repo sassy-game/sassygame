@@ -10,7 +10,9 @@ export const landing = area(
     },
     hero: {
       title: "Lähemale, kaart kaardi haaval.",
-      lead: "Küsimused, mängud ja juhendatud stsenaariumid teile kahele. Üks telefon, üks kaart ja õhtu, mis läheb sinna, kuhu te ise tahate.",
+      kicker: "Mäng kahele · 18+",
+      lead: "Küsimused, väljakutsed ja juhendatud stsenaariumid teile kahele.",
+      card: "Väljakutse",
       cta: "Mängi tasuta: {title}",
       ctaStore: "Vaata pakke",
       browse: "Kõik pakid",
@@ -27,12 +29,15 @@ export const landing = area(
       },
     },
     worlds: {
-      title: "Kolm maailma, kus mängida",
+      title: "Kolm maailma",
+      lead: "Alustage turvaliselt ja minge nii kaugele, kui ise tahate.",
       cta: "Vaata pakke",
       more: {
-        questions: "Küsimuste pakid, mis algavad kergelt ja lähevad nii sügavale, kui lubate.",
-        games: "See või too, arva ära, väljakutsed ja üllatuskaardid.",
-        room: "Samm-sammult stsenaariumid taimeriga. Teie loote meeleolu, kaardid juhatavad.",
+        questions:
+          "Kõige turvalisem algus. Erineva sügavusega küsimused, mis aitavad teil teineteist paremini tundma õppida, luua lähedust ja jõuda vestluses natuke sügavamale.",
+        games:
+          "Järgmine samm: küsimused ja teod läbisegi. Kaardid liiguvad teie vahel kordamööda ja iga kaart on ülesanne sellele, kelle kord parasjagu on.",
+        room: "Paljud on vähemalt korra elus ette kujutanud, milline oleks olla sellises toas. Nüüd on see võimalus olemas. Siin on valmis stsenaariumid, tegevused ja fantaasia: teie loote meeleolu, kaardid juhatavad.",
       },
       kicker: { questions: "Turvaline algus", games: "Julgem", room: "Kõige julgem" },
       packs: { one: "1 pakk", many: "{n} pakki" },
@@ -42,7 +47,7 @@ export const landing = area(
     how: {
       title: "Kuidas see käib",
       pick: { title: "Valige pakk", text: "Alustage kergelt või minge sügavamale. Iga paki juures on näha, kui julgeks see läheb." },
-      pass: { title: "Andke telefon edasi", text: "Üks telefon kahe peale. Lugege kaart ette, vastake ja ulatage edasi." },
+      pass: { title: "Andke telefon edasi", text: "Üks telefon kahe peale. Iga kaart on ülesanne sellele, kelle kord on, siis ulatage edasi." },
       pace: { title: "Mängige omas tempos", text: "Jätke ükskõik milline kaart vahele, tehke paus ja jätkake hiljem. Vastused jäävad teie vahele." },
     },
     journal: {
@@ -96,7 +101,9 @@ export const landing = area(
     },
     hero: {
       title: "Closer, one card at a time.",
-      lead: "Questions, games and guided scenarios for the two of you. One phone, one card, and an evening that goes wherever you take it.",
+      kicker: "A game for two · 18+",
+      lead: "Questions, challenges and guided scenarios for the two of you.",
+      card: "Challenge",
       cta: "Play {title} for free",
       ctaStore: "See the packs",
       browse: "Browse all packs",
@@ -113,12 +120,15 @@ export const landing = area(
       },
     },
     worlds: {
-      title: "Three worlds to play in",
+      title: "Three worlds",
+      lead: "Start safe and go as far as you both want.",
       cta: "See the packs",
       more: {
-        questions: "Question packs that start light and go as deep as you let them.",
-        games: "This or that, guess my answer, dares and surprise draws.",
-        room: "Step-by-step scenarios with a timer. You set the mood, the cards lead the way.",
+        questions:
+          "The safest place to start. Questions of every depth that help you know each other better, feel closer and take the conversation a little deeper.",
+        games:
+          "The next step: questions and actions, mixed. The cards pass between you turn by turn, and each card is for whoever's turn it is.",
+        room: "Many people have imagined, at least once, what it would be like to be in a room like this. Now you can be. Ready scenarios, activities and fantasy: you set the mood, the cards lead the way.",
       },
       kicker: { questions: "A safe start", games: "Bolder", room: "The boldest" },
       packs: { one: "1 pack", many: "{n} packs" },
@@ -128,7 +138,7 @@ export const landing = area(
     how: {
       title: "How it works",
       pick: { title: "Pick a pack", text: "Start light or go deeper. Every pack shows how intense it gets before you open it." },
-      pass: { title: "Pass the phone", text: "One phone between you. Read the card out loud, answer, and hand it over." },
+      pass: { title: "Pass the phone", text: "One phone between you. Each card is for whoever's turn it is, then hand it over." },
       pace: { title: "Play at your pace", text: "Skip any card, pause whenever you like and pick it up later. Your answers stay between the two of you." },
     },
     journal: {
@@ -182,7 +192,9 @@ export const landing = area(
     },
     hero: {
       title: "Ближе — карта за картой.",
-      lead: "Вопросы, игры и сценарии для вас двоих. Один телефон, одна карта — и вечер, который пойдёт туда, куда захотите вы.",
+      kicker: "Игра для двоих · 18+",
+      lead: "Вопросы, вызовы и сценарии для вас двоих.",
+      card: "Вызов",
       cta: "Играть в «{title}» бесплатно",
       ctaStore: "Смотреть наборы",
       browse: "Все наборы",
@@ -199,12 +211,15 @@ export const landing = area(
       },
     },
     worlds: {
-      title: "Три мира для игры",
+      title: "Три мира",
+      lead: "Начните с безопасного и идите так далеко, как захотите.",
       cta: "Смотреть наборы",
       more: {
-        questions: "Наборы вопросов: начинаются легко и уходят так глубоко, как вы позволите.",
-        games: "То или это, угадай ответ, вызовы и карты-сюрпризы.",
-        room: "Пошаговые сценарии с таймером. Настроение создаёте вы, дальше ведут карты.",
+        questions:
+          "Самое безопасное начало. Вопросы разной глубины, которые помогут лучше узнать друг друга, стать ближе и зайти в разговоре чуть глубже.",
+        games:
+          "Следующий шаг: вопросы и действия вперемешку. Карты переходят от одного к другому по очереди, и каждая карта — задание для того, чей сейчас ход.",
+        room: "Многие хотя бы раз представляли, каково это — оказаться в такой комнате. Теперь это возможно. Готовые сценарии, действия и фантазии: настроение создаёте вы, дальше ведут карты.",
       },
       kicker: { questions: "Безопасное начало", games: "Смелее", room: "Самое смелое" },
       packs: { one: "1 набор", many: "Наборов: {n}" },
@@ -214,7 +229,7 @@ export const landing = area(
     how: {
       title: "Как это устроено",
       pick: { title: "Выберите набор", text: "Начните с лёгкого или идите глубже. У каждого набора заранее видно, насколько он смелый." },
-      pass: { title: "Передавайте телефон", text: "Один телефон на двоих. Прочитайте карту вслух, ответьте и передайте." },
+      pass: { title: "Передавайте телефон", text: "Один телефон на двоих. Каждая карта — для того, чей ход, потом передайте телефон." },
       pace: { title: "Играйте в своём темпе", text: "Пропускайте любые карты, делайте паузу и возвращайтесь позже. Ваши ответы остаются между вами." },
     },
     journal: {

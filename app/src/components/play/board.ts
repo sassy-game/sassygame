@@ -1,3 +1,4 @@
+import type { PhotoSource } from "@/components/photo/photos";
 import type { PlayCard } from "@/domain/play/cards";
 import type { SavedGame } from "@/domain/play/saved";
 import type { Partner } from "@/domain/play/turns";
@@ -22,4 +23,6 @@ export type BoardProps = {
   onProgress: (position: number, extra?: Omit<SavedGame, "p">) => void;
   /** A new game from the first card. */
   onRestart: () => void;
+  /** The photo behind a task card ("surprise"): the owner's choice (admin, Pildid). */
+  taskPhoto: PhotoSource;
 };

@@ -144,9 +144,12 @@
   display: flex; flex-direction: column; gap: 2px;
   padding: 16px 12px; border-right: 1px solid var(--rule); background: var(--paper);
 }
-.brand { display: flex; align-items: center; gap: 8px; padding: 4px 10px 16px; text-decoration: none; color: var(--ink); }
-.brandMark { width: 14px; height: 20px; color: var(--brand); }
-.brandWord { font: 300 17px/1 var(--font-sans); letter-spacing: 0.01em; }
+/* The site's own wordmark (components/brand/logo.tsx): the flame, "sassy" bold, "game" light. */
+.brand { display: flex; align-items: center; gap: 6px; padding: 4px 10px 16px; text-decoration: none; color: var(--ink); }
+.brandMark { flex: none; }
+.brandMark path { fill: var(--brand); }
+.brandWord { font: 300 19px/1 var(--font-sans); letter-spacing: -0.025em; }
+.brandWord b { font-weight: 700; }
 .brand small { margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .navItem { display: contents; }
@@ -717,6 +720,31 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .coverPreview img { width: 100%; height: 100%; object-fit: cover; }
 .coverPreview[data-wide] { width: 200px; aspect-ratio: 16 / 9; }
 .fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* a photo place (Pildid): the picture as it is now, what it is for, and the three ways to change it */
+.places { display: grid; gap: 14px; }
+.place {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start;
+  padding: 14px; border: 1px solid var(--panel-line); border-radius: 20px; background: var(--card);
+}
+.placePreview { width: 120px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--sunk); }
+.placePreview[data-shape="wide"] { aspect-ratio: 4 / 3; }
+.placePreview img { width: 100%; height: 100%; object-fit: cover; }
+.placeBody { min-width: 0; display: grid; gap: 10px; }
+.placeHead { display: grid; gap: 3px; }
+.placeHead b { font-size: 16px; }
+.placeState { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.placeChoices { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; max-width: 640px; }
+.placeChoice {
+  position: relative; aspect-ratio: 3 / 4; min-height: 44px; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid transparent; border-radius: 12px; background: var(--sunk);
+}
+.placeChoice img { width: 100%; height: 100%; object-fit: cover; }
+.placeChoice[aria-pressed="true"] { border-color: var(--iris); box-shadow: 0 0 0 2px var(--paper) inset; }
+@media (max-width: 520px) {
+  .place { grid-template-columns: 1fr; }
+  .placePreview { width: 100%; max-width: 220px; }
+}
 /* the public look inside the admin (admin-f.md 4.7): the store's photo card and the player's glass card, always in F's
    night (.night), whatever the admin's own theme */
 .storeLook, .playerLook { flex: 1 1 100%; max-width: 360px; margin: 0; display: grid; gap: 8px; }

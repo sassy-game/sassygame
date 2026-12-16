@@ -19,8 +19,8 @@ describe("photos of direction F", () => {
   });
 
   test("a demo pack shows the photo chosen for it", () => {
-    expect(packPhoto({ slug: "first-spark", kind: "questions", coverKey: null })).toEqual(photo("glasses"));
-    expect(scenarioPhoto({ slug: "slow-evening", coverKey: null })).toEqual(photo("feet"));
+    expect(packPhoto({ slug: "first-spark", kind: "questions", coverKey: null })).toEqual(photo("rose"));
+    expect(scenarioPhoto({ slug: "slow-evening", coverKey: null })).toEqual(photo("feather"));
   });
 
   test("any other pack gets the same photo every time", () => {

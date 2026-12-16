@@ -4,6 +4,8 @@ import "../globals.css";
 import { fontVars } from "../fonts";
 import { siteOpenGraph } from "@/components/content/metadata";
 import { AgeGate } from "@/components/site/age-gate";
+import { getDb } from "@/db/client";
+import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { ServiceWorker } from "@/components/site/service-worker";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -51,6 +53,8 @@ export default async function SiteLayout({ children, params }: { children: React
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   const [user, adult] = await Promise.all([currentUser(), ageConfirmed()]);
+  // the welcome photo is read only for a visitor who still sees the age question
+  const welcome = adult ? null : (await sitePhotosOrDefault(getDb())).welcome;
 
   return (
     <html lang={locale} className={fontVars}>
@@ -63,7 +67,7 @@ export default async function SiteLayout({ children, params }: { children: React
           signedIn={!!user}
           t={{ home: t.common.nav.home, store: t.common.nav.store, myGames: t.common.nav.myGames, account: t.common.nav.account, signIn: t.common.nav.signIn }}
         />
-        {!adult && <AgeGate t={t.common.ageGate} />}
+        {welcome && <AgeGate t={t.common.ageGate} photo={welcome} />}
         <ServiceWorker />
       </body>
     </html>

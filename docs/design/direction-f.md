@@ -87,15 +87,19 @@ The token names say what they are in F. The admin maps the same names onto its o
 
 | Screen | Photo |
 |---|---|
-| Home | Three world cards, 236 px (`whisper` Questions, `dance` Challenges, `mirror` Game Room); "Continue where you left off" rows with the pack's photo; featured packs as a row of tiles. The hand of three cards and the velvet light go. |
-| Store | Featured pack as a photo card with price and "See more"; every pack as a tile in two columns. |
-| World pages | Full-bleed photo at the top (`whisper`, `dance`, `rope`) fading to black, kicker, title, the world's intro; its packs as photo cards. |
+| Home | Phone and tablet: the first screen is one photo filling the screen, the words and the main button at its foot. From 1200 px: a collage (the photo, the words on black with one tilted game card, two photos on the right). Then "Kolm maailma": three tall world cards (about 460 px on a phone, up to 720 px at full HD); "Continue where you left off"; packs as tiles with the title and the short description on the photo; how it works; the journal; the consent note. |
+| Store | Every pack as a tile, title and short description on the photo, world and price under it. |
+| World pages | Full-bleed photo at the top fading to black, kicker, the world's name in Oswald, the world's intro; its packs as photo cards. Mängutuba: the photo under red light (multiply) and a wine glow behind the words. |
 | Pack page | Full-bleed photo with the title in Oswald; chips, the facts as a 2 x 2 grid, the description, the free preview cards (glass) and the buy bar. |
 | Players and GAME ROOM | See above. |
 
 Not on this list, so they only get the new tokens, buttons and fields: sign-in, checkout, My games, account, journal, install guide, legal pages, 404.
 
-**Photos:** only the 18 generated `q-*.jpg` photos, never the owner's references. The ones the app uses are copied to `app/public/photos/` as WebP (1000 px and 480 px wide), and pages ask for the size they need.
+**Photos (16.12):** the owner's own photos come first: they are what a visitor sees before anything else (Home, the three worlds). The generated photos are for packs, scenarios and play. All are WebP in `app/public/photos/` (1000 px and 480 px wide); pages ask for the size they need. Text is never part of a photo: our words go on top. A stock photo with a watermark is not used.
+
+**The owner picks the photos herself:** admin, Pildid (`/admin/photos`). Every place that is not a pack's or a scenario's own cover has one: the Home photo and the two collage photos, the three worlds, the age screen, the surprise card in play. For each: upload her own, choose one of ours, or back to the default (`PLACE_DEFAULT` in `components/photo/photos.ts`). It saves itself, like every admin edit. A pack's and a scenario's photo is its cover, on its own admin page.
+
+**Full HD:** from 1440 px the content is up to 1600 px wide (`--page`), the header too.
 
 **World names:** the owner's brief names the worlds Küsimused, Väljakutsed and Mängutuba. Today every language says QUESTIONS, GAMES and GAME ROOM. Proposed: ET Küsimused / Väljakutsed / Mängutuba, EN Questions / Challenges / Game Room, RU Вопросы / Вызовы / Игровая комната.
 

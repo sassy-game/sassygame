@@ -28,13 +28,13 @@ export function PhotoCard({
   sub?: string;
   chips?: string[];
   tag?: string;
-  /** "l": 236 px (the worlds on Home); "m": 210 px (packs). */
-  size?: "m" | "l";
+  /** "xl": tall (the worlds on Home, 16.12); "l": 236 px; "m": 210 px (packs). */
+  size?: "m" | "l" | "xl";
   priority?: boolean;
 }) {
   const inside = (
     <>
-      <Photo photo={photo} className={styles.photo} sizes="(min-width: 900px) 520px, 100vw" priority={priority} />
+      <Photo photo={photo} className={styles.photo} sizes={size === "xl" ? "(min-width: 720px) 34vw, 100vw" : "(min-width: 900px) 520px, 100vw"} priority={priority} />
       {tag && <span className={styles.tag}>{tag}</span>}
       <span className={styles.body}>
         {kicker && <span className={`sg-kicker ${styles.kicker}`}>{kicker}</span>}

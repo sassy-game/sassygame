@@ -5,7 +5,6 @@ import { cardsLeft, currentCard, deckDone, draw, newDeck, randomSeed, reshuffle 
 import { turnOf } from "@/domain/play/turns";
 import type { BoardProps } from "./board";
 import { LockedNote } from "./end-screen";
-import { photo, TASK } from "@/components/photo/photos";
 import { CardBack, PlayCard } from "./play-card";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
@@ -16,7 +15,7 @@ import { useKeepFocus } from "./use-keep-focus";
  * SURPRISE: draw a random card, no repeats until the deck is used up, then reshuffle. The draw (a card flip) is the
  * player's one motion moment. `start` is how many cards were already drawn from the deck of `seed`.
  */
-export function SurpriseBoard({ cards, start, seed, t, name, lockedCount, packHref, exitHref, onProgress }: BoardProps) {
+export function SurpriseBoard({ cards, start, seed, t, name, lockedCount, packHref, exitHref, onProgress, taskPhoto }: BoardProps) {
   const [deck, setDeck] = useState(() => newDeck(cards.length, seed, start));
   const actions = useKeepFocus<HTMLDivElement>(deck.drawn);
   const ts = t.surprise;
@@ -47,7 +46,7 @@ export function SurpriseBoard({ cards, start, seed, t, name, lockedCount, packHr
             key={`${deck.order.join(".")}:${deck.drawn}`}
             motion="flip"
             variant="photo"
-            photo={photo(TASK)}
+            photo={taskPhoto}
             eyebrow={<span>{fill(ts.draws, { name: name(turnOf(deck.drawn - 1)) })}</span>}
             text={cards[current].body}
             foot={done ? ts.empty : fill(ts.left, { n: left })}

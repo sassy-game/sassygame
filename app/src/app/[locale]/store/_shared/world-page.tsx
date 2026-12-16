@@ -3,12 +3,12 @@ import { pageMetadata } from "@/components/content/metadata";
 import { getDb } from "@/db/client";
 import { KINDS_OF_WORLD, type World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds } from "@/domain/packs";
+import { sitePhotosOrDefault, worldPlace } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { Photo } from "@/components/photo/photo";
-import { photo, WORLD_HERO } from "@/components/photo/photos";
 import { SubBar } from "@/components/site/sub-bar";
 import { EmptyState, PackCards } from "./pack-grid";
 import styles from "./store.module.css";
@@ -28,7 +28,7 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
   const t = getDict(locale);
   const db = getDb();
   const user = await currentUser();
-  const [packs, owned] = await Promise.all([listPublishedPacks(db, { world }), ownedPackIds(db, user?.id)]);
+  const [packs, owned, photos] = await Promise.all([listPublishedPacks(db, { world }), ownedPackIds(db, user?.id), sitePhotosOrDefault(db)]);
   const groups =
     world === "games"
       ? KINDS_OF_WORLD.games.map((kind) => ({ kind, packs: packs.filter((p) => p.kind === kind) })).filter((g) => g.packs.length > 0)
@@ -36,13 +36,13 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
   const kindLabel = (kind: string) => t.store.kinds[kind as keyof typeof t.store.kinds] ?? t.common.worlds[world].title;
 
   return (
-    <div className={styles.world}>
+    <div className={styles.world} data-world={world}>
       <SubBar back={routes.home(locale)} backLabel={t.common.actions.back} overlay />
       <header className={styles.worldHero}>
-        <Photo photo={photo(WORLD_HERO[world])} className={styles.worldPhoto} sizes="100vw" priority />
+        <Photo photo={photos[worldPlace(world)]} className={styles.worldPhoto} sizes="100vw" priority />
         <div className={styles.worldText}>
           <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
-          <h1 className={styles.worldTitle}>{t.common.worlds[world].title}</h1>
+          <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
           <p className="sg-lead">{t.landing.worlds.more[world]}</p>
         </div>
       </header>

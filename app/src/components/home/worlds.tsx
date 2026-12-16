@@ -1,42 +1,47 @@
 import { PhotoCard } from "@/components/packs/photo-card";
-import { photo, WORLD_CARD } from "@/components/photo/photos";
+import type { PhotoSource } from "@/components/photo/photos";
 import { WORLDS, type World } from "@/domain/game-kinds";
 import type { Locale } from "@/i18n/config";
 import { fill, type Dict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
 import styles from "./worlds.module.css";
 
-/** The three worlds as photo cards (direction F): kicker, name, tagline, the number of packs. */
+/** The three worlds as tall photo cards (direction F): kicker, name, tagline, the number of packs. Photos: admin, Pildid. */
 export function Worlds({
   locale,
   title,
+  lead,
   worlds,
   t,
   counts,
+  photos,
 }: {
   locale: Locale;
   title: string;
+  lead: string;
   worlds: Dict["common"]["worlds"];
   t: Pick<Dict["landing"]["worlds"], "kicker" | "packs">;
   counts: Record<World, number>;
+  photos: Record<World, PhotoSource>;
 }) {
   const packs = (n: number) => (n === 1 ? t.packs.one : fill(t.packs.many, { n }));
   return (
     <section className={styles.section} aria-labelledby="worlds-title">
-      <h2 id="worlds-title" className="sg-visually-hidden">
-        {title}
-      </h2>
+      <header className={styles.head}>
+        <h2 id="worlds-title">{title}</h2>
+        <p className={styles.lead}>{lead}</p>
+      </header>
       <ul className={styles.grid}>
         {WORLDS.map((w, i) => (
           <li key={w}>
             <PhotoCard
               href={routes.world(locale, w)}
-              photo={photo(WORLD_CARD[w])}
+              photo={photos[w]}
               kicker={t.kicker[w]}
               title={worlds[w].title}
               sub={worlds[w].tagline}
               chips={counts[w] > 0 ? [packs(counts[w])] : []}
-              size="l"
+              size="xl"
               priority={i === 0}
             />
           </li>
