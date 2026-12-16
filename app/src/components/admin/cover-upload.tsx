@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { PhotoCard } from "@/components/packs/photo-card";
+import type { PhotoSource } from "@/components/photo/photos";
 import { mediaUrl } from "@/server/media-url";
 import { FieldError } from "./fields";
 import { markFormChanged } from "./form-change";
@@ -55,7 +57,23 @@ async function shrink(file: File): Promise<File> {
   return new File([out], out.type === "image/webp" ? "cover.webp" : "cover.jpg", { type: out.type });
 }
 
-export function CoverUpload({ name = "coverKey", label = "Kaanepilt", defaultValue, wide = false }: { name?: string; label?: string; defaultValue: string | null; wide?: boolean }) {
+/** A pack's place in the store: shown as the store's photo card, with this ready photo until a cover is uploaded. */
+export type StoreLook = { title: string; kicker: string; sub: string; fallback: PhotoSource };
+
+export function CoverUpload({
+  name = "coverKey",
+  label = "Kaanepilt",
+  defaultValue,
+  wide = false,
+  store,
+}: {
+  name?: string;
+  label?: string;
+  defaultValue: string | null;
+  wide?: boolean;
+  /** A pack: the preview is the store's photo card ("Nii näeb poes") in place of the bare picture. */
+  store?: StoreLook;
+}) {
   const id = useId();
   const [key, setKey] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
@@ -94,10 +112,19 @@ export function CoverUpload({ name = "coverKey", label = "Kaanepilt", defaultVal
     <div className="sg-field">
       <span className={styles.label}>{label}</span>
       <div className={styles.cover}>
-        <div className={styles.coverPreview} data-wide={wide || undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded image of any size, shown as it is */}
-          {url ? <img src={url} alt="" /> : <span>Pilti pole</span>}
-        </div>
+        {store ? (
+          <figure className={styles.storeLook}>
+            <figcaption className={styles.hint}>{url ? "Nii näeb poes" : "Nii näeb poes: valmis foto, kuni oma kaanepilti pole"}</figcaption>
+            <div className={styles.night}>
+              <PhotoCard photo={url ? { src: url } : store.fallback} title={store.title} kicker={store.kicker} sub={store.sub} />
+            </div>
+          </figure>
+        ) : (
+          <div className={styles.coverPreview} data-wide={wide || undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded image of any size, shown as it is */}
+            {url ? <img src={url} alt="" /> : <span>Pilti pole</span>}
+          </div>
+        )}
         <div className={styles.stack} style={{ gap: "0.4rem" }}>
           <input ref={hidden} type="hidden" name={name} value={key} />
           <input
