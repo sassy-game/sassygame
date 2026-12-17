@@ -52,12 +52,14 @@ export function photo(name: PhotoName): PhotoSource {
  * The places on the site and in play that show one photo each (not a pack's or a scenario's own cover). The owner can
  * change each in the admin (Pildid, domain/site-photos.ts); these are the defaults until she does.
  */
-export const PHOTO_PLACES = ["home-hero", "home-side-1", "home-side-2", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export const PHOTO_PLACES = ["home-hero", "home-card", "home-side-1", "home-side-2", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
 export type PhotoPlace = (typeof PHOTO_PLACES)[number];
 
 export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
   /** The first screen of Home; on a wide screen a collage with the two side photos. */
   "home-hero": "red-kiss",
+  /** The game card in the wide collage, behind its line (17.12). */
+  "home-card": "neck",
   "home-side-1": "silhouettes",
   "home-side-2": "tiptoe",
   /** A world's photo card on Home and the top of its page. */

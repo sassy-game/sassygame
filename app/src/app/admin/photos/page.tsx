@@ -28,6 +28,12 @@ const HOME: PlaceInfo[] = [
       { shape: "wide", label: "Arvutis, kollaaži suur foto" },
     ],
   },
+  {
+    place: "home-card",
+    label: "Mängukaart",
+    hint: "Ainult laial ekraanil: kaart pealkirja kohal. Kaardi lause tuleb ise sinu pakkidest, igal külastusel uus.",
+    views: [{ shape: "card", label: "Laial ekraanil" }],
+  },
   { place: "home-side-1", label: "Kollaaž, ülemine", hint: "Ainult laial ekraanil: suure foto kõrval paremal üleval.", views: [{ shape: "wide", label: "Laial ekraanil" }] },
   { place: "home-side-2", label: "Kollaaž, alumine", hint: "Ainult laial ekraanil: suure foto kõrval paremal all.", views: [{ shape: "wide", label: "Laial ekraanil" }] },
 ];
