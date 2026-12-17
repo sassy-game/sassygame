@@ -110,7 +110,7 @@ One pass over every admin page with a beginner's eyes. The screens stay where th
 - **Saved, right where you typed.** When a field's change reaches the server, a green "✓ Salvestatud" shows next to its label for 2.4 s (`tickSaved` in `autosave-form.tsx`, drawn from `data-saved` in `admin.module.css`). A field typed on while its save was running waits for its own save. The top bar keeps the status for the whole admin.
 - **One sentence under each title.** `PageHead` takes a `lead`: what the page is for and what to tap. Every list page has one (Pakid, Ajakiri, Lehed, Pildid, Tellimused, Sooduskoodid, Loojad, Kasutajad).
 - **No keyboard talk in the open.** Shortcuts are folded into one "Kiirklahvid" line under the cards (gone on touch screens) and listed in the search's help; hints say what to tap or drag.
-- **Plain words.** "Oluline muudatus: küsi uuesti nõusolekut" (was "Materiaalne muudatus: tõsta versiooni"), "Laadi alla Exceli jaoks" (was "CSV"), "Tasuta proovikaarte", "Nimi ja kirjeldus", "Viimati muudetud". A subheading is the "Vahepealkiri" button on every screen, not "##".
+- **Plain words.** "Oluline muudatus: küsi uuesti nõusolekut" (was "Materiaalne muudatus: tõsta versiooni"), "Laadi alla Exceli jaoks" (was "CSV"), "Tasuta proovikaarte", "Nimi ja kirjeldus", "Viimati muudetud". A subheading, a list, a quote, bold, italic and a link are buttons on every screen, with a live preview beside the text, not marks to learn (17.12).
 
 ## 7. Proovi läbi: try a pack before it goes live (16.12)
 

@@ -1,7 +1,9 @@
 import { AdminForm } from "@/components/admin/admin-form";
+import { ui } from "@/components/admin/ui";
 import { CoverUpload } from "@/components/admin/cover-upload";
 import { I18nInput, LockedField, MultiCheck, TextInput } from "@/components/admin/fields";
-import { HeadingTool } from "@/components/admin/text-tools";
+import { TextPreview } from "@/components/admin/text-preview";
+import { TextTools } from "@/components/admin/text-tools";
 import { tallinnDateString } from "@/domain/admin/form";
 import { POST_DRAFT_PREFIX, type Post } from "@/domain/admin/posts";
 import { pick, type I18n } from "@/i18n/field";
@@ -12,25 +14,22 @@ import { savePostPartAction } from "../_actions/content";
 
 const STATUS_NOTE: Record<string, string> = { draft: " (mustand)", archived: " (arhiivis)", published: "" };
 
+/** Under the article's and a legal page's text: what the tools do, in plain words. */
+export const BODY_HINT =
+  "Tühi rida alustab uue lõigu. Vali tekst ja vajuta nuppu: paks kiri, kaldkiri, link. Vahepealkiri, loend ja tsitaat käivad terve rea kohta. Eelvaade näitab, kuidas lugeja seda näeb.";
+
 /** Pealkiri, Lühitutvustus, Tekst. */
 export function PostTexts({ post }: { post: Post }) {
   return (
     <AdminForm autosave action={savePostPartAction.bind(null, post.id, "texts")} langSwitch>
-      <I18nInput name="title" label="Pealkiri" defaultValue={post.title} required maxLength={160} autoFocus={!post.title.et} />
-      <I18nInput name="excerpt" label="Lühitutvustus" defaultValue={post.excerpt} multiline rows={2} maxLength={400} hint="Näidatakse ajakirja nimekirjas." />
-      <I18nInput
-        name="body"
-        label="Tekst"
-        defaultValue={post.body}
-        multiline
-        rows={18}
-        tools={<HeadingTool name="body" />}
-        hint={
-          <>
-            Tühi rida alustab uue lõigu. Vahepealkirjaks vii kursor reale ja vajuta „Vahepealkiri“.
-          </>
-        }
-      />
+      <div className={ui.writeSplit}>
+        <div className={ui.writeFields}>
+          <I18nInput name="title" label="Pealkiri" defaultValue={post.title} required maxLength={160} autoFocus={!post.title.et} />
+          <I18nInput name="excerpt" label="Lühitutvustus" defaultValue={post.excerpt} multiline rows={2} maxLength={400} hint="Näidatakse ajakirja nimekirjas." />
+          <I18nInput name="body" label="Tekst" defaultValue={post.body} multiline rows={18} tools={<TextTools name="body" />} hint={BODY_HINT} />
+        </div>
+        <TextPreview names={{ title: "title", lead: "excerpt", body: "body" }} />
+      </div>
     </AdminForm>
   );
 }
