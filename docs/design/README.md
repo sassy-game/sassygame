@@ -174,8 +174,8 @@ Two size rules:
 
 The picture a chat app shows next to a shared SASSYGAME link (Telegram, WhatsApp, iMessage, Slack).
 
-- **File:** `app/public/og/share.jpg`, 1200 × 630, about 50 KB. Its source is `share-image.html` in this folder; the comment at its top says how to render it again.
-- **What it shows:** the hand of three cards from the home page (one per world, each with its suit) over the crimson light, and the logo below. No other words, so one picture serves every language.
+- **File:** `app/public/og/share-2.jpg`, 1200 × 630, about 90 KB (17.12; `share.jpg` before it). Its source is `share-image.html` in this folder; the comment at its top says how to render it again.
+- **What it shows (17.12):** a hand of three cards dealt face up, each one of the site's own photos (Maria's red kiss, the couple, her red silhouettes) with the flame in two corners like a playing card's pip, over the crimson light, and the logo below. Sensual, not explicit, because a chat app shows it to anyone the link is sent to. No other words, so one picture serves every language.
 - **Safe area:** everything sits inside the middle 630 × 630 square, because some apps crop to a square.
 - **Where it is used:** every page, through `SHARE_IMAGE` in `app/src/components/content/metadata.ts`. A journal article or a pack with a cover of its own shows that cover instead.
 - **Changing it:** give the new file a new name and change `SHARE_IMAGE`. Chat apps keep the picture they fetched for an address.
