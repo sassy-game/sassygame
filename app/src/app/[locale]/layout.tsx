@@ -8,10 +8,12 @@ import { getDb } from "@/db/client";
 import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { ServiceWorker } from "@/components/site/service-worker";
 import { SiteFooter } from "@/components/site/site-footer";
+import { ReviewComments } from "@/components/site/review-comments";
 import { SiteHeader } from "@/components/site/site-header";
 import { TabBar } from "@/components/site/tab-bar";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
+import { reviewCommentsOn } from "@/server/design-feedback";
 import { serverEnv } from "@/server/env";
 import { ageConfirmed, currentUser } from "@/server/session";
 
@@ -69,6 +71,7 @@ export default async function SiteLayout({ children, params }: { children: React
         />
         {welcome && <AgeGate t={t.common.ageGate} photo={welcome} />}
         <ServiceWorker />
+        {reviewCommentsOn(serverEnv()) && <ReviewComments area="site" />}
       </body>
     </html>
   );

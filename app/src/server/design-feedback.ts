@@ -1,11 +1,22 @@
-// Comments from the design review pages (/design, the comment button in public/design/feedback.js) on their way to
-// the team's Telegram. This file only reads and words a comment; the route (api/design-feedback) sends it.
-// Plain text only (no parse_mode), so nothing a visitor types can change how the message looks.
+// Comments from the comment button (public/design/feedback.js) on their way to the team's Telegram. The button is on
+// the design review pages (/design) and, while the site is in review, on the site and the admin themselves
+// (components/site/review-comments.tsx). This file only reads and words a comment; the route (api/design-feedback)
+// sends it. Plain text only (no parse_mode), so nothing a visitor types can change how the message looks.
 
 export const FEEDBACK_LIMIT_BYTES = 20_000;
 
 const MOODS: Record<string, string> = { like: "👍 Meeldib", dislike: "👎 Ei meeldi", change: "✏️ Muuda" };
 const DEVICES: Record<string, string> = { phone: "telefon", tablet: "tahvel", desktop: "arvuti" };
+/** The part of the real site a comment came from (the button sets it as the "option"). */
+const AREAS: Record<string, string> = { site: "Sait", admin: "Haldus" };
+
+/**
+ * Whether the site and the admin show the comment button: while the site is behind the staging passphrase
+ * (SITE_GATE), and on a developer's own computer. Never on the public site after launch.
+ */
+export function reviewCommentsOn(env: { SITE_GATE?: string; production: boolean }): boolean {
+  return Boolean(env.SITE_GATE?.trim()) || !env.production;
+}
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -59,8 +70,10 @@ export function composeFeedback(b: Obj, host: string): string {
   if (typeof b.mood === "string" && MOODS[b.mood]) lines.push(MOODS[b.mood]);
   const text = cleanText(b.text, 4000);
   if (text) lines.push("", text);
-  lines.push("", `Variant: ${which}`);
-  const screen = cleanText(scr.title, 80);
+  const area = AREAS[cleanText(opt.id, 20)];
+  lines.push("", area ? `Osa: ${area}` : `Variant: ${which}`);
+  // the site's page titles end in "· SASSYGAME" (the admin's in "· Haldus · SASSYGAME"): the name of the page is enough
+  const screen = cleanText(cleanText(scr.title, 80).replace(/\s+·\s+(Haldus\s+·\s+)?SASSYGAME$/, ""), 80);
   if (screen) lines.push(`Ekraan: ${screen}`);
   if (place) {
     const label = cleanText(place.label, 80);
