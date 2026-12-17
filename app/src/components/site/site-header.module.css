@@ -6,9 +6,10 @@
   /* A header wider than the screen made the whole page wider, which pushed the fixed tab bar off a phone screen.
      Clip it instead, so no child can widen the page again. */
   overflow-x: clip;
+  transition: background-color 240ms var(--ease);
 }
 .inner {
-  width: min(1120px, 100% - 2.5rem); margin-inline: auto; min-height: 64px;
+  width: min(1120px, 100% - 2.5rem); margin-inline: auto; min-height: var(--header-h);
   display: flex; align-items: center; gap: 1.5rem;
 }
 .inner > * { min-width: 0; }
@@ -45,4 +46,14 @@
   .desktopOnly { display: flex !important; }
   .phone { display: none; }
   :global(body:has([data-subbar])) .header { display: block; }
+
+  /* Over a photo (a world page, <UnderBar>): the photo runs up under the bar, which is see-through with a soft dark
+     shade so its links stay readable. Pointing at it or tabbing into it turns it black; scrolling the title up to it
+     makes it the usual bar again (UnderBar sets data-bar-solid). */
+  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .header {
+    background-color: transparent; background-image: var(--fade-top);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .header:is(:hover, :focus-within) { background-color: var(--black); }
+  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .nav a { color: var(--text); }
 }

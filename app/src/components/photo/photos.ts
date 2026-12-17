@@ -37,14 +37,18 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
 };
 
 /**
- * The owner's photos come in three widths (480, 960, 1600), so a wide or sharp screen gets a big, crisp file: they
- * are the first thing a visitor sees, often across most of a desktop screen. The generated ones in two (480, 1000).
+ * The owner's photos come in four widths (480, 960, 1600, 2400), so a wide or sharp screen gets a big, clean file:
+ * they are the first thing a visitor sees, often across a whole desktop screen (a world's top photo), where a 1600 px
+ * file was stretched and looked grainy (17.12). Cleaned of grain before they were enlarged (the script is kept with the
+ * owner's originals, outside the repository). The generated ones in two (480, 1000).
  */
 const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
 
 export function photo(name: PhotoName): PhotoSource {
   const p = `/photos/${name}`;
-  const srcSet = FIRST_SET.has(name) ? `${p}-480.webp 480w, ${p}-960.webp 960w, ${p}.webp 1600w` : `${p}-480.webp 480w, ${p}.webp 1000w`;
+  const srcSet = FIRST_SET.has(name)
+    ? `${p}-480.webp 480w, ${p}-960.webp 960w, ${p}.webp 1600w, ${p}-2400.webp 2400w`
+    : `${p}-480.webp 480w, ${p}.webp 1000w`;
   return { src: `${p}.webp`, srcSet, position: FOCUS[name] };
 }
 

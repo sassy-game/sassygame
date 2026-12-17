@@ -105,16 +105,20 @@
 @media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1040px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* From 900px the photo also runs up under the desktop top bar (see-through there, UnderBar): moved up by the bar's
+   height and that much taller, so the part below the bar stays as it was. */
 @media (min-width: 900px) {
-  .worldHero { min-height: 560px; }
-  .worldPhoto { height: 560px; }
-  .worldHero::after { inset: 300px 0 0; }
-  .worldText { padding-top: 300px; max-width: 720px; margin-left: calc((100% - var(--page)) / 2); }
-  .world[data-world="room"] .worldHero::before { height: 560px; }
+  .world { margin-top: calc(-1 * var(--header-h)); }
+  .worldHero { min-height: calc(560px + var(--header-h)); }
+  .worldPhoto { height: calc(560px + var(--header-h)); }
+  .worldHero::after { inset: calc(300px + var(--header-h)) 0 0; }
+  .worldText { padding-top: calc(300px + var(--header-h)); max-width: 720px; margin-left: calc((100% - var(--page)) / 2); }
+  .world[data-world="room"] { background: radial-gradient(90% 520px at 50% calc(420px + var(--header-h)), rgb(58 2 12 / 85%), transparent 72%); }
+  .world[data-world="room"] .worldHero::before { height: calc(560px + var(--header-h)); }
 }
 @media (min-width: 1200px) {
-  .worldHero { min-height: clamp(560px, 72vh, 780px); }
-  .worldPhoto, .world[data-world="room"] .worldHero::before { height: clamp(560px, 72vh, 780px); }
+  .worldHero { min-height: calc(clamp(560px, 72vh, 780px) + var(--header-h)); }
+  .worldPhoto, .world[data-world="room"] .worldHero::before { height: calc(clamp(560px, 72vh, 780px) + var(--header-h)); }
   .worldHero::after { inset: 40% 0 0; }
   .worldText { padding-top: 0; padding-bottom: 24px; }
   .worldTitle { font-size: 5rem; }
