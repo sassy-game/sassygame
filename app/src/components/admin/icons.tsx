@@ -35,6 +35,12 @@ const ICONS = {
   sliders: svg("%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8M14 4.5v5M8 14.5v5'/%3E"),
   grip: svg("%3Ccircle cx='9' cy='6' r='1.5'/%3E%3Ccircle cx='15' cy='6' r='1.5'/%3E%3Ccircle cx='9' cy='12' r='1.5'/%3E%3Ccircle cx='15' cy='12' r='1.5'/%3E%3Ccircle cx='9' cy='18' r='1.5'/%3E%3Ccircle cx='15' cy='18' r='1.5'/%3E", ""),
   plus: svg("%3Cpath d='M12 5v14M5 12h14'/%3E", "fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'"),
+  // the text tools (text-tools.tsx): the shapes every text editor uses
+  heading: svg("%3Cpath d='M6 5v14M17 5v14M6 12h11'/%3E", "fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'"),
+  bold: svg("%3Cpath d='M7 5h5.5a3.5 3.5 0 0 1 0 7H7zM7 12h6.5a3.5 3.5 0 0 1 0 7H7z'/%3E", "fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'"),
+  italic: svg("%3Cpath d='M11 5h7M6 19h7M14.5 5l-5 14'/%3E", "fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'"),
+  list: svg("%3Cpath d='M10 7h10M10 12h10M10 17h10'/%3E%3Ccircle cx='5' cy='7' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3Ccircle cx='5' cy='17' r='1'/%3E", "fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'"),
+  quote: svg("%3Ccircle cx='7.5' cy='9.5' r='2.3' fill='%23000'/%3E%3Ccircle cx='16.5' cy='9.5' r='2.3' fill='%23000'/%3E%3Cpath d='M9.8 9.5c0 4-1.8 6.6-4.8 8M18.8 9.5c0 4-1.8 6.6-4.8 8'/%3E", "fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'"),
   moon: svg("%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E"),
   s: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 140'%3E%3Cpath d='M76 4 C34 8 4 36 24 64 C36 82 60 86 56 106 C52 120 40 130 22 138 C70 134 100 104 80 76 C66 58 42 52 46 34 C50 20 62 10 76 4 Z'/%3E%3C/svg%3E")`,
 } as const;
