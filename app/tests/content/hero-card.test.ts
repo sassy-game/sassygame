@@ -1,6 +1,7 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
-import { cards } from "@/db/schema";
+import { cards, packs } from "@/db/schema";
 import { LINE_MAX, pickHeroCard } from "@/domain/hero-card";
 import { makePack, makeTestDb, tx } from "../helpers/db";
 
@@ -39,6 +40,17 @@ describe("the home page card", () => {
     expect(await pickHeroCard(db, "et")).toBeNull();
     await packWith([{ type: "question", level: 3, body: tx("Mida tahtsid esimesel õhtul teha, aga ei teinud?") }]);
     expect((await pickHeroCard(db, "et"))?.type).toBe("question");
+  });
+
+  test("from a paid pack, only a card inside its free preview", async () => {
+    const paid = await makePack(db, { kind: "challenge", priceCents: 990, previewCount: 1, title: tx("Tasuline") });
+    await db.insert(cards).values([
+      { packId: paid.id, position: 0, type: "choice", body: tx("Eelvaates, aga valik.") },
+      { packId: paid.id, position: 1, type: "challenge", body: tx("Ostjatele: seda ei näe keegi tasuta.") },
+    ]);
+    expect(await pickHeroCard(db, "et")).toBeNull();
+    await db.update(packs).set({ previewCount: 2 }).where(eq(packs.id, paid.id));
+    expect((await pickHeroCard(db, "et"))?.line).toBe("Ostjatele: seda ei näe keegi tasuta.");
   });
 
   test("the longest line that fits is exactly LINE_MAX characters", async () => {

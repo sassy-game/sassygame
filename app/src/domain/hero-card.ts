@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { cards, packs } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
@@ -6,6 +6,8 @@ import type { I18n } from "@/i18n/field";
 
 // The game card on the home page's wide collage (17.12, option D "photo card"): one real line from the owner's
 // published packs, a different one on each visit, so the first screen shows what the game says, not a category name.
+// Only a card anyone may already play: from a free pack, or inside a paid pack's free preview (its first cards, as
+// accessTo and previewSlice count them). Reloading the page must never hand out what buyers pay for.
 
 /** Card types whose text reads as one line on its own (a choice needs its two options). */
 const LINE_TYPES = ["challenge", "task"] as const;
@@ -25,7 +27,7 @@ export type HeroCard = {
   total: number;
 };
 
-/** A random line for the home page card in `locale`, or null when no published card fits. */
+/** A random line for the home page card in `locale`, or null when no card that anyone may play fits. */
 export async function pickHeroCard(db: Q, locale: Locale): Promise<HeroCard | null> {
   const ranked = db
     .select({
@@ -33,7 +35,7 @@ export async function pickHeroCard(db: Q, locale: Locale): Promise<HeroCard | nu
       type: cards.type,
       level: cards.level,
       body: cards.body,
-      n: sql<number>`(row_number() over (partition by ${cards.packId} order by ${cards.position}, ${cards.id}))::int`.as("n"),
+      n: sql<number>`(row_number() over (partition by ${cards.packId} order by ${cards.position}, ${cards.createdAt}))::int`.as("n"),
       total: sql<number>`(count(*) over (partition by ${cards.packId}))::int`.as("total"),
     })
     .from(cards)
@@ -50,6 +52,7 @@ export async function pickHeroCard(db: Q, locale: Locale): Promise<HeroCard | nu
       and(
         or(inArray(ranked.type, [...LINE_TYPES]), and(eq(ranked.type, "question"), gte(ranked.level, QUESTION_LEVEL))),
         sql`length(${line}) between ${LINE_MIN} and ${LINE_MAX}`,
+        or(eq(packs.priceCents, 0), lte(ranked.n, packs.previewCount)),
       ),
     )
     .orderBy(sql`random()`)
