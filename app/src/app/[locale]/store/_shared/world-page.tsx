@@ -10,6 +10,7 @@ import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { Photo } from "@/components/photo/photo";
 import { SubBar } from "@/components/site/sub-bar";
+import { UnderBar } from "@/components/site/under-bar";
 import { EmptyState, PackCards } from "./pack-grid";
 import styles from "./store.module.css";
 
@@ -21,8 +22,8 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
 }
 
 /**
- * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and the intro,
- * then its published packs as photo cards. Challenges first says how its cards work (every pack plays the same way:
+ * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and the intro
+ * (running up under the top bar, which is see-through there: UnderBar), then its published packs as photo cards. Challenges first says how its cards work (every pack plays the same way:
  * turn by turn, the cards shuffled).
  */
 export async function WorldPage({ locale, world }: { locale: Locale; world: World }) {
@@ -38,6 +39,7 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
       <header className={styles.worldHero}>
         <Photo photo={photos[worldPlace(world)]} className={styles.worldPhoto} sizes="100vw" priority />
         <div className={styles.worldText}>
+          <UnderBar />
           <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
           <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
           <p className="sg-lead">{t.landing.worlds.more[world]}</p>

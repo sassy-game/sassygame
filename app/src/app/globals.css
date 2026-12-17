@@ -59,9 +59,12 @@
   --gutter: 20px;
   --page: min(1120px, 100% - 2rem);   /* from 1440 px: up to 1600 px (below) */
   --tabbar-h: 58px;
+  --header-h: 64px;            /* the desktop top bar; a photo that runs up under it adds this to its height */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* The dark fade under a photo, so white type stays readable on it. */
   --fade: linear-gradient(180deg, rgb(0 0 0 / 0%), var(--black) 92%);
+  /* The same at the top of a photo, under the see-through top bar, so its links stay readable. */
+  --fade-top: linear-gradient(180deg, rgb(0 0 0 / 62%), rgb(0 0 0 / 0%));
 
   color-scheme: dark;
 }

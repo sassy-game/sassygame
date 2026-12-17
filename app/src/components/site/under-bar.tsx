@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/**
+ * Marks a page whose top photo runs up under the desktop top bar (a world page). While it is there, the bar is
+ * see-through over the photo and turns black when pointed at (site-header.module.css). Put it first in the photo's text
+ * block: once that point scrolls up to the bar, the bar is the usual one again (`data-bar-solid` on <html>), so the
+ * words and the cards below never run under a see-through bar. Under 900px the phone's own bar (SubBar) is used.
+ *
+ * The page using it moves its photo up by var(--header-h) from 900px and makes it that much taller.
+ */
+export function UnderBar() {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const mark = ref.current;
+    if (!mark) return;
+    const root = document.documentElement;
+    const bar = document.querySelector("body > header")?.getBoundingClientRect().height ?? 64;
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        // solid once the mark has gone up past the bar; not when it is still below the fold
+        const passed = !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? bar);
+        root.toggleAttribute("data-bar-solid", passed);
+      },
+      { rootMargin: `-${Math.round(bar)}px 0px 0px 0px` },
+    );
+    watch.observe(mark);
+    return () => {
+      watch.disconnect();
+      root.removeAttribute("data-bar-solid");
+    };
+  }, []);
+
+  return <span ref={ref} data-under-bar="" aria-hidden="true" style={{ position: "absolute", width: 1, height: 1 }} />;
+}

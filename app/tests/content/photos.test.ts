@@ -13,10 +13,13 @@ describe("photos of direction F", () => {
     }
   });
 
-  test("the owner's photos have a middle size too, and say their real widths", () => {
+  test("the owner's photos have a middle and a big size too, and say their real widths", () => {
     for (const name of FIRST) {
       expect(existsSync(publicFile(`/photos/${name}-960.webp`)), name).toBe(true);
-      expect(photo(name).srcSet).toBe(`/photos/${name}-480.webp 480w, /photos/${name}-960.webp 960w, /photos/${name}.webp 1600w`);
+      expect(existsSync(publicFile(`/photos/${name}-2400.webp`)), name).toBe(true);
+      expect(photo(name).srcSet).toBe(
+        `/photos/${name}-480.webp 480w, /photos/${name}-960.webp 960w, /photos/${name}.webp 1600w, /photos/${name}-2400.webp 2400w`,
+      );
     }
   });
 
