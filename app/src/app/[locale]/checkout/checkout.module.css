@@ -5,8 +5,7 @@
 
 .pack { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; color: inherit; text-decoration: none; }
 .pack:hover { border-color: var(--text-2); }
-.thumb { width: 60px; flex: none; border-radius: 12px; }
-.thumb::after { inset: 5px; border-radius: 8px; }
+.thumb { width: 60px; aspect-ratio: 3 / 4; flex: none; border-radius: 12px; object-fit: cover; background: var(--wine); }
 .packTitle { display: block; margin: 0; font-family: var(--font-sans); font-size: var(--t-lg); line-height: 1.2; }
 .packTagline { display: block; margin: 0; color: var(--text-2); font-size: var(--t-sm); }
 

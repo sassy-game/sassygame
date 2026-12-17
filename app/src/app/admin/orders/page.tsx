@@ -184,7 +184,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
         </dl>
       </div>
       <div className={ui.rowActions}>
-        <div>
+        <div className={ui.actionGroup}>
           <ActionButton
             action={refundOrderAction.bind(null, order.id)}
             variant="danger"
@@ -196,13 +196,13 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
           </ActionButton>
           {refundBlocked ? <span className={ui.rowNote}>{refundBlocked}</span> : null}
         </div>
-        <div>
+        <div className={ui.actionGroup}>
           <ActionButton action={grantOrderAction.bind(null, order.id)} variant="ghost" disabled={!!grantBlocked}>
             Anna pakk käsitsi
           </ActionButton>
           {grantBlocked ? <span className={ui.rowNote}>{grantBlocked}</span> : null}
         </div>
-        <p className={ui.hint} style={{ flex: "1 1 18rem", margin: 0 }}>
+        <p className={`${ui.hint} ${ui.rowActionsHint}`}>
           Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt. „Anna pakk käsitsi“ ei muuda tellimuse olekut.
         </p>
       </div>

@@ -1,9 +1,10 @@
 /* Desktop only: on a phone everything here is in the header's menu sheet. */
 .footer { display: none; border-top: 1px solid var(--line); margin-top: 3rem; }
-.inner { width: var(--page); margin-inline: auto; padding-block: 2rem; display: grid; gap: 1rem; justify-items: start; }
-.rights { color: var(--text-2); max-width: 46ch; margin: 0; }
-.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: var(--t-sm); }
-.links a { color: var(--text-2); }
+.inner { width: var(--page); margin-inline: auto; padding-block: 2rem; display: grid; gap: 0.75rem; justify-items: start; }
+/* one line on a desktop (the footer shows only from 900 px, where it fits in every language) */
+.rights { color: var(--text-2); margin: 0; text-wrap: balance; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: var(--t-sm); }
+.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
 .copy { color: var(--text-3); font-size: var(--t-xs); margin: 0; }
 
 @media (min-width: 900px) {
