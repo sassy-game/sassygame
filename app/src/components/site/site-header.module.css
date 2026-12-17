@@ -14,8 +14,9 @@
 .inner > * { min-width: 0; }
 .brand { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .nav { display: none; gap: 1.5rem; font-size: var(--t-sm); }
-.nav a { text-decoration: none; color: var(--text-2); padding-block: 0.4rem; border-bottom: 1px solid transparent; }
-.nav a:hover { color: var(--text); border-bottom-color: var(--text); }
+/* 44 px tall for a finger (an iPad on its side shows this bar), the hover line under the words */
+.nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-2); }
+.nav a:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .end { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
 .end :global(.sg-btn) { min-height: 44px; padding: 0 1.1rem; font-size: var(--t-sm); }
 .desktopOnly { display: none !important; }
