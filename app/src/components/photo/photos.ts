@@ -36,8 +36,16 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
   foreheads: "50% 30%",
 };
 
+/**
+ * The owner's photos come in three widths (480, 960, 1600), so a wide or sharp screen gets a big, crisp file: they
+ * are the first thing a visitor sees, often across most of a desktop screen. The generated ones in two (480, 1000).
+ */
+const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
+
 export function photo(name: PhotoName): PhotoSource {
-  return { src: `/photos/${name}.webp`, srcSet: `/photos/${name}-480.webp 480w, /photos/${name}.webp 1000w`, position: FOCUS[name] };
+  const p = `/photos/${name}`;
+  const srcSet = FIRST_SET.has(name) ? `${p}-480.webp 480w, ${p}-960.webp 960w, ${p}.webp 1600w` : `${p}-480.webp 480w, ${p}.webp 1000w`;
+  return { src: `${p}.webp`, srcSet, position: FOCUS[name] };
 }
 
 /**

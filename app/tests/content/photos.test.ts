@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { packPhoto, photo, photoNameFor, PHOTOS, scenarioPhoto } from "@/components/photo/photos";
+import { FIRST, packPhoto, photo, photoNameFor, PHOTOS, scenarioPhoto } from "@/components/photo/photos";
 
 const publicFile = (src: string) => fileURLToPath(new URL(`../../public${src}`, import.meta.url));
 
@@ -10,6 +10,13 @@ describe("photos of direction F", () => {
     for (const name of PHOTOS) {
       expect(existsSync(publicFile(`/photos/${name}.webp`)), name).toBe(true);
       expect(existsSync(publicFile(`/photos/${name}-480.webp`)), name).toBe(true);
+    }
+  });
+
+  test("the owner's photos have a middle size too, and say their real widths", () => {
+    for (const name of FIRST) {
+      expect(existsSync(publicFile(`/photos/${name}-960.webp`)), name).toBe(true);
+      expect(photo(name).srcSet).toBe(`/photos/${name}-480.webp 480w, /photos/${name}-960.webp 960w, /photos/${name}.webp 1600w`);
     }
   });
 
