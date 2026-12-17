@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isLinkAddress } from "@/components/content/parse-body";
 import { markFormChanged } from "./form-change";
+import { Icon, type IconName } from "./icons";
 import styles from "./admin.module.css";
 
 // Text tools above an article's or a legal page's text, on every screen (phone-pass 3.10, beginner pass 16.12, 17.12).
 // The text stays plain (components/content/parse-body.ts): the tools write its few marks for the owner, so she never has
 // to know them, and the preview beside the text shows what the reader will see. Each tap keeps the browser's undo.
+// The buttons are the icons every text editor uses (17.12, Dim); each keeps its name for a screen reader and a mouse's
+// tip, and a tap shows the name at the end of the bar for a moment, so the icons are learnt by using them.
 
 const LINE_MARKS = ["## ", "- ", "• ", "> "];
 
@@ -90,14 +93,14 @@ function address(typed: string): string | null {
 }
 
 type Tool = "heading" | "bold" | "italic" | "list" | "quote" | "link";
-const TOOLS: [Tool, React.ReactNode][] = [
-  ["heading", "Vahepealkiri"],
-  ["bold", <b key="b">Paks kiri</b>],
-  ["italic", <i key="i">Kaldkiri</i>],
-  ["list", "Loend"],
-  ["quote", "Tsitaat"],
-  ["link", "Link"],
+/** In groups, like a text editor's bar: the line's kind, the words' look, whole lines, a link. */
+const GROUPS: [Tool, string][][] = [
+  [["heading", "Vahepealkiri"]],
+  [["bold", "Paks kiri"], ["italic", "Kaldkiri"]],
+  [["list", "Loend"], ["quote", "Tsitaat"]],
+  [["link", "Link"]],
 ];
+const NAME = Object.fromEntries(GROUPS.flat()) as Record<Tool, string>;
 
 export function TextTools({ name }: { name: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -105,6 +108,13 @@ export function TextTools({ name }: { name: string }) {
   const [link, setLink] = useState<{ start: number; end: number } | null>(null);
   const [href, setHref] = useState("");
   const [error, setError] = useState(false);
+  // the name of the tool just tapped, shown at the end of the bar for a moment (a new object each tap restarts it)
+  const [said, setSaid] = useState<{ tool: Tool } | null>(null);
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(null), 2200);
+    return () => clearTimeout(t);
+  }, [said]);
 
   const field = (): Area | undefined => {
     const form = ref.current?.closest("form");
@@ -113,6 +123,7 @@ export function TextTools({ name }: { name: string }) {
   const act = (tool: Tool) => {
     const ta = field();
     if (!ta) return;
+    setSaid({ tool });
     if (tool === "link") {
       setLink({ start: ta.selectionStart, end: ta.selectionEnd });
       setHref("");
@@ -136,13 +147,31 @@ export function TextTools({ name }: { name: string }) {
   };
 
   return (
-    <div ref={ref} className={styles.textTools} role="toolbar" aria-label="Teksti tööriistad">
-      {TOOLS.map(([tool, label]) => (
-        // a tap on a tool keeps the text's cursor and selection: it does not take the focus
-        <button key={tool} type="button" className="sg-btn sg-btn--ghost sg-btn--sm" onPointerDown={(e) => e.preventDefault()} onClick={() => act(tool)}>
-          {label}
-        </button>
-      ))}
+    <div ref={ref} className={styles.textTools}>
+      <div className={styles.textBar} role="toolbar" aria-label="Teksti tööriistad">
+        {GROUPS.map((group, g) => (
+          <span key={g} className={styles.textGroup}>
+            {group.map(([tool, label]) => (
+              // a tap on a tool keeps the text's cursor and selection: it does not take the focus
+              <button
+                key={tool}
+                type="button"
+                className={styles.textTool}
+                aria-label={label}
+                title={label}
+                aria-expanded={tool === "link" ? !!link : undefined}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => act(tool)}
+              >
+                <Icon name={tool as IconName} size={tool === "bold" || tool === "italic" ? 17 : 19} />
+              </button>
+            ))}
+          </span>
+        ))}
+      </div>
+      <span className={styles.textSaid} role="status">
+        {said ? NAME[said.tool] : ""}
+      </span>
       {link ? (
         <div className={styles.linkTool} data-autosave="off">
           {/* no name: the address is not a field of the form, only what the link button writes into the text */}

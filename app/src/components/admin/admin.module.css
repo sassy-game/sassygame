@@ -1085,8 +1085,25 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .formLangPhone button[data-miss]::after {
   content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn);
 }
-/* the article's text tools, above the text (post-form.tsx) */
-.textTools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+/* the article's text tools, above the text (text-tools.tsx): one bar of the icons every text editor uses, in groups,
+   and the name of the tool just tapped beside it (on a phone, where the bar fills the row, on the label's line) */
+.textTools { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 6px; }
+.textBar {
+  display: inline-flex; align-items: center; padding: 3px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--card);
+}
+.textGroup { display: inline-flex; gap: 2px; }
+.textGroup + .textGroup { margin-left: 5px; padding-left: 5px; border-left: 1px solid var(--rule); }
+.textTool {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px;
+  background: none; color: var(--ink-2); cursor: pointer;
+  transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+}
+.textTool:hover, .textTool[aria-expanded="true"] { background: var(--sunk); color: var(--ink); }
+.textTool:active { background: color-mix(in srgb, var(--ink) 12%, var(--sunk)); }
+.textTool:focus-visible { outline: 2px solid var(--iris); outline-offset: 1px; }
+.textSaid { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.textSaid:empty { display: none; }
 /* the link's address, in the tools' row: a field, "Lisa link", "Loobu" and a line of help */
 .linkTool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; }
 .linkTool :global(.sg-input) { flex: 1 1 14rem; min-width: 0; }
@@ -1111,6 +1128,8 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 @media (max-width: 767px) {
   /* a form with its one switch: the fields have no tabs of their own */
   form:has(.formLangPhone) .tabs { display: none; }
+  /* ...so the label's line has room for the tool's name, and the text under the bar does not move */
+  form:has(.formLangPhone) .textSaid { position: absolute; right: 4px; bottom: calc(100% + 5px); }
   .editorViews[data-view="cards"] [data-pane]:not([data-pane="cards"]),
   .editorViews[data-view="texts"] [data-pane]:not([data-pane="texts"]),
   .editorViews:not([data-view="settings"]) .inspector,
@@ -1309,6 +1328,8 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
   .seg button, .discount .seg button, .scale .seg label { min-height: 44px; }
   .chipLink { min-height: 44px; padding: 0 14px; }
   .iconBtn { min-width: 44px; height: 44px; }
+  .textTool { width: 44px; height: 44px; }
+  .textGroup + .textGroup { margin-left: 3px; padding-left: 3px; }
   .rowToggle { width: 44px; height: 44px; }
   .tabs { padding: 2px; }
   .tab { min-width: 3rem; min-height: 40px; font-size: 12.5px; }

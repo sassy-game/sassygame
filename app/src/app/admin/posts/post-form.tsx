@@ -16,7 +16,7 @@ const STATUS_NOTE: Record<string, string> = { draft: " (mustand)", archived: " (
 
 /** Under the article's and a legal page's text: what the tools do, in plain words. */
 export const BODY_HINT =
-  "Tühi rida alustab uue lõigu. Vali tekst ja vajuta nuppu: paks kiri, kaldkiri, link. Vahepealkiri, loend ja tsitaat käivad terve rea kohta. Eelvaade näitab, kuidas lugeja seda näeb.";
+  "Tühi rida alustab uue lõigu. Vali sõnad ja vajuta ülal nuppu: B teeb need paksuks, I kaldu, kett lisab lingi. H, täpid ja joon muudavad terve rea vahepealkirjaks, loendiks või tsitaadiks. Eelvaade näitab, kuidas lugeja seda näeb.";
 
 /** Pealkiri, Lühitutvustus, Tekst. */
 export function PostTexts({ post }: { post: Post }) {
