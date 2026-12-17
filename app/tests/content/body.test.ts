@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { Body } from "@/components/content/body";
-import { bodySummary, parseBody } from "@/components/content/parse-body";
+import { bodySummary, parseBody, parseInline, plainLine } from "@/components/content/parse-body";
 
 const html = (text: string) => renderToStaticMarkup(createElement(Body, { text }));
 
@@ -46,6 +46,48 @@ describe("body parser", () => {
     expect(parseBody(" \n\n \t ")).toEqual([]);
   });
 
+  test('"- " lines are a list, "> " lines a quote; each ends at a blank line or another kind of line', () => {
+    expect(parseBody("Before.\n- one\n• two\n-  \n\n> Said once.\n> And again.\nAfter.\n- 3-4 times")).toEqual([
+      { type: "paragraph", lines: ["Before."] },
+      { type: "list", items: ["one", "two"] },
+      { type: "quote", lines: ["Said once.", "And again."] },
+      { type: "paragraph", lines: ["After."] },
+      { type: "list", items: ["3-4 times"] },
+    ]);
+    expect(parseBody("-no space\n\n>also text?")).toEqual([
+      { type: "paragraph", lines: ["-no space"] },
+      { type: "quote", lines: ["also text?"] },
+    ]);
+  });
+
+  test("inside a line: **bold**, *italic* and links; stars with spaces around them stay text", () => {
+    expect(parseInline("A **bold *and italic*** word")).toEqual([
+      { type: "text", text: "A " },
+      { type: "bold", spans: [{ type: "text", text: "bold " }, { type: "italic", spans: [{ type: "text", text: "and italic" }] }] },
+      { type: "text", text: " word" },
+    ]);
+    expect(parseInline("5 * 3 * 2 and ** nothing **")).toEqual([{ type: "text", text: "5 * 3 * 2 and ** nothing **" }]);
+    expect(parseInline("See [our packs](/en/packs) or [mail](mailto:a@b.ee) or [web](https://sassygame.eu/x?y=1).")).toEqual([
+      { type: "text", text: "See " },
+      { type: "link", href: "/en/packs", text: "our packs" },
+      { type: "text", text: " or " },
+      { type: "link", href: "mailto:a@b.ee", text: "mail" },
+      { type: "text", text: " or " },
+      { type: "link", href: "https://sassygame.eu/x?y=1", text: "web" },
+      { type: "text", text: "." },
+    ]);
+  });
+
+  test("a link to a script, another site without https or //host stays text", () => {
+    for (const bad of ["javascript:alert(1)", "data:text/html,x", "//evil.example", "www.example.com", "JAVASCRIPT:alert(1)"]) {
+      expect(parseInline(`[x](${bad})`)).toEqual([{ type: "text", text: `[x](${bad})` }]);
+    }
+  });
+
+  test("plain words of a line drop the marks", () => {
+    expect(plainLine("**Slowly**, *together*: [read more](/et/journal)")).toBe("Slowly, together: read more");
+  });
+
   test("summary: the first paragraph, cut on a word", () => {
     expect(bodySummary("## Title\n\nShort first.\n\nSecond.")).toBe("Short first.");
     const long = bodySummary(`${"word ".repeat(60)}\n\nNext`, 40);
@@ -66,6 +108,19 @@ describe("body renderer", () => {
     expect(out).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(out).toContain("<h2>&lt;img src=x onerror=&quot;alert(2)&quot;&gt;</h2>");
     expect(out).toContain("&amp; &lt;b&gt;bold&lt;/b&gt;");
+  });
+
+  test("lists, quotes, bold, italic and links become their own elements; other links open in a new tab", () => {
+    expect(html("- **one**\n- *two*\n\n> Quote\n\n[Packs](/en/packs) and [web](https://example.com)")).toBe(
+      '<div><ul><li><strong>one</strong></li><li><em>two</em></li></ul><blockquote><p>Quote</p></blockquote>' +
+        '<p><a href="/en/packs">Packs</a> and <a href="https://example.com" target="_blank" rel="noopener noreferrer">web</a></p></div>',
+    );
+  });
+
+  test("HTML inside the marks is still text", () => {
+    const out = html('**<img src=x onerror="alert(1)">** [<b>x</b>](https://example.com)');
+    expect(out).not.toMatch(/<img|<b>/);
+    expect(out).toContain("<strong>&lt;img");
   });
 
   test("the renderer does not use dangerouslySetInnerHTML", () => {

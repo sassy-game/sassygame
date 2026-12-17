@@ -567,6 +567,11 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .linkBlock { display: grid; gap: 6px; max-width: 560px; margin-bottom: 14px; }
 .rowFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px 32px; }
 .rowNote { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); }
+/* a button and the note on why it is off, side by side in a row of actions */
+.actionGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.actionGroup .rowNote { margin: 0; }
+/* the plain-words hint of a row of actions, on its own line under the buttons */
+.rowActionsHint { flex: 1 1 100%; margin: 0; }
 .rowHeading { margin: 18px 0 8px !important; font-size: 14px !important; color: var(--ink-2) !important; }
 .monthNav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
 .monthNav b { min-width: 9.5rem; text-align: center; font-weight: 600; }
@@ -1021,7 +1026,8 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .headFacts { font-size: 13.5px; color: var(--ink-3); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 /* the article's writing column (6.6): a readable line, the body text at reading size */
-.writing { max-width: 760px; width: 100%; }
+/* the writing column fills the editor; from 1000 px of its own width the reader's view stands beside the fields (17.12) */
+.writing { width: 100%; container-type: inline-size; }
 .writing textarea { font-size: 16px; line-height: 1.6; }
 .writing textarea[name^="body."] { min-height: 280px; max-height: none; }
 
@@ -1081,6 +1087,27 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 }
 /* the article's text tools, above the text (post-form.tsx) */
 .textTools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+/* the link's address, in the tools' row: a field, "Lisa link", "Loobu" and a line of help */
+.linkTool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; }
+.linkTool :global(.sg-input) { flex: 1 1 14rem; min-width: 0; }
+.linkToolHint { flex: 1 1 100%; font-size: 13px; color: var(--ink-3); }
+.linkToolHint[data-error] { color: var(--red); font-weight: 500; }
+
+.writeSplit { display: grid; gap: 16px; align-items: start; }
+.writeFields { min-width: 0; }
+.preview { min-width: 0; }
+.previewHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+/* the site's own look: its type on black, whatever the admin's theme */
+.previewBody { display: none; margin-top: 8px; padding: clamp(20px, 3cqi, 36px); border-radius: 20px; background: var(--black); color: var(--text); }
+.preview[data-open] .previewBody { display: block; }
+.previewText { max-width: 64ch; margin-top: 1.5rem; }
+.previewEmpty { margin: 0; color: var(--text-3); }
+@container (min-width: 1000px) {
+  .writeSplit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .preview { position: sticky; top: 72px; }
+  .previewBody { display: block; max-height: calc(100svh - 120px); overflow-y: auto; overscroll-behavior: contain; }
+  .previewToggle { display: none; }
+}
 @media (max-width: 767px) {
   /* a form with its one switch: the fields have no tabs of their own */
   form:has(.formLangPhone) .tabs { display: none; }
