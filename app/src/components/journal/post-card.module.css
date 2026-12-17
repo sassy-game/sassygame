@@ -16,7 +16,7 @@
   transition: border-color 180ms var(--ease);
 }
 .image { object-fit: cover; }
-.pip { color: color-mix(in srgb, var(--accent) 55%, transparent); height: 46%; width: auto; transform: rotate(-8deg); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .body { display: grid; gap: 0.35rem; }
 .date { color: var(--text-3); font-size: var(--t-xs); }
@@ -26,6 +26,13 @@
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; }
 @media (min-width: 720px) {
   .list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  /* the home page's few posts take the row between them; one alone stays a normal size */
+  .fill { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .fill:has(> li:only-child) { grid-template-columns: minmax(0, 640px); }
+}
+@media (min-width: 1200px) {
+  /* wider tiles, flatter covers: the journal stays a quiet row under the games */
+  .fill .cover { aspect-ratio: 2 / 1; }
 }
 
 /* Compact (the home teaser on phones): a small portrait cover beside the text. */

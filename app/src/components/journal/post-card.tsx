@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDate, mediaUrl } from "@/components/content/format";
-import { Pip } from "@/components/content/pip";
+import { Photo } from "@/components/photo/photo";
+import { photo, photoNameFor } from "@/components/photo/photos";
 import type { Post } from "@/domain/posts";
 import type { Locale } from "@/i18n/config";
 import { pick } from "@/i18n/field";
@@ -17,23 +18,36 @@ function tintOf(slug: string) {
   return TINTS[h % TINTS.length];
 }
 
-/** The cover image, or a typographic placeholder with the flame S. */
+/** The cover image, or one of the site's photos (17.12: the flame S on its own read as unfinished). */
 export function PostCover({ post, sizes, priority = false }: { post: Pick<Post, "slug" | "coverKey">; sizes: string; priority?: boolean }) {
   return (
     <span className={styles.cover} data-world={tintOf(post.slug)}>
       {post.coverKey ? (
         <Image src={mediaUrl(post.coverKey)} alt="" fill sizes={sizes} className={styles.image} unoptimized priority={priority} />
       ) : (
-        <Pip size={120} className={styles.pip} />
+        <Photo photo={photo(photoNameFor(post.slug, tintOf(post.slug)))} className={styles.photo} sizes={sizes} priority={priority} />
       )}
     </span>
   );
 }
 
 /** Posts in a grid: one column on phones, as many as fit from 720px. `compact`: small covers beside the text on phones. */
-export function PostList({ posts, locale, headingLevel, compact = false }: { posts: Post[]; locale: Locale; headingLevel?: 2 | 3; compact?: boolean }) {
+export function PostList({
+  posts,
+  locale,
+  headingLevel,
+  compact = false,
+  fill = false,
+}: {
+  posts: Post[];
+  locale: Locale;
+  headingLevel?: 2 | 3;
+  compact?: boolean;
+  /** A few posts share the whole width (the home page), instead of leaving the rest of the row empty. */
+  fill?: boolean;
+}) {
   return (
-    <ul className={compact ? `${styles.list} ${styles.compact}` : styles.list}>
+    <ul className={[styles.list, compact && styles.compact, fill && styles.fill].filter(Boolean).join(" ")}>
       {posts.map((post) => (
         <li key={post.id}>
           <PostCard post={post} locale={locale} headingLevel={headingLevel} />

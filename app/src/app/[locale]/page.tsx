@@ -38,7 +38,7 @@ async function loadHome(locale: Locale): Promise<HomeData> {
     const db = getDb();
     const [packs, posts, plays, owned, photos, card] = await Promise.all([
       listPublishedPacks(db),
-      listPublishedPosts(db, { limit: 2 }),
+      listPublishedPosts(db, { limit: 3 }),
       user ? recentPlays(db, user.id, 6) : Promise.resolve([]),
       ownedPackIds(db, user?.id),
       sitePhotosOrDefault(db),
@@ -50,6 +50,9 @@ async function loadHome(locale: Locale): Promise<HomeData> {
     return { packs: [], posts: [], continuing: [], owned: new Set(), photos: defaultSitePhotos(), card: null };
   }
 }
+
+/** How many packs "Start with these" shows: one row at full HD. */
+const STARTERS = 6;
 
 /** The pack the hero invites to: a free featured pack, else any free pack. */
 const freeStarter = (packs: Pack[]) => packs.find((p) => p.featured && p.priceCents === 0) ?? packs.find((p) => p.priceCents === 0);
@@ -64,7 +67,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const cta = starter
     ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }) }
     : { href: routes.store(locale), label: t.hero.ctaStore };
-  const featured = packs.filter((p) => p.featured);
+  // the owner's featured packs first, then the others, up to one full row on a wide screen (17.12: three left half of it empty)
+  const featured = [...packs.filter((p) => p.featured), ...packs.filter((p) => !p.featured)].slice(0, packs.some((p) => p.featured) ? STARTERS : 0);
   const tileTexts = { price: dict.common.price, worlds: dict.common.worlds };
   const counts = Object.fromEntries(WORLDS.map((w) => [w, packs.filter((p) => WORLD_OF_KIND[p.kind] === w).length])) as Record<World, number>;
 
@@ -118,7 +122,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {posts.length > 0 && (
           <section className={styles.section} aria-labelledby="journal-title">
             <SectionHead id="journal-title" title={dict.journal.title} lead={t.journal.lead} link={{ href: routes.journal(locale), label: t.journal.readAll }} />
-            <PostList posts={posts} locale={locale} compact />
+            <PostList posts={posts} locale={locale} compact fill />
           </section>
         )}
 

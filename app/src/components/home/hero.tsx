@@ -58,7 +58,7 @@ export function Hero({
         {card && (
           <div className={styles.cardSlot}>
             <Link className={styles.card} href={card.href}>
-              <Photo photo={card.photo} className={styles.cardPhoto} sizes="240px" />
+              <Photo photo={card.photo} className={styles.cardPhoto} sizes="270px" />
               <span className={styles.cardTop}>
                 <Mark size={20} />
                 {card.label}
