@@ -2,6 +2,8 @@
   The home page's first screen (direction F, 16.12).
   Phone and tablet: the photo fills the screen under the header, the words at its foot on a dark fade.
   From 1200 px: a collage, like the owner's mood board: the photo | the words on black with one game card | two photos.
+  The game card (17.12, option D): a real line from her packs on a photo; it takes the room above the words and hides
+  when a short screen leaves too little.
 */
 
 .hero {
@@ -15,7 +17,7 @@
   background: linear-gradient(180deg, rgb(0 0 0 / 35%) 0, rgb(0 0 0 / 0%) 20%, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 80%) 74%, var(--black));
 }
 .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sideCell, .card { display: none; }
+.sideCell, .cardSlot { display: none; }
 
 .textCell { position: relative; }
 .text {
@@ -54,15 +56,36 @@
   .text { width: auto; margin: 0; padding: 0; gap: 24px; }
   .title { font-size: clamp(3.5rem, 4vw, 4.75rem); }
   .lead { max-width: 30ch; }
-  /* one card from the game, so the first screen also says what this is */
-  .card {
-    position: absolute; top: clamp(48px, 8vh, 76px); right: clamp(40px, 4vw, 72px);
-    display: flex; flex-direction: column; justify-content: space-between;
-    width: 176px; height: 246px; padding: 22px 20px;
-    border: 1px solid rgb(255 255 255 / 24%); border-radius: 22px;
-    background: linear-gradient(160deg, rgb(255 255 255 / 13%), rgb(255 255 255 / 3%));
-    rotate: 6deg;
+  /* one card from the game, so the first screen also says what this is; above the words, in the room they leave */
+  .cardSlot {
+    order: -1; flex: 1 1 0; min-height: 0; container-type: size;
+    display: flex; justify-content: flex-end; align-items: flex-start;
+    padding: clamp(48px, 8vh, 76px) 0 32px;
   }
-  .card :global(.sg-title) { font-size: 22px; }
-  .card i { display: block; width: 44%; height: 3px; border-radius: 2px; background: var(--red-ink); }
+  .card {
+    position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
+    display: flex; flex-direction: column;
+    height: min(336px, 100cqh); aspect-ratio: 5 / 7; padding: 18px 18px 14px;
+    border: 1px solid rgb(255 255 255 / 18%); border-radius: 22px;
+    background: var(--black); color: var(--text); text-decoration: none;
+    box-shadow: 0 40px 90px rgb(0 0 0 / 70%), 16px 2px 40px -16px color-mix(in srgb, var(--red-hi) 60%, transparent);
+    rotate: 5deg; transition: rotate 0.3s ease, translate 0.3s ease;
+  }
+  .card:hover { rotate: 2deg; translate: 0 -6px; }
+  .cardPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  /* a veil for the white type, and the red light on its right edge, like the photos */
+  .card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, rgb(0 0 0 / 35%), rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 10%) 45%, rgb(0 0 0 / 86%) 82%);
+    box-shadow: inset -2px 0 0 color-mix(in srgb, var(--red-ink) 50%, transparent);
+  }
+  .cardTop, .cardFoot { display: flex; align-items: center; gap: 8px; font-size: clamp(12px, 5.5cqi, 13px); color: rgb(255 255 255 / 86%); }
+  .cardLine { margin: auto 0 0.6em; font-size: clamp(16px, 10cqi, 24px); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+  .cardFoot { justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 14%); color: var(--text-2); }
+  .cardFoot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @container (max-height: 230px) { .card { display: none; } }
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { translate: none; }
 }
