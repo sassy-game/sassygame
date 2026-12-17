@@ -8,11 +8,12 @@ const OG_LOCALE: Record<Locale, string> = { et: "et_EE", en: "en_GB", ru: "ru_RU
 
 /**
  * The picture a shared link shows (Telegram, WhatsApp, iMessage, Slack …) when the page has none of its own:
- * public/og/share.jpg, 1200 × 630, no words but the logo. Its source is docs/design/share-image.html.
+ * public/og/share-2.jpg, 1200 × 630: a hand of three cards with the site's own photos, and the logo; no other words.
+ * Its source is docs/design/share-image.html.
  * src/proxy.ts keeps /og/ out of the staging gate: a chat app fetches the picture without a cookie.
  * A changed picture needs a new file name, because chat apps keep what they fetched for an address.
  */
-export const SHARE_IMAGE = { url: "/og/share.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "SASSYGAME" };
+export const SHARE_IMAGE = { url: "/og/share-2.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "SASSYGAME" };
 
 /**
  * Open Graph for a whole layout: the site's name and the share picture. A page under it that sets only a title and a
