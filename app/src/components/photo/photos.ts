@@ -23,7 +23,8 @@ export type PhotoSource = { src: string; srcSet?: string; position?: string };
 /** Where the subject sits in the photos that are not centred. */
 const FOCUS: Partial<Record<PhotoName, string>> = {
   "red-kiss": "38% 30%",
-  silk: "40% 40%",
+  silk: "48% 45%",
+  "red-hands": "55% 45%",
   "rope-wrists": "35% 50%",
   silhouettes: "50% 38%",
   hand: "40% 55%",
@@ -39,8 +40,9 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
 /**
  * The owner's photos come in four widths (480, 960, 1600, 2400), so a wide or sharp screen gets a big, clean file:
  * they are the first thing a visitor sees, often across a whole desktop screen (a world's top photo), where a 1600 px
- * file was stretched and looked grainy (17.12). Cleaned of grain before they were enlarged (the script is kept with the
- * owner's originals, outside the repository). The generated ones in two (480, 1000).
+ * file was stretched and looked grainy (17.12). Her small web copies were cleaned of grain before they were enlarged
+ * (the script is kept with the originals, outside the repository). "silk" and "red-hands" are new wide pictures in the
+ * spirit of hers, made big from the start (17.12): no cleaning needed. The generated ones in two (480, 1000).
  */
 const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
 
