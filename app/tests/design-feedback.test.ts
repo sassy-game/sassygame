@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { proxy } from "@/proxy";
-import { cleanText, composeFeedback, FEEDBACK_LIMIT_BYTES, readFeedback } from "@/server/design-feedback";
+import { cleanText, composeFeedback, FEEDBACK_LIMIT_BYTES, readFeedback, reviewCommentsOn } from "@/server/design-feedback";
 
 const HOST = "stage.example.test";
 
@@ -55,6 +57,31 @@ describe("design review comments", () => {
     expect(foreign).not.toContain("http://");
     expect(foreign.startsWith("💬 Keegi: kommentaar")).toBe(true);
     expect(composeFeedback({ text: "y".repeat(5000) }, HOST).length).toBeLessThanOrEqual(3900);
+  });
+
+  test("a comment from the site or the admin names that part and the page, not a design option", () => {
+    const site = composeFeedback(
+      { text: "x", option: { id: "site", letter: "", name: "site" }, screen: { title: "Küsimused · SASSYGAME" } },
+      HOST,
+    ).split("\n");
+    expect(site).toContain("Osa: Sait");
+    expect(site).toContain("Ekraan: Küsimused");
+    const admin = composeFeedback(
+      { text: "x", option: { id: "admin", letter: "", name: "admin" }, screen: { title: "Pildid · Haldus · SASSYGAME" } },
+      HOST,
+    ).split("\n");
+    expect(admin).toContain("Osa: Haldus");
+    expect(admin).toContain("Ekraan: Pildid");
+    expect(admin.some((l) => l.startsWith("Variant:"))).toBe(false);
+  });
+
+  test("the site and the admin show the button only while in review or on a developer's computer", () => {
+    expect(reviewCommentsOn({ SITE_GATE: "secret words", production: true })).toBe(true);
+    expect(reviewCommentsOn({ SITE_GATE: "  ", production: true })).toBe(false);
+    expect(reviewCommentsOn({ production: true })).toBe(false);
+    expect(reviewCommentsOn({ production: false })).toBe(true);
+    // the site loads the design pages' button: it must stay where the component looks for it
+    expect(existsSync(join(__dirname, "..", "public", "design", "feedback.js"))).toBe(true);
   });
 });
 

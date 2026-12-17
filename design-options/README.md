@@ -125,7 +125,9 @@ The app build makes `app/public/design/vera/` the same way, with only the pictur
 
 ## The comment button
 
-`src/hub/feedback.js` puts a white "Kommentaar" pill at the bottom right of every design page (the review bar loads it) and of the overview. Not inside the overview's phones. The words are in Estonian.
+`src/hub/feedback.js` puts a white "Kommentaar" pill at the bottom right of every design page (the review bar loads it) and of the overview. Not inside the overview's phones. The words are in Estonian. On a phone (under 700 px) it is a round speech bubble without the word, so it hides less of the screen.
+
+- **On the app itself:** while the site is in review (behind the staging passphrase, or on a developer's computer) the app's site and admin load the same button from `/design/feedback.js` (`app/src/components/site/review-comments.tsx`). The message then says "Osa: Sait" or "Osa: Haldus" and the page's name instead of a design option. Keep `feedback.js` in `app/public/design` while the app uses it (a test checks it is there).
 
 - **Sheet:** Meeldib / Ei meeldi / Muuda (one or none), "Märgi koht lehel", "Mida arvad?", "Sinu nimi" (kept in the browser), "Saada". A hidden field catches robots.
 - **Marking a place:** the sheet steps aside, the reviewer taps the place (a whole card or button, else the text or picture under the finger), and a red frame marks it. The comment carries a short label, the text there, a CSS path and the position.

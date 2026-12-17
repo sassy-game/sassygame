@@ -19,6 +19,8 @@
   var css = '[data-sgfb],[data-sgfb] *{box-sizing:border-box}[data-sgfb][hidden],[data-sgfb] [hidden]{display:none!important}' +
     '.sgfb-pill,.sgfb-sheet,.sgfb-tip{font:500 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:0}' +
     '.sgfb-pill{position:fixed;right:12px;bottom:96px;z-index:1001;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:#fff;color:#000;font-weight:600;box-shadow:0 12px 30px -8px rgba(0,0,0,.6);cursor:pointer}' +
+    // On a phone only the round speech bubble shows, so it hides less of the screen under it; the word stays for screen readers.
+    '@media (max-width:699px){.sgfb-pill{justify-content:center;width:48px;height:48px;min-height:48px;padding:0}.sgfb-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}' +
     '.sgfb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
     '.sgfb-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1003;display:flex;flex-direction:column;gap:14px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:10px 20px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#1c1c1e;color:#fff;box-shadow:0 -20px 60px rgba(0,0,0,.5)}' +
     '@media (min-width:700px){.sgfb-sheet{left:auto;right:20px;bottom:20px;width:400px;padding-top:18px;border-radius:24px}.sgfb-grab{display:none}}' +
@@ -68,7 +70,8 @@
 
   // ---- the button and the sheet ----
   var pill = el('button', { 'class': 'sgfb sgfb-pill', type: 'button', 'data-sgfb': '', 'aria-haspopup': 'dialog' });
-  pill.appendChild(icon('M4 5h16v11H9l-5 4z')); pill.appendChild(doc.createTextNode('Kommentaar'));
+  pill.appendChild(icon('M4 5h16v11H9l-5 4z')); pill.appendChild(el('span', { 'class': 'sgfb-word' }, 'Kommentaar'));
+  pill.title = 'Jäta kommentaar';
 
   var sheet = el('form', { 'class': 'sgfb sgfb-sheet', role: 'dialog', 'aria-labelledby': 'sgfb-title', 'data-sgfb': '', novalidate: '' });
   sheet.hidden = true;

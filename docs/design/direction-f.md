@@ -37,7 +37,7 @@ Welcome and age, Home with the three worlds (Questions, Challenges, Game Room), 
 
 ## The comment button
 
-Every design review page (all six options and the overview) has a white "Kommentaar" pill at the bottom right. It opens a sheet: Meeldib / Ei meeldi / Muuda, "Märgi koht lehel" to point at a place on the screen, a text field and a name field (remembered in the browser). The comment goes to the team's Telegram through the app's route `/api/design-feedback`, with the option, the screen, the device and a link that opens the page with the place marked. How it is built: `design-options/README.md`, "The comment button".
+Every design review page (all six options and the overview) has a white "Kommentaar" pill at the bottom right. It opens a sheet: Meeldib / Ei meeldi / Muuda, "Märgi koht lehel" to point at a place on the screen, a text field and a name field (remembered in the browser). The comment goes to the team's Telegram through the app's route `/api/design-feedback`, with the option, the screen, the device and a link that opens the page with the place marked. The same button is on the real site and the admin while the site is in review (behind the staging passphrase), so comments can point at the finished screens too; the message says "Osa: Sait" or "Osa: Haldus". On a phone it is a round speech bubble without the word. How it is built: `design-options/README.md`, "The comment button".
 
 ## Moving the app to F: the mapping
 

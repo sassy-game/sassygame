@@ -8,6 +8,9 @@ import { getDb } from "@/db/client";
 import { navCounts } from "@/domain/admin/dashboard";
 import { AdminShell, type Theme } from "@/components/admin/shell";
 import styles from "@/components/admin/admin.module.css";
+import { ReviewComments } from "@/components/site/review-comments";
+import { reviewCommentsOn } from "@/server/design-feedback";
+import { serverEnv } from "@/server/env";
 import { currentUser } from "@/server/session";
 import { searchAction } from "./_actions/search";
 
@@ -46,6 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
           </main>
         )}
+        {reviewCommentsOn(serverEnv()) && <ReviewComments area="admin" />}
       </body>
     </html>
   );
