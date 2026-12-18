@@ -38,6 +38,7 @@ The fix is the new header in section 2. Add this guard as well, so that one wide
 
 - **Language sheet (frame 2):** one row per language, each in its own name, with the name in the current language under it. Rows are 62 px. Choosing a row reloads the same page in that language.
 - **Menu sheet (frame 3):** three world tiles, then The Sassy Journal and Add to home screen, then the three legal pages, then the consent sentence and the copyright line.
+- **Closing a sheet:** a tap on the dimmed page, the phone's back gesture, or a finger pulling the sheet down from anywhere on it while it is at its top (18.12). Let go far enough down or with a flick and it closes; otherwise it slides back up.
 - **Footer:** hidden under 900 px. Everything it held is in the menu sheet. It stays as it is on desktop. Today it takes about 300 px on every page and its links are 22 px tall.
 - **Sub-pages** (pack, article, checkout, legal, install): a back arrow on the left and a short label in the middle, as in frame 7.
 
