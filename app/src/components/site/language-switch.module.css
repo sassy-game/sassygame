@@ -1,8 +1,8 @@
-/* The desktop header's language picker (18.12): a flag and a small arrow; under it, the languages with their flags. */
+/* The desktop header's language picker (18.12): a flag and a small arrow, no outline; under it, the languages with their flags. */
 .wrap { position: relative; display: inline-flex; }
 .button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 11px;
-  border: 1px solid var(--line-2); border-radius: var(--r-pill); background: none; color: var(--text); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: var(--r-pill); background: none; color: var(--text); cursor: pointer;
 }
 .button:hover, .button[aria-expanded="true"] { background: var(--surface-2); }
 .arrow { color: var(--text-2); transition: rotate 160ms var(--ease); }
