@@ -1,9 +1,10 @@
 /*
   The home page's first screen (direction F; one photo since 18.12, like a world page's top).
   The photo runs up under the top bar (see-through there, UnderBar), so the hero is moved up by the bar's height and
-  that much taller. It is a tall photo, shown in a 2:3 box at the right edge: on a phone the box is cut to the screen's
-  width (object-fit: cover, kept on the subject by its focus point); on a wider screen it shows whole, its black running
-  into the page's black, and the words sit on the left. The words are at the foot, on a fade.
+  that much taller. The words are at the foot, on a fade.
+  Phone: the tall photo fills the screen (object-fit: cover, kept on the subject by its focus point).
+  Tablet on its end: the tall photo shows whole at the right in a 2:3 box, its black running into the page's black.
+  Computer: the whole screen, centred, like a world page; a tall photo with a wide version (photos.ts) shows that one.
 */
 
 .hero {
@@ -45,12 +46,13 @@
   .photo { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
 }
 
-/* A computer: the first screen without the tab bar, the words lower left like on a world page. The photo a third
-   bigger than the hero, so its black above and below the faces falls outside and the faces fill the height. */
+/* A computer: the whole first screen, the photo full-bleed and centred like on a world page (18.12), the words lower
+   left. The wide version is composed centred, so it is not moved by the tall photo's focus point. */
 @media (min-width: 900px) {
-  .hero { min-height: clamp(640px, 100svh, 1000px); }
-  .photo { top: -20%; height: 133%; }
-  .hero::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 62%, var(--black)); }
+  .hero { min-height: max(640px, 100svh); }
+  .photo { inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
+  .photo[data-wide] { object-position: 50% 45% !important; }
+  .hero::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 55%) 80%, var(--black)); }
   .text { padding-bottom: clamp(56px, 9vh, 104px); gap: 24px; }
 }
 @media (min-width: 1200px) {

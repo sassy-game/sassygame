@@ -6,6 +6,7 @@ import { WORLDS } from "@/domain/game-kinds";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
+import { Flag } from "./flag";
 import { SiteIcon, Suit } from "./icons";
 import { useSwitchLocale } from "./language-switch";
 import headerStyles from "./site-header.module.css";
@@ -13,8 +14,8 @@ import styles from "./sheet.module.css";
 import { Sheet } from "./sheet";
 
 /**
- * The phone header's right side (under 900px): a language button and a menu button, each opening a sheet. The menu holds
- * what the footer holds on a desktop, plus the three worlds and the journal.
+ * The phone header's right side (under 900px): a language button (the language's flag, 18.12) and a menu button, each
+ * opening a sheet. The menu holds what the footer holds on a desktop, plus the three worlds and the journal.
  */
 export function HeaderPhone({ locale, t }: { locale: Locale; t: Dict["common"] }) {
   const [open, setOpen] = useState<"lang" | "menu" | null>(null);
@@ -32,8 +33,8 @@ export function HeaderPhone({ locale, t }: { locale: Locale; t: Dict["common"] }
   return (
     <div className={headerStyles.phone}>
       <button type="button" className={headerStyles.lang} aria-label={`${t.nav.language}: ${LOCALE_NAMES[locale]}`} onClick={() => setOpen("lang")}>
-        <SiteIcon name="globe" size={18} />
-        {locale.toUpperCase()}
+        <Flag locale={locale} />
+        <SiteIcon name="down" size={16} />
       </button>
       <button type="button" className={headerStyles.iconBtn} aria-label={t.nav.menu} onClick={() => setOpen("menu")}>
         <SiteIcon name="menu" />
@@ -55,9 +56,12 @@ export function HeaderPhone({ locale, t }: { locale: Locale; t: Dict["common"] }
                 if (l !== locale) change(l);
               }}
             >
-              <span>
-                {LOCALE_NAMES[l]}
-                {l !== locale && <small lang={locale}>{t.nav.languages[l]}</small>}
+              <span className={styles.optionName}>
+                <Flag locale={l} size={26} />
+                <span>
+                  {LOCALE_NAMES[l]}
+                  {l !== locale && <small lang={locale}>{t.nav.languages[l]}</small>}
+                </span>
               </span>
               <span className={styles.radio} aria-hidden="true" />
             </button>

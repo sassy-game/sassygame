@@ -31,7 +31,7 @@ The fix is the new header in section 2. Add this guard as well, so that one wide
 | | Now | New (frames 1 to 3) |
 |---|---|---|
 | Content | Logo, language select, Sign in | Logo, language button, menu button |
-| Language | Native select, 130 x 40 px, "RU · Русский" | Button with a globe and the code (ET, EN, RU), 44 px tall. Opens a sheet. |
+| Language | Native select, 130 x 40 px, "RU · Русский" | Button with the language's flag and a small arrow, 44 px tall (18.12; it had a globe and the code). Opens a sheet with the flags. |
 | Sign in | Button in the header | The fourth tab (see Tab bar) |
 | Worlds, Journal | Not reachable from the header | In the menu sheet |
 | Width needed | 380 px | 261 px, so it fits a 320 px phone in every language |

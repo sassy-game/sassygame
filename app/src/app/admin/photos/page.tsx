@@ -22,10 +22,10 @@ const HOME: PlaceInfo[] = [
   {
     place: "home-hero",
     label: "Esimene foto",
-    hint: "Avalehe esimene ekraan. Telefonis üle kogu ekraani; arvutis terve foto paremal, tekst vasakul. Kõige paremini sobib püstine foto.",
+    hint: "Avalehe esimene ekraan, üle kogu ekraani, tekst all vasakul. Telefon näitab foto keskosa püstiselt, arvuti kogu laiuses.",
     views: [
       { shape: "phone", label: "Telefonis" },
-      { shape: "card", label: "Arvutis" },
+      { shape: "wide", label: "Arvutis", wide: true },
     ],
   },
 ];
