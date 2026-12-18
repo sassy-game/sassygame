@@ -102,8 +102,9 @@
 .cardText[data-size="l"] { font-size: min(clamp(1.5rem, 7vw, var(--t-2xl)), var(--fit, 100cqi)); }
 .cardText[data-size="m"] { font-size: min(clamp(var(--t-lg), 5.6vw, var(--t-xl)), var(--fit, 100cqi)); }
 .cardText[data-size="s"] { font-size: min(var(--t-lg), var(--fit, 100cqi)); line-height: 1.35; }
-/* The last resort for a word longer than any font size can fit. */
-.cardText, .backTitle { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+/* The last resort for a word longer than any font size can fit. No hyphens: --fit already sizes the widest word to fit
+   its line, and a hyphen in the middle of a big card text ("предпочи-таю") reads as a mistake. */
+.cardText, .backTitle { max-width: 100%; overflow-wrap: break-word; }
 .cardFoot { min-height: 1.25rem; display: grid; justify-items: center; gap: 0.6rem; color: var(--text-2); font-size: 13px; }
 .cardFoot::before { content: ""; width: 40px; height: 1px; background: color-mix(in srgb, var(--text) 60%, transparent); }
 
@@ -180,9 +181,9 @@
 .stack { display: grid; gap: 10px; }
 .hint { margin: 0; text-align: center; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 
-/* minmax(0, …): a long one-word answer must not push the other button off the screen; it wraps inside its own button. */
-.choiceButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.choiceButtons[data-stack] { grid-template-columns: minmax(0, 1fr); }
+/* Side by side while each button can be --min wide (its widest word at 15px, set per choice in answersStyle), else one
+   under the other at full width. min(100%, …): a word wider than the whole row still never pushes past it. */
+.choiceButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 0px)), 1fr)); gap: 10px; }
 .choice {
   min-height: 64px; min-width: 0; white-space: normal; text-wrap: balance; padding-inline: 1rem;
   border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: var(--r-md);
@@ -197,7 +198,7 @@
 .card .choiceButtons { width: 100%; }
 .card .choice { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; }
 .card .choice[aria-pressed="true"] { background: var(--text); }
-.choiceLabel { font-size: min(1.0625rem, var(--fit, 100cqi)); line-height: 1.3; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.choiceLabel { font-size: min(1.0625rem, var(--fit, 100cqi)); line-height: 1.3; max-width: 100%; overflow-wrap: break-word; }
 
 /* CHALLENGES: whose turn. Partner 1 a filled dot, partner 2 a ring. */
 .turn { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.0625rem; font-weight: 600; }

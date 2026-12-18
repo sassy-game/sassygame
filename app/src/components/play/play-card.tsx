@@ -1,7 +1,7 @@
 import { S_PATH } from "@/components/brand/logo";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
-import { fitStyle, longestWord, textSize } from "@/domain/play/text";
+import { answersStyle, fitStyle, glue, textSize } from "@/domain/play/text";
 import styles from "./play.module.css";
 
 /**
@@ -41,8 +41,8 @@ export function PlayCard({
       </div>
       <div className={styles.cardBody}>
         {text && (
-          <p className={styles.cardText} data-size={textSize(text)} style={fitStyle(text)}>
-            {text}
+          <p className={styles.cardText} data-size={textSize(text)} style={fitStyle(glue(text))}>
+            {glue(text)}
           </p>
         )}
         {children}
@@ -61,13 +61,11 @@ export function Flame() {
   );
 }
 
-/** Above this many letters in one word, two answers side by side would not fit at a readable size: they go one under the other. */
-const STACK_AFTER_LETTERS = 13;
-
 /**
- * The two options of a choice card. Side by side, or one under the other when an answer has a long word
- * ("Küünlavalgusõhtusöök"); a label still too long for its button is set smaller instead of breaking in the middle.
- * `picked` marks the chosen one (it stays on the card for the partner to see).
+ * The two options of a choice card, both at one size. Side by side, or one under the other when the row is too narrow
+ * for their widest word at a readable size ("Küünlavalgusõhtusöök", or "Сюрпризы" on a small phone); a label still too
+ * long for its button is set smaller instead of breaking in the middle. `picked` marks the chosen one (it stays on the
+ * card for the partner to see).
  */
 export function ChoiceButtons({
   a,
@@ -80,9 +78,8 @@ export function ChoiceButtons({
   onPick: (choice: "a" | "b") => void;
   picked?: "a" | "b" | null;
 }) {
-  const stack = longestWord(`${a} ${b}`) > STACK_AFTER_LETTERS;
   return (
-    <div className={styles.choiceButtons} data-stack={stack ? "" : undefined}>
+    <div className={styles.choiceButtons} style={answersStyle(a, b)}>
       {(["a", "b"] as const).map((choice) => (
         <button
           key={choice}
@@ -92,9 +89,7 @@ export function ChoiceButtons({
           aria-pressed={picked === undefined ? undefined : picked === choice}
           data-main={choice === "a" && picked === undefined ? "" : undefined}
         >
-          <span className={styles.choiceLabel} style={fitStyle(choice === "a" ? a : b, "button")}>
-            {choice === "a" ? a : b}
-          </span>
+          <span className={styles.choiceLabel}>{choice === "a" ? a : b}</span>
         </button>
       ))}
     </div>
@@ -110,8 +105,8 @@ export function CardBack({ title, text, hint, label }: { title?: string; text?: 
           <path d={S_PATH} />
         </svg>
         {title && (
-          <p className={styles.backTitle} style={fitStyle(title)}>
-            {title}
+          <p className={styles.backTitle} style={fitStyle(glue(title))}>
+            {glue(title)}
           </p>
         )}
         {text && <p className={styles.backText}>{text}</p>}
