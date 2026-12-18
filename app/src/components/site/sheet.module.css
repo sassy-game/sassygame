@@ -9,10 +9,12 @@
   overflow: auto; overscroll-behavior: contain;
   opacity: 1; transform: none;
   transition:
-    opacity 200ms var(--ease), transform 480ms var(--ease),
+    opacity 200ms var(--ease), transform 480ms var(--ease), translate 280ms var(--ease),
     overlay 200ms allow-discrete, display 200ms allow-discrete;
 }
 .sheet:not([open]) { opacity: 0; transform: translateY(28px); transition-duration: 200ms; transition-timing-function: ease-in; }
+/* pulled down by a finger (sheet.tsx): it follows the finger, then closes or slides back up */
+.sheet[data-dragging] { transition: none; }
 @starting-style {
   .sheet[open] { opacity: 0; transform: translateY(28px); }
 }
