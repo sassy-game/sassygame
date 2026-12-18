@@ -94,7 +94,7 @@ Measured on the built admin at 1920 (full HD), 834 (iPad, touch), 390 (iPhone) a
 
 **Touch decides how big things are.** `@media (pointer: coarse)` in `admin.module.css` and `card-table.module.css`: on any touch screen (an iPad, an Android tablet, a touch laptop) every button, chip, segmented control, language tab, row menu, level picker and breadcrumb link is at least 44 px; inputs are 16 px so iOS does not zoom; keyboard hints (Ctrl K, Ctrl+D, Enter) are not shown. A mouse keeps the compact desk.
 
-**Pildid is a map of the site.** Every photo place is drawn in the spot and shape it has on the site: the home collage (one tall photo and two stacked), the three worlds as cards, the age screen and the surprise card. A tap or a click opens the picker:
+**Pildid is a map of the site.** Every photo place is drawn in the spot and shape it has on the site: the home photo (one tall photo), the three worlds as cards, the age screen and the surprise card. A tap or a click opens the picker:
 
 - 1200 px and wider: a panel on the right, 480 px; the map moves left of it, so the changed photo stays in view.
 - Narrower: a sheet from the bottom (up to 92 % of the screen, a grab handle, drag down to close).

@@ -22,20 +22,12 @@ const HOME: PlaceInfo[] = [
   {
     place: "home-hero",
     label: "Esimene foto",
-    hint: "Telefonis kogu esimene ekraan; arvutis kollaaži suur foto vasakul.",
+    hint: "Avalehe esimene ekraan. Telefonis üle kogu ekraani; arvutis terve foto paremal, tekst vasakul. Kõige paremini sobib püstine foto.",
     views: [
       { shape: "phone", label: "Telefonis" },
-      { shape: "wide", label: "Arvutis, kollaaži suur foto" },
+      { shape: "card", label: "Arvutis" },
     ],
   },
-  {
-    place: "home-card",
-    label: "Mängukaart",
-    hint: "Ainult laial ekraanil: kaart pealkirja kohal. Kaardi lause tuleb ise sinu pakkidest, igal külastusel uus.",
-    views: [{ shape: "card", label: "Laial ekraanil" }],
-  },
-  { place: "home-side-1", label: "Kollaaž, ülemine", hint: "Ainult laial ekraanil: suure foto kõrval paremal üleval.", views: [{ shape: "wide", label: "Laial ekraanil" }] },
-  { place: "home-side-2", label: "Kollaaž, alumine", hint: "Ainult laial ekraanil: suure foto kõrval paremal all.", views: [{ shape: "wide", label: "Laial ekraanil" }] },
 ];
 const WORLDS: PlaceInfo[] = [
   { place: "world-questions", label: "Küsimused", hint: "Maailma kaart avalehel ja Küsimuste lehe ülaosa.", views: WORLD_VIEWS },
@@ -67,22 +59,20 @@ export default async function PhotosPage() {
       <div className={ui.map}>
         <section className={ui.mapGroup} aria-labelledby="map-home">
           <h2 id="map-home">
-            Avaleht<small>nii nagu laial ekraanil; telefonis on esimene foto üksi kogu ekraanil</small>
+            Avaleht<small>esimene ekraan</small>
           </h2>
-          <div className={ui.mapCollage}>{HOME.map(place)}</div>
+          <div className={ui.mapRow}>{HOME.map(place)}</div>
         </section>
-        <div className={ui.mapPair}>
-          <section className={ui.mapGroup} aria-labelledby="map-worlds">
-            <h2 id="map-worlds">
-              Kolm maailma<small>kaart avalehel ja maailma lehe ülaosa</small>
-            </h2>
-            <div className={ui.mapRow}>{WORLDS.map(place)}</div>
-          </section>
-          <section className={ui.mapGroup} aria-labelledby="map-first">
-            <h2 id="map-first">Esimene külastus ja mäng</h2>
-            <div className={ui.mapRow}>{FIRST.map(place)}</div>
-          </section>
-        </div>
+        <section className={ui.mapGroup} aria-labelledby="map-worlds">
+          <h2 id="map-worlds">
+            Kolm maailma<small>kaart avalehel ja maailma lehe ülaosa</small>
+          </h2>
+          <div className={ui.mapRow}>{WORLDS.map(place)}</div>
+        </section>
+        <section className={ui.mapGroup} aria-labelledby="map-first">
+          <h2 id="map-first">Esimene külastus ja mäng</h2>
+          <div className={ui.mapRow}>{FIRST.map(place)}</div>
+        </section>
       </div>
     </>
   );

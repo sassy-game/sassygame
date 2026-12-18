@@ -1,25 +1,28 @@
 /*
-  The home page's first screen (direction F, 16.12).
-  Phone and tablet: the photo fills the screen under the header, the words at its foot on a dark fade.
-  From 1200 px: a collage, like the owner's mood board: the photo | the words on black with one game card | two photos.
-  The game card (17.12, option D): a real line from her packs on a photo; it takes the room above the words and hides
-  when a short screen leaves too little.
+  The home page's first screen (direction F; one photo since 18.12, like a world page's top).
+  The photo runs up under the top bar (see-through there, UnderBar), so the hero is moved up by the bar's height and
+  that much taller. It is a tall photo, shown in a 2:3 box at the right edge: on a phone the box is cut to the screen's
+  width (object-fit: cover, kept on the subject by its focus point); on a wider screen it shows whole, its black running
+  into the page's black, and the words sit on the left. The words are at the foot, on a fade.
 */
 
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column; justify-content: flex-end;
-  min-height: clamp(520px, calc(100svh - 64px - var(--tabbar-h)), 940px);
+  margin-top: calc(-1 * var(--header-h));
+  min-height: clamp(584px, calc(100svh - var(--tabbar-h)), 1004px);
 }
-.mainCell { position: absolute; inset: 0; z-index: -1; background: var(--wine); }
-.mainCell::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 35%) 0, rgb(0 0 0 / 0%) 20%, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 80%) 74%, var(--black));
+.photo {
+  position: absolute; top: 0; right: 0; z-index: -2;
+  width: auto; height: 100%; max-width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
+  background: var(--wine);
 }
-.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sideCell, .cardSlot { display: none; }
+/* the foot of the photo fades into the page, under the words */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 80%) 74%, var(--black));
+}
 
-.textCell { position: relative; }
 .text {
   width: var(--page); margin-inline: auto; padding: 0 4px 34px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
@@ -36,56 +39,21 @@
   .actions { flex-direction: row; align-items: center; gap: 14px; width: auto; }
 }
 
-/* Full screens: the collage */
-@media (min-width: 1200px) {
-  .hero {
-    display: grid; grid-template-columns: 1.1fr 1.3fr 0.85fr; grid-template-rows: 1fr 1fr; gap: 4px;
-    min-height: 0; height: clamp(640px, calc(100svh - 64px), 900px);
-  }
-  .mainCell { position: relative; inset: auto; z-index: auto; grid-column: 1; grid-row: 1 / span 2; overflow: hidden; }
-  .mainCell::after { background: linear-gradient(90deg, rgb(0 0 0 / 0%) 70%, rgb(0 0 0 / 35%)); }
-  .sideCell { display: block; position: relative; overflow: hidden; background: var(--wine); }
-  .sideCell:nth-of-type(3) { grid-column: 3; grid-row: 1; }
-  .sideCell:nth-of-type(4) { grid-column: 3; grid-row: 2; }
-  .textCell {
-    grid-column: 2; grid-row: 1 / span 2;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 clamp(40px, 4vw, 72px) clamp(48px, 6vh, 80px);
-    background: radial-gradient(110% 70% at 15% 100%, var(--wine), var(--black) 72%);
-  }
-  .text { width: auto; margin: 0; padding: 0; gap: 24px; }
-  .title { font-size: clamp(3.5rem, 4vw, 4.75rem); }
-  .lead { max-width: 30ch; }
-  /* one card from the game, so the first screen also says what this is; above the words, in the room they leave */
-  .cardSlot {
-    order: -1; flex: 1 1 0; min-height: 0; container-type: size;
-    display: flex; justify-content: flex-end; align-items: flex-start;
-    padding: clamp(48px, 8vh, 76px) 0 32px;
-  }
-  .card {
-    position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
-    display: flex; flex-direction: column;
-    height: min(336px, 100cqh); aspect-ratio: 5 / 7; padding: 18px 18px 14px;
-    border: 1px solid rgb(255 255 255 / 18%); border-radius: 22px;
-    background: var(--black); color: var(--text); text-decoration: none;
-    box-shadow: 0 40px 90px rgb(0 0 0 / 70%), 16px 2px 40px -16px color-mix(in srgb, var(--red-hi) 60%, transparent);
-    rotate: 5deg; transition: rotate 0.3s ease, translate 0.3s ease;
-  }
-  .card:hover { rotate: 2deg; translate: 0 -6px; }
-  .cardPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-  /* a veil for the white type, and the red light on its right edge, like the photos */
-  .card::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-    background: linear-gradient(180deg, rgb(0 0 0 / 35%), rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 10%) 45%, rgb(0 0 0 / 86%) 82%);
-    box-shadow: inset -2px 0 0 color-mix(in srgb, var(--red-ink) 50%, transparent);
-  }
-  .cardTop, .cardFoot { display: flex; align-items: center; gap: 8px; font-size: clamp(12px, 5.5cqi, 13px); color: rgb(255 255 255 / 86%); }
-  .cardLine { margin: auto 0 0.6em; font-size: clamp(16px, 10cqi, 24px); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
-  .cardFoot { justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 14%); color: var(--text-2); }
-  .cardFoot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @container (max-height: 230px) { .card { display: none; } }
+/* A screen wider than the photo (a tablet, a computer): the photo shows whole at the right and its left edge melts
+   into the black, so it never shows as a box. */
+@media (min-aspect-ratio: 7 / 10) {
+  .photo { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
 }
-@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
-  .card:hover { translate: none; }
+
+/* A computer: the first screen without the tab bar, the words lower left like on a world page. The photo a third
+   bigger than the hero, so its black above and below the faces falls outside and the faces fill the height. */
+@media (min-width: 900px) {
+  .hero { min-height: clamp(640px, 100svh, 1000px); }
+  .photo { top: -20%; height: 133%; }
+  .hero::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 62%, var(--black)); }
+  .text { padding-bottom: clamp(56px, 9vh, 104px); gap: 24px; }
+}
+@media (min-width: 1200px) {
+  .title { font-size: clamp(4rem, 4.4vw, 5rem); }
+  .lead { max-width: 36ch; }
 }
