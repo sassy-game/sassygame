@@ -51,9 +51,10 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
 const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
 
 /**
- * The tall photos that also have a wide (16:9) version, `<name>-wide{-960,,-2400}.webp`: the photo centred on black,
- * its empty black above and below left out and its right edge fading to black, nothing made up beside it (18.12, made
- * with make_wide.py, kept with the originals).
+ * The tall photos that also have a wide (16:9) version, `<name>-wide{-960,,-1920}.webp`, for a computer screen.
+ * red-kiss: a sharper 1920x1080 picture of the same kiss, faces centred, the red light behind them (18.12, from the
+ * owner's side; the 1920 file is theirs untouched, the smaller ones are made from it). Its original is kept with the
+ * owner's photos.
  */
 const HAS_WIDE: ReadonlySet<PhotoName> = new Set(["red-kiss"]);
 
@@ -63,7 +64,7 @@ export function photo(name: PhotoName): PhotoSource {
     ? `${p}-480.webp 480w, ${p}-960.webp 960w, ${p}.webp 1600w, ${p}-2400.webp 2400w`
     : `${p}-480.webp 480w, ${p}.webp 1000w`;
   const w = `${p}-wide`;
-  const wide = HAS_WIDE.has(name) ? { src: `${w}.webp`, srcSet: `${w}-960.webp 960w, ${w}.webp 1600w, ${w}-2400.webp 2400w` } : undefined;
+  const wide = HAS_WIDE.has(name) ? { src: `${w}.webp`, srcSet: `${w}-960.webp 960w, ${w}.webp 1600w, ${w}-1920.webp 1920w` } : undefined;
   return { src: `${p}.webp`, srcSet, position: FOCUS[name], ...(wide && { wide }) };
 }
 
