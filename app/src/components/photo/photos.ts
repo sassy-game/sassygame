@@ -25,7 +25,7 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
   "red-kiss": "38% 30%",
   silk: "48% 45%",
   "red-hands": "55% 45%",
-  "rope-wrists": "35% 50%",
+  "rope-wrists": "56% 50%",
   silhouettes: "50% 38%",
   hand: "40% 55%",
   "profile-left": "30% 25%",
@@ -41,8 +41,9 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
  * The owner's photos come in four widths (480, 960, 1600, 2400), so a wide or sharp screen gets a big, clean file:
  * they are the first thing a visitor sees, often across a whole desktop screen (a world's top photo), where a 1600 px
  * file was stretched and looked grainy (17.12). Her small web copies were cleaned of grain before they were enlarged
- * (the script is kept with the originals, outside the repository). "silk" and "red-hands" are new wide pictures in the
- * spirit of hers, made big from the start (17.12): no cleaning needed. The generated ones in two (480, 1000).
+ * (the script is kept with the originals, outside the repository). "silk", "red-hands" (17.12) and "rope-wrists" (18.12)
+ * are new wide pictures in the spirit of hers, made big from the start: no cleaning needed. The generated ones come in
+ * two widths (480, 1000).
  */
 const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
 
@@ -58,16 +59,12 @@ export function photo(name: PhotoName): PhotoSource {
  * The places on the site and in play that show one photo each (not a pack's or a scenario's own cover). The owner can
  * change each in the admin (Pildid, domain/site-photos.ts); these are the defaults until she does.
  */
-export const PHOTO_PLACES = ["home-hero", "home-card", "home-side-1", "home-side-2", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export const PHOTO_PLACES = ["home-hero", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
 export type PhotoPlace = (typeof PHOTO_PLACES)[number];
 
 export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
-  /** The first screen of Home; on a wide screen a collage with the two side photos. */
+  /** The first screen of Home, a tall photo (18.12: one photo, in place of the collage of three and a game card). */
   "home-hero": "red-kiss",
-  /** The game card in the wide collage, behind its line (17.12). */
-  "home-card": "neck",
-  "home-side-1": "silhouettes",
-  "home-side-2": "tiptoe",
   /** A world's photo card on Home and the top of its page. */
   "world-questions": "silk",
   "world-games": "red-hands",

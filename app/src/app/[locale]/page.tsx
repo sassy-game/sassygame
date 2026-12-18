@@ -10,11 +10,10 @@ import { Worlds } from "@/components/home/worlds";
 import { PostList } from "@/components/journal/post-card";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
-import { pickHeroCard, type HeroCard } from "@/domain/hero-card";
 import { listPublishedPacks, ownedPackIds, recentPlays, type Pack } from "@/domain/packs";
 import { listPublishedPosts, type Post } from "@/domain/posts";
 import { defaultSitePhotos, sitePhotosOrDefault, type SitePhotos } from "@/domain/site-photos";
-import { isLocale, type Locale } from "@/i18n/config";
+import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
@@ -29,25 +28,24 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata({ locale, path: routes.home, title: { absolute: `SASSYGAME · ${t.title}` }, description: t.description });
 }
 
-type HomeData = { packs: Pack[]; posts: Post[]; continuing: Pack[]; owned: Set<string>; photos: SitePhotos; card: HeroCard | null };
+type HomeData = { packs: Pack[]; posts: Post[]; continuing: Pack[]; owned: Set<string>; photos: SitePhotos };
 
 /** Everything the home page reads. A failing database still shows the page, without the lists (logged). */
-async function loadHome(locale: Locale): Promise<HomeData> {
+async function loadHome(): Promise<HomeData> {
   const user = await currentUser();
   try {
     const db = getDb();
-    const [packs, posts, plays, owned, photos, card] = await Promise.all([
+    const [packs, posts, plays, owned, photos] = await Promise.all([
       listPublishedPacks(db),
       listPublishedPosts(db, { limit: 3 }),
       user ? recentPlays(db, user.id, 6) : Promise.resolve([]),
       ownedPackIds(db, user?.id),
       sitePhotosOrDefault(db),
-      pickHeroCard(db, locale),
     ]);
-    return { packs, posts, continuing: plays.map((p) => p.pack), owned, photos, card };
+    return { packs, posts, continuing: plays.map((p) => p.pack), owned, photos };
   } catch (e) {
     logFailure("[home] loading failed", e);
-    return { packs: [], posts: [], continuing: [], owned: new Set(), photos: defaultSitePhotos(), card: null };
+    return { packs: [], posts: [], continuing: [], owned: new Set(), photos: defaultSitePhotos() };
   }
 }
 
@@ -61,7 +59,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = localeOr404((await params).locale);
   const dict = getDict(locale);
   const t = dict.landing;
-  const { packs, posts, continuing, owned, photos, card } = await loadHome(locale);
+  const { packs, posts, continuing, owned, photos } = await loadHome();
 
   const starter = freeStarter(packs);
   const cta = starter
@@ -80,17 +78,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         lead={t.hero.lead}
         cta={cta}
         browse={{ href: routes.store(locale), label: t.hero.browse }}
-        card={
-          card && {
-            label: t.hero.card[card.type],
-            line: card.line,
-            pack: pick(card.pack.title, locale),
-            place: fill(t.hero.card.of, { n: card.n, total: card.total }),
-            href: routes.pack(locale, card.pack.slug),
-            photo: photos["home-card"],
-          }
-        }
-        photos={{ main: photos["home-hero"], side: [photos["home-side-1"], photos["home-side-2"]] }}
+        photo={photos["home-hero"]}
       />
       <div className={`sg-page ${styles.home}`}>
         <Worlds

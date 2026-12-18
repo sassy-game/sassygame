@@ -46,15 +46,19 @@
   .desktopOnly { display: flex !important; }
   .phone { display: none; }
   :global(body:has([data-subbar])) .header { display: block; }
-
-  /* Over a photo (a world page, <UnderBar>): the photo runs up under the bar, which is see-through with a soft dark
-     shade so its links stay readable. Pointing at it or tabbing into it turns it black; scrolling the title up to it
-     makes it the usual bar again (UnderBar sets data-bar-solid). Only keyboard focus counts (:focus-visible): a
-     clicked link keeps its focus after the page changes, and the bar would stay black on the next world page. */
-  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .header {
-    background-color: transparent; background-image: var(--fade-top);
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .header:is(:hover, :has(:focus-visible)) { background-color: var(--black); }
   :global(html:not([data-bar-solid]) body:has([data-under-bar])) .nav a { color: var(--text); }
+}
+
+/* Over a photo (<UnderBar>: a world page from 900px, Home on every screen): the photo runs up under the bar, which is
+   see-through with a soft dark shade so its links stay readable. Pointing at it or tabbing into it turns it black;
+   scrolling the title up to it makes it the usual bar again (UnderBar sets data-bar-solid). Only keyboard focus counts
+   (:focus-visible): a clicked link keeps its focus after the page changes, and the bar would stay black on the next
+   world page. Pointing only where there is a mouse: a tap on a phone would leave the bar black. */
+:global(html:not([data-bar-solid]) body:has([data-under-bar])) .header {
+  background-color: transparent; background-image: var(--fade-top);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:global(html:not([data-bar-solid]) body:has([data-under-bar])) .header:has(:focus-visible) { background-color: var(--black); }
+@media (hover: hover) {
+  :global(html:not([data-bar-solid]) body:has([data-under-bar])) .header:hover { background-color: var(--black); }
 }

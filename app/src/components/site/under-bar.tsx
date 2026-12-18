@@ -3,12 +3,14 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Marks a page whose top photo runs up under the desktop top bar (a world page). While it is there, the bar is
+ * Marks a page whose top photo runs up under the top bar (a world page, Home). While it is there, the bar is
  * see-through over the photo and turns black when pointed at (site-header.module.css). Put it first in the photo's text
  * block: once that point scrolls up to the bar, the bar is the usual one again (`data-bar-solid` on <html>), so the
- * words and the cards below never run under a see-through bar. Under 900px the phone's own bar (SubBar) is used.
+ * words and the cards below never run under a see-through bar. A world page under 900px has its own phone bar (SubBar)
+ * instead; Home keeps the site's bar on a phone too, see-through the same way.
  *
- * The page using it moves its photo up by var(--header-h) from 900px and makes it that much taller.
+ * The page using it moves its photo up by var(--header-h) (a world page from 900px, Home always) and makes it that much
+ * taller.
  */
 export function UnderBar() {
   const ref = useRef<HTMLSpanElement>(null);
