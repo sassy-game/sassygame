@@ -17,8 +17,11 @@ export const GENERATED = [
 export const PHOTOS = [...FIRST, ...GENERATED] as const;
 export type PhotoName = (typeof PHOTOS)[number];
 
-/** What an <img> needs. `position` keeps the subject in frame when the photo is cropped (object-position). */
-export type PhotoSource = { src: string; srcSet?: string; position?: string };
+/**
+ * What an <img> needs. `position` keeps the subject in frame when the photo is cropped (object-position). `wide`: a
+ * 16:9 version of a tall photo, for a place that fills a whole wide screen with it (Home's first screen).
+ */
+export type PhotoSource = { src: string; srcSet?: string; position?: string; wide?: { src: string; srcSet: string } };
 
 /** Where the subject sits in the photos that are not centred. */
 const FOCUS: Partial<Record<PhotoName, string>> = {
@@ -47,12 +50,21 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
  */
 const FIRST_SET: ReadonlySet<PhotoName> = new Set(FIRST);
 
+/**
+ * The tall photos that also have a wide (16:9) version, `<name>-wide{-960,,-2400}.webp`: the photo centred on black,
+ * its empty black above and below left out and its right edge fading to black, nothing made up beside it (18.12, made
+ * with make_wide.py, kept with the originals).
+ */
+const HAS_WIDE: ReadonlySet<PhotoName> = new Set(["red-kiss"]);
+
 export function photo(name: PhotoName): PhotoSource {
   const p = `/photos/${name}`;
   const srcSet = FIRST_SET.has(name)
     ? `${p}-480.webp 480w, ${p}-960.webp 960w, ${p}.webp 1600w, ${p}-2400.webp 2400w`
     : `${p}-480.webp 480w, ${p}.webp 1000w`;
-  return { src: `${p}.webp`, srcSet, position: FOCUS[name] };
+  const w = `${p}-wide`;
+  const wide = HAS_WIDE.has(name) ? { src: `${w}.webp`, srcSet: `${w}-960.webp 960w, ${w}.webp 1600w, ${w}-2400.webp 2400w` } : undefined;
+  return { src: `${p}.webp`, srcSet, position: FOCUS[name], ...(wide && { wide }) };
 }
 
 /**

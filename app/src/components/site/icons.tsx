@@ -4,10 +4,10 @@ import type { World } from "@/domain/game-kinds";
 // Always next to a word, or inside a control that has an aria-label.
 
 const PATHS = {
-  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z",
   menu: "M5 9h14M5 15h14",
   back: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",
+  down: "M6 9.5l6 6 6-6",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10",
   install: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 8v6M9.5 11.5 12 14l2.5-2.5",

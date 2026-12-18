@@ -8,7 +8,7 @@ import { LanguageSwitch } from "./language-switch";
 import styles from "./site-header.module.css";
 
 /**
- * The top bar. From 900px: logo, the worlds and pages, the language select, Sign in or My games. On a phone: logo, a
+ * The top bar. From 900px: logo, the worlds and pages, the language picker (a flag), Sign in or My games. On a phone: logo, a
  * language button and a menu button (Sign in is the tab bar's fourth tab), so it fits a 320px screen in every language.
  * A page with its own phone top bar (<SubBar>: back arrow and a short label) hides this one under 900px.
  */

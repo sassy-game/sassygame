@@ -7,10 +7,10 @@ import styles from "./hero.module.css";
 
 /**
  * The first screen of the home page (direction F): one photo, the owner's choice (admin, Pildid), running up under the
- * top bar, which is see-through over it like on a world page (UnderBar), with the words at its foot. A phone shows the
- * photo across the whole screen; a wide screen shows it whole at the right, on black, with the words on the left
- * (18.12: one photo like the world pages, in place of the collage of three photos and a game card). The main action is
- * the free starter pack, else the store.
+ * top bar, which is see-through over it like on a world page (UnderBar), with the words at its foot. It fills the whole
+ * first screen; on a computer it is centred and full-bleed, in its wide version when it has one (18.12: one photo like
+ * the world pages, in place of the collage of three photos and a game card). The main action is the free starter pack,
+ * else the store.
  */
 export function Hero({
   kicker,
@@ -29,7 +29,7 @@ export function Hero({
 }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <Photo photo={photo} className={styles.photo} sizes="(min-width: 900px) 89vh, 100vw" priority />
+      <Photo photo={photo} className={styles.photo} sizes="100vw" wideFrom="(min-width: 900px)" priority />
       <div className={styles.text}>
         <UnderBar />
         <span className={`sg-kicker ${styles.kicker}`}>{kicker}</span>

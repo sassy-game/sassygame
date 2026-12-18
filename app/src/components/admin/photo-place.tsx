@@ -25,8 +25,11 @@ function srcOf(value: string, fallback: PhotoName): string {
   return small(fallback);
 }
 
-/** How the place is cut on the site: a phone screen, a card, or a wide strip. */
-export type PlaceView = { shape: "phone" | "card" | "wide"; label: string };
+/**
+ * How the place is cut on the site: a phone screen, a card, or a wide strip. `wide`: the site shows a photo's wide
+ * version there when it has one (Home on a computer), so the preview does too.
+ */
+export type PlaceView = { shape: "phone" | "card" | "wide"; label: string; wide?: boolean };
 
 export function PhotoPlace({
   label,
@@ -84,6 +87,7 @@ export function PhotoPlace({
   const chosen = ours ?? (value === "" ? fallback : null);
   const src = srcOf(value, fallback);
   const position = own ? undefined : photo(ours ?? fallback).position;
+  const wideSrc = own ? undefined : photo(ours ?? fallback).wide?.src;
 
   return (
     <>
@@ -136,7 +140,7 @@ export function PhotoPlace({
                 <figure key={v.label}>
                   <div className={styles.pickerFrame} data-shape={v.shape}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the same image as the tile, cut as on the site */}
-                    <img src={src} alt="" style={{ objectPosition: position }} />
+                    {v.wide && wideSrc ? <img src={wideSrc} alt="" /> : <img src={src} alt="" style={{ objectPosition: position }} />}
                   </div>
                   <figcaption>{v.label}</figcaption>
                 </figure>
