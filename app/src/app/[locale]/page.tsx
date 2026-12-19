@@ -4,18 +4,20 @@ import { pageMetadata } from "@/components/content/metadata";
 import { PackRow, SectionHead } from "@/components/content/pack-row";
 import { ConsentNote } from "@/components/home/consent-note";
 import { ContinueList } from "@/components/home/continue-list";
-import { Hero } from "@/components/home/hero";
+import { Hero, type HeroSlide } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { Intro } from "@/components/home/intro";
 import { Worlds } from "@/components/home/worlds";
 import { PostList } from "@/components/journal/post-card";
+import { priceLabel } from "@/components/packs/pack-tile";
+import { packPhoto } from "@/components/photo/photos";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds, recentPlays, type Pack } from "@/domain/packs";
 import { listPublishedPosts, type Post } from "@/domain/posts";
-import { defaultSitePhotos, sitePhotosOrDefault, type SitePhotos } from "@/domain/site-photos";
-import { isLocale } from "@/i18n/config";
-import { fill, getDict } from "@/i18n/dict";
+import { defaultSitePhotos, sitePhotosOrDefault, worldPlace, type SitePhotos } from "@/domain/site-photos";
+import { isLocale, type Locale } from "@/i18n/config";
+import { fill, getDict, type Dict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { logFailure } from "@/server/log";
@@ -56,16 +58,62 @@ const STARTERS = 6;
 /** The pack the hero invites to: a free featured pack, else any free pack. */
 const freeStarter = (packs: Pack[]) => packs.find((p) => p.featured && p.priceCents === 0) ?? packs.find((p) => p.priceCents === 0);
 
+/** How many featured packs get a slide of their own after the worlds. */
+const PACK_SLIDES = 3;
+
+/**
+ * The slides of the first screen (19.12): the main message (its button: the free starter pack, else the store), the
+ * three worlds, then the packs the owner marked as featured (not the starter, which the first slide already offers).
+ */
+function heroSlides(locale: Locale, dict: Dict, packs: Pack[], owned: Set<string>, photos: SitePhotos): HeroSlide[] {
+  const t = dict.landing;
+  const s = t.slides;
+  const starter = freeStarter(packs);
+  const main: HeroSlide = {
+    name: s.main,
+    kicker: t.hero.kicker,
+    title: t.hero.title,
+    look: "line",
+    lead: t.hero.lead,
+    cta: starter
+      ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }), play: true }
+      : { href: routes.store(locale), label: t.hero.ctaStore },
+    browse: { href: routes.store(locale), label: t.hero.browse },
+    photo: photos["home-hero"],
+  };
+  const worlds = WORLDS.map(
+    (w): HeroSlide => ({
+      name: dict.common.worlds[w].title,
+      kicker: `${s.world} · ${t.worlds.kicker[w]}`,
+      title: dict.common.worlds[w].title,
+      look: "world",
+      lead: s.lead[w],
+      cta: { href: routes.world(locale, w), label: s.cta[w] },
+      photo: photos[worldPlace(w)],
+      red: w === "room",
+    }),
+  );
+  const chosen = packs.filter((p) => p.featured && p.id !== starter?.id).slice(0, PACK_SLIDES);
+  const picks = chosen.map(
+    (p): HeroSlide => ({
+      name: pick(p.title, locale),
+      kicker: `${s.pack} · ${dict.common.worlds[WORLD_OF_KIND[p.kind]].title}`,
+      title: pick(p.title, locale),
+      look: "world",
+      lead: pick(p.tagline, locale),
+      cta: { href: routes.pack(locale, p.slug), label: fill(s.packCta, { price: priceLabel(p, locale, dict.common.price, owned.has(p.id)) }) },
+      photo: packPhoto(p),
+    }),
+  );
+  return [main, ...worlds, ...picks];
+}
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const locale = localeOr404((await params).locale);
   const dict = getDict(locale);
   const t = dict.landing;
   const { packs, posts, continuing, owned, photos } = await loadHome();
 
-  const starter = freeStarter(packs);
-  const cta = starter
-    ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }) }
-    : { href: routes.store(locale), label: t.hero.ctaStore };
   // the owner's featured packs first, then the others, up to one full row on a wide screen (17.12: three left half of it empty)
   const featured = [...packs.filter((p) => p.featured), ...packs.filter((p) => !p.featured)].slice(0, packs.some((p) => p.featured) ? STARTERS : 0);
   const tileTexts = { price: dict.common.price, worlds: dict.common.worlds };
@@ -74,12 +122,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <Hero
-        kicker={t.hero.kicker}
-        title={t.hero.title}
-        lead={t.hero.lead}
-        cta={cta}
-        browse={{ href: routes.store(locale), label: t.hero.browse }}
-        photo={photos["home-hero"]}
+        slides={heroSlides(locale, dict, packs, owned, photos)}
+        t={{ label: t.slides.label, pause: t.slides.pause, play: t.slides.play, prev: t.slides.prev, next: t.slides.next, goTo: t.slides.goTo }}
       />
       <div className={`sg-page ${styles.home}`}>
         <Intro

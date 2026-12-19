@@ -10,12 +10,24 @@ import { routes } from "@/lib/routes";
 import styles from "./store.module.css";
 
 /** Packs as photo tiles: two columns on a phone, as many as fit from 720px (the store). */
-export function PackGrid({ packs, locale, t, owned }: { packs: Pack[]; locale: Locale; t: PackTileTexts; owned: Set<string> }) {
+export function PackGrid({
+  packs,
+  locale,
+  t,
+  owned,
+  showWorld = false,
+}: {
+  packs: Pack[];
+  locale: Locale;
+  t: PackTileTexts & Pick<Dict["common"], "intensity">;
+  owned: Set<string>;
+  showWorld?: boolean;
+}) {
   return (
     <ul className={styles.grid}>
       {packs.map((pack) => (
         <li key={pack.id}>
-          <PackTile pack={pack} locale={locale} t={t} owned={owned.has(pack.id)} />
+          <PackTile pack={pack} locale={locale} t={t} owned={owned.has(pack.id)} spice={t.intensity} showWorld={showWorld} />
         </li>
       ))}
     </ul>

@@ -29,6 +29,10 @@ export function AgeGate({ t, photo }: { t: Texts; /** The owner's choice (admin,
   function confirm() {
     document.cookie = `sg_age=1; path=/; max-age=${365 * 86_400}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     document.body.style.overflow = "";
+    // the question showed the flame already: no flame intro on top of it in this visit (flame-intro.tsx)
+    try {
+      sessionStorage.setItem("sg-intro", "1");
+    } catch {}
     router.refresh();
   }
 
