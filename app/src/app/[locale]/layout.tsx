@@ -62,7 +62,7 @@ export default async function SiteLayout({ children, params }: { children: React
     <html lang={locale} className={fontVars}>
       <body>
         <SiteHeader locale={locale} t={t.common} signedIn={!!user} />
-        <main>{children}</main>
+        <main className="sg-main">{children}</main>
         <SiteFooter locale={locale} t={t.common} />
         <TabBar
           locale={locale}

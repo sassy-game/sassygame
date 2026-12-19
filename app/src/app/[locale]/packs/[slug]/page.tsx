@@ -9,6 +9,7 @@ import { packPhoto } from "@/components/photo/photos";
 import { TryBar } from "@/components/play/try-bar";
 import { SiteIcon } from "@/components/site/icons";
 import { SubBar, subBarStyles } from "@/components/site/sub-bar";
+import { UnderBar } from "@/components/site/under-bar";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
 import {
@@ -28,6 +29,7 @@ import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { toggleFavourite } from "./actions";
+import { BuyBar } from "./buy-bar";
 import styles from "./pack.module.css";
 import { PreviewDeck } from "./preview-deck";
 
@@ -60,9 +62,11 @@ const paragraphs = (text: string) =>
 const SHOWN_WHEN_OPEN = 3;
 
 /**
- * A pack (direction F): its photo full-bleed with the title in capitals, then the title, tagline, the facts, the
- * description, the deck (which is the free preview) and one primary action. On a phone the price and that action sit in
- * a bar fixed to the bottom, in place of the tab bar.
+ * A pack (direction F, in the order of design option B since 19.12, the owner's note): its photo full-bleed, fading
+ * into the page, and over its foot the world, the title in capitals (once), the tagline and one line of facts; right
+ * under them the main action ("Buy for €6.90", or Play when it is theirs) and "Try N cards for free", then the
+ * description and the deck (the free preview). On a phone a bar with the price and the main action comes up from the
+ * bottom once those buttons have scrolled away (BuyBar).
  */
 export default async function PackPage({ params }: { params: Params }) {
   const { slug } = await params;
@@ -134,22 +138,11 @@ export default async function PackPage({ params }: { params: Params }) {
   // an admin looking at a pack that is not live yet is trying it ("Proovi läbi"): the page is the buyer's, but its main
   // button plays instead of paying
   const trying = !!user?.isAdmin && pack.status !== "published";
-  const primary =
-    canPlay || trying ? (
-      <Link
-        href={routes.play(locale, pack.slug)}
-        className="sg-btn sg-btn--primary"
-      >
-        {t.common.actions.play}
-      </Link>
-    ) : (
-      <Link
-        href={routes.checkout(locale, pack.slug)}
-        className="sg-btn sg-btn--primary"
-      >
-        {s.buyPlay}
-      </Link>
-    );
+  const playable = canPlay || trying;
+  const href = playable ? routes.play(locale, pack.slug) : routes.checkout(locale, pack.slug);
+  const tryLabel =
+    !scenarioPack && pack.previewCount > 1 ? fill(s.tryN, { n: pack.previewCount }) : t.common.actions.tryFree;
+  const countText = fill(scenarioPack ? s.scenariosN : s.cardsN, { n });
 
   return (
     <>
@@ -163,65 +156,59 @@ export default async function PackPage({ params }: { params: Params }) {
           end={favForm(styles.favCompact, true)}
           overlay
         />
-        <header className={styles.hero}>
+        <div className={styles.hero}>
           <Photo
             photo={packPhoto(pack)}
             className={styles.heroPhoto}
-            sizes="(min-width: 900px) 1120px, 100vw"
+            sizes="100vw"
             priority
           />
-          <div className={styles.heroText} aria-hidden="true">
-            <span className="sg-kicker">{t.common.worlds[world].title}</span>
-            <span
-              className={`sg-title ${styles.heroTitle}`}
-              data-long={title.length > 14 ? "" : undefined}
-            >
-              {title}
-            </span>
-          </div>
-        </header>
+        </div>
 
         <div className={`sg-page ${styles.page}`}>
-          <Link href={routes.store(locale)} className={styles.back}>
-            <SiteIcon name="back" size={18} /> {s.back}
-          </Link>
           <div className={styles.layout}>
-            <div className={styles.info}>
-              <div className={styles.chips}>
-                <span className="sg-chip sg-chip--glass">
-                  {t.common.worlds[world].title}
-                </span>
-                <span className="sg-chip sg-chip--glass">{level}</span>
-                {pack.featured && (
-                  <span className="sg-chip sg-chip--red">
-                    {t.store.catalogue.featured}
-                  </span>
-                )}
-              </div>
+            <div className={`sg-glow ${styles.info}`}>
+              <UnderBar />
+              <Link href={routes.store(locale)} className={styles.back}>
+                <SiteIcon name="back" size={18} /> {s.back}
+              </Link>
               <div className={styles.heading}>
-                <h1 className={styles.title}>{title}</h1>
+                <span className="sg-kicker">{t.common.worlds[world].title}</span>
+                <h1
+                  className={`sg-title ${styles.title}`}
+                  data-long={title.length > 14 ? "" : undefined}
+                >
+                  {title}
+                </h1>
                 <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
               </div>
 
-              <dl className={styles.facts}>
-                <div>
-                  <dt>{t.common.intensity.label}</dt>
-                  <dd>
-                    <Pips level={pack.intensity} />
-                    {fill(s.level, { level, n: pack.intensity })}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{s.inPack}</dt>
-                  <dd>{fill(scenarioPack ? s.scenariosN : s.cardsN, { n })}</dd>
-                </div>
-                {usage && (
-                  <div className={styles.wide}>
-                    <dt>{s.usage}</dt>
-                    <dd>{usage}</dd>
-                  </div>
+              <p className={styles.meta}>
+                <span>
+                  <Pips level={pack.intensity} />
+                  <span className="sg-visually-hidden">{t.common.intensity.label}: </span>
+                  {level}
+                </span>
+                {usage && <span>{usage}</span>}
+                <span>{countText}</span>
+              </p>
+
+              <div className={styles.actions} id="pack-actions">
+                <Link href={href} className="sg-btn sg-btn--primary">
+                  {playable ? t.common.actions.play : fill(s.buyFor, { price: priceText })}
+                </Link>
+                {!playable && pack.previewCount > 0 && (
+                  <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--ghost">
+                    {tryLabel}
+                  </Link>
                 )}
-              </dl>
+                {favForm(styles.fav, false)}
+              </div>
+              {isOwned ? (
+                <p className={styles.note}>{s.ownedNote}</p>
+              ) : !free ? (
+                <p className={styles.note}>{s.staysYours}</p>
+              ) : null}
 
               <div className={styles.description}>
                 {paragraphs(pick(pack.description, locale)).map((p, i) => (
@@ -230,7 +217,7 @@ export default async function PackPage({ params }: { params: Params }) {
               </div>
             </div>
 
-            <div className={styles.side}>
+            <div className={`sg-glow ${styles.side}`} data-glow="right">
               <PreviewDeck
                 cards={faces}
                 left={Math.max(0, n - faces.length)}
@@ -243,31 +230,25 @@ export default async function PackPage({ params }: { params: Params }) {
                   locked: s.locked,
                 }}
               />
-              <div className={styles.buy}>
-                <span className={styles.buyPrice}>
-                  <b>
-                    {isOwned
-                      ? t.common.price.owned
-                      : free
-                        ? t.common.price.free
-                        : priceText}
-                  </b>
-                  {!canPlay && <small>{s.payOnce}</small>}
-                </span>
-                {primary}
-                {!canPlay && pack.previewCount > 0 && (
-                  <Link
-                    href={routes.play(locale, pack.slug)}
-                    className={`sg-btn sg-btn--ghost ${styles.desktopOnly}`}
-                  >
-                    {t.common.actions.tryFree}
-                  </Link>
-                )}
-              </div>
-              {favForm(styles.fav, false)}
             </div>
           </div>
         </div>
+
+        <BuyBar watch="pack-actions">
+          <span className={styles.buyPrice}>
+            <b>
+              {isOwned
+                ? t.common.price.owned
+                : free
+                  ? t.common.price.free
+                  : priceText}
+            </b>
+            {!canPlay && <small>{s.payOnce}</small>}
+          </span>
+          <Link href={href} className="sg-btn sg-btn--primary">
+            {playable ? t.common.actions.play : s.buyPlay}
+          </Link>
+        </BuyBar>
       </div>
     </>
   );

@@ -210,6 +210,5 @@ After the feedback "more animation, a sexier feel" option A got a motion layer w
 
 ## Open points
 
-- **Compact buy bar (not drawn):** on the phone pack page, once the main buttons scroll out of view, a bar with the price and Buy could stay fixed above the tab bar.
 - **Journal images:** the journal art is placeholder light in the moodboard's spirit until Maria's images arrive.
 - **Not checked in the browser:** the canvas frames were written by hand and not rendered or measured. Check text fit again in the real app, above all in Estonian and Russian.

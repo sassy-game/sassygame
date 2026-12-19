@@ -65,7 +65,8 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
         {packs.length === 0 ? (
           <EmptyState text={t.store.world.empty} href={routes.store(locale)} cta={t.store.world.toStore} />
         ) : (
-          <section className={styles.section} aria-labelledby="world-packs">
+          // a soft glow behind the packs (the Game Room has its own red light already)
+          <section className={world === "room" ? styles.section : `sg-glow ${styles.section}`} aria-labelledby="world-packs">
             <h2 id="world-packs" className={styles.sectionTitle}>
               {t.store.world.packs}
             </h2>

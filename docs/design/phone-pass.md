@@ -73,7 +73,7 @@ The fix is the new header in section 2. Add this guard as well, so that one wide
 
 - **The deck is the preview.** The top card shows the first free card of the pack. Tap or swipe it for the next one (`previewCount` cards). After the last free card, show a card back with a lock and the number of cards left.
 - Under the deck: title, tagline, a group of facts (intensity as five marks plus the words "Bold, level 3 of 5", cards in the pack, best for), then the description.
-- **Buy bar:** fixed to the bottom, in place of the tab bar. Left: the price and "Pay once, keep it" (or "Free", or "Yours"). Right: the one primary button (Buy and play, Play, Continue).
+- **Buy bar:** fixed to the bottom, in place of the tab bar. Left: the price and "Pay once, keep it" (or "Free", or "Yours"). Right: the one primary button (Buy and play, Play, Continue). Since 19.12 the page has its own buttons right under the facts, and the bar slides up only once they have scrolled away.
 - **Favourite:** a heart in the top bar (`aria-pressed`). The "Save to favourites" button under the text goes.
 - The whole page fits a 390 x 844 px screen in English. Today the cover card is empty and 460 px tall, and the Play button starts at about 960 px.
 
