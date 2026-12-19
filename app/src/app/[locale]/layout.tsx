@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { fontVars } from "../fonts";
 import { siteOpenGraph } from "@/components/content/metadata";
+import { FLAME_INTRO_SCRIPT, FlameIntro } from "@/components/brand/flame-intro";
 import { AgeGate } from "@/components/site/age-gate";
 import { getDb } from "@/db/client";
 import { sitePhotosOrDefault } from "@/domain/site-photos";
@@ -59,8 +60,12 @@ export default async function SiteLayout({ children, params }: { children: React
   const welcome = adult ? null : (await sitePhotosOrDefault(getDb())).welcome;
 
   return (
-    <html lang={locale} className={fontVars}>
+    // suppressHydrationWarning: the intro's script marks <html> before React takes over (data-intro)
+    <html lang={locale} className={fontVars} suppressHydrationWarning>
       <body>
+        {/* the flame intro, once per visit; not while the age question is up (the question shows the flame itself). The
+            script element is always there, so answering the question changes only its text (a new one would not run). */}
+        <script dangerouslySetInnerHTML={{ __html: adult ? FLAME_INTRO_SCRIPT : "" }} />
         <SiteHeader locale={locale} t={t.common} signedIn={!!user} />
         <main className="sg-main">{children}</main>
         <SiteFooter locale={locale} t={t.common} />
@@ -70,6 +75,7 @@ export default async function SiteLayout({ children, params }: { children: React
           t={{ home: t.common.nav.home, store: t.common.nav.store, myGames: t.common.nav.myGames, account: t.common.nav.account, signIn: t.common.nav.signIn }}
         />
         {welcome && <AgeGate t={t.common.ageGate} photo={welcome} />}
+        {adult && <FlameIntro />}
         <ServiceWorker />
         {reviewCommentsOn(serverEnv()) && <ReviewComments area="site" />}
       </body>

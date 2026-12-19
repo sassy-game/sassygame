@@ -1,0 +1,90 @@
+/* The store front's cards (19.12): best sellers as tall photo cards, the worlds as rows on a phone and tall cards from
+   900 px. Direction F: the photo carries the mood, white type on it, the white round arrow. */
+
+/* ---------------------------------------------------------------- a best seller */
+.best {
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  width: min(300px, 78vw); aspect-ratio: 3 / 4; padding: 18px;
+  border-radius: var(--r-card); background: var(--wine); color: var(--text); text-decoration: none;
+}
+.photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: scale 600ms var(--ease); }
+.best::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 34%, rgb(0 0 0 / 80%));
+}
+.best:hover .photo { scale: 1.03; }
+.kicker { font-size: 11px; }
+.bestTitle { margin-top: 8px; font-size: min(32px, 11cqi); line-height: 0.98; text-wrap: balance; overflow-wrap: anywhere; }
+.sub {
+  margin-top: 6px; font-size: var(--t-sm); line-height: 1.35; color: var(--text-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.level { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); white-space: nowrap; }
+.row :global(.sg-chip) { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- a world */
+.world {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: 14px; min-height: 116px; padding: 16px 16px 16px 20px;
+  border-radius: var(--r-md); background: var(--surface); color: var(--text); text-decoration: none;
+  container-type: inline-size;
+}
+/* the photo melts in from the right, so the name sits on the plain surface */
+.worldPhoto, .world[data-red]::before {
+  position: absolute; top: 0; right: 0; width: 62%; height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 58%); mask-image: linear-gradient(90deg, transparent, #000 58%);
+}
+.worldPhoto { z-index: -2; object-fit: cover; transition: scale 600ms var(--ease); }
+.world:hover .worldPhoto { scale: 1.03; }
+/* the Game Room under its red light, as on its own page */
+.world[data-red]::before { content: ""; z-index: -1; pointer-events: none; background: var(--red); mix-blend-mode: multiply; opacity: 0.55; }
+.words { display: grid; gap: 4px; min-width: 0; }
+.worldKicker { display: none; color: var(--text-2); }
+.worldTitle { font-size: min(30px, 9cqi); text-wrap: balance; }
+.count { font-size: var(--t-sm); color: var(--text-2); }
+.go {
+  flex: none; margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--text); color: var(--red);
+}
+
+/* "every pack": three covers fanned at the right */
+.world[data-all] { background: var(--surface-2); }
+.world[data-all] .go { order: 2; margin-left: 0; }
+.fan { order: 1; position: relative; flex: none; width: 100px; height: 84px; margin-left: auto; }
+.fanPhoto {
+  position: absolute; top: 4px; width: 56px; height: 76px; object-fit: cover;
+  border-radius: 10px; border: 1px solid var(--line);
+}
+.fanPhoto:nth-child(1) { left: 0; rotate: -8deg; }
+.fanPhoto:nth-child(2) { left: 22px; }
+.fanPhoto:nth-child(3) { left: 44px; rotate: 8deg; }
+
+@media (min-width: 900px) {
+  .best { width: clamp(300px, 26vw, 400px); padding: 22px; }
+  .bestTitle { font-size: min(38px, 10cqi); }
+
+  .world {
+    flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px;
+    height: clamp(340px, 28vw, 440px); padding: 24px 24px 28px; border-radius: var(--r-card);
+  }
+  .worldPhoto, .world[data-red]::before { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .world::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 70%));
+  }
+  .words { gap: 10px; }
+  .count { padding-right: 56px; }
+  .worldKicker { display: block; }
+  .worldTitle { font-size: min(44px, 13cqi); }
+  .go { position: absolute; right: 20px; bottom: 20px; width: 48px; height: 48px; }
+  .world[data-all] .fan { order: 0; width: 150px; height: 116px; margin: 0 0 auto; }
+  .world[data-all] .fanPhoto { width: 78px; height: 106px; }
+  .world[data-all] .fanPhoto:nth-child(2) { left: 36px; }
+  .world[data-all] .fanPhoto:nth-child(3) { left: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .best:hover .photo, .world:hover .worldPhoto { scale: none; }
+}

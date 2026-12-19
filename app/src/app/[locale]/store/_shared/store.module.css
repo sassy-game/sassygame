@@ -1,36 +1,84 @@
 /* The store and the world pages (direction F): photo tiles and photo cards, a segmented control, a lot of air. */
 
-/* ---------------------------------------------------------------- store */
+/* ---------------------------------------------------------------- the store front (19.12) */
 
-/* Title and a count on one line. */
-.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 24px 8px 0; }
-.titleRow h1 { margin: 0; }
-.count { color: var(--text-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.storeLead { margin: 12px 0 0; padding-inline: 8px; }
-
-/* The featured pack, as a photo card. */
-.featured { margin-top: 28px; }
-@media (min-width: 900px) { .featured { max-width: 560px; } }
-
-/* Filters: the world as one segmented control, then one row of chips (Free | intensities) that scrolls sideways. */
-.filters { display: grid; gap: 12px; margin: 40px 0 22px; }
-.filters > * { min-width: 0; }
-.seg {
-  display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--surface-2);
-  max-width: 560px;
-}
-.seg a {
-  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 0.5rem; border-radius: 10px;
-  color: var(--text-2); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
-}
-.seg a:hover { color: var(--text); }
-.seg a[aria-current="true"] { background: color-mix(in srgb, var(--text) 22%, var(--surface-2)); color: var(--text); }
-/* the smallest phones: four worlds still fit on one line */
-@media (max-width: 380px) {
-  .seg a { padding: 0 0.3rem; font-size: 12px; }
+.front { padding-top: 0; }
+.frontHead { display: grid; gap: 8px; padding: 24px 8px 0; }
+.frontHead h1 { margin: 0; }
+.frontHead :global(.sg-lead) { margin: 0; }
+.bestWrap { margin-top: 30px; }
+.worlds { margin-top: 40px; }
+.worldList { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 900px) {
+  .frontHead { padding-top: 40px; gap: 10px; }
+  .bestWrap { margin-top: 48px; }
+  .worlds { margin-top: 72px; }
+  .worldList { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 }
 
+/* ---------------------------------------------------------------- a world in the store, or every pack (19.12) */
+
+/* A world: its photo at the top, melting into the page (as on its own page, shorter), the name on it. Every pack: no
+   photo, the name on the black. */
+.shelf { position: relative; isolation: isolate; --photo-h: 330px; }
+.shelfHero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 310px; }
+.shelf[data-world="all"] .shelfHero { min-height: 0; }
+.shelfPhoto, .shelfHero::after, .shelf[data-world="room"] .shelfHero::before {
+  -webkit-mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
+}
+.shelfPhoto { position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: var(--photo-h); object-fit: cover; }
+.shelf:not([data-world="all"]) .shelfHero::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 28%, rgb(0 0 0 / 58%) 72%);
+}
+.shelf[data-world="room"] { background: radial-gradient(90% 420px at 50% 300px, rgb(58 2 12 / 85%), transparent 72%); }
+.shelf[data-world="room"] .shelfHero::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
+  background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
+}
+.shelfText { display: grid; gap: 8px; width: var(--page); margin-inline: auto; padding: 0 8px; }
+.shelf[data-world="all"] .shelfText { padding-top: 16px; }
+.shelfText :global(.sg-kicker) { color: var(--text-2); }
+.shelfText :global(.sg-lead) { margin: 0; font-size: var(--t-md); }
+.shelfTitle { margin: 0; font-size: clamp(2.5rem, 12vw, 2.875rem); overflow-wrap: anywhere; }
+/* on a computer the way back is a link over the name (a phone has its own bar with the back arrow) */
+.backLink { display: none; }
+.shelfBody { padding-top: 14px; }
+
+/* the spice filter: what it asks and how many packs show, then the steps in one row that scrolls sideways */
+.spice { display: grid; gap: 4px; margin-bottom: 22px; }
+.spice > * { min-width: 0; }
+.spiceHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-inline: 8px; }
+.spiceLabel { font-weight: 600; }
+.count { display: inline-flex; align-items: center; gap: 12px; color: var(--text-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clear { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
+
+@media (min-width: 900px) {
+  .shelf:not([data-world="all"]) { margin-top: calc(-1 * var(--header-h)); --photo-h: calc(440px + var(--header-h)); }
+  .shelf:not([data-world="all"]) .shelfHero { min-height: calc(420px + var(--header-h)); }
+  .shelf[data-world="room"] { background: radial-gradient(90% 480px at 50% calc(360px + var(--header-h)), rgb(58 2 12 / 85%), transparent 72%); }
+  .shelfText { gap: 12px; }
+  .shelf[data-world="all"] .shelfText { padding-top: 40px; }
+  .backLink {
+    display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px;
+    color: var(--text-2); font-size: var(--t-sm); text-decoration: none;
+  }
+  .backLink:hover { color: var(--text); }
+  .shelfTitle { font-size: 3.5rem; }
+  .shelfBody { padding-top: 26px; }
+  /* one line: the question, the steps, the count at the right */
+  .spice { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; margin-bottom: 30px; }
+  .spiceHead { display: contents; }
+  .spiceLabel { grid-column: 1; grid-row: 1; padding-left: 8px; }
+  .count { grid-column: 3; grid-row: 1; }
+  .spice .scroll { grid-column: 2; grid-row: 1; }
+}
+@media (min-width: 1200px) {
+  .shelfTitle { font-size: 4rem; }
+}
+
+/* The steps: filled chips; the chosen one is white, its marks red. Free is apart, after a line. */
 .scroll {
   /* runs to the screen's right edge (the page has a 1rem gutter) */
   margin-right: -1rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -42,14 +90,16 @@
   .scroll { margin-right: 0; -webkit-mask-image: none; mask-image: none; }
   .chips { padding-right: 0; }
 }
-.sep { flex: none; width: 1px; height: 24px; margin: 0 4px; background: var(--line); }
+.sep { flex: none; width: 1px; height: 28px; margin: 0 4px; background: var(--line); }
 .chip {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
-  border: 1px solid var(--line); border-radius: var(--r-pill);
-  color: var(--text-2); font-size: var(--t-sm); text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: var(--r-pill); background: var(--surface-2);
+  color: var(--text); font-size: var(--t-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
 }
-.chip:hover { border-color: var(--text-3); color: var(--text); }
-.chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--black); }
+.chip:hover { background: var(--surface-3); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--black); }
+.chip[aria-pressed="true"] i { background: rgb(0 0 0 / 20%); }
+.chip[aria-pressed="true"] i[data-on] { background: var(--red); }
 
 /* Every pack as a photo tile: two columns on a phone. */
 .grid {
@@ -57,6 +107,8 @@
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px;
 }
 @media (min-width: 720px) { .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px 18px; } }
+/* a computer: four big tiles a row (19.12 drawing) */
+@media (min-width: 1200px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 20px; } }
 
 .empty { display: grid; gap: 1rem; justify-items: start; }
 .empty p { margin: 0; color: var(--text-2); max-width: 52ch; }

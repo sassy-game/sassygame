@@ -1,41 +1,93 @@
 /*
-  The home page's first screen (direction F; one photo since 18.12, like a world page's top).
-  The photo runs up under the top bar (see-through there, UnderBar), so the hero is moved up by the bar's height and
-  that much taller. The words are at the foot, on a fade.
+  The home page's first screen: slides (19.12, the owner's note). Each slide is a full photo with its words at the foot;
+  the bars and the pause button sit under the words. The photo runs up under the top bar (see-through there, UnderBar),
+  so the hero is moved up by the bar's height and that much taller.
   Phone: the tall photo fills the screen (object-fit: cover, kept on the subject by its focus point).
   Tablet on its end: the tall photo shows whole at the right in a 2:3 box, its black running into the page's black.
-  Computer: the whole screen, centred, like a world page; a tall photo with a wide version (photos.ts) shows that one.
+  Computer: the whole screen, centred; the first slide's photo in its wide version when it has one (photos.ts).
 */
 
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end;
   margin-top: calc(-1 * var(--header-h));
   min-height: clamp(584px, calc(100svh - var(--tabbar-h)), 1004px);
+  /* a sideways swipe changes the slide; up and down still scroll the page */
+  touch-action: pan-y;
 }
+
+/* ---------------------------------------------------------------- a slide */
+.slide {
+  position: absolute; inset: 0; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms;
+}
+.slide[data-on] { z-index: 1; opacity: 1; visibility: visible; transition: opacity 700ms ease; }
 .photo {
   position: absolute; top: 0; right: 0; z-index: -2;
   width: auto; height: 100%; max-width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
   background: var(--wine);
+  /* the slide that is leaving stays as close as it came, while it fades */
+  scale: 1.07;
 }
-/* the foot of the photo fades into the page, under the words */
-.hero::after {
+/* the slow zoom of the slide that shows: 6 s and the cross-fade */
+.slide[data-on] .photo { animation: zoom 6700ms linear both; }
+.hero:not([data-running]) .photo { animation-play-state: paused; }
+@keyframes zoom { from { scale: 1; } to { scale: 1.07; } }
+/* the Game Room under its red light, as on its own page */
+.slide[data-red]::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 80%) 74%, var(--black));
+  background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
+}
+/* the foot of the photo fades into the page, under the words and the bars */
+.slide::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 38%, rgb(0 0 0 / 80%) 72%, var(--black));
 }
 
 .text {
-  width: var(--page); margin-inline: auto; padding: 0 4px 34px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+  width: var(--page); margin-inline: auto; padding: 0 4px 92px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
 }
 .kicker { color: var(--text-2); }
 .title { margin: 0; max-width: 13ch; font-size: clamp(2.5rem, 11.4vw, 4rem); }
+/* a world's or a pack's name, as on its own page */
+.name { margin: 0; max-width: 100%; font-size: clamp(2.75rem, 14.5vw, 3.625rem); text-wrap: balance; overflow-wrap: break-word; }
 .lead { margin: 0; max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; color: var(--text-2); }
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; padding-top: 6px; }
 .browse :global(svg) { width: 18px; height: 18px; }
 
+/* ---------------------------------------------------------------- the bars and the buttons */
+.controls {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 18px;
+  width: var(--page); margin-inline: auto; padding-left: 4px;
+  display: flex; align-items: center; gap: 14px;
+}
+.bars { flex: 1; min-width: 0; display: flex; gap: 6px; }
+.bar {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; align-content: center; gap: 8px; text-align: left;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--text-3);
+}
+.bar[aria-current] { color: var(--text); }
+.bar i { position: relative; display: block; height: 3px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / 26%); }
+.bar b { position: absolute; inset: 0; background: var(--text); transform-origin: left center; scale: 0 1; }
+.bar[data-state="done"] b { scale: 1 1; }
+.bar[data-state="on"] b { animation: fill 6000ms linear forwards; }
+.hero:not([data-running]) .bar b { animation-play-state: paused; }
+@keyframes fill { from { scale: 0 1; } to { scale: 1 1; } }
+.barName { display: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.ctl { flex: none; display: flex; gap: 8px; }
+.btn {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgb(0 0 0 / 38%); color: var(--text); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.btn:hover { background: rgb(0 0 0 / 60%); }
+.btn svg { width: 20px; height: 20px; }
+.step { display: none; }
+
 @media (min-width: 600px) {
-  .text { padding-bottom: 56px; gap: 22px; }
+  .text { padding-bottom: 104px; gap: 20px; }
   .lead { font-size: var(--t-lg); }
   .actions { flex-direction: row; align-items: center; gap: 14px; width: auto; }
 }
@@ -46,16 +98,30 @@
   .photo { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
 }
 
-/* A computer: the whole first screen, the photo full-bleed and centred like on a world page (18.12), the words lower
-   left. The wide version is composed centred, so it is not moved by the tall photo's focus point. */
+/* A computer: the whole first screen, every photo full-bleed and centred, the words lower left, the bars with their
+   names under them and the arrows at the right. */
 @media (min-width: 900px) {
   .hero { min-height: max(640px, 100svh); }
   .photo { inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
   .photo[data-wide] { object-position: 50% 45% !important; }
-  .hero::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 55%) 80%, var(--black)); }
-  .text { padding-bottom: clamp(56px, 9vh, 104px); gap: 24px; }
+  .slide::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 50%, rgb(0 0 0 / 60%) 78%, var(--black)); }
+  .text { padding-bottom: clamp(140px, 18vh, 180px); gap: 22px; }
+  .name { font-size: clamp(4rem, 5.8vw, 5.25rem); }
+  .controls { bottom: clamp(32px, 5vh, 56px); gap: 40px; }
+  .bars { max-width: 760px; }
+  .barName { display: block; }
+  .ctl { margin-left: auto; }
+  .step { display: grid; }
 }
 @media (min-width: 1200px) {
   .title { font-size: clamp(4rem, 4.4vw, 5rem); }
   .lead { max-width: 36ch; }
+}
+
+/* less motion: the slides change with a plain fade, no zoom. The site cuts every animation to 1 ms then (globals.css);
+   the bar's fill is the slides' clock, not motion for the eye, so it keeps its 6 s, and the fade keeps a short time. */
+@media (prefers-reduced-motion: reduce) {
+  .photo, .slide[data-on] .photo { animation: none; scale: none; }
+  .bar[data-state="on"] b { animation-duration: 6000ms !important; }
+  .slide, .slide[data-on] { transition-duration: 400ms !important; }
 }
