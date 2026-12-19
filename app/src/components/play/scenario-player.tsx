@@ -12,7 +12,7 @@ import { fill, type GameTexts } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 import type { SaveAction } from "./use-progress";
 import { EmojiText } from "@/components/content/emoji-text";
-import { RateGame, type RateAction } from "./rate-game";
+import { RateGame, type RateActions } from "./rate-game";
 
 type Phase = { at: "intro" } | { at: "step"; i: number } | { at: "done" };
 
@@ -58,7 +58,7 @@ export function ScenarioPlayer({
   /** Shown under the card of a finished scenario (an admin's try of a pack that is not live yet). */
   doneNote?: React.ReactNode;
   /** The stars on the finished card: `game` names the scenario on this phone, `action` saves them (null: an admin's try). */
-  rate: { game: string; action: RateAction | null };
+  rate: { game: string; actions: RateActions | null };
 }) {
   const [phase, setPhase] = useState<Phase>({ at: "intro" });
   const actions = useKeepFocus<HTMLDivElement>(phase.at === "step" ? phase.i : phase.at);
@@ -159,7 +159,7 @@ export function ScenarioPlayer({
                 {ts.finished}
               </h2>
               <p className={styles.endText}>{ts.finishedText}</p>
-              <RateGame game={rate.game} t={t.rate} rate={rate.action} />
+              <RateGame game={rate.game} t={t.rate} actions={rate.actions} />
             </div>
             <div className={styles.endActions} ref={actions}>
               {next ? (

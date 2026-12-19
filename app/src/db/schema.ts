@@ -270,6 +270,9 @@ export const ratings = pgTable(
     /** Who rated, as one key for "one per player": "u:<user id>" or "d:<device>". */
     rater: text("rater").notNull(),
     stars: integer("stars").notNull(),
+    /** A few words the player chose to add after the stars (up to 500 characters); only the admin sees them. */
+    comment: text("comment"),
+    commentedAt: timestamp("commented_at", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
   },
@@ -279,6 +282,7 @@ export const ratings = pgTable(
     index("ratings_pack_idx").on(t.packId),
     check("ratings_stars_range", sql`${t.stars} between 1 and 5`),
     check("ratings_one_rater", sql`(${t.userId} is null) <> (${t.device} is null)`),
+    check("ratings_comment_length", sql`char_length(${t.comment}) <= 500`),
   ],
 );
 

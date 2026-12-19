@@ -29,8 +29,8 @@ import { kindWithWorld, WORLD_LABEL } from "../labels";
 import { PackAddress, PackSettings, PackTexts } from "../pack-form";
 import { CardsSection } from "./cards-section";
 import { ScenariosSection } from "./scenarios-section";
-import { RatingPanel } from "@/components/admin/rating";
-import { packRating } from "@/domain/ratings";
+import { PlayerComments, RatingPanel } from "@/components/admin/rating";
+import { packComments, packRating } from "@/domain/ratings";
 
 export const metadata: Metadata = { title: "Pakk" };
 
@@ -48,13 +48,14 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   if (!pack) notFound();
   // scenarios opened by "+ Lisa stsenaarium" and left empty go away after an hour
   if (pack.kind === "scenarios") await deleteEmptyDraftScenarios(db, pack.id);
-  const [cards, scenarios, [sold], photos, fp, rating] = await Promise.all([
+  const [cards, scenarios, [sold], photos, fp, rating, comments] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),
     db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
     sitePhotosOrDefault(db),
     packFingerprint(db, pack),
     packRating(db, id),
+    packComments(db, id),
   ]);
   // "Proovi läbi": the game as a buyer sees it, in this tab (a pack that is not live yet shows the try bar there)
   const tryHref = `/et/play/${pack.slug}`;
@@ -125,6 +126,9 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             </InspectorSection>
             <InspectorSection title="Mängijate hinnang">
               <RatingPanel rating={rating} />
+            </InspectorSection>
+            <InspectorSection title={comments.total ? `Mida mängijad kirjutasid (${comments.total})` : "Mida mängijad kirjutasid"}>
+              <PlayerComments comments={comments} />
             </InspectorSection>
             <InspectorSection title="Link" phoneTitle="Aadress">
               <PackAddress pack={pack} />

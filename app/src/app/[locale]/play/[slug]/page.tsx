@@ -16,7 +16,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { markTried, rateGame, savePosition } from "../_lib/actions";
+import { commentGame, markTried, rateGame, savePosition } from "../_lib/actions";
 import { PackWorld } from "../_lib/frame";
 import { loadPlay, loadScenarios } from "../_lib/load";
 
@@ -89,7 +89,11 @@ export default async function PlayPage({ params }: { params: Params }) {
         t={t}
         saveAction={user && !trying ? savePosition.bind(null, pack.slug) : null}
         taskPhoto={photos.task}
-        rate={lockedCount === 0 ? { action: trying ? null : rateGame.bind(null, pack.slug, null) } : undefined}
+        rate={
+          lockedCount === 0
+            ? { actions: trying ? null : { rate: rateGame.bind(null, pack.slug, null), comment: commentGame.bind(null, pack.slug, null) } }
+            : undefined
+        }
         endNote={trying ? <TryDone key="try" fp={fp} part="deck" parts={[{ key: "deck", title: "", href: "" }]} mark={markTried.bind(null, pack.slug, fp)} editHref={editHref} /> : undefined}
       />
     </PackWorld>

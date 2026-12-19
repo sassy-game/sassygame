@@ -18,7 +18,7 @@ import { TurnsBoard } from "./turns-board";
 import { type SaveAction, useProgress } from "./use-progress";
 import { usePartners } from "./use-partners";
 import { EmojiText } from "@/components/content/emoji-text";
-import { RateGame, type RateAction } from "./rate-game";
+import { RateGame, type RateActions } from "./rate-game";
 
 export type CardKind = "questions" | "this_or_that" | "guess" | "challenge" | "surprise";
 
@@ -63,7 +63,7 @@ export function Player({
   /** Shown under the last card (an admin's try of a pack that is not live yet). */
   endNote?: React.ReactNode;
   /** The stars on the last card, when the whole deck can be played: `action` saves them (null: an admin's try). */
-  rate?: { action: RateAction | null };
+  rate?: { actions: RateActions | null };
 }) {
   const { local, save } = useProgress(slug, saveAction);
   const { names, setName, name } = usePartners([t.names.partner1, t.names.partner2]);
@@ -98,7 +98,7 @@ export function Player({
           onRestart={() => begin(0)}
           taskPhoto={taskPhoto}
           endNote={endNote}
-          rate={rate ? <RateGame game={slug} t={t.rate} rate={rate.action} /> : undefined}
+          rate={rate ? <RateGame game={slug} t={t.rate} actions={rate.actions} /> : undefined}
         />
       </div>
     );
