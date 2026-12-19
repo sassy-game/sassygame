@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { getPackBySlug, getPlayablePack, savePlay } from "@/domain/packs";
@@ -7,6 +8,7 @@ import { isPlayable } from "@/domain/play/preview";
 import { markPackTried } from "@/domain/play/tried";
 import { rate } from "@/domain/ratings";
 import { logFailure } from "@/server/log";
+import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
 import { loadPlay, loadScenarios } from "./load";
 
@@ -63,8 +65,9 @@ const RateInput = z.object({
 /**
  * A player's stars at the end of a game: a deck (`scenario` null) or one scenario of a Game Room. Only a game the
  * player could play to its end counts (a preview's locked cards cannot be rated). A signed-in player is counted by the
- * account, anyone else by the random id their phone keeps (`device`). Nothing is said back on failure: the thanks
- * stays on the player's screen either way.
+ * account, anyone else by the random id their phone keeps (`device`). That id comes from the phone, so anonymous stars
+ * are also limited per address (LIMITS.rateIp). Nothing is said back on failure: the thanks stays on the player's
+ * screen either way.
  */
 export async function rateGame(slug: string, scenario: string | null, stars: number, device: string | null): Promise<"ok" | "no"> {
   const input = RateInput.safeParse({ slug, scenario, stars, device });
@@ -86,7 +89,9 @@ export async function rateGame(slug: string, scenario: string | null, stars: num
     } else if (input.data.scenario !== null || !access.full) {
       return "no";
     }
-    await rate(getDb(), { packId: pack.id, scenarioId }, rater, input.data.stars);
+    const db = getDb();
+    if (!user && !(await allow(db, "rateIp", clientIp(await headers())))) return "no";
+    await rate(db, { packId: pack.id, scenarioId }, rater, input.data.stars);
     return "ok";
   } catch (e) {
     logFailure("[play] saving the stars failed", e);
