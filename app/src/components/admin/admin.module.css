@@ -674,6 +674,14 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .spread > li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .spread > li > i { position: relative; height: 6px; border-radius: 6px; background: var(--rule); overflow: hidden; }
 .spread > li > i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: var(--ink-2); }
+/* What players wrote after the stars (rating.tsx, PlayerComments) */
+.comments { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.comments > li { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--sunk); }
+.comments p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.commentMeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 13px; color: var(--ink-3); }
+.commentStars { display: inline-flex; gap: 1px; }
+.commentStars svg { width: 15px; height: 15px; fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linejoin: round; }
+.commentStars svg[data-on] { fill: var(--ink); stroke: var(--ink); }
 
 .langs { display: inline-flex; gap: 3px; }
 .lang { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; padding: 0 5px; border-radius: 5px; color: var(--warn); background: var(--warn-bg); }

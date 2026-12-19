@@ -59,6 +59,8 @@ export const LIMITS = {
    * bounds how many one person can add. Plenty for a couple rating every game they play.
    */
   rateIp: [30, 24 * 60 * 60],
+  /** Saved comments after the stars, per address per day (each one a write, signed in or not); the field asks for few. */
+  commentIp: [40, 24 * 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type LimitName = keyof typeof LIMITS;

@@ -1,16 +1,23 @@
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { ratings } from "@/db/schema";
+import { ratings, scenarios } from "@/db/schema";
+import type { I18n } from "@/i18n/field";
+import { pg } from "./admin/db";
+import { cleanComment, COMMENT_MAX } from "./comment-text";
+
+export { cleanComment, COMMENT_MAX };
 
 // Stars after a game (Maria, 18.12): a player taps 1 to 5 on the last card; the admin sees the average per pack and per
 // scenario. One rating per player and game, a new tap replaces it (db/schema.ts, ratings).
 
 export type Rater = { userId: string } | { device: string };
 
+const raterKey = (r: Rater) => ("userId" in r ? `u:${r.userId}` : `d:${r.device}`);
+
 /** Saves a player's stars for a deck (`scenarioId` null) or a scenario, replacing their earlier ones. */
 export async function rate(db: Q, game: { packId: string; scenarioId: string | null }, rater: Rater, stars: number): Promise<void> {
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error(`stars out of range: ${stars}`);
-  const who = "userId" in rater ? { userId: rater.userId, device: null, rater: `u:${rater.userId}` } : { userId: null, device: rater.device, rater: `d:${rater.device}` };
+  const who = "userId" in rater ? { userId: rater.userId, device: null, rater: raterKey(rater) } : { userId: null, device: rater.device, rater: raterKey(rater) };
   await db
     .insert(ratings)
     .values({ packId: game.packId, scenarioId: game.scenarioId, ...who, stars })
@@ -19,6 +26,52 @@ export async function rate(db: Q, game: { packId: string; scenarioId: string | n
         ? { target: [ratings.scenarioId, ratings.rater], targetWhere: sql`${ratings.scenarioId} is not null`, set: { stars, updatedAt: new Date() } }
         : { target: [ratings.packId, ratings.rater], targetWhere: sql`${ratings.scenarioId} is null`, set: { stars, updatedAt: new Date() } },
     );
+}
+
+/**
+ * Saves the few words a player added after their stars (Maria, 18.12: "if they want, a comment"), replacing earlier
+ * ones; null takes them away. They are kept with the stars, so only a player who has rated this game can write, and
+ * deleting the account or the pack deletes them too. false when the player has no stars for this game.
+ */
+export async function comment(db: Q, game: { packId: string; scenarioId: string | null }, rater: Rater, text: string | null): Promise<boolean> {
+  if (text !== null && (text.length > COMMENT_MAX || cleanComment(text) !== text)) throw new Error("comment not cleaned or too long");
+  const mine = eq(ratings.rater, raterKey(rater));
+  const where = game.scenarioId ? and(eq(ratings.scenarioId, game.scenarioId), mine) : and(eq(ratings.packId, game.packId), isNull(ratings.scenarioId), mine);
+  const rows = await pg(db)
+    .update(ratings)
+    .set({ comment: text, commentedAt: text ? new Date() : null })
+    .where(where)
+    .returning({ id: ratings.id });
+  return rows.length > 0;
+}
+
+export type PlayerComment = {
+  stars: number;
+  text: string;
+  at: Date;
+  /** The scenario it was about (a Game Room), as written in the admin's language; null for a deck. */
+  scenario: I18n | null;
+  /** Written by a signed-in player (otherwise from a phone without an account). Never who. */
+  withAccount: boolean;
+};
+
+/** What players wrote about one pack, newest first (at most `limit`), and how many wrote in all. For its editor only. */
+export async function packComments(db: Q, packId: string, limit = 50): Promise<{ total: number; items: PlayerComment[] }> {
+  const has = and(eq(ratings.packId, packId), isNotNull(ratings.comment));
+  const [rows, [all]] = await Promise.all([
+    db
+      .select({ stars: ratings.stars, text: ratings.comment, at: ratings.commentedAt, updatedAt: ratings.updatedAt, scenario: scenarios.title, userId: ratings.userId })
+      .from(ratings)
+      .leftJoin(scenarios, eq(scenarios.id, ratings.scenarioId))
+      .where(has)
+      .orderBy(desc(ratings.commentedAt))
+      .limit(limit),
+    db.select({ n: count() }).from(ratings).where(has),
+  ]);
+  return {
+    total: all?.n ?? 0,
+    items: rows.map((r) => ({ stars: r.stars, text: r.text ?? "", at: r.at ?? r.updatedAt, scenario: r.scenario ?? null, withAccount: r.userId !== null })),
+  };
 }
 
 export type Score = { average: number; count: number };
