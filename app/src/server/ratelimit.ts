@@ -54,6 +54,11 @@ export const LIMITS = {
   loginCodeEmailDay: [30, 24 * 60 * 60],
   checkoutIp: [20, 10 * 60],
   codeCheckIp: [30, 10 * 60],
+  /**
+   * Stars from players who are not signed in, per address per day: their phone's id is theirs to make up, so this is what
+   * bounds how many one person can add. Plenty for a couple rating every game they play.
+   */
+  rateIp: [30, 24 * 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type LimitName = keyof typeof LIMITS;
