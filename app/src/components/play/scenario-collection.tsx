@@ -6,6 +6,7 @@ import { LockIcon } from "./end-screen";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
 import { fill, type GameTexts } from "./texts";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export type ScenarioTile = { href: string; title: string; tagline: string; timer: TimerBounds | null; photo: PhotoSource };
 
@@ -49,8 +50,8 @@ export function ScenarioCollection({
       <PlayBar exitHref={packHref} t={t} />
       <header className={styles.collectionHead}>
         <span className="sg-kicker">{kicker}</span>
-        <h1 className={styles.collectionTitle}>{title}</h1>
-        {tagline && <p className="sg-lead">{tagline}</p>}
+        <h1 className={styles.collectionTitle}><EmojiText text={title} /></h1>
+        {tagline && <p className="sg-lead"><EmojiText text={tagline} /></p>}
         <div className={styles.stopNote}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -70,8 +71,10 @@ export function ScenarioCollection({
               <Link href={s.href} className={styles.row}>
                 <Photo photo={s.photo} className={styles.rowPhoto} sizes="56px" />
                 <span className={styles.rowText}>
-                  <b className={styles.rowTitle}>{s.title}</b>
-                  <span className={styles.rowSub}>{[s.tagline, s.timer && minutesLabel(ts, s.timer)].filter(Boolean).join(", ")}</span>
+                  <b className={styles.rowTitle}><EmojiText text={s.title} /></b>
+                  <span className={styles.rowSub}>
+                    <EmojiText text={[s.tagline, s.timer && minutesLabel(ts, s.timer)].filter(Boolean).join(", ")} />
+                  </span>
                   {continueAt === i && <span className={styles.rowCta}>{ts.continueHere}</span>}
                 </span>
                 <Chevron />

@@ -16,7 +16,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { markTried, savePosition } from "../../_lib/actions";
+import { markTried, rateGame, savePosition } from "../../_lib/actions";
 import { PackWorld } from "../../_lib/frame";
 import { loadPlay, loadScenarios } from "../../_lib/load";
 
@@ -109,6 +109,7 @@ export default async function ScenarioPage({ params }: { params: Params }) {
         lockedAfter={lockedCount}
         t={t}
         saveAction={user && !trying ? savePosition.bind(null, pack.slug) : null}
+        rate={{ game: `${pack.slug}/${scenario.slug}`, action: trying ? null : rateGame.bind(null, pack.slug, scenario.slug) }}
         doneNote={trying ? <TryDone key="try" fp={fp} part={scenario.slug} parts={parts} mark={markTried.bind(null, pack.slug, fp)} editHref={editHref} /> : undefined}
       />
     </PackWorld>

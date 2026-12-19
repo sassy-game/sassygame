@@ -251,6 +251,37 @@ export const plays = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.packId] }), index("plays_recent_idx").on(t.userId, t.lastPlayedAt)],
 );
 
+/**
+ * Stars a player gave a game at its end (1 to 5): a deck, or one scenario of a Game Room. One per player and game; a
+ * new tap replaces it. Signed-in players are counted by their account (gone with it), anyone else by a random id kept
+ * on their phone (`device`). Nothing else about the player is kept.
+ */
+export const ratings = pgTable(
+  "ratings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    /** The scenario played (a Game Room); null for a deck of cards. */
+    scenarioId: uuid("scenario_id").references(() => scenarios.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    device: text("device"),
+    /** Who rated, as one key for "one per player": "u:<user id>" or "d:<device>". */
+    rater: text("rater").notNull(),
+    stars: integer("stars").notNull(),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    uniqueIndex("ratings_deck_rater_key").on(t.packId, t.rater).where(sql`${t.scenarioId} is null`),
+    uniqueIndex("ratings_scenario_rater_key").on(t.scenarioId, t.rater).where(sql`${t.scenarioId} is not null`),
+    index("ratings_pack_idx").on(t.packId),
+    check("ratings_stars_range", sql`${t.stars} between 1 and 5`),
+    check("ratings_one_rater", sql`(${t.userId} is null) <> (${t.device} is null)`),
+  ],
+);
+
 // ---------------------------------------------------------------- sales
 
 /** A creator (influencer, podcast) with a personal link and usually a discount code. Commissions are paid by hand. */

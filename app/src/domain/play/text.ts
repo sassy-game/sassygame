@@ -1,5 +1,7 @@
 // Small text helpers for cards and scenarios.
 
+import { EMOJI_EM, emojiAsOne } from "@/lib/emoji";
+
 /** "One rule per line" texts (scenario rules) as a list: trimmed, empty lines dropped. */
 export function lines(text: string): string[] {
   return text
@@ -30,12 +32,15 @@ const WIDTH_GROUPS: [string, number][] = [
 ];
 const WIDTHS = new Map(WIDTH_GROUPS.flatMap(([letters, em]) => [...letters].map((c) => [c, em] as const)));
 
-/** A word's width in em of Onest (a little over rather than under). */
+/** A word's width in em of Onest (a little over rather than under). An emoji is a picture of EMOJI_EM (lib/emoji.ts). */
 export function wordEm(word: string): number {
   let em = 0;
-  for (const c of word) em += WIDTHS.get(c) ?? (c !== c.toLowerCase() ? 0.7 : 0.58);
+  for (const c of emojiAsOne(word, EMOJI_STAND)) em += c === EMOJI_STAND ? EMOJI_EM : (WIDTHS.get(c) ?? (c !== c.toLowerCase() ? 0.7 : 0.58));
   return em;
 }
+
+/** A private-use letter standing for one emoji while widths are counted. */
+const EMOJI_STAND = "\uE000";
 
 /** The width of the text's widest word, in em. Words joined by a no-break space (see glue) count as one. */
 export function widestWord(text: string): number {

@@ -11,6 +11,8 @@ import scenario from "./scenario.module.css";
 import { fill, type GameTexts } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 import type { SaveAction } from "./use-progress";
+import { EmojiText } from "@/components/content/emoji-text";
+import { RateGame, type RateAction } from "./rate-game";
 
 type Phase = { at: "intro" } | { at: "step"; i: number } | { at: "done" };
 
@@ -34,6 +36,7 @@ export function ScenarioPlayer({
   t,
   saveAction,
   doneNote,
+  rate,
 }: {
   /** Position of the scenario in its collection (0-based). */
   index: number;
@@ -54,6 +57,8 @@ export function ScenarioPlayer({
   saveAction: SaveAction | null;
   /** Shown under the card of a finished scenario (an admin's try of a pack that is not live yet). */
   doneNote?: React.ReactNode;
+  /** The stars on the finished card: `game` names the scenario on this phone, `action` saves them (null: an admin's try). */
+  rate: { game: string; action: RateAction | null };
 }) {
   const [phase, setPhase] = useState<Phase>({ at: "intro" });
   const actions = useKeepFocus<HTMLDivElement>(phase.at === "step" ? phase.i : phase.at);
@@ -80,15 +85,15 @@ export function ScenarioPlayer({
           <span className={scenario.number} aria-hidden="true">
             {String(index + 1).padStart(2, "0")}
           </span>
-          <h1 className={styles.introTitle}>{title}</h1>
-          {tagline && <p className={styles.introTagline}>{tagline}</p>}
+          <h1 className={styles.introTitle}><EmojiText text={title} /></h1>
+          {tagline && <p className={styles.introTagline}><EmojiText text={tagline} /></p>}
         </header>
         {intro && (
           <article className={`${styles.card} ${scenario.story}`} aria-labelledby="story-title">
             <h2 id="story-title" className={scenario.label}>
               {ts.story}
             </h2>
-            <p className={scenario.storyText}>{intro}</p>
+            <p className={scenario.storyText}><EmojiText text={intro} /></p>
           </article>
         )}
         {setup && (
@@ -96,7 +101,7 @@ export function ScenarioPlayer({
             <h2 id="setup-title" className={scenario.label}>
               {ts.setup}
             </h2>
-            <p>{setup}</p>
+            <p><EmojiText text={setup} /></p>
           </section>
         )}
         {rules.length > 0 && (
@@ -106,7 +111,7 @@ export function ScenarioPlayer({
             </h2>
             <ul className={scenario.rules}>
               {rules.map((r, i) => (
-                <li key={i}>{r}</li>
+                <li key={i}><EmojiText text={r} /></li>
               ))}
             </ul>
           </section>
@@ -128,7 +133,7 @@ export function ScenarioPlayer({
     content = (
       <>
         <PlayBar exitHref={packHref} t={{ ...t, progressLabel: ts.step }} n={i + 1} total={steps.length} steps />
-        <p className={scenario.stepTitle}>{title}</p>
+        <p className={scenario.stepTitle}><EmojiText text={title} /></p>
         <div className={styles.stage} data-room="m" aria-live="polite">
           <PlayCard key={i} eyebrow={<span>{fill(ts.step, { n: i + 1, total: steps.length })}</span>} text={steps[i]} />
         </div>
@@ -154,11 +159,12 @@ export function ScenarioPlayer({
                 {ts.finished}
               </h2>
               <p className={styles.endText}>{ts.finishedText}</p>
+              <RateGame game={rate.game} t={t.rate} rate={rate.action} />
             </div>
             <div className={styles.endActions} ref={actions}>
               {next ? (
                 <Link href={next.href} className="sg-btn sg-btn--white sg-btn--block" data-main="">
-                  {ts.nextScenario}: {next.title}
+                  {ts.nextScenario}: <EmojiText text={next.title} />
                 </Link>
               ) : lockedAfter > 0 ? (
                 <>

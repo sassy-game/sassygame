@@ -664,6 +664,17 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .meter[data-part] { color: var(--warn); }
 .meter[data-part] > i::after { background: var(--warn); }
 
+/* Players' stars (components/admin/rating.tsx) */
+.ratingShort { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.ratingShort > span { font-weight: 400; color: var(--ink-3); }
+.ratingBig { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 28px; font-weight: 600; line-height: 1.2; }
+.ratingBig > span { font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.spread { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.spread > li { display: grid; grid-template-columns: 34px 1fr 32px; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.spread > li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.spread > li > i { position: relative; height: 6px; border-radius: 6px; background: var(--rule); overflow: hidden; }
+.spread > li > i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: var(--ink-2); }
+
 .langs { display: inline-flex; gap: 3px; }
 .lang { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; padding: 0 5px; border-radius: 5px; color: var(--warn); background: var(--warn-bg); }
 .lang[data-on] { color: var(--ok); background: var(--ok-bg); }

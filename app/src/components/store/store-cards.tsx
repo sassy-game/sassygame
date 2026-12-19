@@ -11,6 +11,7 @@ import type { Dict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import styles from "./store-cards.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 type Texts = Pick<Dict["common"], "price" | "worlds" | "intensity">;
 const level = (t: Texts, n: number) => t.intensity.levels[Math.min(Math.max(n, 1), 5) as 1 | 2 | 3 | 4 | 5];
@@ -23,8 +24,8 @@ export function BestCard({ pack, locale, t, owned, priority = false }: { pack: P
     <Link href={routes.pack(locale, pack.slug)} className={styles.best}>
       <Photo photo={packPhoto(pack)} className={styles.photo} sizes="(min-width: 900px) 400px, 78vw" priority={priority} />
       <span className={`sg-kicker ${styles.kicker}`}>{t.worlds[WORLD_OF_KIND[pack.kind]].title}</span>
-      <span className={`sg-title ${styles.bestTitle}`}>{pick(pack.title, locale)}</span>
-      {tagline ? <span className={styles.sub}>{tagline}</span> : null}
+      <span className={`sg-title ${styles.bestTitle}`}><EmojiText text={pick(pack.title, locale)} /></span>
+      {tagline ? <span className={styles.sub}><EmojiText text={tagline} /></span> : null}
       <span className={styles.row}>
         <span className={styles.level}>
           <Pips level={pack.intensity} />

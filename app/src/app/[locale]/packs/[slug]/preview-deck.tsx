@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Mark } from "@/components/brand/logo";
 import { SiteIcon } from "@/components/site/icons";
 import styles from "./pack.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 type Texts = { preview: string; previewHint: string; more: string; locked: string };
 
@@ -50,7 +51,7 @@ export function PreviewDeck({ cards, left, locked, title, t }: { cards: string[]
           </span>
         ) : (
           <>
-            <span className={styles.cardText}>{cards[i]}</span>
+            <span className={styles.cardText}><EmojiText text={cards[i]} /></span>
             <span className={styles.foot}>{fillIn(t.preview, { i: i + 1, n: cards.length })}</span>
           </>
         )}

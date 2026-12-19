@@ -62,6 +62,12 @@ export const game = area(
       title: "Pakk on läbi",
       text: "Aitäh, et mängisite. Hoidke alles see, mis meeldis.",
     },
+    rate: {
+      question: "Kuidas mäng meeldis?",
+      hint: "Puudutage tärni",
+      thanks: "Aitäh! Teie hinnang:",
+      star: "{n} viiest",
+    },
     locked: {
       title: "Proovikaardid on läbi",
       text: "Täispakis on veel kaarte: {n}",
@@ -161,6 +167,12 @@ export const game = area(
       title: "That's the whole pack",
       text: "Thanks for playing. Keep what you liked.",
     },
+    rate: {
+      question: "How did you like the game?",
+      hint: "Tap a star",
+      thanks: "Thank you! Your rating:",
+      star: "{n} of 5",
+    },
     locked: {
       title: "That was the free preview",
       text: "The full pack has {n} more.",
@@ -259,6 +271,12 @@ export const game = area(
     end: {
       title: "Набор пройден",
       text: "Спасибо за игру. Возьмите с собой то, что понравилось.",
+    },
+    rate: {
+      question: "Как вам игра?",
+      hint: "Нажмите на звезду",
+      thanks: "Спасибо! Ваша оценка:",
+      star: "{n} из 5",
     },
     locked: {
       title: "Пробные карты закончились",

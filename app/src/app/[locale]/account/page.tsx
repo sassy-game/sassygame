@@ -14,6 +14,7 @@ import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { DeleteAccount, LanguageChoice, SignOutButton } from "./account-client";
 import styles from "./account.module.css";
 import { deleteAccount, saveLanguage } from "./actions";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -60,7 +61,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
               <li key={o.id}>
                 <Link href={routes.pack(locale, o.packSlug)} className={styles.purchase}>
                   <span className={styles.purchaseBody}>
-                    <span className={styles.purchaseTitle}>{pick(o.packTitle, locale)}</span>
+                    <span className={styles.purchaseTitle}><EmojiText text={pick(o.packTitle, locale)} /></span>
                     <span className={styles.meta}>
                       {o.paidAt ? date.format(o.paidAt) : ""}, {p.reference} {o.reference}
                       {o.discountCode ? `, ${fill(p.withCode, { code: o.discountCode })}` : ""}

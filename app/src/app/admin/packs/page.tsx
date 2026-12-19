@@ -19,6 +19,8 @@ import { adminPage } from "../_lib/guard";
 import { cardCoverage, textCoverage } from "./coverage";
 import { KIND_LABEL, WORLD_LABEL } from "./labels";
 import { PackRowMenu } from "./pack-row-menu";
+import { RatingShort } from "@/components/admin/rating";
+import { packScores } from "@/domain/ratings";
 
 export const metadata: Metadata = { title: "Pakid" };
 
@@ -38,7 +40,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
   const db = getDb();
   // empty drafts left behind an hour ago go before the list is read (docs/design/admin.md 2.3)
   await deleteEmptyDraftPacks(db);
-  const [all, coverage] = await Promise.all([listPacks(db), cardCoverage(db)]);
+  const [all, coverage, scores] = await Promise.all([listPacks(db), cardCoverage(db), packScores(db)]);
   const rows = all.filter(
     ({ pack }) => (!filter.world || pack.world === filter.world) && (!filter.kind || pack.kind === filter.kind) && (!filter.status || pack.status === filter.status),
   );
@@ -55,7 +57,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Pakid" lead="Kõik mängupakid, samas järjekorras nagu poes. Vajuta pakile, et muuta selle kaarte, hinda ja pilti.">
+      <PageHead title="Pakid" lead="Kõik mängupakid, samas järjekorras nagu poes. Vajuta pakile, et muuta selle kaarte, hinda ja pilti. ★ näitab, mitu tärni mängijad pakile keskmiselt andsid.">
         <span className={ui.wideOnly}>
           <NewPackButton />
         </span>
@@ -130,6 +132,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                         {/* a phone: one line of facts and the three translation meters (phone-pass 3.5) */}
                         <span className={`${ui.rowSub} ${ui.phoneOnly}`}>
                           {WORLD_LABEL[pack.world]}, {content}, {price}
+                          <RatingShort score={scores.get(pack.id)} />
                         </span>
                         <span className={ui.phoneOnly}>
                           {cards ? <Meters done={cards} total={cards.total} /> : <Meters {...meterTexts(pack)} unit="paki tekstid" />}
@@ -140,7 +143,10 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                       <span className={ui.muted}>{WORLD_LABEL[pack.world]}</span>
                       {KIND_LABEL[pack.kind] !== WORLD_LABEL[pack.world] ? ` · ${KIND_LABEL[pack.kind]}` : null}
                     </span>
-                    <span className={`${ui.num} ${ui.small}`}>{content}</span>
+                    <span className={`${ui.num} ${ui.small}`}>
+                      {content}
+                      <RatingShort score={scores.get(pack.id)} />
+                    </span>
                     <span data-wide>
                       <Langs values={[pack.title, pack.tagline, pack.description]} />
                     </span>

@@ -140,6 +140,8 @@ img { max-width: 100%; display: block; }
 .sg-kicker { font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: 0.34em; text-transform: uppercase; }
 /* A pack or world title set on a photo: Oswald in capitals. */
 .sg-title { font-family: var(--font-title); font-weight: 600; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+/* An emoji in the owner's text as Noto's picture (components/content/emoji.tsx): one look on every device. */
+.sg-emoji { display: inline-block; width: 1.2em; height: 1.2em; margin: 0 0.04em; vertical-align: -0.22em; object-fit: contain; }
 
 /* Buttons: pills, 54px. One primary (red) per screen; white is the main action on a photo or in play. */
 .sg-btn {

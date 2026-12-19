@@ -13,6 +13,7 @@ import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "./my.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -116,7 +117,7 @@ export default async function MyGames({ params, searchParams }: { params: Promis
               <span id="my-continue" className={styles.kicker}>
                 {m.continue}
               </span>
-              <span className={styles.contTitle}>{pick(current.pack.title, locale)}</span>
+              <span className={styles.contTitle}><EmojiText text={pick(current.pack.title, locale)} /></span>
               <span className={styles.contSub}>{fill(m.cardOf, { n: cp.n, total: cp.total })}</span>
             </span>
           </div>
