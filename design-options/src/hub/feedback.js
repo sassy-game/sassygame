@@ -50,6 +50,8 @@
     '.sgfb-box{position:absolute;z-index:1002;border:2px solid #ff4d5e;border-radius:12px;pointer-events:none;transition:all .12s ease-out}' +
     '.sgfb-box.is-dim{box-shadow:0 0 0 200vmax rgba(0,0,0,.45)}' +
     'html.sgfb-picking,html.sgfb-picking *{cursor:crosshair!important}' +
+    // iPhone Safari sends a tap on plain text or a picture as a click only when the thing looks clickable
+    '@media (pointer:coarse){html.sgfb-picking,html.sgfb-picking *{cursor:pointer!important}}' +
     '@media (prefers-reduced-motion:reduce){.sgfb-box{transition:none}}';
 
   var el = function (tag, attrs, text) {
@@ -162,18 +164,45 @@
     if (tip) { tip.remove(); tip = null; }
     doc.removeEventListener('mousemove', onMove, true);
     doc.removeEventListener('click', onPick, true);
+    doc.removeEventListener('pointerdown', onDown, true);
+    doc.removeEventListener('pointerup', onUp, true);
     doc.removeEventListener('keydown', onEsc, true);
   };
   var onMove = function (e) { if (!ours(e.target)) showBox(target(e.target).getBoundingClientRect(), true); };
   var onEsc = function (e) { if (e.key === 'Escape') { stopPicking(); hideBox(); open(); } };
-  var onPick = function (e) {
-    if (ours(e.target)) return;
-    e.preventDefault(); e.stopPropagation();
-    var n = target(e.target);
+  var pick = function (t) {
+    var n = target(t);
     place = describe(n); place.node = n;
     stopPicking();
     showBox(n.getBoundingClientRect(), false);
     open();
+  };
+  var onPick = function (e) {
+    if (ours(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    pick(e.target);
+  };
+  // A finger: pick on lifting it, so a tap counts even where the phone sends no click (iPhone Safari on plain text or
+  // a picture). A finger that moved was scrolling, not pointing. The click that may still follow is swallowed, so a
+  // tap on a link or a button only marks it and does not open it.
+  var down = null;
+  var onDown = function (e) { down = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }; };
+  // Only the click of that same tap: on the same spot, soon after (iPhone may send none, so a later tap elsewhere,
+  // such as on the sheet that has just opened, is never eaten).
+  var lift = null;
+  var unswallow = function () { lift = null; doc.removeEventListener('click', swallow, true); };
+  var swallow = function (e) {
+    var l = lift; unswallow();
+    if (l && Math.abs(e.clientX - l.x) <= 10 && Math.abs(e.clientY - l.y) <= 10) { e.preventDefault(); e.stopPropagation(); }
+  };
+  var onUp = function (e) {
+    var d = down; down = null;
+    if (!d || ours(e.target) || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+    e.preventDefault();
+    lift = { x: e.clientX, y: e.clientY };
+    doc.addEventListener('click', swallow, true);
+    setTimeout(unswallow, 600);
+    pick(e.target);
   };
   var startPicking = function () {
     sheet.hidden = true; picking = true;
@@ -185,6 +214,8 @@
     tip.appendChild(cancel); doc.body.appendChild(tip);
     doc.addEventListener('mousemove', onMove, true);
     doc.addEventListener('click', onPick, true);
+    doc.addEventListener('pointerdown', onDown, true);
+    doc.addEventListener('pointerup', onUp, true);
     doc.addEventListener('keydown', onEsc, true);
   };
   markBtn.addEventListener('click', startPicking);
