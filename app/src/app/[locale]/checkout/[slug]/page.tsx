@@ -18,6 +18,7 @@ import type { CheckoutState } from "./state";
 import { SubBar } from "@/components/site/sub-bar";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto } from "@/components/photo/photos";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,7 +51,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
       <Link href={routes.pack(locale, pack.slug)} className={`sg-panel ${styles.pack}`}>
         <Photo photo={packPhoto(pack)} className={styles.thumb} sizes="60px" />
         <span>
-          <span className={styles.packTitle}>{pick(pack.title, locale)}</span>
+          <span className={styles.packTitle}><EmojiText text={pick(pack.title, locale)} /></span>
           <span className={styles.packTagline}>
             {pick(pack.tagline, locale)}
           </span>

@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import type { Dict } from "@/i18n/dict";
 import styles from "./pack-item.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 /** The pack's photo as a small rounded thumb (rows on My games). */
 export function PackThumb({ pack }: { pack: Pick<Pack, "slug" | "kind" | "coverKey"> }) {
@@ -57,9 +58,9 @@ export function PackItem({
     >
       <PackThumb pack={pack} />
       <span className={styles.body}>
-        <span className={styles.title}>{pick(pack.title, locale)}</span>
+        <span className={styles.title}><EmojiText text={pick(pack.title, locale)} /></span>
         {sub ? (
-          <span className={styles.sub}>{sub}</span>
+          <span className={styles.sub}><EmojiText text={sub} /></span>
         ) : (
           <>
             <span className={styles.sub}>{pick(pack.tagline, locale)}</span>

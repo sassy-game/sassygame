@@ -3,6 +3,7 @@ import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
 import styles from "./photo-card.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 /**
  * Direction F's photo card: one photo, white type on it, nothing else. A kicker in spaced capitals, the title in Oswald,
@@ -39,9 +40,13 @@ export function PhotoCard({
       <span className={styles.body}>
         {kicker && <span className={`sg-kicker ${styles.kicker}`}>{kicker}</span>}
         <span className={`sg-title ${styles.title}`} data-long={title.length > 14 ? "" : undefined}>
-          {title}
+          <EmojiText text={title} />
         </span>
-        {sub && <span className={styles.sub}>{sub}</span>}
+        {sub && (
+          <span className={styles.sub}>
+            <EmojiText text={sub} />
+          </span>
+        )}
       </span>
       {chips.length > 0 && (
         <span className={styles.chips}>

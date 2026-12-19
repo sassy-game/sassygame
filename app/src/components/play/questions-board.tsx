@@ -11,7 +11,7 @@ import { fill } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 
 /** QUESTIONS: one card at a time in the pack's order (light → deep), Back and Next. */
-export function QuestionsBoard({ cards, start, t, name, lockedCount, packHref, exitHref, onProgress, onRestart, endNote }: BoardProps) {
+export function QuestionsBoard({ cards, start, t, name, lockedCount, packHref, exitHref, onProgress, onRestart, endNote, rate }: BoardProps) {
   const [index, setIndex] = useState(start);
   const actions = useKeepFocus<HTMLDivElement>(index);
   const go = (next: number) => {
@@ -24,7 +24,9 @@ export function QuestionsBoard({ cards, start, t, name, lockedCount, packHref, e
       <>
         <PlayBar exitHref={exitHref} t={t} />
         <div ref={actions}>
-          <EndScreen t={t} lockedCount={lockedCount} packHref={packHref} onRestart={onRestart} />
+          <EndScreen t={t} lockedCount={lockedCount} packHref={packHref} onRestart={onRestart}>
+            {rate}
+          </EndScreen>
           {endNote}
         </div>
       </>

@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import styles from "./post-card.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 const TINTS = ["questions", "games", "room"] as const;
 
@@ -69,8 +70,8 @@ export function PostCard({ post, locale, headingLevel = 3 }: { post: Post; local
           <time className={styles.date} dateTime={date.toISOString()}>
             {formatDate(date, locale)}
           </time>
-          <Heading className={styles.title}>{pick(post.title, locale)}</Heading>
-          <p className={styles.excerpt}>{pick(post.excerpt, locale)}</p>
+          <Heading className={styles.title}><EmojiText text={pick(post.title, locale)} /></Heading>
+          <p className={styles.excerpt}><EmojiText text={pick(post.excerpt, locale)} /></p>
         </div>
       </Link>
     </article>

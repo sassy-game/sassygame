@@ -32,6 +32,7 @@ import { toggleFavourite } from "./actions";
 import { BuyBar } from "./buy-bar";
 import styles from "./pack.module.css";
 import { PreviewDeck } from "./preview-deck";
+import { EmojiText } from "@/components/content/emoji-text";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -178,9 +179,11 @@ export default async function PackPage({ params }: { params: Params }) {
                   className={`sg-title ${styles.title}`}
                   data-long={title.length > 14 ? "" : undefined}
                 >
-                  {title}
+                  <EmojiText text={title} />
                 </h1>
-                <p className={styles.tagline}>{pick(pack.tagline, locale)}</p>
+                <p className={styles.tagline}>
+                  <EmojiText text={pick(pack.tagline, locale)} />
+                </p>
               </div>
 
               <p className={styles.meta}>
@@ -212,7 +215,9 @@ export default async function PackPage({ params }: { params: Params }) {
 
               <div className={styles.description}>
                 {paragraphs(pick(pack.description, locale)).map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i}>
+                    <EmojiText text={p} />
+                  </p>
                 ))}
               </div>
             </div>

@@ -7,6 +7,7 @@ import type { PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
 import { UnderBar } from "@/components/site/under-bar";
 import styles from "./hero.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export type HeroSlide = {
   /** What the bar under the slides calls it (on a computer it is written under the bar). */
@@ -102,11 +103,11 @@ export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
           <div className={styles.text}>
             <span className={`sg-kicker ${styles.kicker}`}>{s.kicker}</span>
             {i === 0 ? (
-              <h1 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}>{s.title}</h1>
+              <h1 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}><EmojiText text={s.title} /></h1>
             ) : (
-              <h2 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}>{s.title}</h2>
+              <h2 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}><EmojiText text={s.title} /></h2>
             )}
-            <p className={styles.lead}>{s.lead}</p>
+            <p className={styles.lead}><EmojiText text={s.lead} /></p>
             <div className={styles.actions}>
               <Link className="sg-btn sg-btn--primary" href={s.cta.href}>
                 {s.cta.play ? <SiteIcon name="play" /> : null}
@@ -142,7 +143,7 @@ export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
                     {/* the current bar fills in 6 s; when it is full the next slide comes (a new key starts it again) */}
                     <b key={i === at ? `on-${round}` : "off"} onAnimationEnd={i === at ? () => go(at + 1) : undefined} />
                   </i>
-                  <span className={styles.barName}>{s.name}</span>
+                  <span className={styles.barName}><EmojiText text={s.name} /></span>
                 </button>
               ))}
             </div>

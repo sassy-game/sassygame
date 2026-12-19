@@ -3,6 +3,7 @@ import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
 import { answersStyle, fitStyle, glue, textSize } from "@/domain/play/text";
 import styles from "./play.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 /**
  * The playing card in play: the hero of every player. Mounted with a new `key` for each card, so the deal (the one
@@ -42,7 +43,7 @@ export function PlayCard({
       <div className={styles.cardBody}>
         {text && (
           <p className={styles.cardText} data-size={textSize(text)} style={fitStyle(glue(text))}>
-            {glue(text)}
+            <EmojiText text={glue(text)} />
           </p>
         )}
         {children}
@@ -89,7 +90,9 @@ export function ChoiceButtons({
           aria-pressed={picked === undefined ? undefined : picked === choice}
           data-main={choice === "a" && picked === undefined ? "" : undefined}
         >
-          <span className={styles.choiceLabel}>{choice === "a" ? a : b}</span>
+          <span className={styles.choiceLabel}>
+            <EmojiText text={choice === "a" ? a : b} />
+          </span>
         </button>
       ))}
     </div>
@@ -106,10 +109,14 @@ export function CardBack({ title, text, hint, label }: { title?: string; text?: 
         </svg>
         {title && (
           <p className={styles.backTitle} style={fitStyle(glue(title))}>
-            {glue(title)}
+            <EmojiText text={glue(title)} />
           </p>
         )}
-        {text && <p className={styles.backText}>{text}</p>}
+        {text && (
+          <p className={styles.backText}>
+            <EmojiText text={text} />
+          </p>
+        )}
         {hint && <p className={styles.backHint}>{hint}</p>}
       </div>
     </div>

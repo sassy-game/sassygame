@@ -20,6 +20,7 @@ import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { SubBar } from "@/components/site/sub-bar";
+import { EmojiText } from "@/components/content/emoji-text";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -79,8 +80,12 @@ export default async function PostPage({ params }: { params: Params }) {
               </>
             )}
           </p>
-          <h1 className={styles.title}>{pick(post.title, locale)}</h1>
-          {excerpt && <p className={styles.standfirst}>{excerpt}</p>}
+          <h1 className={styles.title}><EmojiText text={pick(post.title, locale)} /></h1>
+          {excerpt && (
+            <p className={styles.standfirst}>
+              <EmojiText text={excerpt} />
+            </p>
+          )}
         </header>
 
         {post.coverKey && (

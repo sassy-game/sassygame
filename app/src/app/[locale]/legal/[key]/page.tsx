@@ -16,6 +16,7 @@ import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { SubBar } from "@/components/site/sub-bar";
+import { EmojiText } from "@/components/content/emoji-text";
 
 type Params = Promise<{ locale: string; key: string }>;
 
@@ -51,7 +52,7 @@ export default async function LegalPage({ params }: { params: Params }) {
     <div className="sg-page">
       <article className={styles.page}>
         <header className={styles.header}>
-          <h1 className={styles.title}>{pick(page.title, locale)}</h1>
+          <h1 className={styles.title}><EmojiText text={pick(page.title, locale)} /></h1>
           <p className={styles.meta}>
             <span className="sg-chip">{fill(t.version, { n: page.version })}</span>
             <span>{fill(t.updated, { date: formatDate(page.updatedAt, locale) })}</span>

@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { Pips } from "./pack-item";
 import styles from "./pack-tile.module.css";
+import { EmojiText } from "@/components/content/emoji-text";
 
 export type PackTileTexts = { price: Dict["common"]["price"]; worlds: Dict["common"]["worlds"] };
 
@@ -51,8 +52,8 @@ export function PackTile({
         {spice ? <span className={`sg-chip ${pack.priceCents === 0 && !owned ? "sg-chip--red" : "sg-chip--glass"} ${styles.price}`}>{price}</span> : null}
         <span className={styles.words}>
           {showWorld ? <span className={`sg-kicker ${styles.world}`}>{t.worlds[world].title}</span> : null}
-          <span className={`sg-title ${styles.title}`}>{pick(pack.title, locale)}</span>
-          {tagline ? <span className={styles.tagline}>{tagline}</span> : null}
+          <span className={`sg-title ${styles.title}`}><EmojiText text={pick(pack.title, locale)} /></span>
+          {tagline ? <span className={styles.tagline}><EmojiText text={tagline} /></span> : null}
         </span>
       </span>
       {spice ? (

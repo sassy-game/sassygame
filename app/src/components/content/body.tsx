@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { parseBody, parseInline, type Span } from "./parse-body";
+import { EmojiText } from "./emoji-text";
 
 /**
  * Renders a post or page body (see parse-body.ts) as React elements: text is always text, never HTML.
@@ -12,7 +13,11 @@ export function Body({ text, className }: { text: string; className?: string }) 
       {blocks.map((block, i) => {
         switch (block.type) {
           case "heading":
-            return <h2 key={i}>{block.text}</h2>;
+            return (
+              <h2 key={i}>
+                <EmojiText text={block.text} />
+              </h2>
+            );
           case "list":
             return (
               <ul key={i}>
@@ -60,7 +65,7 @@ function Spans({ spans }: { spans: Span[] }) {
   return spans.map((s, i) => {
     switch (s.type) {
       case "text":
-        return <Fragment key={i}>{s.text}</Fragment>;
+        return <EmojiText key={i} text={s.text} />;
       case "bold":
         return (
           <strong key={i}>
@@ -77,11 +82,11 @@ function Spans({ spans }: { spans: Span[] }) {
         // a page of this site opens in place; any other address in a new tab, without telling it where the reader came from
         return s.href.startsWith("/") ? (
           <a key={i} href={s.href}>
-            {s.text}
+            <EmojiText text={s.text} />
           </a>
         ) : (
           <a key={i} href={s.href} target="_blank" rel="noopener noreferrer">
-            {s.text}
+            <EmojiText text={s.text} />
           </a>
         );
     }

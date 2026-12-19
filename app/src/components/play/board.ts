@@ -27,4 +27,6 @@ export type BoardProps = {
   taskPhoto: PhotoSource;
   /** Shown under the last card (an admin's try of a pack that is not live yet). */
   endNote?: React.ReactNode;
+  /** On the last card, under its text: the stars (only when the whole deck was played). */
+  rate?: React.ReactNode;
 };

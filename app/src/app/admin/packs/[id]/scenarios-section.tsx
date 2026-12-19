@@ -4,9 +4,11 @@ import { Empty, Langs, ui } from "@/components/admin/ui";
 import type { Scenario } from "@/domain/admin/scenarios";
 import { pick } from "@/i18n/field";
 import { createDraftScenarioAction, deleteScenarioAction, moveScenarioAction } from "../../_actions/packs";
+import { RatingShort } from "@/components/admin/rating";
+import type { Score } from "@/domain/ratings";
 
 /** The scenarios of a GAME ROOM pack, in order. */
-export function ScenariosSection({ packId, scenarios }: { packId: string; scenarios: Scenario[] }) {
+export function ScenariosSection({ packId, scenarios, scores }: { packId: string; scenarios: Scenario[]; scores: Map<string, Score> }) {
   return (
     <section className={ui.section} id="stsenaariumid">
       <div className={ui.sectionHead}>
@@ -25,6 +27,7 @@ export function ScenariosSection({ packId, scenarios }: { packId: string; scenar
                 <th className={ui.num}>Samme</th>
                 <th>Taimer</th>
                 <th>Keeled</th>
+                <th>Hinnang</th>
                 <th />
               </tr>
             </thead>
@@ -52,6 +55,7 @@ export function ScenariosSection({ packId, scenarios }: { packId: string; scenar
                   <td>
                     <Langs values={[s.title, s.intro, ...s.steps]} />
                   </td>
+                  <td>{scores.get(s.id) ? <RatingShort score={scores.get(s.id)} /> : <span className={ui.faint}>–</span>}</td>
                   <td className={ui.num}>
                     <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et") || "Nimetu stsenaarium"}“?`}>
                       ✕

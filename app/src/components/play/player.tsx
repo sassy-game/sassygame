@@ -17,6 +17,8 @@ import { fill, type GameTexts } from "./texts";
 import { TurnsBoard } from "./turns-board";
 import { type SaveAction, useProgress } from "./use-progress";
 import { usePartners } from "./use-partners";
+import { EmojiText } from "@/components/content/emoji-text";
+import { RateGame, type RateAction } from "./rate-game";
 
 export type CardKind = "questions" | "this_or_that" | "guess" | "challenge" | "surprise";
 
@@ -45,6 +47,7 @@ export function Player({
   saveAction,
   taskPhoto,
   endNote,
+  rate,
 }: {
   kind: CardKind;
   slug: string;
@@ -59,6 +62,8 @@ export function Player({
   taskPhoto: PhotoSource;
   /** Shown under the last card (an admin's try of a pack that is not live yet). */
   endNote?: React.ReactNode;
+  /** The stars on the last card, when the whole deck can be played: `action` saves them (null: an admin's try). */
+  rate?: { action: RateAction | null };
 }) {
   const { local, save } = useProgress(slug, saveAction);
   const { names, setName, name } = usePartners([t.names.partner1, t.names.partner2]);
@@ -93,6 +98,7 @@ export function Player({
           onRestart={() => begin(0)}
           taskPhoto={taskPhoto}
           endNote={endNote}
+          rate={rate ? <RateGame game={slug} t={t.rate} rate={rate.action} /> : undefined}
         />
       </div>
     );
@@ -106,9 +112,9 @@ export function Player({
       <PlayBar exitHref={packHref} t={t} />
       <section className={`${styles.card} ${styles.intro}`} aria-labelledby="play-title">
         <h1 id="play-title" className={styles.introTitle}>
-          {title}
+          <EmojiText text={title} />
         </h1>
-        {tagline && <p className={styles.introTagline}>{tagline}</p>}
+        {tagline && <p className={styles.introTagline}><EmojiText text={tagline} /></p>}
         <p className={styles.howTo}>{t.howTo[kind]}</p>
       </section>
 
