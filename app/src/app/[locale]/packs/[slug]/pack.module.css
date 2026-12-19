@@ -1,47 +1,47 @@
-/* The pack page (direction F). Phone: the photo full-bleed with the title in capitals, the text, the preview deck and a
-   buy bar fixed to the bottom. From 900px: the photo as a wide banner, the text left, the deck and the actions right. */
+/* The pack page (direction F, in the order of design option B since 19.12; boards B1PackPhone / B1PackDesk). The photo
+   runs full-bleed and fades into the page; over its foot the world, the title, the tagline and one line of facts, then
+   the two buttons, the description and the deck. On a phone a buy bar comes up from the bottom once the buttons have
+   scrolled away. From 900px the photo also runs up under the see-through top bar, the deck stands at the right. */
 
 /* ---------------------------------------------------------------- the photo */
 
-.hero { position: relative; isolation: isolate; height: 480px; display: grid; place-items: center; }
-.heroPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; background: var(--wine); }
-.hero::after { content: ""; position: absolute; inset: 250px 0 0; z-index: -1; background: var(--fade); }
-.heroText {
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  width: min(100% - 2rem, 640px); padding-bottom: 40px; text-align: center;
-  container-type: inline-size;
+.pack { --photo-h: 480px; }
+.hero { position: relative; isolation: isolate; height: var(--photo-h); }
+/* its foot turns see-through, so the glow under the words carries on (the same as a world's photo) */
+.heroPhoto, .hero::after {
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, rgb(0 0 0 / 55%) 68%, transparent);
+  mask-image: linear-gradient(180deg, #000 40%, rgb(0 0 0 / 55%) 68%, transparent);
 }
-.heroText :global(.sg-kicker) { padding-left: 0.34em; }
-.heroTitle { font-size: min(62px, 17cqi); text-wrap: balance; overflow-wrap: anywhere; }
-.heroTitle[data-long] { font-size: min(46px, 11.5cqi); line-height: 1.04; }
+.heroPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; background: var(--wine); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 60%) 70%); }
 
 /* ---------------------------------------------------------------- text */
 
-.page { padding-top: 0; padding-bottom: 8rem; }
+/* the words start over the photo's foot */
+.page { position: relative; margin-top: -200px; padding-top: 0; padding-bottom: 8rem; }
 .back {
-  display: none; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: 0.75rem;
+  display: none; align-items: center; gap: 0.4rem; min-height: 44px; margin-bottom: -0.5rem; width: fit-content;
   color: var(--text-2); font-size: var(--t-sm); text-decoration: none;
 }
 .back:hover { color: var(--text); }
 
-.layout { display: grid; gap: 36px; }
-.info { display: grid; gap: 26px; align-content: start; padding-inline: 8px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.heading { display: grid; gap: 10px; }
-.title { margin: 0; font-size: clamp(1.5rem, 7.2vw, 1.75rem); }
-.tagline { margin: 0; color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; }
-.description { max-width: 62ch; color: var(--text-2); line-height: 1.6; }
-.description p:last-child { margin-bottom: 0; }
+.layout { display: grid; gap: 40px; }
+.info { display: grid; gap: 18px; align-content: start; padding-inline: 8px; }
+.heading { display: grid; gap: 12px; }
+.heading :global(.sg-kicker) { color: var(--text-2); }
+.title { margin: 0; font-size: clamp(2.5rem, 13vw, 3.375rem); line-height: 0.98; text-wrap: balance; overflow-wrap: break-word; }
+.title[data-long] { font-size: clamp(2.125rem, 10vw, 2.75rem); line-height: 1.02; }
+.tagline { margin: 0; font-size: var(--t-lg); line-height: 1.4; }
 
-/* Facts: a 2 x 2 grid of small tiles (intensity, size, best for). */
-.facts {
-  margin: 0 -8px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
-  border-radius: var(--r-md); overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); max-width: 62ch;
-}
-.facts > div { padding: 14px 16px; background: var(--surface); }
-.facts > .wide { grid-column: 1 / -1; }
-.facts dt { font-size: 13px; color: var(--text-3); }
-.facts dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--t-md); font-weight: 500; }
+/* one line of facts: the intensity with its pips, what it suits, its size */
+.meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 0.9375rem; color: var(--text-2); }
+.meta > span { display: inline-flex; align-items: center; gap: 8px; }
+
+.actions { display: grid; gap: 12px; padding-top: 10px; }
+.actions > :global(.sg-btn) { width: 100%; }
+.note { margin: -4px 0 0; text-align: center; font-size: var(--t-sm); color: var(--text-3); }
+.description { max-width: 62ch; padding-top: 14px; color: var(--text-2); line-height: 1.6; }
+.description p:last-child { margin-bottom: 0; }
 
 .side { display: grid; gap: 1.25rem; align-content: start; }
 
@@ -78,40 +78,53 @@
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes float { 50% { transform: translateY(-5px); } }
 
-/* ---------------------------------------------------------------- buy */
+/* ---------------------------------------------------------------- the phone's buy bar */
 
-/* Phone: price and the one primary action in a bar on the bottom edge. */
-.buy {
-  position: fixed; inset: auto 0 0; z-index: 30;
+/* Over the tab bar, sliding up only while the page's own buttons are off the screen (BuyBar). */
+.buyBar {
+  position: fixed; inset: auto 0 0; z-index: 31;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 14px 20px max(env(safe-area-inset-bottom), 14px) 24px;
   border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  translate: 0 110%; visibility: hidden;
+  transition: translate 240ms var(--ease), visibility 0s linear 240ms;
 }
-.buy > :global(.sg-btn) { flex: none; min-width: 150px; padding-inline: 1.25rem; }
+.buyBar[data-shown] { translate: 0 0; visibility: visible; transition: translate 240ms var(--ease), visibility 0s; }
+.buyBar > :global(.sg-btn) { flex: none; min-width: 150px; padding-inline: 1.25rem; }
 /* The button keeps its one line; the price's small line wraps under it instead ("Платите один раз, набор ваш" pushed
    "Купить и играть" off a phone's edge). */
 .buyPrice { flex: 0 1 auto; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
 .buyPrice b { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--red-ink); white-space: nowrap; }
 .buyPrice small { font-size: 12px; color: var(--text-3); text-wrap: balance; }
-.desktopOnly { display: none !important; }
 
 .fav { display: none; }
 .favCompact { display: contents; }
 
 @media (min-width: 900px) {
-  .hero { width: var(--page); height: 460px; margin: 1.5rem auto 0; border-radius: var(--r-card); overflow: hidden; }
-  .hero::after { inset: 200px 0 0; }
-  .page { padding-top: 2rem; padding-bottom: 3rem; }
+  .pack { margin-top: calc(-1 * var(--header-h)); --photo-h: calc(560px + var(--header-h)); }
+  .page { margin-top: -280px; padding-bottom: 3rem; }
   .back { display: inline-flex; }
-  .layout { grid-template-columns: 1fr minmax(300px, 380px); gap: 4rem; align-items: start; }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 4rem; align-items: start; }
+  .info { gap: 20px; }
+  .title { font-size: 4.5rem; }
+  .title[data-long] { font-size: 3.5rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; }
+  .actions > :global(.sg-btn) { width: auto; }
+  .actions > :global(.sg-btn--primary) { min-width: 220px; }
+  .note { text-align: left; }
+  .side { padding-top: 96px; }
   .deck { height: 380px; }
   .deck > :global(.sg-card) { width: 240px; margin-left: -120px; }
-  .buy { position: static; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; flex-wrap: wrap; justify-content: flex-start; }
-  .desktopOnly { display: inline-flex !important; }
+  .buyBar { display: none; }
   .fav { display: block; }
+}
+@media (min-width: 1200px) {
+  .title { font-size: 5.25rem; }
+  .title[data-long] { font-size: 4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .deck > :global(.sg-card) { animation: none !important; }
+  .buyBar, .buyBar[data-shown] { transition: none; }
 }

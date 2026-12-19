@@ -31,7 +31,7 @@ const ICONS = {
 export function HowItWorks({ t }: { t: Texts }) {
   const steps = (["pick", "pass", "pace"] as const).map((k) => ({ key: k, ...t[k] }));
   return (
-    <section className={styles.section} aria-labelledby="how-title">
+    <section className={`sg-glow ${styles.section}`} aria-labelledby="how-title">
       <h2 id="how-title">{t.title}</h2>
       <ol className={styles.steps}>
         {steps.map((s) => (

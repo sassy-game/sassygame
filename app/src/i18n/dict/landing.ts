@@ -27,6 +27,11 @@ export const landing = area(
         roomTimer: "20 min",
       },
     },
+    intro: {
+      text: "SASSYGAME on mäng kahele, mis elab teie telefonis. Valige pakk, andke telefon kordamööda teineteisele ja laske kaartidel vestlust juhtida: kergetest küsimustest julgete väljakutseteni.",
+      note: "Kontot pole vaja, alustate minutiga. Iga kaardi võib vahele jätta.",
+      installHint: "Avaneb nagu äpp. Poodi minna pole vaja.",
+    },
     worlds: {
       title: "Kolm maailma",
       lead: "Alustage turvaliselt ja minge nii kaugele, kui ise tahate.",
@@ -117,6 +122,11 @@ export const landing = area(
         roomTimer: "20 min",
       },
     },
+    intro: {
+      text: "SASSYGAME is a game for two that lives on your phone. Pick a pack, pass the phone back and forth and let the cards lead the conversation, from easy questions to bold challenges.",
+      note: "No account needed, you start in a minute. Any card can be skipped.",
+      installHint: "Opens like an app. No app store needed.",
+    },
     worlds: {
       title: "Three worlds",
       lead: "Start safe and go as far as you both want.",
@@ -206,6 +216,11 @@ export const landing = area(
         roomLine: "Вы ещё не знакомы. Сегодня познакомитесь.",
         roomTimer: "20 мин",
       },
+    },
+    intro: {
+      text: "SASSYGAME — игра для двоих, которая живёт в вашем телефоне. Выберите набор, передавайте телефон друг другу по очереди и позвольте картам вести разговор: от лёгких вопросов до смелых заданий.",
+      note: "Аккаунт не нужен, начнёте за минуту. Любую карту можно пропустить.",
+      installHint: "Открывается как приложение. Магазин приложений не нужен.",
     },
     worlds: {
       title: "Три мира",

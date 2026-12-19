@@ -6,6 +6,7 @@ import { ConsentNote } from "@/components/home/consent-note";
 import { ContinueList } from "@/components/home/continue-list";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { Intro } from "@/components/home/intro";
 import { Worlds } from "@/components/home/worlds";
 import { PostList } from "@/components/journal/post-card";
 import { getDb } from "@/db/client";
@@ -81,6 +82,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         photo={photos["home-hero"]}
       />
       <div className={`sg-page ${styles.home}`}>
+        <Intro
+          text={t.intro.text}
+          note={t.intro.note}
+          install={{ href: routes.install(locale), label: dict.common.footer.install, hint: t.intro.installHint }}
+        />
         <Worlds
           locale={locale}
           title={t.worlds.title}
@@ -108,7 +114,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <HowItWorks t={t.how} />
 
         {posts.length > 0 && (
-          <section className={styles.section} aria-labelledby="journal-title">
+          <section className={`sg-glow ${styles.section}`} data-glow="right" aria-labelledby="journal-title">
             <SectionHead id="journal-title" title={dict.journal.title} lead={t.journal.lead} link={{ href: routes.journal(locale), label: t.journal.readAll }} />
             <PostList posts={posts} locale={locale} compact fill />
           </section>

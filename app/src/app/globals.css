@@ -65,6 +65,9 @@
   --fade: linear-gradient(180deg, rgb(0 0 0 / 0%), var(--black) 92%);
   /* The same at the top of a photo, under the see-through top bar, so its links stay readable. */
   --fade-top: linear-gradient(180deg, rgb(0 0 0 / 62%), rgb(0 0 0 / 0%));
+  /* A soft red glow ("kuma", 18.12) behind a part of a black page, so a long black page does not run together. Made of
+     the red and the wine only, softer than the Game Room's light. Used through .sg-glow. */
+  --glow: radial-gradient(closest-side, rgb(200 16 46 / 17%), rgb(58 2 12 / 34%) 48%, rgb(58 2 12 / 0%));
 
   color-scheme: dark;
 }
@@ -114,6 +117,18 @@ img { max-width: 100%; display: block; }
 ::selection { background: var(--red); color: #fff; }
 
 .sg-page { width: var(--page); margin-inline: auto; padding-block: 1.5rem 3rem; }
+/* The page's frame: a glow may reach past the screen's sides, but never widens the page (clip, so sticky bars work). */
+.sg-main { overflow-x: clip; }
+
+/* A section with a soft red glow behind it (--glow), at its left or, with data-glow="right", at its right. The glow
+   starts a little above the section's title and reaches past the page's edge. */
+.sg-glow { position: relative; isolation: isolate; }
+.sg-glow::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -140px; left: -32%; width: min(1100px, 140%); aspect-ratio: 5 / 4;
+  background: var(--glow);
+}
+.sg-glow[data-glow="right"]::before { left: auto; right: -32%; }
 .sg-narrow { width: min(560px, 100% - 2rem); margin-inline: auto; }
 .sg-muted { color: var(--text-2); }
 .sg-lead { font-size: 1.0625rem; line-height: 1.5; color: var(--text-2); max-width: 60ch; }

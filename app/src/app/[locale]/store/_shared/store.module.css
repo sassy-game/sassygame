@@ -63,24 +63,36 @@
 
 /* ---------------------------------------------------------------- a world's page */
 
-.world { position: relative; isolation: isolate; }
-/* The photo runs full-bleed under the see-through top bar and fades into the page. */
+/* --photo-h: the photo's height (taller on a computer, where it also runs up under the top bar). */
+.world { position: relative; isolation: isolate; --photo-h: 500px; }
+/* The photo runs full-bleed under the see-through top bar. Its foot turns see-through instead of being covered in black
+   (19.12, the owner's note: the Game Room photo ended on a line), so whatever is under it, black or the Game Room's
+   light, carries on without an edge. */
 .worldHero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 520px; }
-.worldPhoto {
-  position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: 500px; object-fit: cover;
+.worldPhoto, .worldHero::after, .world[data-world="room"] .worldHero::before {
+  -webkit-mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
 }
-.worldHero::after { content: ""; position: absolute; inset: 250px 0 0; z-index: -1; background: var(--fade); }
+.worldPhoto {
+  position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: var(--photo-h); object-fit: cover;
+}
+/* darker where the words sit, so white type stays readable on the photo */
+.worldHero::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 28%, rgb(0 0 0 / 58%) 72%);
+}
 .worldText {
   display: grid; gap: 14px; width: var(--page); margin-inline: auto; padding: 268px 8px 0;
 }
 .worldText :global(.sg-kicker) { color: var(--text-2); }
-.worldText :global(.sg-lead) { margin: 0; }
-.worldTitle { margin: 0; font-size: clamp(3rem, 15vw, 3.75rem); }
+.worldText :global(.sg-lead) { margin: 0; font-size: var(--t-md); }
+/* a size smaller since 19.12 (the owner's note on Küsimused), the same on all three worlds */
+.worldTitle { margin: 0; font-size: clamp(2.5rem, 12vw, 2.875rem); }
 
 /* GAME ROOM: the room itself, red light over the photo and a wine glow under the words (board VxRoom, 16.12) */
 .world[data-world="room"] { background: radial-gradient(90% 520px at 50% 420px, rgb(58 2 12 / 85%), transparent 72%); }
 .world[data-world="room"] .worldHero::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 500px; z-index: -1; pointer-events: none;
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
   background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
 }
 .worldPacks { padding-top: 8px; }
@@ -108,18 +120,16 @@
 /* From 900px the photo also runs up under the desktop top bar (see-through there, UnderBar): moved up by the bar's
    height and that much taller, so the part below the bar stays as it was. */
 @media (min-width: 900px) {
-  .world { margin-top: calc(-1 * var(--header-h)); }
+  .world { margin-top: calc(-1 * var(--header-h)); --photo-h: calc(560px + var(--header-h)); }
   .worldHero { min-height: calc(560px + var(--header-h)); }
-  .worldPhoto { height: calc(560px + var(--header-h)); }
-  .worldHero::after { inset: calc(300px + var(--header-h)) 0 0; }
   .worldText { padding-top: calc(300px + var(--header-h)); max-width: 720px; margin-left: calc((100% - var(--page)) / 2); }
+  .worldTitle { font-size: 3.5rem; }
   .world[data-world="room"] { background: radial-gradient(90% 520px at 50% calc(420px + var(--header-h)), rgb(58 2 12 / 85%), transparent 72%); }
-  .world[data-world="room"] .worldHero::before { height: calc(560px + var(--header-h)); }
 }
 @media (min-width: 1200px) {
-  .worldHero { min-height: calc(clamp(560px, 72vh, 780px) + var(--header-h)); }
-  .worldPhoto, .world[data-world="room"] .worldHero::before { height: calc(clamp(560px, 72vh, 780px) + var(--header-h)); }
-  .worldHero::after { inset: 40% 0 0; }
+  .world { --photo-h: calc(clamp(560px, 72vh, 780px) + var(--header-h)); }
+  .worldHero { min-height: var(--photo-h); }
   .worldText { padding-top: 0; padding-bottom: 24px; }
-  .worldTitle { font-size: 5rem; }
+  .worldText :global(.sg-lead) { font-size: 1.125rem; }
+  .worldTitle { font-size: 4rem; }
 }

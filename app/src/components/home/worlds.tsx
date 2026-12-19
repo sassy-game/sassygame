@@ -26,7 +26,7 @@ export function Worlds({
 }) {
   const packs = (n: number) => (n === 1 ? t.packs.one : fill(t.packs.many, { n }));
   return (
-    <section className={styles.section} aria-labelledby="worlds-title">
+    <section className={`sg-glow ${styles.section}`} data-glow="right" aria-labelledby="worlds-title">
       <header className={styles.head}>
         <h2 id="worlds-title">{title}</h2>
         <p className={styles.lead}>{lead}</p>
