@@ -13,10 +13,10 @@ export const FLAME_INTRO_SCRIPT =
 
 /**
  * When the drawn flame starts to leave (ms from the start), and how long the flight to the top bar takes. In the
- * installed app the flame starts lit (the phone's start screen showed it), so it leaves sooner.
+ * installed app the flame starts outlined (the phone's start screen showed it), so it leaves sooner.
  */
 const HOLD = 1500;
-const HOLD_LIT = 900;
+const HOLD_LIT = 1300;
 const FLY = 520;
 const HOLD_STILL = 900;
 const FADE_STILL = 300;
@@ -24,10 +24,10 @@ const FADE_STILL = 300;
 /**
  * The flame intro when the site opens (19.12, the owner's note: a moving logo, with our flame; 20.12: only the flame, no
  * name). On black: a red line draws the S, it fills from the bottom and flickers, then flies to the top bar and melts
- * into the logo there as the page shows (2 s). In the installed app it starts from the lit flame that the phone's start
- * screen (the app icon) showed, so the two read as one. A tap skips it. On a device that asks for less motion the flame just
- * shows and fades. The drawing is CSS, so it starts with the page; the flight measures the top bar's logo. Only on the
- * site, and not while the age question is up.
+ * into the logo there as the page shows (2 s). In the installed app it takes the flame over from the phone's start
+ * screen (the app icon) as an outline in the same place and fills it from there, so the two read as one. A tap skips
+ * it. On a device that asks for less motion the flame just shows and fades. The drawing is CSS, so it starts with the
+ * page; the flight measures the top bar's logo. Only on the site, and not while the age question is up.
  */
 export function FlameIntro() {
   const ref = useRef<HTMLDivElement>(null);

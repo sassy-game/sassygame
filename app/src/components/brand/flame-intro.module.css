@@ -2,7 +2,7 @@
   The flame intro (19.12; 20.12: only the flame). Shown only while <html data-intro="play"> (set before the first
   paint, once per visit) and while it lands ("landing"). Timeline: 0-600 ms a red line draws the S; 420-900 ms it fills
   from the bottom; 900-1200 ms it flickers; from 1500 ms it flies to the top bar's logo and melts into it
-  (flame-intro.tsx). In the installed app it starts from the lit flame instead (below).
+  (flame-intro.tsx). In the installed app it starts from the drawn outline instead (below).
 */
 
 .intro { display: none; }
@@ -53,17 +53,18 @@
 }
 
 /*
-  The installed app (21.12): the phone's own start screen comes first and shows the app icon, the lit flame with its red
-  light on black (scripts/icons.mjs). So the intro does not draw the flame again: it starts lit, as big as on that screen
-  (the icon's S is 46% of Android's 288 px start-screen icon), its light grows, it flickers, then it flies as usual.
+  The installed app (21.12): the phone's own start screen comes first and shows the app icon, the flame with its red
+  light on black (scripts/icons.mjs). So the intro does not draw the line again: it takes the flame over where that
+  screen left it, as big (the icon's S is 46% of Android's 288 px start-screen icon) and already outlined, then it fills
+  from the bottom (0-800 ms) as its light grows, flickers (900-1200 ms) and flies as usual (from 1300 ms).
 */
 @media (display-mode: standalone) {
   .logo, .bloom { font-size: 132px; }
-  .line { display: none; }
-  .fill { animation: none; }
-  .mark { animation-delay: -500ms; }
+  .line { animation: none; }
+  .fill { animation: rise-lit 800ms cubic-bezier(0.4, 0, 0.2, 1) both; }
   .bloom { animation: glow-lit 900ms ease-out both; }
 }
+@keyframes rise-lit { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 /* the icon's light reaches 0.85 of the S's height, the intro's 2 */
 @keyframes glow-lit {
   from { transform: translate(-50%, -50%) scale(0.42); }
