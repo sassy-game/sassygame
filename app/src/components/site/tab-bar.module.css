@@ -13,6 +13,10 @@
   font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--text-3); text-decoration: none; text-align: center;
 }
 .item[aria-current="page"] { color: var(--text); }
+/* the press: the tab dips and lights up while the finger is on it */
+.item { transition: scale 120ms var(--ease), color 120ms var(--ease); }
+.item:active { scale: 0.92; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .item:active { scale: none; } }
 
 .spacer { height: calc(var(--tabbar-h) + max(env(safe-area-inset-bottom), 10px) + 1.5rem); }
 

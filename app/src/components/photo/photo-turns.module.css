@@ -3,6 +3,9 @@
 .photo { opacity: 0; scale: 1.06; transition: opacity 1200ms var(--ease), scale 0s linear 1200ms; }
 .photo[data-on] { opacity: 1; scale: 1; transition: opacity 1200ms var(--ease), scale 7200ms linear; }
 
+/* a sideways swipe changes the photo; up and down still scroll the page */
+.swipe { touch-action: pan-y; }
+
 /* the dots (as on Home's first screen) and the pause button, glass on the photo like the way back above it */
 .ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dots { display: flex; align-items: center; gap: 6px; }
