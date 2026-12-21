@@ -188,7 +188,7 @@ export const store = area(
       kinds: {
         question: { name: "Question", title: "Answer", text: "One question, talk." },
         choice: { name: "Choice", title: "A or B", text: "Which one and why." },
-        deed: { name: "Dare", title: "Do it", text: "Comes when you least expect it." },
+        deed: { name: "Dare", title: "Do it", text: "Comes out of nowhere." },
       },
       note: { title: "Every game and scenario is voluntary", text: "You can stop at any moment, without explaining anything." },
     },
