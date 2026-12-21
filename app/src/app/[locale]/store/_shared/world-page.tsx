@@ -81,10 +81,8 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
               {(["question", "choice", "deed"] as const).map((k) => (
                 <li key={k} className={styles.kind} data-red={k === "deed" ? "" : undefined}>
                   <span className={styles.kindName}>{w.kinds[k].name}</span>
-                  <span>
-                    <strong>{w.kinds[k].title}</strong>
-                    {w.kinds[k].text}
-                  </span>
+                  <strong>{w.kinds[k].title}</strong>
+                  <span>{w.kinds[k].text}</span>
                 </li>
               ))}
             </ul>
