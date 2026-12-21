@@ -72,23 +72,54 @@ export function photo(name: PhotoName): PhotoSource {
  * The places on the site and in play that show one photo each (not a pack's or a scenario's own cover). The owner can
  * change each in the admin (Pildid, domain/site-photos.ts); these are the defaults until she does.
  */
-export const PHOTO_PLACES = ["home-hero", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export const MAIN_PLACES = ["home-hero", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export type MainPlace = (typeof MAIN_PLACES)[number];
+
+/**
+ * A world's page shows up to five photos at its top, one after another (Maria, 21.12: "3-5, only for the look"). The
+ * first is the world's own place ("world-<world>"), also its card on Home; these four come after it on its page, and
+ * the owner can leave any of them out ("Ära näita" in Pildid).
+ */
+export const EXTRA_PLACES = [
+  "world-questions-2", "world-questions-3", "world-questions-4", "world-questions-5",
+  "world-games-2", "world-games-3", "world-games-4", "world-games-5",
+  "world-room-2", "world-room-3", "world-room-4", "world-room-5",
+] as const;
+export type ExtraPlace = (typeof EXTRA_PLACES)[number];
+
+export const PHOTO_PLACES = [...MAIN_PLACES, ...EXTRA_PLACES] as const;
 export type PhotoPlace = (typeof PHOTO_PLACES)[number];
+export const isExtraPlace = (p: PhotoPlace): p is ExtraPlace => (EXTRA_PLACES as readonly string[]).includes(p);
 
 export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
   /** The first screen of Home, a tall photo (18.12: one photo, in place of the collage of three and a game card). */
   "home-hero": "red-kiss",
-  /** A world's photo card on Home and the top of its page. */
-  "world-questions": "silk",
+  /** A world's photo card on Home and the first photo at the top of its page. Questions: not the hand on silk (Dim, 21.12). */
+  "world-questions": "tiptoe",
   "world-games": "red-hands",
   "world-room": "rope-wrists",
   /** The welcome (age) screen. */
   welcome: "silhouettes",
   /** A task card ("surprise") in play. */
   task: "ice",
+  /** The other photos at the top of a world's page, from that world's own set. */
+  "world-questions-2": "foreheads",
+  "world-questions-3": "profile-left",
+  "world-questions-4": "neck",
+  "world-questions-5": "bare-back",
+  "world-games-2": "heel",
+  "world-games-3": "ribbon-wrists",
+  "world-games-4": "profile-red",
+  "world-games-5": "ice",
+  "world-room-2": "masquerade",
+  "world-room-3": "blindfold-close",
+  "world-room-4": "feather",
+  "world-room-5": "doorway",
 };
 
-export const worldPlace = (w: World): PhotoPlace => `world-${w}`;
+export const worldPlace = (w: World): MainPlace => `world-${w}`;
+/** The four places after a world's first photo, in their order on its page. */
+export const worldExtraPlaces = (w: World): ExtraPlace[] => [2, 3, 4, 5].map((n) => `world-${w}-${n}` as ExtraPlace);
 
 /** The demo packs and scenarios (db/seed.ts) have a photo chosen for them. */
 const CHOSEN: Record<string, PhotoName> = {

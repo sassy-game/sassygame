@@ -1,2 +1,4 @@
 .logo { display: inline-flex; align-items: center; line-height: 1; }
 .logo img { display: block; }
+/* the flame's middle on the letters' middle: the letters sit higher than the middle of the picture (logo.tsx) */
+.mark { display: block; flex: none; translate: 0 -12.5%; }

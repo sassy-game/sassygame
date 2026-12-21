@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { photo, PHOTO_PLACES } from "@/components/photo/photos";
-import { loadPlaceValues, loadSitePhotos, parsePlaceValue, PLACE_DEFAULT, savePlace } from "@/domain/site-photos";
+import { loadPlaceValues, loadSitePhotos, parsePlaceValue, PLACE_DEFAULT, savePlace, worldPhotos } from "@/domain/site-photos";
 import { mediaUrl } from "@/server/media-url";
 import { makeTestDb } from "../helpers/db";
 
@@ -39,6 +39,23 @@ describe("photo places (Pildid)", () => {
     expect(r.ok).toBe(false);
     expect((await savePlace(db, "task", "photo:no-such-photo")).ok).toBe(false);
     expect((await loadPlaceValues(db)).task).toEqual({ media: KEY });
+  });
+
+  test("a world's page: five photos by default; an extra one can be left out, the world's own photo cannot", async () => {
+    expect(worldPhotos(await loadSitePhotos(db), "questions")).toHaveLength(5);
+    expect(Object.values(PLACE_DEFAULT)).not.toContain("silk");
+    expect((await savePlace(db, "world-questions-3", "none")).ok).toBe(true);
+    expect((await savePlace(db, "world-questions", "none")).ok).toBe(false);
+    const photos = await loadSitePhotos(db);
+    expect(photos["world-questions-3"]).toBeNull();
+    expect(worldPhotos(photos, "questions")).toEqual([
+      photo(PLACE_DEFAULT["world-questions"]),
+      photo(PLACE_DEFAULT["world-questions-2"]),
+      photo(PLACE_DEFAULT["world-questions-4"]),
+      photo(PLACE_DEFAULT["world-questions-5"]),
+    ]);
+    await savePlace(db, "world-questions-3", "");
+    expect(worldPhotos(await loadSitePhotos(db), "questions")).toHaveLength(5);
   });
 
   test("a stored value that no longer exists (a removed photo) counts as the default", () => {

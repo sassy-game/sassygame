@@ -1,0 +1,22 @@
+/* A world's photos taking turns at the top of its page (photo-turns.tsx); the page's own class places and shapes each
+   photo. The one whose turn it is fades in over 1.2 s and slowly zooms out; the one before it fades away. */
+.photo { opacity: 0; scale: 1.06; transition: opacity 1200ms var(--ease), scale 0s linear 1200ms; }
+.photo[data-on] { opacity: 1; scale: 1; transition: opacity 1200ms var(--ease), scale 7200ms linear; }
+
+/* the dots (as on Home's first screen) and the pause button, glass on the photo like the way back above it */
+.ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dots { display: flex; align-items: center; gap: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 30%); transition: width 300ms var(--ease), background-color 300ms var(--ease); }
+.dots i[data-on] { width: 22px; background: var(--text); }
+.btn {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--text); background: rgb(0 0 0 / 34%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.btn:hover { background: rgb(0 0 0 / 50%); }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn svg { width: 20px; height: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo, .photo[data-on] { scale: 1; transition: none; }
+  .ctl { display: none; }
+}

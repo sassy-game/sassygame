@@ -14,12 +14,13 @@ import styles from "./admin.module.css";
 // One photo place of the site or the game (Pildid), drawn on the page's map of the site in its own spot and shape. A tap
 // opens the picker: how the photo looks where it is shown, and three ways to change it: upload her own, choose one of
 // ours, or go back to the default. The choice goes into the hidden field "value", which the place's autosave form saves
-// at once ("" = default, "photo:<name>", "media:<key>"). The picker is a native modal <dialog>: Escape, a tap beside it,
+// at once ("" = default, "photo:<name>", "media:<key>", or "none" for an extra photo of a world's page left out). The picker is a native modal <dialog>: Escape, a tap beside it,
 // "Sulge" and Android's back gesture close it; on a phone and a tablet it is a sheet that can be dragged down.
 
 const small = (name: PhotoName) => `/photos/${name}-480.webp`;
 
-function srcOf(value: string, fallback: PhotoName): string {
+function srcOf(value: string, fallback: PhotoName): string | null {
+  if (value === "none") return null;
   if (value.startsWith("photo:")) return small(value.slice(6) as PhotoName);
   if (value.startsWith("media:")) return mediaUrl(value.slice(6));
   return small(fallback);
@@ -37,6 +38,7 @@ export function PhotoPlace({
   defaultValue,
   fallback,
   views,
+  hideable = false,
 }: {
   label: string;
   hint: string;
@@ -44,6 +46,8 @@ export function PhotoPlace({
   fallback: PhotoName;
   /** Where the photo is shown, one preview each (one or two). */
   views: PlaceView[];
+  /** The place can be left without a photo ("Ära näita"): the extra photos at the top of a world's page. */
+  hideable?: boolean;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
@@ -82,8 +86,9 @@ export function PhotoPlace({
 
   const ours = value.startsWith("photo:") ? (value.slice(6) as PhotoName) : null;
   const own = value.startsWith("media:");
-  const state = own ? "Oma pilt" : ours ? "Valitud meie fotode seast" : "Vaikimisi foto";
-  const stateShort = own ? "Oma pilt" : ours ? "Meie foto" : "Vaikimisi foto";
+  const none = value === "none";
+  const state = none ? "Seda fotot lehel ei näidata" : own ? "Oma pilt" : ours ? "Valitud meie fotode seast" : "Vaikimisi foto";
+  const stateShort = none ? "Ei näidata" : own ? "Oma pilt" : ours ? "Meie foto" : "Vaikimisi foto";
   const chosen = ours ?? (value === "" ? fallback : null);
   const src = srcOf(value, fallback);
   const position = own ? undefined : photo(ours ?? fallback).position;
@@ -100,7 +105,7 @@ export function PhotoPlace({
         onClick={() => setOpen(true)}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded image of any size, or one of the pre-sized WebP photos */}
-        <img src={src} alt="" style={{ objectPosition: position }} />
+        {src ? <img src={src} alt="" style={{ objectPosition: position }} /> : null}
         <span className={`${styles.mapEdit} ${styles.night}`} aria-hidden="true">
           <Icon name="pencil" size={16} />
         </span>
@@ -140,7 +145,7 @@ export function PhotoPlace({
                 <figure key={v.label}>
                   <div className={styles.pickerFrame} data-shape={v.shape}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the same image as the tile, cut as on the site */}
-                    {v.wide && wideSrc ? <img src={wideSrc} alt="" /> : <img src={src} alt="" style={{ objectPosition: position }} />}
+                    {v.wide && wideSrc ? <img src={wideSrc} alt="" /> : src ? <img src={src} alt="" style={{ objectPosition: position }} /> : null}
                   </div>
                   <figcaption>{v.label}</figcaption>
                 </figure>
@@ -171,6 +176,11 @@ export function PhotoPlace({
               <button type="button" className="sg-btn sg-btn--quiet" disabled={value === ""} onClick={() => setValue("")}>
                 Vaikimisi tagasi
               </button>
+              {hideable ? (
+                <button type="button" className="sg-btn sg-btn--quiet" disabled={none} onClick={() => setValue("none")}>
+                  Ära näita
+                </button>
+              ) : null}
             </div>
             {error ? (
               <span className={styles.fieldError} role="alert">

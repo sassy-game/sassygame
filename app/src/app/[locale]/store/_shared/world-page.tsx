@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/components/content/metadata";
 import { Steps } from "@/components/content/steps";
 import { VoluntaryNote } from "@/components/content/voluntary-note";
-import { Photo } from "@/components/photo/photo";
+import { PhotoTurns, TurnControls, TurnPhotos } from "@/components/photo/photo-turns";
 import { SubBar } from "@/components/site/sub-bar";
 import { UnderBar } from "@/components/site/under-bar";
 import { getDb } from "@/db/client";
 import type { World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds } from "@/domain/packs";
-import { sitePhotosOrDefault, worldPlace } from "@/domain/site-photos";
+import { sitePhotosOrDefault, worldPhotos } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
@@ -26,8 +26,9 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
 }
 
 /**
- * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and what it
- * is (running up under the top bar, which is see-through there: UnderBar), then the same parts on all three (Maria,
+ * One world (Questions, Challenges, Game Room), direction F: its photos full-bleed at the top, taking turns (Maria, 21.12:
+ * up to five, set in Pildid), with the name and what it is (running up under the top bar, which is see-through there:
+ * UnderBar), then the same parts on all three (Maria,
  * 20.12): how it works in three steps, the spice filter and the packs as tiles. Challenges also shows its three kinds of
  * card; the Game Room says that every game is voluntary. The store shows a world the same way (Maria, 21.12: the same
  * look whichever way you come in), with the way back and the filter's links staying in the store (`from`).
@@ -45,20 +46,24 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
   const packsWord = (n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
   const inStore = from === "store";
   const here = (spice: StoreFilters) => (inStore ? storeHref(locale, { view: world, ...spice }) : worldHref(locale, world, spice));
+  const top = worldPhotos(photos, world);
 
   return (
     <div className={styles.world} data-world={world}>
       <SubBar back={inStore ? routes.store(locale) : routes.home(locale)} backLabel={inStore ? t.store.title : t.common.actions.back} overlay />
-      <header className={styles.worldHero}>
-        <Photo photo={photos[worldPlace(world)]} className={styles.worldPhoto} sizes="100vw" priority />
-        <div className={styles.worldText}>
-          <UnderBar />
-          <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
-          <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
-          <p className="sg-lead">{t.landing.worlds.more[world]}</p>
-          {world === "room" ? <VoluntaryNote title={w.note.title} text={w.note.text} /> : null}
-        </div>
-      </header>
+      <PhotoTurns count={top.length}>
+        <header className={styles.worldHero}>
+          <TurnPhotos photos={top} className={styles.worldPhoto} sizes="100vw" />
+          <div className={styles.worldText}>
+            <UnderBar />
+            <TurnControls pause={w.photosPause} play={w.photosPlay} className={styles.worldTurns} />
+            <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
+            <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
+            <p className="sg-lead">{t.landing.worlds.more[world]}</p>
+            {world === "room" ? <VoluntaryNote title={w.note.title} text={w.note.text} /> : null}
+          </div>
+        </header>
+      </PhotoTurns>
       <div className={`sg-page ${styles.worldPacks}`}>
         <section className={styles.worldPart} aria-labelledby="world-how">
           <h2 id="world-how" className={styles.sectionTitle}>
