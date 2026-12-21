@@ -2,7 +2,7 @@
   The flame intro (19.12; 20.12: only the flame). Shown only while <html data-intro="play"> (set before the first
   paint, once per visit) and while it lands ("landing"). Timeline: 0-600 ms a red line draws the S; 420-900 ms it fills
   from the bottom; 900-1200 ms it flickers; from 1500 ms it flies to the top bar's logo and melts into it
-  (flame-intro.tsx).
+  (flame-intro.tsx). In the installed app it starts from the lit flame instead (below).
 */
 
 .intro { display: none; }
@@ -52,9 +52,31 @@
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
+/*
+  The installed app (21.12): the phone's own start screen comes first and shows the app icon, the lit flame with its red
+  light on black (scripts/icons.mjs). So the intro does not draw the flame again: it starts lit, as big as on that screen
+  (the icon's S is 46% of Android's 288 px start-screen icon), its light grows, it flickers, then it flies as usual.
+*/
+@media (display-mode: standalone) {
+  .logo, .bloom { font-size: 132px; }
+  .line { display: none; }
+  .fill { animation: none; }
+  .mark { animation-delay: -500ms; }
+  .bloom { animation: glow-lit 900ms ease-out both; }
+}
+/* the icon's light reaches 0.85 of the S's height, the intro's 2 */
+@keyframes glow-lit {
+  from { transform: translate(-50%, -50%) scale(0.42); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
 /* less motion: the flame at once, a short fade in; it fades out with the black (flame-intro.tsx) */
 @media (prefers-reduced-motion: reduce) {
   .mark, .fill, .line, .bloom { animation: none; }
   .logo { animation: show 300ms ease both; }
 }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+/* the installed app showed the flame already */
+@media (prefers-reduced-motion: reduce) and (display-mode: standalone) {
+  .logo { animation: none; }
+}
