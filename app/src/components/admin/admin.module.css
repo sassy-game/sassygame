@@ -327,7 +327,7 @@
   /* 16px stops iOS from zooming into a field; touch-size controls */
   .shell :global(.sg-input), .shell :global(.sg-select), .shell :global(.sg-textarea) { font-size: 16px; min-height: 46px; }
   .shell :global(.sg-btn) { min-height: 44px; }
-  .seg button { min-height: 38px; }
+  .seg button { min-height: 38px; min-width: 44px; }
 }
 
 /* while the next page is on its way (app/admin/loading.tsx): its outline, shown only if it takes a moment */
@@ -476,6 +476,10 @@ a.stat:hover { border-color: var(--edge); }
   .table td:empty { display: none; }
   .table td[data-main] { flex-basis: 100%; font-weight: 600; }
   .table td[data-label]::before { content: attr(data-label) " "; font-weight: 400; color: var(--ink-3); }
+  /* row tools (move up or down, delete): a line of their own at the end of the row, delete on the right */
+  .table tr:has(> td[data-tools])::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  .table td[data-tools] { order: 2; margin-top: 6px; }
+  .table td[data-tools]:last-child { margin-left: auto; }
   .table tbody tr:hover td { background: none; }
   .table tfoot tr { background: var(--sunk); }
 }

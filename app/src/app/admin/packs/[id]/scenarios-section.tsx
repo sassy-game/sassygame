@@ -34,7 +34,7 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
             <tbody>
               {scenarios.map((s, i) => (
                 <tr key={s.id}>
-                  <td className={ui.nowrap}>
+                  <td className={ui.nowrap} data-tools>
                     <span className={ui.row} style={{ gap: "0.25rem", flexWrap: "nowrap" }}>
                       <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "up")} title="Üles" disabled={i === 0}>
                         ↑
@@ -44,19 +44,20 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
                       </ActionButton>
                     </span>
                   </td>
-                  <td>
+                  {/* order: on a phone the title comes first (desktop table cells ignore it) */}
+                  <td data-main style={{ order: -1 }}>
                     <Link href={`/admin/packs/${packId}/scenarios/${s.id}`} style={{ fontWeight: 600 }}>
                       {pick(s.title, "et") || "Nimetu stsenaarium"}
                     </Link>
                     <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{s.slug}</div>
                   </td>
-                  <td className={ui.num}>{s.steps.length}</td>
+                  <td className={ui.num} data-label="Samme">{s.steps.length}</td>
                   <td className={ui.nowrap}>{s.timerMinMinutes !== null ? `${s.timerMinMinutes}–${s.timerMaxMinutes} min` : "–"}</td>
                   <td>
                     <Langs values={[s.title, s.intro, ...s.steps]} />
                   </td>
-                  <td>{scores.get(s.id) ? <RatingShort score={scores.get(s.id)} /> : <span className={ui.faint}>–</span>}</td>
-                  <td className={ui.num}>
+                  <td data-label="Hinnang">{scores.get(s.id) ? <RatingShort score={scores.get(s.id)} /> : null}</td>
+                  <td className={ui.num} data-tools>
                     <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et") || "Nimetu stsenaarium"}“?`}>
                       ✕
                     </ActionButton>
