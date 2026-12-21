@@ -5,7 +5,8 @@
 .front { padding-top: 0; }
 .frontHead { display: grid; gap: 8px; padding: 24px 8px 0; }
 .frontHead h1 { margin: 0; }
-.frontHead :global(.sg-lead) { margin: 0; }
+.frontHead :global(.sg-lead) { margin: 0; max-width: 40ch; }
+.frontMore { margin: 0; max-width: 46ch; color: var(--text-3); font-size: var(--t-sm); line-height: 1.5; }
 .bestWrap { margin-top: 30px; }
 .worlds { margin-top: 40px; }
 .worldList { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -149,25 +150,32 @@
 }
 .worldPacks { padding-top: 8px; }
 
-.section { padding-top: 36px; }
+/* the parts under the words: how it works, (Challenges) the kinds of card, the packs */
+.worldPart { padding-top: 36px; }
+.worldPart > :global(.sg-panel) { margin-top: 0; }
+.worldText > :last-child:not(:global(.sg-lead)) { margin-top: 6px; }
 
-/* CHALLENGES: the three kinds of card, as a short list before the packs */
-.legend { display: grid; gap: 14px; margin-top: 28px; padding: 20px 22px; border-radius: var(--r-md); background: var(--surface); }
-.legend dl { margin: 0; display: grid; gap: 12px; }
-.legend dl > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.legend dt { font-weight: 600; }
-.legend dd { margin: 0; color: var(--text-2); }
-.legend p { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--t-sm); }
-@media (min-width: 900px) {
-  .legend { grid-template-columns: 3fr 1fr; align-items: center; padding: 26px 30px; }
-  .legend dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .legend dl > div { grid-template-columns: none; align-content: start; gap: 4px; }
-  .legend p { padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--line); }
+/* CHALLENGES: the three kinds of card, as three small cards (canvas page b4, board 8); the deed card red, as in play */
+.kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kind {
+  display: grid; align-content: space-between; gap: 10px; min-height: 150px; padding: 14px 12px;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface);
+  font-size: 0.8125rem; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere;
 }
+.kind strong { display: block; margin-bottom: 4px; font-size: 0.9375rem; color: var(--text); }
+.kindName { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
+.kind[data-red] {
+  border-color: color-mix(in srgb, var(--red-ink) 40%, transparent);
+  background: radial-gradient(120% 90% at 50% 0%, var(--red), var(--wine) 90%); color: rgb(255 255 255 / 86%);
+}
+.kind[data-red] .kindName { color: var(--text); }
+@media (min-width: 720px) {
+  .kinds { gap: 16px; }
+  .kind { min-height: 170px; padding: 20px; font-size: var(--t-sm); }
+  .kind strong { font-size: var(--t-md); }
+}
+
 .sectionTitle { margin: 0 0 16px; padding-inline: 8px; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.012em; }
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-@media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1040px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* From 900px the photo also runs up under the desktop top bar (see-through there, UnderBar): moved up by the bar's
    height and that much taller, so the part below the bar stays as it was. */

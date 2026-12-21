@@ -23,6 +23,7 @@
 .agree input:checked + .box { background: var(--accent); border-color: var(--accent); }
 .agree input:checked + .box svg { opacity: 1; }
 .agree input:focus-visible + .box { outline: 2px solid var(--focus); outline-offset: 2px; }
+.optional { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--t-xs); }
 
 /* A hand of three card backs rising from the bottom edge. Decoration only; gone when the screen is short (keyboard open). */
 .hand { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; overflow: hidden; pointer-events: none; }

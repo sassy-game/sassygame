@@ -12,6 +12,7 @@ import { fill, type GameTexts } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 import type { SaveAction } from "./use-progress";
 import { EmojiText } from "@/components/content/emoji-text";
+import { VoluntaryNote } from "@/components/content/voluntary-note";
 import { RateGame, type RateActions } from "./rate-game";
 
 type Phase = { at: "intro" } | { at: "step"; i: number } | { at: "done" };
@@ -161,6 +162,10 @@ export function ScenarioPlayer({
               <p className={styles.endText}>{ts.finishedText}</p>
               <RateGame game={rate.game} t={t.rate} actions={rate.actions} />
             </div>
+          </section>
+          {/* Maria, 20.12: the same box as on Home, after the stars and before the buttons */}
+          <div className={styles.endAfter}>
+            <VoluntaryNote look="box" title={ts.voluntary.title} text={ts.voluntary.text} />
             <div className={styles.endActions} ref={actions}>
               {next ? (
                 <Link href={next.href} className="sg-btn sg-btn--white sg-btn--block" data-main="">
@@ -178,7 +183,7 @@ export function ScenarioPlayer({
                 {ts.all}
               </Link>
             </div>
-          </section>
+          </div>
         </div>
         {doneNote}
       </>

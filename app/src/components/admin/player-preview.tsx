@@ -3,11 +3,11 @@
 import { useSyncExternalStore } from "react";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
-import { ChoiceButtons, LevelDots, PlayCard } from "@/components/play/play-card";
+import { DeckCard, LevelDots, PlayCard } from "@/components/play/play-card";
 import play from "@/components/play/play.module.css";
 import { fill } from "@/components/play/texts";
 import type { PackKind } from "@/domain/game-kinds";
-import { toPlayCard, turnMode, type PlayCard as Card } from "@/domain/play/cards";
+import { toPlayCard, type PlayCard as Card } from "@/domain/play/cards";
 import type { Locale } from "@/i18n/config";
 import { game } from "@/i18n/dict/game";
 import { hasLocale } from "@/i18n/field";
@@ -26,14 +26,11 @@ export function PlayerPreview({
   packId,
   kind,
   photo,
-  taskPhoto,
   initial,
 }: {
   packId: string;
   kind: PackKind;
   photo: PhotoSource;
-  /** The photo behind a task card (Pildid). */
-  taskPhoto: PhotoSource;
   initial: PreviewCard[];
 }) {
   const live = useSyncExternalStore(cardPreview.subscribe, cardPreview.get, () => null);
@@ -45,7 +42,7 @@ export function PlayerPreview({
   if (!cards.length) return <p className={styles.hint}>Siia tuleb esimene kaart, kui see on kirjas.</p>;
   const raw = cards[i];
   const card = toPlayCard({ id: raw.key, type: raw.type, level: raw.level, body: raw.body, optionA: raw.optionA, optionB: raw.optionB }, lang);
-  const needs = raw.type === "choice" ? (["optionA", "optionB"] as const) : (["body"] as const);
+  const needs = raw.type === "choice" ? (["optionA", "optionB"] as const) : raw.optionA.et ? (["body", "optionA", "optionB"] as const) : (["body"] as const);
   const untranslated = lang !== "et" && needs.some((f) => !hasLocale(raw[f], lang) && hasLocale(raw[f], "et"));
   const go = (d: number) => {
     const next = cards[i + d];
@@ -67,15 +64,15 @@ export function PlayerPreview({
       </figcaption>
       <div className={`${styles.night} ${styles.playerFrame}`}>
         <Photo photo={photo} className={styles.playerPhoto} sizes="360px" />
-        <Shown kind={kind} card={card} lang={lang} taskPhoto={taskPhoto} />
+        <Shown kind={kind} card={card} lang={lang} />
       </div>
       {untranslated ? <p className={styles.hint}>Kaardil pole {LANG_NAME[lang]} teksti: mängija näeb eesti keelt.</p> : null}
     </figure>
   );
 }
 
-/** The card the way its pack's board draws it, without the players' names (a surprise shown open). */
-function Shown({ kind, card, lang, taskPhoto }: { kind: PackKind; card: Card; lang: Locale; taskPhoto: PhotoSource }) {
+/** The card the way the deck draws it (a deed card shown open, without turning). */
+function Shown({ kind, card, lang }: { kind: PackKind; card: Card; lang: Locale }) {
   const t = game[lang];
   if (kind === "questions") {
     const level = (
@@ -86,15 +83,5 @@ function Shown({ kind, card, lang, taskPhoto }: { kind: PackKind; card: Card; la
     );
     return <PlayCard motion="none" eyebrow={level} text={card.body} />;
   }
-  const mode = turnMode(card);
-  const label = <span className={play.surpriseLabel}>{t.turns[mode]}</span>;
-  if (mode === "surprise") return <PlayCard motion="none" variant="photo" photo={taskPhoto} eyebrow={label} text={card.body} />;
-  if (mode === "choice") {
-    return (
-      <PlayCard motion="none" variant="solid" eyebrow={label} text={card.body || undefined}>
-        <ChoiceButtons a={card.a} b={card.b} picked={null} onPick={() => {}} />
-      </PlayCard>
-    );
-  }
-  return <PlayCard motion="none" eyebrow={label} text={card.body} />;
+  return <DeckCard card={card} t={t.deck} still />;
 }

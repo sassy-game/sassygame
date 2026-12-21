@@ -23,10 +23,10 @@ const has = (v: I18n | undefined, l: "et" | "en" | "ru") => !!v?.[l]?.trim();
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 type CardTexts = { type: string; body: I18n; optionA: I18n; optionB: I18n };
-/** The parts a card needs in a language (a choice: both options; a guess with answers: all three; else the text). */
+/** The parts a card needs in a language (a choice: both options; a guess or deed card with options: all three; else the text). */
 function partsOf(c: CardTexts): I18n[] {
   if (c.type === "choice") return [c.optionA, c.optionB];
-  if (c.type === "guess" && has(c.optionA, "et")) return [c.body, c.optionA, c.optionB];
+  if (["guess", "task", "challenge"].includes(c.type) && has(c.optionA, "et")) return [c.body, c.optionA, c.optionB];
   return [c.body];
 }
 

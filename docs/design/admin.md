@@ -31,7 +31,7 @@ Existing records already autosave (900 ms, retries, a status bar at the bottom).
 - **Night theme.** `data-theme="night"` maps the same roles onto the app's dark tokens. Follow `prefers-color-scheme`, with a manual switch in the "Veel" menu and the sidebar foot.
 - **Colour roles.** Ink is the main button. Iris (a deep lavender) marks focus, selection and links. Crimson is only for the S mark, destructive actions and errors, so a red button always means "this cannot be undone".
 - **The one dark thing** is the player preview ("Nii näeb mängija").
-- **Type:** Onest only. 15px base on desktop, 16px on phones (inputs at 16px stop iOS zooming). Tabular numerals for money, counts and dates.
+- **Type:** the site's one face only (Manrope since 20.12, Onest before). 15px base on desktop, 16px on phones (inputs at 16px stop iOS zooming). Tabular numerals for money, counts and dates.
 
 | Token | Light | Night | Contrast, light |
 |---|---|---|---|

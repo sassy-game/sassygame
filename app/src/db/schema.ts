@@ -36,6 +36,11 @@ export const users = pgTable(
     ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }),
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     termsVersion: integer("terms_version"),
+    /**
+     * When the person asked for SASSYGAME's offers and news of new games by e-mail (the optional tick box at sign-in, or
+     * the switch on the account page, Maria 20.12); null: no. Never ticked for them.
+     */
+    offersConsentAt: timestamp("offers_consent_at", { withTimezone: true }),
     createdAt: created(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   },
@@ -53,6 +58,8 @@ export const loginTokens = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: integer("attempts").notNull().default(0),
     usedAt: timestamp("used_at", { withTimezone: true }),
+    /** The optional offers tick box was ticked on the form that asked for this sign-in (kept until it is used). */
+    offers: boolean("offers").notNull().default(false),
     createdAt: created(),
   },
   (t) => [uniqueIndex("login_tokens_token_key").on(t.tokenHash), index("login_tokens_email_idx").on(t.email)],

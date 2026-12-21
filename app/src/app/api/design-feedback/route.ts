@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/db/client";
 import { composeFeedback, FEEDBACK_LIMIT_BYTES, readFeedback } from "@/server/design-feedback";
-import { serverEnv } from "@/server/env";
 import { takeSlot } from "@/server/kv";
 import { clientIp } from "@/server/ratelimit";
+import { sendTelegram, telegramConfigured } from "@/server/telegram";
 
 // The comment button on the design review pages (/design). GET says whether sending is set up (no secrets);
 // POST passes one comment on to Telegram. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; like every page and API
@@ -12,14 +12,8 @@ import { clientIp } from "@/server/ratelimit";
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
 const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: HEADERS });
 
-function telegram() {
-  const env = serverEnv();
-  return { token: env.TELEGRAM_BOT_TOKEN, chat: env.TELEGRAM_CHAT_ID };
-}
-
 export async function GET() {
-  const { token, chat } = telegram();
-  return answer({ ok: true, configured: Boolean(token && chat) });
+  return answer({ ok: true, configured: telegramConfigured() });
 }
 
 export async function POST(request: NextRequest) {
@@ -48,24 +42,8 @@ export async function POST(request: NextRequest) {
     // No database: the comment still goes through.
   }
 
-  const { token, chat } = telegram();
-  if (!token || !chat) return answer({ ok: false, error: "not_configured" }, 503);
-
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text: composeFeedback(read.body, host), disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) {
-      // The address holds the token: log the status only.
-      console.error("design-feedback: Telegram answered", r.status);
-      return answer({ ok: false, error: "telegram" }, 502);
-    }
-    return answer({ ok: true });
-  } catch (e) {
-    console.error("design-feedback: Telegram not reached", e instanceof Error ? e.name : "");
-    return answer({ ok: false, error: "telegram" }, 502);
-  }
+  const sent = await sendTelegram(composeFeedback(read.body, host), "design-feedback");
+  if (sent === "not_configured") return answer({ ok: false, error: "not_configured" }, 503);
+  if (sent === "failed") return answer({ ok: false, error: "telegram" }, 502);
+  return answer({ ok: true });
 }

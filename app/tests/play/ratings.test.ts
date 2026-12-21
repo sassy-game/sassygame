@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { ratings, scenarios, users } from "@/db/schema";
-import { averageText, cleanComment, comment, COMMENT_MAX, packComments, packRating, packScores, rate } from "@/domain/ratings";
+import { averageText, cleanComment, comment, COMMENT_MAX, packComments, packRating, packScores, publicScore, PUBLIC_SCORE_MIN, rate } from "@/domain/ratings";
+import { playerCommentMessage } from "@/server/player-comment";
 import { makePack, makeUser, makeTestDb } from "../helpers/db";
 
 let db: Db;
@@ -85,16 +86,16 @@ describe("a few words after the stars", () => {
   test("only a player with stars for the game can write; writing again replaces it, and new stars keep it", async () => {
     const pack = await makePack(db);
     const deck = { packId: pack.id, scenarioId: null };
-    expect(await comment(db, deck, { device: PHONE_A }, "Tere")).toBe(false);
+    expect(await comment(db, deck, { device: PHONE_A }, "Tere")).toBeNull();
     await rate(db, deck, { device: PHONE_A }, 4);
-    expect(await comment(db, deck, { device: PHONE_A }, "Esimene")).toBe(true);
-    expect(await comment(db, deck, { device: PHONE_A }, "Teine")).toBe(true);
+    expect(await comment(db, deck, { device: PHONE_A }, "Esimene")).toBe(4);
+    expect(await comment(db, deck, { device: PHONE_A }, "Teine")).toBe(4);
     await rate(db, deck, { device: PHONE_A }, 5);
     const { total, items } = await packComments(db, pack.id);
     expect(total).toBe(1);
     expect(items[0]).toMatchObject({ stars: 5, text: "Teine", scenario: null, withAccount: false });
     // another player's stars are not theirs to write on
-    expect(await comment(db, deck, { device: PHONE_B }, "Võõras")).toBe(false);
+    expect(await comment(db, deck, { device: PHONE_B }, "Võõras")).toBeNull();
   });
 
   test("null takes the words away; text that is not cleaned or too long is refused", async () => {
@@ -119,7 +120,7 @@ describe("a few words after the stars", () => {
     await rate(db, { packId: pack.id, scenarioId: two.id }, { device: PHONE_B }, 5);
     await comment(db, { packId: pack.id, scenarioId: two.id }, { device: PHONE_B }, "Parim!");
     // a scenario's words are not the deck's: the same player has none for the other scenario
-    expect(await comment(db, { packId: pack.id, scenarioId: two.id }, { userId: user.id }, "Ei")).toBe(false);
+    expect(await comment(db, { packId: pack.id, scenarioId: two.id }, { userId: user.id }, "Ei")).toBeNull();
     const { total, items } = await packComments(db, pack.id);
     expect(total).toBe(2);
     expect(items.map((c) => [c.text, c.scenario?.et, c.withAccount])).toEqual([
@@ -128,5 +129,25 @@ describe("a few words after the stars", () => {
     ]);
     await db.delete(users).where(eq(users.id, user.id));
     expect((await packComments(db, pack.id)).items.map((c) => c.text)).toEqual(["Parim!"]);
+  });
+});
+
+describe("what the pack page and the team's chat get", () => {
+  test("the page shows signed-in players' average only once enough of them have rated", async () => {
+    const pack = await makePack(db);
+    const deck = { packId: pack.id, scenarioId: null };
+    await rate(db, deck, { device: PHONE_A }, 1);
+    const players = await Promise.all(Array.from({ length: PUBLIC_SCORE_MIN }, () => makeUser(db)));
+    for (const [i, u] of players.slice(0, -1).entries()) await rate(db, deck, { userId: u.id }, i % 2 ? 4 : 5);
+    expect(await publicScore(db, pack.id)).toBeNull();
+    await rate(db, deck, { userId: players.at(-1)!.id }, 5);
+    // the phone's one star never counts
+    expect(await publicScore(db, pack.id)).toEqual({ average: 4.6, count: PUBLIC_SCORE_MIN });
+  });
+
+  test("a comment's message says the pack, the stars and the words, never who", () => {
+    const text = playerCommentMessage({ pack: "Julge veidi", scenario: null, stars: 4, text: "Väga lahe!", withAccount: false });
+    expect(text).toBe("⭐ Mängija kommentaar\nPakk: Julge veidi\nHinnang: ★★★★☆ (4/5)\n\nVäga lahe!\n\nKirjutas mängija ilma kontota.");
+    expect(playerCommentMessage({ pack: "Mängutuba", scenario: "Esimene õhtu", stars: 5, text: "Jah", withAccount: true })).toContain("Stsenaarium: Esimene õhtu");
   });
 });

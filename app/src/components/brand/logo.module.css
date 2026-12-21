@@ -1,3 +1,2 @@
-.logo { display: inline-flex; align-items: center; gap: 0.3em; color: var(--text); line-height: 1; letter-spacing: -0.025em; }
-.word { font-family: var(--font-sans); font-weight: 300; }
-.word b { font-weight: 700; }
+.logo { display: inline-flex; align-items: center; line-height: 1; }
+.logo img { display: block; }

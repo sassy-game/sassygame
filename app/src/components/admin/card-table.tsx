@@ -11,7 +11,7 @@ import {
 } from "@/app/admin/_actions/card-table";
 import { INTENSITY_LABEL } from "@/app/admin/packs/labels";
 import type { CellField, StoredCard } from "@/domain/admin/card-cells";
-import type { CardType } from "@/domain/game-kinds";
+import { hasOptionalPair, isDeedType, type CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { cardPreview } from "./card-preview";
 import type { I18n } from "@/i18n/field";
@@ -81,11 +81,20 @@ const useNarrow = () =>
 const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
 /** The parts of a card on screen, top to bottom. */
-const partsShown = (t: CardType): CellField[] => (t === "choice" || t === "guess" ? ["body", "optionA", "optionB"] : ["body"]);
-/** The parts in Enter order: a choice starts at A (its lead-in is optional, reached with the mouse or Shift+Tab). */
-const partsEnter = (t: CardType): CellField[] => (t === "choice" ? ["optionA", "optionB"] : partsShown(t));
+const partsShown = (t: CardType): CellField[] => (t === "choice" || hasOptionalPair(t) ? ["body", "optionA", "optionB"] : ["body"]);
+/**
+ * The parts in Enter order: a choice starts at A (its lead-in is optional, reached with the mouse or Shift+Tab); a deed
+ * card is its task (its two options are optional, reached with a tap).
+ */
+const partsEnter = (t: CardType): CellField[] => (t === "choice" ? ["optionA", "optionB"] : isDeedType(t) ? ["body"] : partsShown(t));
 const partLabel = (t: CardType, f: CellField) =>
-  t === "choice" ? { body: "Sissejuhatus (valikuline)", optionA: "A", optionB: "B" }[f] : t === "guess" ? { body: "Küsimus", optionA: "Vastus A", optionB: "Vastus B" }[f] : null;
+  t === "choice"
+    ? { body: "Sissejuhatus (valikuline)", optionA: "A", optionB: "B" }[f]
+    : t === "guess"
+      ? { body: "Küsimus", optionA: "Vastus A", optionB: "Vastus B" }[f]
+      : isDeedType(t)
+        ? { body: "Ülesanne", optionA: "Teeb ise (valikuline)", optionB: "Laseb partneril (valikuline)" }[f]
+        : null;
 
 const clean = (v: string | undefined) => (v ?? "").replace(/\r\n?/g, "\n").trim();
 const fromCard = (c: StoredCard): Row => ({
@@ -117,13 +126,13 @@ const hasText = (r: Row) => (["body", "optionA", "optionB"] as const).some((f) =
 function isWhole(r: Row) {
   const et = (f: CellField) => !!clean(r.texts[f].et);
   if (r.type === "choice") return et("optionA") && et("optionB");
-  if (r.type === "guess") return et("body") && et("optionA") === et("optionB");
+  if (hasOptionalPair(r.type)) return et("body") && et("optionA") === et("optionB");
   return et("body");
 }
 /** The parts a language needs to count as there (the language meters, "Tõlge puudu"). */
 function needs(r: { type: CardType; texts: Texts }): CellField[] {
   if (r.type === "choice") return ["optionA", "optionB"];
-  if (r.type === "guess" && clean(r.texts.optionA.et)) return ["body", "optionA", "optionB"];
+  if (hasOptionalPair(r.type) && clean(r.texts.optionA.et)) return ["body", "optionA", "optionB"];
   return ["body"];
 }
 const langDone = (r: Row, l: Locale) => needs(r).every((f) => !!clean(r.texts[f][l]));
@@ -1023,10 +1032,10 @@ const CardRow = memo(function CardRow({
           ) : null}
           {partsShown(row.type).map((f) => {
             const value = row.texts[f][l] ?? "";
-            const missing = !!row.id && l !== "et" && !clean(value) && (f !== "body" || row.type !== "choice") && !(row.type === "guess" && f !== "body" && !clean(row.texts[f].et));
+            const missing = !!row.id && l !== "et" && !clean(value) && (f !== "body" || row.type !== "choice") && !(hasOptionalPair(row.type) && f !== "body" && !clean(row.texts[f].et));
             const head = partLabel(row.type, f);
             return (
-              <label key={f} className={styles.part} data-missing={missing || undefined} data-optional={(row.type === "choice" && f === "body") || undefined}>
+              <label key={f} className={styles.part} data-missing={missing || undefined} data-optional={(row.type === "choice" && f === "body") || (isDeedType(row.type) && f !== "body") || undefined}>
                 {head ? <small>{head}</small> : null}
                 <textarea
                   rows={1}
@@ -1086,8 +1095,10 @@ function noteOf(row: Row): { text: string; tone: "bad" | "warn" } | null {
             : "Ei salvestunud. Proovin uuesti…"
           : row.type === "choice"
             ? "Täida A ja B (eesti keeles): siis tekib kaart."
-            : row.type === "guess"
-              ? "Anna mõlemad vastused või mitte kumbagi."
+            : hasOptionalPair(row.type)
+              ? isDeedType(row.type)
+                ? "Anna mõlemad valikud või mitte kumbagi."
+                : "Anna mõlemad vastused või mitte kumbagi."
               : "Kirjuta eestikeelne tekst: siis tekib kaart."),
   };
 }

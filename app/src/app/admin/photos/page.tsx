@@ -36,7 +36,6 @@ const WORLDS: PlaceInfo[] = [
 ];
 const FIRST: PlaceInfo[] = [
   { place: "welcome", label: "Vanuse kontroll", hint: "Esimene ekraan, kus küsitakse, kas oled 18-aastane.", views: [{ shape: "phone", label: "Telefonis" }] },
-  { place: "task", label: "Üllatuskaart mängus", hint: "Üllatus- ja tegevuskaardi taust mängu ajal.", views: [{ shape: "card", label: "Mängus" }] },
 ];
 
 export default async function PhotosPage() {

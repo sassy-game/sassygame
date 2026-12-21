@@ -18,24 +18,26 @@ export function longestWord(text: string): number {
 }
 
 /**
- * Onest's letter widths at weight 500, in em, in groups (measured in the browser, 18.12). Any other small letter is about
- * 0.58 em and any other capital about 0.7. Cyrillic runs wider than Latin (about 0.6 em against 0.53 on average), so
+ * Manrope's letter widths at weight 500, in em, in groups (measured in the browser, 21.12; Onest's before). Any other
+ * small letter is about 0.6 em and any other capital about 0.72. Cyrillic letters like "ж", "ш" and "ю" run wide, so
  * counting letters alone set Russian too large: "Планы" broke in the middle of its button.
  */
 const WIDTH_GROUPS: [string, number][] = [
-  ["iljI!.,:;'’|  ", 0.25],
-  ['frt1"()/', 0.38],
-  ["гт-–", 0.47],
-  ["мфы", 0.72],
-  ["mwжшщю—", 0.83],
-  ["MWМЖФШЩЫЮ", 0.95],
+  ["iljI.,'’|  ", 0.28],
+  ["!:;-/", 0.34],
+  ['frt1"()', 0.44],
+  ["гт–", 0.54],
+  ["мфыжФ", 0.74],
+  ["wшщю—Ы", 0.82],
+  ["mMМЖ", 0.9],
+  ["WШЩЮ", 0.95],
 ];
 const WIDTHS = new Map(WIDTH_GROUPS.flatMap(([letters, em]) => [...letters].map((c) => [c, em] as const)));
 
-/** A word's width in em of Onest (a little over rather than under). An emoji is a picture of EMOJI_EM (lib/emoji.ts). */
+/** A word's width in em of Manrope (a little over rather than under). An emoji is a picture of EMOJI_EM (lib/emoji.ts). */
 export function wordEm(word: string): number {
   let em = 0;
-  for (const c of emojiAsOne(word, EMOJI_STAND)) em += c === EMOJI_STAND ? EMOJI_EM : (WIDTHS.get(c) ?? (c !== c.toLowerCase() ? 0.7 : 0.58));
+  for (const c of emojiAsOne(word, EMOJI_STAND)) em += c === EMOJI_STAND ? EMOJI_EM : (WIDTHS.get(c) ?? (c !== c.toLowerCase() ? 0.72 : 0.6));
   return em;
 }
 

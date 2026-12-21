@@ -17,6 +17,8 @@ const Body = z.object({
   locale: z.enum(LOCALES),
   /** "I am 18 or older and accept the terms": the form cannot be sent without it. */
   consent: z.literal(true),
+  /** The optional "send me offers and news of new games" box (unticked unless the person ticks it). */
+  offers: z.boolean().optional(),
   next: z.string().max(500).optional(),
 });
 
@@ -36,7 +38,7 @@ export async function POST(request: NextRequest) {
     const devMode = !env.production && !mailConfigured();
     if (env.production && !mailConfigured()) return NextResponse.json({ error: "mail" }, { status: 503 });
 
-    const login = await issueLogin(db, email);
+    const login = await issueLogin(db, email, new Date(), parsed.data.offers === true);
     if (!login) return NextResponse.json({ error: "cap" }, { status: 429 });
 
     const next = safeNext(parsed.data.next, `/${locale}/account`);

@@ -11,18 +11,18 @@ import styles from "./flame-intro.module.css";
 export const FLAME_INTRO_SCRIPT =
   'try{if(!sessionStorage.getItem("sg-intro")){sessionStorage.setItem("sg-intro","1");document.documentElement.setAttribute("data-intro","play")}}catch(e){}';
 
-/** When the drawn logo starts to leave (ms from the start), and how long the flight to the top bar takes. */
-const HOLD = 1800;
-const FLY = 500;
+/** When the drawn flame starts to leave (ms from the start), and how long the flight to the top bar takes. */
+const HOLD = 1500;
+const FLY = 520;
 const HOLD_STILL = 900;
 const FADE_STILL = 300;
 
 /**
- * The flame intro when the site opens (19.12, the owner's note: a moving logo, with our flame). On black: a spark at the
- * tip of the S, a red line draws it, it fills from the bottom and flickers, steps aside as the name comes out from
- * behind it, then flies into its place in the top bar as the page shows (2.3 s). A tap skips it. On a device that asks
- * for less motion the logo just shows and fades. The drawing is CSS, so it starts with the page; the flight measures
- * the top bar's logo, so it lands exactly on it. Only on the site, and not while the age question is up.
+ * The flame intro when the site opens (19.12, the owner's note: a moving logo, with our flame; 20.12: only the flame, no
+ * name). On black: a red line draws the S, it fills from the bottom and flickers, then flies to the top bar and melts
+ * into the logo there as the page shows (2 s). A tap skips it. On a device that asks for less motion the flame just
+ * shows and fades. The drawing is CSS, so it starts with the page; the flight measures the top bar's logo. Only on the
+ * site, and not while the age question is up.
  */
 export function FlameIntro() {
   const ref = useRef<HTMLDivElement>(null);
@@ -46,6 +46,8 @@ export function FlameIntro() {
 
     const leave = () => {
       const duration = still ? FADE_STILL : FLY;
+      // the top bar's logo fades in under the flame as it lands
+      root.dataset.intro = "landing";
       backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing: "ease", fill: "forwards" });
       bloom.animate([{ opacity: getComputedStyle(bloom).opacity }, { opacity: 0 }], { duration: duration * 0.8, easing: "ease", fill: "forwards" });
       const target = document.querySelector("[data-intro-target] > span")?.getBoundingClientRect();
@@ -54,11 +56,15 @@ export function FlameIntro() {
         return;
       }
       const from = logo.getBoundingClientRect();
-      const dx = target.left + target.width / 2 - (from.left + from.width / 2);
+      const dx = target.left + target.height * 0.4 - (from.left + from.width / 2);
       const dy = target.top + target.height / 2 - (from.top + from.height / 2);
-      const scale = target.width / from.width;
+      const scale = target.height / from.height;
       logo.animate(
-        [{ transform: "translate(-50%, -50%)" }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` }],
+        [
+          { transform: "translate(-50%, -50%)", opacity: 1 },
+          { opacity: 1, offset: 0.6 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})`, opacity: 0 },
+        ],
         { duration, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
       ).onfinish = finish;
     };
@@ -88,9 +94,6 @@ export function FlameIntro() {
           <path className={styles.fill} d={S_PATH} />
           <path className={styles.line} d={S_PATH} pathLength={1} data-part="line" />
         </svg>
-        <span className={styles.word}>
-          <b>sassy</b>game
-        </span>
       </span>
     </div>
   );

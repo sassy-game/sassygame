@@ -9,7 +9,6 @@ import { getDb } from "@/db/client";
 import { cardsOf } from "@/domain/packs";
 import { toPlayCard } from "@/domain/play/cards";
 import { previewSlice } from "@/domain/play/preview";
-import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { timerBounds } from "@/domain/play/timer";
 import { fingerprint } from "@/domain/play/tried";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -70,7 +69,7 @@ export default async function PlayPage({ params }: { params: Params }) {
   }
 
   const db = getDb();
-  const [all, photos] = await Promise.all([cardsOf(db, pack.id), sitePhotosOrDefault(db)]);
+  const all = await cardsOf(db, pack.id);
   const { playable, lockedCount } = previewSlice(all, access);
   const fp = trying ? fingerprint(pack, all) : "";
   return (
@@ -88,7 +87,6 @@ export default async function PlayPage({ params }: { params: Params }) {
         packHref={packHref}
         t={t}
         saveAction={user && !trying ? savePosition.bind(null, pack.slug) : null}
-        taskPhoto={photos.task}
         rate={
           lockedCount === 0
             ? { actions: trying ? null : { rate: rateGame.bind(null, pack.slug, null), comment: commentGame.bind(null, pack.slug, null) } }

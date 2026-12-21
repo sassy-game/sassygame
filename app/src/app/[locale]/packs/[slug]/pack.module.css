@@ -36,6 +36,9 @@
 /* one line of facts: the intensity with its pips, what it suits, its size */
 .meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 0.9375rem; color: var(--text-2); }
 .meta > span { display: inline-flex; align-items: center; gap: 8px; }
+/* the players' average (after 10 signed-in players): a red star */
+.meta > .score { gap: 6px; }
+.score svg { fill: var(--red-hi); }
 
 .actions { display: grid; gap: 12px; padding-top: 10px; }
 .actions > :global(.sg-btn) { width: 100%; }

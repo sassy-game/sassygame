@@ -31,9 +31,10 @@ export async function rate(db: Q, game: { packId: string; scenarioId: string | n
 /**
  * Saves the few words a player added after their stars (Maria, 18.12: "if they want, a comment"), replacing earlier
  * ones; null takes them away. They are kept with the stars, so only a player who has rated this game can write, and
- * deleting the account or the pack deletes them too. false when the player has no stars for this game.
+ * deleting the account or the pack deletes them too. Gives back the stars they go with; null when the player has no stars
+ * for this game.
  */
-export async function comment(db: Q, game: { packId: string; scenarioId: string | null }, rater: Rater, text: string | null): Promise<boolean> {
+export async function comment(db: Q, game: { packId: string; scenarioId: string | null }, rater: Rater, text: string | null): Promise<number | null> {
   if (text !== null && (text.length > COMMENT_MAX || cleanComment(text) !== text)) throw new Error("comment not cleaned or too long");
   const mine = eq(ratings.rater, raterKey(rater));
   const where = game.scenarioId ? and(eq(ratings.scenarioId, game.scenarioId), mine) : and(eq(ratings.packId, game.packId), isNull(ratings.scenarioId), mine);
@@ -41,8 +42,8 @@ export async function comment(db: Q, game: { packId: string; scenarioId: string 
     .update(ratings)
     .set({ comment: text, commentedAt: text ? new Date() : null })
     .where(where)
-    .returning({ id: ratings.id });
-  return rows.length > 0;
+    .returning({ stars: ratings.stars });
+  return rows[0]?.stars ?? null;
 }
 
 export type PlayerComment = {
@@ -85,6 +86,22 @@ export async function packScores(db: Q): Promise<Map<string, Score>> {
     .from(ratings)
     .groupBy(ratings.packId);
   return new Map(rows.map((r) => [r.packId, scoreOf(r.sum, r.n)]));
+}
+
+/** Signed-in players a pack needs before its page shows their average (Dim, 20.12). Stars without an account never show. */
+export const PUBLIC_SCORE_MIN = 10;
+
+/**
+ * The average a pack's page shows: signed-in players' stars only, once PUBLIC_SCORE_MIN of them have rated it (a Game
+ * Room: all its scenarios together). `count` is how many players. Null before that.
+ */
+export async function publicScore(db: Q, packId: string): Promise<Score | null> {
+  const [row] = await db
+    .select({ sum: sql<number>`coalesce(sum(${ratings.stars}), 0)::int`, n: count(), players: sql<number>`count(distinct ${ratings.userId})::int` })
+    .from(ratings)
+    .where(and(eq(ratings.packId, packId), isNotNull(ratings.userId)));
+  if (!row || row.players < PUBLIC_SCORE_MIN) return null;
+  return { average: row.sum / row.n, count: row.players };
 }
 
 export type PackRating = Score & {
