@@ -80,7 +80,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* No grey-blue box flashing over what a finger taps (Android Chrome's own tap colour, Dim 21.12): the buttons, tabs
+   and cards give their own press feedback instead. */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 
 body {
   margin: 0;
