@@ -1,6 +1,6 @@
 import { and, count, gt, gte, eq } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { orders } from "@/db/schema";
+import { orderPacks, orders } from "@/db/schema";
 import type { Pack } from "./packs";
 
 // "Enim ostetud" in the store (19.12, the owner's note): the packs sold most in the last 30 days. Free packs are not
@@ -10,14 +10,16 @@ import type { Pack } from "./packs";
 export const BEST_SELLER_DAYS = 30;
 export const BEST_SELLER_COUNT = 5;
 
-/** Paid sales per pack id since `since`. */
+/** Paid sales per pack id since `since`; each pack of a bundle counts as one sale of it. */
 export async function salesSince(db: Q, since: Date): Promise<Map<string, number>> {
-  const rows = await db
-    .select({ packId: orders.packId, n: count() })
-    .from(orders)
-    .where(and(eq(orders.status, "paid"), gt(orders.amountCents, 0), gte(orders.paidAt, since)))
-    .groupBy(orders.packId);
-  return new Map(rows.map((r) => [r.packId, Number(r.n)]));
+  const paid = and(eq(orders.status, "paid"), gt(orders.amountCents, 0), gte(orders.paidAt, since));
+  const [single, bundled] = await Promise.all([
+    db.select({ packId: orders.packId, n: count() }).from(orders).where(paid).groupBy(orders.packId),
+    db.select({ packId: orderPacks.packId, n: count() }).from(orderPacks).innerJoin(orders, eq(orderPacks.orderId, orders.id)).where(paid).groupBy(orderPacks.packId),
+  ]);
+  const out = new Map<string, number>();
+  for (const r of [...single, ...bundled]) if (r.packId) out.set(r.packId, (out.get(r.packId) ?? 0) + Number(r.n));
+  return out;
 }
 
 /**

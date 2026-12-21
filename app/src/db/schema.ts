@@ -343,7 +343,7 @@ export const discountCodes = pgTable(
 
 export const orderStatusEnum = pgEnum("order_status", ["pending", "paid", "failed", "cancelled", "refunded"]);
 
-/** One purchase attempt of one pack. */
+/** One purchase attempt: of one pack (packId), or of the bundle "Kolm maailma" (packId null, its packs in order_packs). */
 export const orders = pgTable(
   "orders",
   {
@@ -353,9 +353,8 @@ export const orders = pgTable(
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     /** Kept when the account is deleted: the books need it. */
     email: text("email").notNull(),
-    packId: uuid("pack_id")
-      .notNull()
-      .references(() => packs.id, { onDelete: "restrict" }),
+    /** Null for a bundle order (drizzle 0007): its packs are in order_packs. */
+    packId: uuid("pack_id").references(() => packs.id, { onDelete: "restrict" }),
     priceCents: integer("price_cents").notNull(),
     discountCents: integer("discount_cents").notNull().default(0),
     amountCents: integer("amount_cents").notNull(),
@@ -376,6 +375,21 @@ export const orders = pgTable(
     index("orders_creator_idx").on(t.creatorId, t.status),
     check("orders_amount_nonneg", sql`${t.amountCents} >= 0`),
   ],
+);
+
+/** The packs of a bundle order, each with its own price when it was bought (what the buyer would have paid separately). */
+export const orderPacks = pgTable(
+  "order_packs",
+  {
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    packId: uuid("pack_id")
+      .notNull()
+      .references(() => packs.id, { onDelete: "restrict" }),
+    priceCents: integer("price_cents").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orderId, t.packId] }), index("order_packs_pack_idx").on(t.packId)],
 );
 
 // ---------------------------------------------------------------- journal and pages

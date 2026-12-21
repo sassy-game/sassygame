@@ -10,6 +10,10 @@ export const routes = {
   play: (l: Locale, slug: string) => `/${l}/play/${slug}`,
   scenario: (l: Locale, slug: string, scenario: string) => `/${l}/play/${slug}/${scenario}`,
   checkout: (l: Locale, slug: string) => `/${l}/checkout/${slug}`,
+  /** The bundle "Kolm maailma": the choice (optionally one pack picked already) and its checkout with the three picks. */
+  bundle: (l: Locale, pick?: string) => `/${l}/store/bundle${pick ? `?pack=${encodeURIComponent(pick)}` : ""}`,
+  /** Its checkout: one pack per world, as the choice's form sends them (?questions=…&games=…&room=…). */
+  bundleCheckout: (l: Locale, picks?: Readonly<Record<string, string>>) => `/${l}/checkout/bundle${picks ? `?${new URLSearchParams(picks)}` : ""}`,
   checkoutReturn: (l: Locale) => `/${l}/checkout/return`,
   /** The test payment page (PAYMENT_PROVIDER=mock only). */
   checkoutMock: (l: Locale, reference: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}`,

@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { packs } from "@/db/schema";
+import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
+import { bundlePacksOf } from "@/domain/orders";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -37,7 +39,10 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
   const user = await currentUser();
   const db = getDb();
   const view = await returnView(db, paymentProvider(), query, user?.id ?? null);
-  const [pack] = view.order ? await db.select().from(packs).where(eq(packs.id, view.order.packId)).limit(1) : [];
+  const [pack] = view.order?.packId ? await db.select().from(packs).where(eq(packs.id, view.order.packId)).limit(1) : [];
+  // a bundle order: its three packs, under the bundle's own name
+  const bundle = view.order && !view.order.packId ? (await bundlePacksOf(db, [view.order.id])).get(view.order.id) ?? [] : null;
+  const bundleTitle = bundle ? pick((await loadBundleSettings(db)).title, locale) : "";
 
   const t = getDict(locale);
   const r = t.store.result;
@@ -53,7 +58,11 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
       <>
         <h1>{r.paidTitle}</h1>
         <p className="sg-lead">
-          {pack ? fill(r.paidLead, { pack: pick(pack.title, locale) }) : r.paidPlain}
+          {pack
+            ? fill(r.paidLead, { pack: pick(pack.title, locale) })
+            : bundle?.length
+              ? fill(r.bundleLead, { title: bundleTitle, packs: bundle.map((p) => pick(p.title, locale)).join(", ") })
+              : r.paidPlain}
         </p>
         <div className={styles.buttons}>
           {pack && (
@@ -61,7 +70,13 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
               {r.play}
             </Link>
           )}
-          {myGames}
+          {bundle ? (
+            <Link href={routes.my(locale)} className="sg-btn sg-btn--primary">
+              {t.common.nav.myGames}
+            </Link>
+          ) : (
+            myGames
+          )}
         </div>
       </>
     );
@@ -88,7 +103,7 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
           {r.failedLead}
         </p>
         <div className={styles.buttons}>
-          <Link href={pack ? routes.checkout(locale, pack.slug) : routes.store(locale)} className="sg-btn sg-btn--primary">
+          <Link href={pack ? routes.checkout(locale, pack.slug) : bundle ? routes.bundle(locale) : routes.store(locale)} className="sg-btn sg-btn--primary">
             {t.common.actions.retry}
           </Link>
           <Link href={routes.store(locale)} className="sg-btn sg-btn--ghost">

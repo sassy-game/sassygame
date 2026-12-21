@@ -7,9 +7,11 @@ import { SiteIcon } from "@/components/site/icons";
 import { SubBar } from "@/components/site/sub-bar";
 import { UnderBar } from "@/components/site/under-bar";
 import { Rail } from "@/components/store/rail";
+import { BundleBanner } from "@/components/store/bundle";
 import { BestCard, WorldLink } from "@/components/store/store-cards";
 import { getDb, type Q } from "@/db/client";
 import { bestSellers, rankBestSellers } from "@/domain/best-sellers";
+import { bundleOffer, type BundleOffer } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds, type Pack } from "@/domain/packs";
 import { sitePhotosOrDefault, worldPlace, type SitePhotos } from "@/domain/site-photos";
@@ -48,7 +50,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   return f.view ? (
     <Shelf locale={locale} t={t} f={f} all={all} owned={owned} photos={photos} />
   ) : (
-    <Front locale={locale} t={t} all={all} owned={owned} photos={photos} best={await bestOrStore(db, all)} />
+    <Front locale={locale} t={t} all={all} owned={owned} photos={photos} best={await bestOrStore(db, all)} bundle={await offerOrNone(db, user?.id)} />
   );
 }
 
@@ -62,11 +64,22 @@ async function bestOrStore(db: Q, all: Pack[]): Promise<Pack[]> {
   }
 }
 
+/** The bundle's offer when this person can take it; if it cannot be read, no offer (logged). */
+async function offerOrNone(db: Q, userId: string | undefined): Promise<BundleOffer | null> {
+  try {
+    const offer = await bundleOffer(db, userId);
+    return offer.available ? offer : null;
+  } catch (e) {
+    logFailure("[store] reading the bundle failed", e);
+    return null;
+  }
+}
+
 type Common = { locale: Locale; t: Dict; all: Pack[]; owned: Set<string>; photos: SitePhotos };
 
 const packsWord = (t: Dict, n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
 
-function Front({ locale, t, all, owned, photos, best }: Common & { best: Pack[] }) {
+function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best: Pack[]; bundle: BundleOffer | null }) {
   const c = t.store.catalogue;
   const count = (w: World) => all.filter((p) => WORLD_OF_KIND[p.kind] === w).length;
   // "every pack": one cover from each world, the world's own photo where it has none yet
@@ -81,6 +94,8 @@ function Front({ locale, t, all, owned, photos, best }: Common & { best: Pack[] 
         <p className="sg-lead">{c.lead}</p>
         <p className={styles.frontMore}>{c.more}</p>
       </header>
+
+      {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
 
       {best.length > 0 && (
         <div className={`sg-glow ${styles.bestWrap}`}>

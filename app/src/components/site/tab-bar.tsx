@@ -15,8 +15,8 @@ const icons = {
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
 };
 
-/** Pages that keep the bottom edge for themselves: the pack page (its buy bar), checkout and the players. */
-const OWN_BOTTOM = /^\/[a-z]{2}\/(packs|checkout|play)\//;
+/** Pages that keep the bottom edge for themselves: the pack page (its buy bar), checkout, the players and the bundle's choice. */
+const OWN_BOTTOM = /^\/[a-z]{2}\/((packs|checkout|play)\/|store\/bundle(\/|$))/;
 
 /**
  * The phone's bottom navigation (hidden from 900px, where the header has the links). Signed out, the fourth tab is
