@@ -11,8 +11,12 @@ import styles from "./flame-intro.module.css";
 export const FLAME_INTRO_SCRIPT =
   'try{if(!sessionStorage.getItem("sg-intro")){sessionStorage.setItem("sg-intro","1");document.documentElement.setAttribute("data-intro","play")}}catch(e){}';
 
-/** When the drawn flame starts to leave (ms from the start), and how long the flight to the top bar takes. */
+/**
+ * When the drawn flame starts to leave (ms from the start), and how long the flight to the top bar takes. In the
+ * installed app the flame starts lit (the phone's start screen showed it), so it leaves sooner.
+ */
 const HOLD = 1500;
+const HOLD_LIT = 900;
 const FLY = 520;
 const HOLD_STILL = 900;
 const FADE_STILL = 300;
@@ -20,7 +24,8 @@ const FADE_STILL = 300;
 /**
  * The flame intro when the site opens (19.12, the owner's note: a moving logo, with our flame; 20.12: only the flame, no
  * name). On black: a red line draws the S, it fills from the bottom and flickers, then flies to the top bar and melts
- * into the logo there as the page shows (2 s). A tap skips it. On a device that asks for less motion the flame just
+ * into the logo there as the page shows (2 s). In the installed app it starts from the lit flame that the phone's start
+ * screen (the app icon) showed, so the two read as one. A tap skips it. On a device that asks for less motion the flame just
  * shows and fades. The drawing is CSS, so it starts with the page; the flight measures the top bar's logo. Only on the
  * site, and not while the age question is up.
  */
@@ -36,6 +41,7 @@ export function FlameIntro() {
     const bloom = el.querySelector<HTMLElement>("[data-part='bloom']");
     if (!logo || !backdrop || !bloom) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lit = matchMedia("(display-mode: standalone)").matches;
 
     let finished = false;
     const finish = () => {
@@ -69,10 +75,10 @@ export function FlameIntro() {
       ).onfinish = finish;
     };
 
-    // how far the drawing (CSS, started with the page) already is: the scripts may come later than the first frame
-    const drawing = el.querySelector("[data-part='line']")?.getAnimations()[0]?.currentTime;
-    const elapsed = typeof drawing === "number" ? drawing : 0;
-    const timer = window.setTimeout(leave, Math.max(0, (still ? HOLD_STILL : HOLD) - elapsed));
+    // how far the intro (CSS, started with the page) already is: the scripts may come later than the first frame
+    const playing = el.querySelector("[data-part='mark']")?.getAnimations()[0]?.currentTime;
+    const elapsed = typeof playing === "number" ? playing : 0;
+    const timer = window.setTimeout(leave, Math.max(0, (still ? HOLD_STILL : lit ? HOLD_LIT : HOLD) - elapsed));
 
     const skip = () => {
       window.clearTimeout(timer);
@@ -90,7 +96,7 @@ export function FlameIntro() {
       <div className={styles.backdrop} data-part="backdrop" />
       <span className={styles.bloom} data-part="bloom" />
       <span className={styles.logo} data-part="logo">
-        <svg className={styles.mark} viewBox="0 0 104 140">
+        <svg className={styles.mark} viewBox="0 0 104 140" data-part="mark">
           <path className={styles.fill} d={S_PATH} />
           <path className={styles.line} d={S_PATH} pathLength={1} data-part="line" />
         </svg>
