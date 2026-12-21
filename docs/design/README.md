@@ -27,6 +27,8 @@ Three frames are clickable: the questions player cycles through the First Spark 
 
 All copy comes from `app/src/db/seed.ts` and `app/src/i18n/dict/*`. Nothing from `/materials/` is in the canvas.
 
+**How the Estonian texts speak (the owner's choice, 21.12):** to one person, in the "sina" form: *Vali*, *Lisa*, *Loe kaart ette*, *Sinu hinnang*. Plural only where a sentence is about the two of them together: *teile mõlemale*, *teie kahekesi*, *Te pole kunagi kohtunud*. Where neither fits, a form without a person: *Omas tempos*, *Mida vaja läheb*.
+
 ## The idea: a velvet card table
 
 - **Ground:** dark velvet.

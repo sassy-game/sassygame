@@ -53,7 +53,7 @@ export const common = area(
       privacy: "Privaatsus",
       refunds: "Ostu- ja tagastustingimused",
       install: "Lisa avakuvale",
-      rights: "Kõik mängud on vabatahtlikud. Mängige ainult seda, mis sobib teile mõlemale.",
+      rights: "Kõik mängud on vabatahtlikud. Mängi ainult seda, mis sobib teile mõlemale.",
     },
     errors: {
       generic: "Midagi läks valesti. Proovi uuesti.",

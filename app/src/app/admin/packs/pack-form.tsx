@@ -5,7 +5,7 @@ import { CheckInput, I18nInput, LockedField, ScaleInput, SelectInput, TextInput 
 import { ui } from "@/components/admin/ui";
 import type { Pack } from "@/domain/admin/packs";
 import { packPhoto } from "@/components/photo/photos";
-import { PACK_KINDS, WORLD_OF_KIND } from "@/domain/game-kinds";
+import { OFFERED_KINDS, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { savePackPartAction } from "../_actions/packs";
@@ -31,7 +31,7 @@ export function PackTexts({ pack }: { pack: Pack }) {
 
 /** The inspector's settings: kind, intensity, price, preview, colour, featured, cover. */
 export function PackSettings({ pack, hasContent }: { pack: Pack; hasContent: boolean }) {
-  const kinds = PACK_KINDS.map((k) => ({ value: k, label: kindWithWorld(k) }));
+  const kinds = OFFERED_KINDS.map((k) => ({ value: k, label: kindWithWorld(k) }));
   // the price is locked while buyers can see it; a draft or archived pack takes a new price freely
   const onSale = pack.status === "published";
   return (

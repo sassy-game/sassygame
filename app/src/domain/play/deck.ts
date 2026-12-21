@@ -24,6 +24,17 @@ export function shuffledOrder(n: number, seed: number): number[] {
   return order;
 }
 
+/**
+ * A CHALLENGES deck's order: the cards marked `fixed` (the red deed cards) stay at their place in the pack, where the
+ * admin put them (Maria, 21.12); the others are shuffled by the seed into the places in between.
+ */
+export function deckOrder(fixed: boolean[], seed: number): number[] {
+  const loose = fixed.flatMap((f, i) => (f ? [] : [i]));
+  const mixed = shuffledOrder(loose.length, seed).map((k) => loose[k]);
+  let next = 0;
+  return fixed.map((f, i) => (f ? i : mixed[next++]));
+}
+
 export type Deck = {
   /** Card indexes in draw order. */
   order: number[];

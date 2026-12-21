@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { createDraftPackAction } from "@/app/admin/_actions/packs";
 import { KIND_HINT, KIND_LABEL, WORLD_LABEL } from "@/app/admin/packs/labels";
-import { PACK_KINDS, WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
+import { OFFERED_KINDS, WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 import styles from "./admin.module.css";
@@ -32,7 +32,7 @@ export function KindChoices() {
   return (
     <>
       <div className={styles.kinds}>
-        {PACK_KINDS.map((k) => (
+        {OFFERED_KINDS.map((k) => (
           <button key={k} type="button" disabled={pending} aria-busy={(pending && chosen === k) || undefined} onClick={() => pick(k)}>
             <span className={styles.kindWorld}>{WORLD_LABEL[WORLD_OF_KIND[k]]}</span>
             <b>{KIND_LABEL[k]}</b>

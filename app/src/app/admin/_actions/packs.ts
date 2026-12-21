@@ -5,7 +5,7 @@ import { bulkCards, bulkSchema, packKindOf } from "@/domain/admin/cards";
 import { formObject } from "@/domain/admin/form";
 import { createDraftPack, deletePack, movePack, movePackOnto, PACK_PARTS, packFilterSchema, setPackFeatured, updatePackPart } from "@/domain/admin/packs";
 import { packChecks, setPackStatus, type ContentStatus, type PublishChecks } from "@/domain/admin/publish";
-import { PACK_KINDS } from "@/domain/game-kinds";
+import { OFFERED_KINDS } from "@/domain/game-kinds";
 import { createDraftScenario, deleteScenario, moveScenario, SCENARIO_PARTS, updateScenarioPart } from "@/domain/admin/scenarios";
 import { z } from "zod";
 import { adminAction, idOf, invalid, quietAction, toResult, type QuietResult } from "../_lib/action";
@@ -17,7 +17,7 @@ const dirOf = (v: unknown): "up" | "down" => (v === "up" ? "up" : "down");
 /** "+ Uus pakk": an empty draft of the chosen kind, and its editor opens. */
 export async function createDraftPackAction(kind: string): Promise<ActionResult> {
   return adminAction("create draft pack", async (db) => {
-    const { id } = await createDraftPack(db, z.enum(PACK_KINDS).parse(kind));
+    const { id } = await createDraftPack(db, z.enum(OFFERED_KINDS).parse(kind));
     return { ok: true, redirectTo: `/admin/packs/${id}` };
   });
 }

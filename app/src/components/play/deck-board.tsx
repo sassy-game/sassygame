@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { deckMode, isDeed } from "@/domain/play/cards";
-import { shuffledOrder } from "@/domain/play/deck";
+import { deckOrder } from "@/domain/play/deck";
 import type { BoardProps } from "./board";
 import { EndScreen } from "./end-screen";
 import { DeckCard, LevelDots, PlayCard } from "./play-card";
@@ -14,12 +14,16 @@ import { useSwipe } from "./use-swipe";
 
 /**
  * A card pack on one phone, as Maria put it on 20.12: one plain deck, Back and Next (or a swipe), no names and no turns.
- * QUESTIONS keep the pack's order (light → deep). CHALLENGES come shuffled (seeded, so a reload keeps the order) and mix
- * questions, choices (A or B, talked over) and red deed cards: when Next brings one, the screen turns red and the card
- * turns over. `start` is the index in the deck's order.
+ * QUESTIONS keep the pack's order (light → deep). CHALLENGES mix questions, choices (A or B, talked over) and red deed
+ * cards: the deed cards come at their place in the pack (Maria, 21.12), the rest is shuffled around them (seeded, so a
+ * reload keeps the order). When Next brings a deed card, the screen turns red and the card turns over. `start` is the
+ * index in the deck's order.
  */
 export function DeckBoard({ world, cards, start, seed, t, lockedCount, packHref, exitHref, onProgress, onRestart, endNote, rate }: BoardProps & { world: "questions" | "games" }) {
-  const order = useMemo(() => (world === "games" ? shuffledOrder(cards.length, seed) : cards.map((_, i) => i)), [world, cards, seed]);
+  const order = useMemo(
+    () => (world === "games" ? deckOrder(cards.map((c) => isDeed(deckMode(c))), seed) : cards.map((_, i) => i)),
+    [world, cards, seed],
+  );
   const [at, setAt] = useState(() => ({ index: Math.min(Math.max(0, start), cards.length), forward: true }));
   const { index, forward } = at;
   const actions = useKeepFocus<HTMLDivElement>(index);

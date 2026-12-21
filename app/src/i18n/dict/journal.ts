@@ -10,7 +10,7 @@ export const journal = area(
     back: "Kõik lood",
     by: "Autor: {name}",
     related: {
-      title: "Mängige seda, millest just lugesite",
+      title: "Mängi seda, millest just lugesid",
       lead: "Selle looga sobivad pakid.",
     },
     legal: {

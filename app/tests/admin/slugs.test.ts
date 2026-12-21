@@ -33,8 +33,8 @@ describe("slug rules", () => {
 
 describe("pack form", () => {
   test("kind decides world; euros become cents; own colour only when ticked", () => {
-    const v = pack({ kind: "this_or_that", price: "4,90" });
-    expect(v).toMatchObject({ kind: "this_or_that", world: "games", priceCents: 490 });
+    const v = pack({ kind: "challenge", price: "4,90" });
+    expect(v).toMatchObject({ kind: "challenge", world: "games", priceCents: 490 });
     expect(pack({ kind: "scenarios", price: "0" })).toMatchObject({ world: "room", priceCents: 0 });
   });
 
@@ -76,10 +76,10 @@ describe("pack slugs are unique", () => {
   });
 
   test("the kind cannot change to one its cards do not fit", async () => {
-    const p = await makePack(db, { kind: "this_or_that", world: "games" });
+    const p = await makePack(db, { kind: "challenge", world: "games" });
     await db.insert(cards).values({ packId: p.id, type: "choice", optionA: { et: "A" }, optionB: { et: "B" } });
     expect(await updatePack(db, p.id, pack({ slug: p.slug, kind: "questions" }))).toMatchObject({ ok: false, errors: { kind: expect.any(String) } });
-    expect(await updatePack(db, p.id, pack({ slug: p.slug, kind: "this_or_that" }))).toMatchObject({ ok: true });
+    expect(await updatePack(db, p.id, pack({ slug: p.slug, kind: "challenge" }))).toMatchObject({ ok: true });
     // the list counts each pack's own cards
     const listed = await listPacks(db);
     expect(listed.find((r) => r.pack.id === p.id)).toMatchObject({ cardCount: 1, scenarioCount: 0 });
@@ -91,8 +91,8 @@ describe("pack order", () => {
   test("up and down trade places; with a filter, with the neighbour the filter shows", async () => {
     const fresh = await makeTestDb();
     const ids: string[] = [];
-    for (const [i, kind] of (["questions", "guess", "questions", "guess"] as const).entries()) {
-      const p = await makePack(fresh, { kind, world: kind === "guess" ? "games" : "questions", position: i });
+    for (const [i, kind] of (["questions", "challenge", "questions", "challenge"] as const).entries()) {
+      const p = await makePack(fresh, { kind, world: kind === "challenge" ? "games" : "questions", position: i });
       ids.push(p.id);
     }
     await movePack(fresh, ids[2], "up");

@@ -3,7 +3,7 @@ import { area } from "../area";
 // The players (/play/…).
 
 // CHALLENGES (every pack of the games world), Maria 20.12: one plain deck, Back and Next, no names and no turns.
-const DECK_ET = "Lugege kaart ette ja libistage edasi. Kaardid tulevad segamini: küsimused, valikud ja vahel üks punane teokaart.";
+const DECK_ET = "Loe kaart ette ja libista edasi. Kaardid tulevad segamini: küsimused, valikud ja vahel üks punane teokaart.";
 const DECK_EN = "Read the card aloud and swipe on. The cards come shuffled: questions, choices and now and then a red dare.";
 const DECK_RU = "Прочитайте карту вслух и листайте дальше. Карты перемешаны: вопросы, выбор и иногда красное задание.";
 
@@ -12,10 +12,10 @@ export const game = area(
     title: "Mängi",
     exit: "Välju",
     exitLabel: "Välju mängust ja mine paki lehele",
-    consent: "Iga kaart on vabatahtlik. Lõpetage siis, kui soovite.",
+    consent: "Iga kaart on vabatahtlik. Lõpeta siis, kui soovid.",
     start: "Alusta",
     continue: "Jätka",
-    continueAt: "Jäite pooleli: kaart {n} / {total}",
+    continueAt: "Jäid pooleli: kaart {n} / {total}",
     restart: "Alusta algusest",
     playAgain: "Mängi uuesti",
     backToPack: "Tagasi paki juurde",
@@ -25,7 +25,7 @@ export const game = area(
     next: "Edasi",
     back: "Tagasi",
     howTo: {
-      questions: "Lugege kaart ette, vastake ja libistage edasi. Küsimused lähevad tasapisi sügavamale.",
+      questions: "Loe kaart ette, vasta ja libista edasi. Küsimused lähevad tasapisi sügavamale.",
       this_or_that: DECK_ET,
       guess: DECK_ET,
       challenge: DECK_ET,
@@ -37,30 +37,30 @@ export const game = area(
       deed: "Teokaart",
       deedChoice: "Teokaart · sinu valik",
       or: "või",
-      choiceFoot: "Rääkige, miks just see.",
+      choiceFoot: "Räägi, miks just see.",
       deedFoot: "Selle teeb see, kellele kaart avanes.",
-      deedChoiceFoot: "Vali üks ja tehke.",
+      deedChoiceFoot: "Vali üks ja tee teoks.",
     },
     end: {
       title: "Pakk on läbi",
-      text: "Aitäh, et mängisite. Hoidke alles see, mis meeldis.",
+      text: "Aitäh, et mängisid. Hoia alles see, mis meeldis.",
     },
     rate: {
       question: "Kuidas mäng meeldis?",
-      hint: "Puudutage tärni",
-      thanks: "Aitäh! Teie hinnang:",
+      hint: "Puuduta tärni",
+      thanks: "Aitäh! Sinu hinnang:",
       star: "{n} viiest",
-      add: "Lisa paar sõna (kui soovite)",
+      add: "Lisa paar sõna (kui soovid)",
       title: "Paar sõna mängu kohta",
-      yours: "Teie hinnang:",
+      yours: "Sinu hinnang:",
       placeholder: "Mis meeldis? Mida võiks olla teisiti?",
-      note: "Seda loeb ainult SASSYGAME. Palun ärge kirjutage nimesid ega kontakte.",
+      note: "Seda loeb ainult SASSYGAME. Palun ära kirjuta nimesid ega kontakte.",
       send: "Saada",
       sending: "Saadan…",
       cancel: "Loobu",
       sent: "Kommentaar saadetud.",
       edit: "Muuda",
-      failed: "Ei õnnestunud saata. Proovige hetke pärast uuesti.",
+      failed: "Ei õnnestunud saata. Proovi hetke pärast uuesti.",
     },
     locked: {
       title: "Proovikaardid on läbi",
@@ -78,21 +78,21 @@ export const game = area(
       continueHere: "Jätka siit",
       lockedMore: "Täiskogus on veel stsenaariume: {n}",
       story: "Lugu",
-      setup: "Mida vajate",
+      setup: "Mida vaja läheb",
       rules: "Reeglid",
       begin: "Alustame",
       step: "Samm {n} / {total}",
       finish: "Lõpeta",
       finished: "Stsenaarium on läbi",
-      finishedText: "Võtke hetk ja rääkige, mis meeldis. Või lihtsalt olge koos.",
+      finishedText: "Võta hetk ja räägi partneriga, mis meeldis. Või lihtsalt naudi koosolemist.",
       voluntary: {
         title: "Iga mäng on vabatahtlik",
-        text: "Leppige enne algust kokku, mis tundub teile mõlemale sobiv. Kumbki võib igal hetkel mängu lõpetada, ilma midagi selgitamata. Tänane jah ei tähenda jah igaks päevaks.",
+        text: "Lepi enne algust partneriga kokku, mis tundub teile mõlemale sobiv. Kumbki võib igal hetkel mängu lõpetada, ilma midagi selgitamata. Tänane jah ei tähenda jah igaks päevaks.",
       },
       nextScenario: "Järgmine stsenaarium",
       all: "Kõik stsenaariumid",
       lockedTitle: "See stsenaarium on täiskogus",
-      lockedText: "Avage kogu kollektsioon, et seda mängida.",
+      lockedText: "Ava kogu kollektsioon, et seda mängida.",
       empty: "Selles kollektsioonis pole veel stsenaariume.",
     },
     timer: {
