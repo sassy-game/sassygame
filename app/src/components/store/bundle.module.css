@@ -85,21 +85,24 @@
   100% { transform: translate(var(--dx), var(--rise)) scale(0.35); opacity: 0; }
 }
 
-/* ---------------------------------------------------------------- a pack page's line */
+/* ---------------------------------------------------------------- a pack page's line
+   A small card in the offer's red (Maria, 21.12: like the big offer, a little plainer): deep, mostly wine, lit only at
+   one corner, so the red buy button above it stays the one that calls. */
 .line {
   display: flex; align-items: center; gap: 14px; min-height: 76px; margin-top: 14px; padding: 12px 16px 12px 12px;
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--red-ink) 32%, transparent); border-radius: var(--r-md);
+  background: radial-gradient(130% 160% at 0% 0%, color-mix(in srgb, var(--red) 62%, var(--wine)), var(--wine) 72%);
   color: var(--text); text-decoration: none; transition: border-color 200ms var(--ease);
 }
-.line:hover { border-color: var(--line-2); }
+.line:hover { border-color: color-mix(in srgb, var(--red-ink) 60%, transparent); }
 .line .minis { width: 92px; height: 52px; }
 .line .mini { width: 34px; height: 46px; }
 .line .mini:nth-child(2) { left: 28px; }
 .line .mini:nth-child(3) { left: 54px; }
 .lineText { display: grid; gap: 2px; min-width: 0; }
 .lineText b { font-size: var(--t-md); font-weight: 600; }
-.lineText small { font-size: var(--t-sm); line-height: 1.35; color: var(--text-2); }
-.chev { flex: none; margin-left: auto; color: var(--text-3); }
+.lineText small { font-size: var(--t-sm); line-height: 1.35; color: rgb(255 255 255 / 78%); }
+.chev { flex: none; margin-left: auto; color: var(--text); }
 
 @media (min-width: 900px) {
   .banner {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/components/content/metadata";
-import { packPhoto } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
 import { SubBar } from "@/components/site/sub-bar";
 import { Rail } from "@/components/store/rail";
@@ -36,9 +35,10 @@ type Search = Record<string, string | string[] | undefined>;
 
 /**
  * The store (19.12, the owner's note: it felt muddled). The front: the best sellers as a row that moves on by itself,
- * then the three worlds and "every pack", and at its end the red offer "Kolm maailma" (Maria, 21.12). A world shows as on its own page (Maria, 21.12: the same look both ways),
- * every pack as a shelf; both with the spice filter (one step at a time) and free only. All live at /store, the choice
- * in the address (lib/store-filters.ts).
+ * then the three worlds, and at its end the red offer "Kolm maailma" (Maria, 21.12). The "every pack" tile left the front
+ * (Maria, 21.12: the three worlds already hold every pack); its shelf still opens from its address. A world shows as on
+ * its own page (Maria, 21.12: the same look both ways), every pack as a shelf; both with the spice filter (one step at a
+ * time) and free only. All live at /store, the choice in the address (lib/store-filters.ts).
  */
 export default async function StorePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Search> }) {
   const locale = await pageLocale(params);
@@ -84,11 +84,6 @@ const packsWord = (t: Dict, n: number) => (n === 1 ? t.landing.worlds.packs.one 
 function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best: Pack[]; bundle: BundleOffer | null }) {
   const c = t.store.catalogue;
   const count = (w: World) => all.filter((p) => WORLD_OF_KIND[p.kind] === w).length;
-  // "every pack": one cover from each world, the world's own photo where it has none yet
-  const fan = WORLDS.map((w) => {
-    const first = all.find((p) => WORLD_OF_KIND[p.kind] === w);
-    return first ? packPhoto(first) : photos[worldPlace(w)];
-  });
   return (
     <div className={`sg-page ${styles.front}`}>
       <header className={styles.frontHead}>
@@ -126,9 +121,6 @@ function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best:
               />
             </li>
           ))}
-          <li>
-            <WorldLink href={storeHref(locale, { view: "all" })} title={c.allPacks} kicker={c.allKicker} count={packsWord(t, all.length)} fan={fan} />
-          </li>
         </ul>
       </section>
 

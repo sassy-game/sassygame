@@ -2,10 +2,12 @@
    900 px. Direction F: the photo carries the mood, white type on it, the white round arrow. */
 
 /* ---------------------------------------------------------------- a best seller */
+/* a hairline red frame around the photo (Maria, 21.12) */
 .best {
   position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
   display: flex; flex-direction: column; justify-content: flex-end;
   width: min(300px, 78vw); aspect-ratio: 3 / 4; padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--red-ink) 55%, transparent);
   border-radius: var(--r-card); background: var(--wine); color: var(--text); text-decoration: none;
 }
 .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: scale 600ms var(--ease); }
@@ -49,17 +51,6 @@
   background: var(--text); color: var(--red);
 }
 
-/* "every pack": three covers fanned at the right */
-.world[data-all] { background: var(--surface-2); }
-.world[data-all] .go { order: 2; margin-left: 0; }
-.fan { order: 1; position: relative; flex: none; width: 100px; height: 84px; margin-left: auto; }
-.fanPhoto {
-  position: absolute; top: 4px; width: 56px; height: 76px; object-fit: cover;
-  border-radius: 10px; border: 1px solid var(--line);
-}
-.fanPhoto:nth-child(1) { left: 0; rotate: -8deg; }
-.fanPhoto:nth-child(2) { left: 22px; }
-.fanPhoto:nth-child(3) { left: 44px; rotate: 8deg; }
 
 @media (min-width: 900px) {
   .best { width: clamp(300px, 26vw, 400px); padding: 22px; }
@@ -79,10 +70,6 @@
   .worldKicker { display: block; }
   .worldTitle { font-size: min(44px, 13cqi); }
   .go { position: absolute; right: 20px; bottom: 20px; width: 48px; height: 48px; }
-  .world[data-all] .fan { order: 0; width: 150px; height: 116px; margin: 0 0 auto; }
-  .world[data-all] .fanPhoto { width: 78px; height: 106px; }
-  .world[data-all] .fanPhoto:nth-child(2) { left: 36px; }
-  .world[data-all] .fanPhoto:nth-child(3) { left: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

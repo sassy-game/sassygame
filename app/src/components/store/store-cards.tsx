@@ -39,7 +39,7 @@ export function BestCard({ pack, locale, t, owned, priority = false }: { pack: P
 
 /**
  * A world in the store: on a phone a row (the name and how many packs on the left, its photo melting in from the right),
- * from 900 px a tall card. The Game Room keeps its red light. `fan`: "every pack", three covers fanned instead of a photo.
+ * from 900 px a tall card. The Game Room keeps its red light.
  */
 export function WorldLink({
   href,
@@ -48,7 +48,6 @@ export function WorldLink({
   count,
   photo,
   red = false,
-  fan,
 }: {
   href: string;
   title: string;
@@ -56,18 +55,10 @@ export function WorldLink({
   count: string;
   photo?: PhotoSource;
   red?: boolean;
-  fan?: PhotoSource[];
 }) {
   return (
-    <Link href={href} className={styles.world} data-red={red ? "" : undefined} data-all={fan ? "" : undefined}>
-      {photo ? <Photo photo={photo} className={styles.worldPhoto} sizes="(min-width: 900px) 25vw, 62vw" /> : null}
-      {fan ? (
-        <span className={styles.fan} aria-hidden="true">
-          {fan.slice(0, 3).map((p, i) => (
-            <Photo key={i} photo={p} className={styles.fanPhoto} sizes="80px" />
-          ))}
-        </span>
-      ) : null}
+    <Link href={href} className={styles.world} data-red={red ? "" : undefined}>
+      {photo ? <Photo photo={photo} className={styles.worldPhoto} sizes="(min-width: 900px) 34vw, 62vw" /> : null}
       <span className={styles.words}>
         <span className={`sg-kicker ${styles.worldKicker}`}>{kicker}</span>
         <span className={`sg-title ${styles.worldTitle}`}>{title}</span>
