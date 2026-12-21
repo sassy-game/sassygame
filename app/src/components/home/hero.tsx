@@ -29,9 +29,10 @@ export type HeroTexts = { label: string; pause: string; play: string; prev: stri
 /**
  * The first screen of the home page (19.12, the owner's note: slides, to show the worlds and the packs): the main
  * message, the three worlds, then the packs the owner marked as featured. Each slide is a full photo with its words; a new
- * one every 6 s with a slow zoom and a cross-fade. Two small arrows and the count move by one (Maria, 20.12: arrows in
- * place of the bars), a swipe does too, the pause button stops it. On a device that asks for less motion the slides
- * change with a plain fade. The photo runs up under the see-through top bar (UnderBar).
+ * one every 6 s with a slow zoom and a cross-fade. Under them the same controls as the store's row of best sellers
+ * (Maria, 21.12): small dots for where you are, "moves on its own, swipe it too", the round pause button, and on a
+ * computer two round arrows. On a device that asks for less motion the slides change with a plain fade. The photo runs
+ * up under the see-through top bar (UnderBar).
  * Without scripts the first slide shows, as the one-photo hero before it.
  */
 export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
@@ -126,28 +127,32 @@ export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
 
       <div className={styles.controls}>
         <UnderBar />
-        {n > 1 && running ? (
-          <span className={styles.auto} aria-hidden="true">
-            {t.auto}
-          </span>
-        ) : null}
         {n > 1 ? (
-          <span className={styles.ctl}>
-            {/* the slides' clock: when its 6 s are up the next slide comes (a new key starts it again) */}
-            <i key={`clock-${round}`} className={styles.clock} onAnimationEnd={() => go(at + 1)} aria-hidden="true" />
-            <button type="button" className={styles.btn} onClick={() => go(at - 1)} aria-label={t.prev}>
-              <SiteIcon name="back" />
-            </button>
-            <span className={styles.count} aria-hidden="true">
-              {at + 1} / {n}
+          <>
+            <span className={styles.dots} aria-hidden="true">
+              {slides.map((_, i) => (
+                <i key={i} data-on={i === at ? "" : undefined} />
+              ))}
             </span>
-            <button type="button" className={styles.btn} onClick={() => go(at + 1)} aria-label={t.next}>
-              <SiteIcon name="right" />
-            </button>
-            <button type="button" className={styles.btn} onClick={() => setPaused((p) => !p)} aria-label={paused ? t.play : t.pause} aria-pressed={paused}>
-              <SiteIcon name={paused ? "play" : "pause"} filled={paused} />
-            </button>
-          </span>
+            {running ? (
+              <span className={styles.auto} aria-hidden="true">
+                {t.auto}
+              </span>
+            ) : null}
+            <span className={styles.ctl}>
+              {/* the slides' clock: when its 6 s are up the next slide comes (a new key starts it again) */}
+              <i key={`clock-${round}`} className={styles.clock} onAnimationEnd={() => go(at + 1)} aria-hidden="true" />
+              <button type="button" className={`${styles.btn} ${styles.step}`} onClick={() => go(at - 1)} aria-label={t.prev}>
+                <SiteIcon name="back" />
+              </button>
+              <button type="button" className={`${styles.btn} ${styles.step}`} onClick={() => go(at + 1)} aria-label={t.next}>
+                <SiteIcon name="right" />
+              </button>
+              <button type="button" className={styles.btn} onClick={() => setPaused((p) => !p)} aria-label={paused ? t.play : t.pause} aria-pressed={paused}>
+                <SiteIcon name={paused ? "play" : "pause"} filled={paused} />
+              </button>
+            </span>
+          </>
         ) : null}
       </div>
     </section>

@@ -12,7 +12,7 @@ import { sitePhotosOrDefault, worldPlace } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
-import { hasSpiceFilter, matchesStore, storeFiltersOf, worldHref, type StoreSearch } from "@/lib/store-filters";
+import { matchesStore, storeFiltersOf, storeHref, worldHref, type StoreFilters, type StoreSearch } from "@/lib/store-filters";
 import { currentUser } from "@/server/session";
 import { EmptyState, PackGrid } from "./pack-grid";
 import { SpiceFilter } from "./spice-filter";
@@ -29,9 +29,10 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
  * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and what it
  * is (running up under the top bar, which is see-through there: UnderBar), then the same parts on all three (Maria,
  * 20.12): how it works in three steps, the spice filter and the packs as tiles. Challenges also shows its three kinds of
- * card; the Game Room says that every game is voluntary.
+ * card; the Game Room says that every game is voluntary. The store shows a world the same way (Maria, 21.12: the same
+ * look whichever way you come in), with the way back and the filter's links staying in the store (`from`).
  */
-export async function WorldPage({ locale, world, search }: { locale: Locale; world: World; search: StoreSearch }) {
+export async function WorldPage({ locale, world, search, from = "home" }: { locale: Locale; world: World; search: StoreSearch; from?: "home" | "store" }) {
   const t = getDict(locale);
   const w = t.store.world;
   const c = t.store.catalogue;
@@ -42,11 +43,12 @@ export async function WorldPage({ locale, world, search }: { locale: Locale; wor
   const f = { level, free };
   const shown = packs.filter((p) => matchesStore(p, f));
   const packsWord = (n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
-  const filter = hasSpiceFilter(packs, f);
+  const inStore = from === "store";
+  const here = (spice: StoreFilters) => (inStore ? storeHref(locale, { view: world, ...spice }) : worldHref(locale, world, spice));
 
   return (
     <div className={styles.world} data-world={world}>
-      <SubBar back={routes.home(locale)} backLabel={t.common.actions.back} overlay />
+      <SubBar back={inStore ? routes.store(locale) : routes.home(locale)} backLabel={inStore ? t.store.title : t.common.actions.back} overlay />
       <header className={styles.worldHero}>
         <Photo photo={photos[worldPlace(world)]} className={styles.worldPhoto} sizes="100vw" priority />
         <div className={styles.worldText}>
@@ -90,24 +92,18 @@ export async function WorldPage({ locale, world, search }: { locale: Locale; wor
           </div>
         ) : (
           // a soft glow behind the packs (the Game Room has its own red light already)
-          <section className={`${styles.worldPart} ${world === "room" ? "" : "sg-glow"}`} aria-labelledby={filter ? undefined : "world-packs"} aria-label={filter ? w.packs : undefined}>
-            {filter ? (
-              <SpiceFilter
-                packs={packs}
-                f={f}
-                shown={shown.length}
-                href={(spice) => worldHref(locale, world, spice)}
-                t={c}
-                levels={t.common.intensity.levels}
-                packsWord={packsWord}
-              />
-            ) : (
-              <h2 id="world-packs" className={styles.sectionTitle}>
-                {w.packs}
-              </h2>
-            )}
+          <section className={`${styles.worldPart} ${world === "room" ? "" : "sg-glow"}`} aria-label={w.packs}>
+            <SpiceFilter
+              packs={packs}
+              f={f}
+              shown={shown.length}
+              href={here}
+              t={c}
+              levels={t.common.intensity.levels}
+              packsWord={packsWord}
+            />
             {shown.length === 0 ? (
-              <EmptyState text={c.empty} href={worldHref(locale, world, {})} cta={c.clear} />
+              <EmptyState text={c.empty} href={here({})} cta={c.clear} />
             ) : (
               <PackGrid packs={shown} locale={locale} t={t.common} owned={owned} />
             )}

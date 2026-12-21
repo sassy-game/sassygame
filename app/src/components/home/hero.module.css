@@ -56,23 +56,33 @@
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; padding-top: 6px; }
 .browse :global(svg) { width: 18px; height: 18px; }
 
-/* ---------------------------------------------------------------- the arrows (Maria, 20.12: in place of the bars) */
+/* ---------------------------------------------------------------- the controls (Maria, 21.12: as the store's row)
+   The dots show where you are, the line says the slides move on their own and a swipe works too (hidden while they
+   stand still), the round pause button at the right; on a computer two round arrows as well. The row lets taps through
+   to the slide (its buttons take them). */
 .controls {
   position: absolute; z-index: 2; left: 0; right: 0; bottom: 18px;
-  width: var(--page); margin-inline: auto;
-  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  width: var(--page); margin-inline: auto; padding-left: 4px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none;
 }
-/* a quiet line at the left on a phone: the slides move on by themselves (hidden while they stand still) */
-.auto { margin-right: auto; padding-left: 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--text-3); }
-.ctl { position: relative; flex: none; display: flex; align-items: center; gap: 2px; margin-right: -10px; }
+.dots { flex: none; display: flex; align-items: center; gap: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 30%); transition: width 300ms var(--ease), background-color 300ms var(--ease); }
+.dots i[data-on] { width: 22px; background: var(--text); }
+/* on a narrow phone the line breaks in two rather than being cut */
+.auto {
+  min-width: 0; font-size: var(--t-sm); line-height: 1.3; color: var(--text-3);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.ctl { position: relative; flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; pointer-events: auto; }
 .btn {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: none; color: var(--text-2);
+  background: var(--surface-2); color: var(--text);
 }
-.btn:hover { color: var(--text); background: rgb(0 0 0 / 34%); }
-.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.btn:hover { background: var(--surface-3); }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .btn svg { width: 20px; height: 20px; }
-.count { min-width: 3.4em; text-align: center; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+/* the arrows only where there is a mouse and room (a phone swipes) */
+.step { display: none; }
 /* the clock: an empty mark whose 6 s animation ends in the next slide; paused with the slides */
 .clock { position: absolute; width: 0; height: 0; overflow: hidden; animation: tick 6000ms linear forwards; }
 .hero:not([data-running]) .clock { animation-play-state: paused; }
@@ -99,9 +109,11 @@
   .hero { --foot: clamp(140px, 18vh, 180px); }
   .text { padding-bottom: var(--foot); gap: 22px; }
   .name { font-size: clamp(4rem, 5.8vw, 5.25rem); }
-  /* on the row of the main button, at the right (canvas page b4, board 12) */
-  .controls { bottom: calc(var(--foot) + 5px); }
+  /* on the row of the main button, at the right (canvas page b4, board 12): the dots, the arrows, the pause */
+  .controls { bottom: calc(var(--foot) + 5px); justify-content: flex-end; }
   .auto { display: none; }
+  .ctl { margin-left: 0; }
+  .step { display: grid; }
 }
 @media (min-width: 1200px) {
   .title { font-size: clamp(4rem, 4.4vw, 5rem); }
@@ -114,4 +126,5 @@
   .photo, .slide[data-on] .photo { animation: none; scale: none; }
   .clock { animation-duration: 6000ms !important; }
   .slide, .slide[data-on] { transition-duration: 400ms !important; }
+  .dots i { transition: none; }
 }

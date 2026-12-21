@@ -53,9 +53,3 @@ export const matchesStore = (p: Filterable, f: StoreFilters): boolean =>
 /** The spice steps that have at least one pack, lowest first: the filter offers only those (no step leads to nothing). */
 export const levelsOf = (packs: Pick<Filterable, "intensity">[]): number[] =>
   [...new Set(packs.map((p) => p.intensity))].filter((n) => n >= 1 && n <= 5).sort((a, b) => a - b);
-
-/** Whether the spice filter has anything to offer: two steps or more, or free and paid packs both. */
-export const hasSpiceFilter = (packs: Pick<Filterable, "intensity" | "priceCents">[], f: Pick<StoreFilters, "level" | "free">): boolean =>
-  levelsOf(f.level ? [...packs, { intensity: f.level }] : packs).length > 1 ||
-  (packs.some((p) => p.priceCents === 0) && packs.some((p) => p.priceCents > 0)) ||
-  !!f.free;
