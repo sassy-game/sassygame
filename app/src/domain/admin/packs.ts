@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
-import { cards, orders, packs, scenarios } from "@/db/schema";
+import { cards, orderPacks, orders, packs, scenarios } from "@/db/schema";
 import { CARD_TYPES_OF_KIND, OFFERED_KINDS, PACK_KINDS, WORLD_OF_KIND, WORLDS, type PackKind } from "@/domain/game-kinds";
 import { isMediaKey } from "@/server/media-url";
 import {
@@ -30,10 +30,10 @@ export const coverField = z.preprocess(
 ).transform((v) => v || null);
 
 /** Slugs that a route already uses next to /checkout/[slug]. */
-export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock"]);
+export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock", "bundle"]);
 
 const packFields = z.object({
-    // /checkout/return and /checkout/mock/… are pages of their own: a pack with such a slug could never be bought.
+    // /checkout/return, /checkout/mock/… and /checkout/bundle are pages of their own: a pack with such a slug could never be bought.
     slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "See slug on rakenduse enda jaoks, vali teine."),
     kind: z.enum(OFFERED_KINDS, { error: "Vali paki tüüp." }),
     title: i18nField({ required: true, max: 120 }),
@@ -203,10 +203,18 @@ export async function setPackFeatured(db: Q, id: string, featured: boolean): Pro
   return rows.length > 0;
 }
 
+/** Has any order (of the pack alone or of a bundle with it) pointed at this pack? */
+export async function packHasOrders(db: Q, id: string): Promise<boolean> {
+  const [[single], [bundled]] = await Promise.all([
+    db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
+    db.select({ id: orderPacks.orderId }).from(orderPacks).where(eq(orderPacks.packId, id)).limit(1),
+  ]);
+  return !!(single || bundled);
+}
+
 /** A pack may be deleted only while no order points at it (the books keep orders). Cards and scenarios go with it. */
 export async function deletePack(db: Q, id: string): Promise<FormResult> {
-  const [o] = await db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1);
-  if (o) return fail({ _: "Pakil on tellimusi, seda ei saa kustutada. Arhiveeri see." });
+  if (await packHasOrders(db, id)) return fail({ _: "Pakil on tellimusi, seda ei saa kustutada. Arhiveeri see." });
   await db.delete(packs).where(eq(packs.id, id));
   return { ok: true, value: undefined };
 }
@@ -321,6 +329,7 @@ export async function deleteEmptyDraftPacks(db: Q, now = new Date()): Promise<nu
         sql`not exists (select 1 from ${cards} where ${cards.packId} = ${packs.id})`,
         sql`not exists (select 1 from ${scenarios} where ${scenarios.packId} = ${packs.id})`,
         sql`not exists (select 1 from ${orders} where ${orders.packId} = ${packs.id})`,
+        sql`not exists (select 1 from ${orderPacks} where ${orderPacks.packId} = ${packs.id})`,
       ),
     )
     .returning({ id: packs.id });

@@ -2,13 +2,14 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Q } from "@/db/client";
 import type * as schema from "@/db/schema";
-import { entitlements, orders, packs } from "@/db/schema";
+import { entitlements, orderPacks, orders, packs } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { creatorForOrder } from "./attribution";
 import { applyDiscount, checkCode, limitProblem, normalizeCode, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
+import { WORLD_OF_KIND, WORLDS } from "./game-kinds";
 import { grantPack, type Pack } from "./packs";
 
-// Orders: one purchase attempt of one pack. The price always comes from the pack row and the discount from the code row, never from
+// Orders: one purchase attempt of one pack, or of the bundle (three packs in order_packs, see bundle.ts). The price always comes from the pack row and the discount from the code row, never from
 // the browser. A paid order grants the pack in the same transaction, and marking an order paid is idempotent: the first call moves
 // it to paid, every later call (a webhook retry, the return page, a reload) changes nothing.
 
@@ -53,6 +54,30 @@ async function insertOrder(db: Q, prefix: string, values: NewOrder): Promise<Ord
     if (row) return row;
   }
   throw new Error("no free order reference");
+}
+
+/** The packs an order is for: its own pack, or a bundle order's packs. */
+export async function packIdsOfOrder(db: Q, order: Pick<Order, "id" | "packId">): Promise<string[]> {
+  if (order.packId) return [order.packId];
+  const rows = await db.select({ packId: orderPacks.packId }).from(orderPacks).where(eq(orderPacks.orderId, order.id));
+  return rows.map((r) => r.packId);
+}
+
+export type OrderPack = { id: string; title: Pack["title"]; slug: string; priceCents: number };
+
+/** For a list of orders: each bundle order's packs (title, slug, the price it had), in world order. One query. */
+export async function bundlePacksOf(db: Q, orderIds: readonly string[]): Promise<Map<string, OrderPack[]>> {
+  const out = new Map<string, OrderPack[]>();
+  if (!orderIds.length) return out;
+  const rows = await db
+    .select({ orderId: orderPacks.orderId, id: packs.id, title: packs.title, slug: packs.slug, kind: packs.kind, priceCents: orderPacks.priceCents })
+    .from(orderPacks)
+    .innerJoin(packs, eq(orderPacks.packId, packs.id))
+    .where(inArray(orderPacks.orderId, [...orderIds]));
+  const rank = (k: Pack["kind"]) => WORLDS.indexOf(WORLD_OF_KIND[k]);
+  rows.sort((a, b) => rank(a.kind) - rank(b.kind));
+  for (const r of rows) out.set(r.orderId, [...(out.get(r.orderId) ?? []), { id: r.id, title: r.title, slug: r.slug, priceCents: r.priceCents }]);
+  return out;
 }
 
 export async function orderByReference(db: Q, reference: string): Promise<Order | null> {
@@ -158,6 +183,53 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
   });
 }
 
+export type BundlePlaceInput = {
+  user: { id: string; email: string };
+  /** One per world, already checked against the offer (bundle.ts resolvePicks). */
+  packs: Pick<Pack, "id" | "priceCents">[];
+  /** The bundle price from the settings; the order costs this or the packs' own sum, whichever is lower. */
+  bundlePriceCents: number;
+  refSlug?: string | null;
+  provider: string;
+  locale: Locale;
+  prefix: string;
+  now?: Date;
+};
+
+/**
+ * Starts the purchase of the bundle: one pending order (no pack of its own) and its packs in order_packs, each with its own
+ * price, in one transaction. No discount codes. Nothing is created when the person already owns one of the packs.
+ */
+export async function placeBundleOrder(db: Q, input: BundlePlaceInput): Promise<{ kind: "owned" } | { kind: "pending"; order: Order }> {
+  const now = input.now ?? new Date();
+  const { user } = input;
+  for (const p of input.packs) if (await owns(db, user.id, p.id)) return { kind: "owned" };
+  const separate = input.packs.reduce((s, p) => s + p.priceCents, 0);
+  const price = Math.min(input.bundlePriceCents, separate);
+  if (input.packs.length === 0 || price <= 0) throw new RangeError("a bundle order needs packs and a price");
+  const creatorId = await creatorForOrder(db, { refSlug: input.refSlug });
+  return inTx(db, async (t) => {
+    const order = await insertOrder(t, input.prefix, {
+      userId: user.id,
+      email: user.email,
+      packId: null,
+      priceCents: price,
+      discountCents: 0,
+      amountCents: price,
+      discountCodeId: null,
+      discountCode: null,
+      creatorId,
+      locale: input.locale,
+      provider: input.provider,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await t.insert(orderPacks).values(input.packs.map((p) => ({ orderId: order.id, packId: p.id, priceCents: p.priceCents })));
+    return { kind: "pending", order } as const;
+  });
+}
+
 export type PaidResult =
   | { kind: "unknown" }
   /** The amount or currency is not the order's: nothing changed (logged by the caller). */
@@ -166,7 +238,7 @@ export type PaidResult =
   | { kind: "refused"; order: Order }
   /** Paid before: nothing changed. */
   | { kind: "already"; order: Order }
-  /** This call paid it and granted the pack. */
+  /** This call paid it and granted the pack (a bundle's packs). */
   | { kind: "paid"; order: Order };
 
 /**
@@ -185,7 +257,7 @@ export async function markPaid(db: Q, reference: string, paid: { amountCents: nu
       .where(and(eq(orders.id, order.id), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"])))
       .returning();
     if (row) {
-      if (row.userId) await grantPack(t, row.userId, row.packId, "purchase", row.id);
+      if (row.userId) for (const packId of await packIdsOfOrder(t, row)) await grantPack(t, row.userId, packId, "purchase", row.id);
       return { kind: "paid", order: row } as const;
     }
     const [current] = await t.select().from(orders).where(eq(orders.id, order.id)).limit(1);
@@ -208,9 +280,9 @@ export async function setProviderOrderId(db: Q, orderId: string, providerOrderId
   await db.update(orders).set({ providerOrderId, updatedAt: new Date() }).where(eq(orders.id, orderId));
 }
 
-/** A person's paid orders, newest first, with the pack's title and slug (purchase history). */
+/** A person's paid orders, newest first, with the packs' titles and slugs (purchase history); a bundle lists its three. */
 export async function paidOrdersOf(db: Q, userId: string) {
-  return db
+  const rows = await db
     .select({
       id: orders.id,
       reference: orders.reference,
@@ -222,7 +294,13 @@ export async function paidOrdersOf(db: Q, userId: string) {
       packSlug: packs.slug,
     })
     .from(orders)
-    .innerJoin(packs, eq(orders.packId, packs.id))
+    .leftJoin(packs, eq(orders.packId, packs.id))
     .where(and(eq(orders.userId, userId), eq(orders.status, "paid")))
     .orderBy(desc(orders.paidAt));
+  const bundles = await bundlePacksOf(db, rows.filter((r) => !r.packSlug).map((r) => r.id));
+  return rows.map(({ packTitle, packSlug, ...r }) => ({
+    ...r,
+    bundle: !packSlug,
+    packs: packSlug ? [{ title: packTitle ?? {}, slug: packSlug }] : (bundles.get(r.id) ?? []).map((p) => ({ title: p.title, slug: p.slug })),
+  }));
 }

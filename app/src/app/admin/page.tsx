@@ -142,7 +142,7 @@ export default async function AdminHome() {
                             {order.email}
                           </Link>
                           <span className={ui.rowSub}>
-                            {fmtDateTime(order.createdAt)} · {pick(packTitle, "et")}
+                            {fmtDateTime(order.createdAt)} · {packTitle ? pick(packTitle, "et") : "Kolm maailma"}
                           </span>
                         </td>
                         <td className={ui.num}>{euro(order.amountCents)}</td>

@@ -57,7 +57,10 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Pakid" lead="Kõik mängupakid, samas järjekorras nagu poes. Vajuta pakile, et muuta selle kaarte, hinda ja pilti. ★ näitab, mitu tärni mängijad pakile keskmiselt andsid.">
+      <PageHead title="Pakid" lead="Kõik mängupakid, samas järjekorras nagu poes. Vajuta pakile, et muuta selle kaarte, hinda ja pilti. ★ näitab, mitu tärni mängijad pakile keskmiselt andsid. „Kolm maailma“ on kolme paki pakkumine: selle hind ja valik.">
+        <Link href="/admin/packs/bundle" className="sg-btn sg-btn--quiet">
+          Kolm maailma
+        </Link>
         <span className={ui.wideOnly}>
           <NewPackButton />
         </span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteIcon } from "@/components/site/icons";
 import { getDb } from "@/db/client";
+import { loadBundleSettings } from "@/domain/bundle";
 import { paidOrdersOf } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
@@ -29,7 +30,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const saved = (await searchParams).saved === "1";
   const user = await currentUser();
   if (!user) redirect(routes.login(locale, routes.account(locale)));
-  const purchases = await paidOrdersOf(getDb(), user.id);
+  const [purchases, bundle] = await Promise.all([paidOrdersOf(getDb(), user.id), loadBundleSettings(getDb())]);
   const t = getDict(locale);
   const p = t.account.profile;
   const date = new Intl.DateTimeFormat(DATE_TAG[locale], { dateStyle: "medium" });
@@ -60,9 +61,16 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           <ul className={`${styles.group} ${styles.purchases}`}>
             {purchases.map((o) => (
               <li key={o.id}>
-                <Link href={routes.pack(locale, o.packSlug)} className={styles.purchase}>
+                <Link href={o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
                   <span className={styles.purchaseBody}>
-                    <span className={styles.purchaseTitle}><EmojiText text={pick(o.packTitle, locale)} /></span>
+                    <span className={styles.purchaseTitle}>
+                      <EmojiText text={o.bundle ? pick(bundle.title, locale) : pick(o.packs[0]?.title, locale)} />
+                    </span>
+                    {o.bundle ? (
+                      <span className={styles.meta}>
+                        <EmojiText text={o.packs.map((p) => pick(p.title, locale)).join(", ")} />
+                      </span>
+                    ) : null}
                     <span className={styles.meta}>
                       {o.paidAt ? date.format(o.paidAt) : ""}, {p.reference} {o.reference}
                       {o.discountCode ? `, ${fill(p.withCode, { code: o.discountCode })}` : ""}

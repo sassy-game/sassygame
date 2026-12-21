@@ -9,8 +9,10 @@ import { packPhoto } from "@/components/photo/photos";
 import { TryBar } from "@/components/play/try-bar";
 import { SiteIcon } from "@/components/site/icons";
 import { SubBar, subBarStyles } from "@/components/site/sub-bar";
+import { BundleLine } from "@/components/store/bundle";
 import { UnderBar } from "@/components/site/under-bar";
 import { getDb } from "@/db/client";
+import { bundleOffer, pickable } from "@/domain/bundle";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
 import {
   cardsOf,
@@ -79,12 +81,14 @@ export default async function PackPage({ params }: { params: Params }) {
   const pack = await getPlayablePack(db, slug, user);
   if (!pack) notFound();
   const scenarioPack = pack.kind === "scenarios";
-  const [owned, favs, counts, items, score] = await Promise.all([
+  const [owned, favs, counts, items, score, offer] = await Promise.all([
     ownedPackIds(db, user?.id),
     favouritePackIds(db, user?.id),
     contentCounts(db, [pack]),
     scenarioPack ? scenariosOf(db, pack.id) : cardsOf(db, pack.id),
     publicScore(db, pack.id),
+    // the bundle's line under the buy button; without it if the offer cannot be read
+    bundleOffer(db, user?.id).catch(() => null),
   ]);
   const n = counts.get(pack.id) ?? 0;
 
@@ -223,6 +227,7 @@ export default async function PackPage({ params }: { params: Params }) {
               ) : !free ? (
                 <p className={styles.note}>{s.staysYours}</p>
               ) : null}
+              {!playable && offer && pickable(offer, pack.id) && <BundleLine offer={offer} pack={pack} locale={locale} t={t} />}
 
               <div className={styles.description}>
                 {paragraphs(pick(pack.description, locale)).map((p, i) => (

@@ -75,7 +75,7 @@ export async function dashboard(db: Q, now = new Date()) {
     db
       .select({ order: orders, packTitle: packs.title })
       .from(orders)
-      .innerJoin(packs, eq(orders.packId, packs.id))
+      .leftJoin(packs, eq(orders.packId, packs.id))
       .orderBy(desc(orders.createdAt), desc(orders.id))
       .limit(5),
     db

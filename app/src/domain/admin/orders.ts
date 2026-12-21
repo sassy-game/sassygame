@@ -2,11 +2,13 @@ import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { creators, entitlements, orderStatusEnum, orders, packs, users } from "@/db/schema";
+import { bundlePacksOf, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
 import { fail, type FormResult } from "./form";
 import { pg } from "./db";
 
-// Orders: the list, marking one refunded and granting its pack by hand.
+// Orders: the list, marking one refunded and granting its pack by hand. A bundle order (no pack of its own) stands for its
+// three packs (order_packs): the list names them, a refund takes them all back, granting gives them all.
 
 export type Order = typeof orders.$inferSelect;
 export type OrderStatus = Order["status"];
@@ -46,21 +48,33 @@ export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
   const rows = await db
     .select({ order: orders, packTitle: packs.title, packSlug: packs.slug, creatorName: creators.name })
     .from(orders)
-    .innerJoin(packs, eq(orders.packId, packs.id))
+    .leftJoin(packs, eq(orders.packId, packs.id))
     .leftJoin(creators, eq(orders.creatorId, creators.id))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(orders.createdAt), desc(orders.id))
     .limit(ORDERS_PER_PAGE + 1)
     .offset((page - 1) * ORDERS_PER_PAGE);
-  const shown = rows.slice(0, ORDERS_PER_PAGE);
+  const shown = await withPacks(db, rows.slice(0, ORDERS_PER_PAGE));
   return { rows: await withAccounts(db, shown), more: rows.length > ORDERS_PER_PAGE, page };
+}
+
+export type ListedPack = { id: string; title: (typeof packs.$inferSelect)["title"]; slug: string };
+
+/** Each order's packs: its own, or a bundle's three. */
+async function withPacks<T extends { order: Order; packTitle: ListedPack["title"] | null; packSlug: string | null }>(db: Q, rows: T[]) {
+  const bundles = await bundlePacksOf(db, rows.filter((r) => !r.order.packId).map((r) => r.order.id));
+  return rows.map(({ packTitle, packSlug, ...r }) => ({
+    ...r,
+    bundle: !r.order.packId,
+    packs: r.order.packId ? [{ id: r.order.packId, title: packTitle ?? {}, slug: packSlug ?? "" }] : (bundles.get(r.order.id) ?? []).map(({ id, title, slug }) => ({ id, title, slug })),
+  }));
 }
 
 /**
  * Each order with its account (as `orderOwner` finds it) and that account's hold on the order's pack, for the row that
  * opens in place: two queries for the whole page.
  */
-async function withAccounts<T extends { order: Order }>(db: Q, rows: T[]) {
+async function withAccounts<T extends { order: Order; packs: ListedPack[] }>(db: Q, rows: T[]) {
   const ids = [...new Set(rows.flatMap((r) => (r.order.userId ? [r.order.userId] : [])))];
   const emails = [...new Set(rows.flatMap((r) => (r.order.userId ? [] : [r.order.email])))];
   const who = [...(ids.length ? [inArray(users.id, ids)] : []), ...(emails.length ? [inArray(users.email, emails)] : [])];
@@ -73,33 +87,28 @@ async function withAccounts<T extends { order: Order }>(db: Q, rows: T[]) {
     ? await db
         .select({ userId: entitlements.userId, packId: entitlements.packId, source: entitlements.source })
         .from(entitlements)
-        .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, [...new Set(rows.map((r) => r.order.packId))])))
+        .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, [...new Set(rows.flatMap((r) => r.packs.map((p) => p.id)))])))
     : [];
   const holds = new Map(held.map((e) => [`${e.userId}:${e.packId}`, e.source]));
   return rows.map((r) => {
     const owner = ownerOf(r.order);
-    return { ...r, owner, owned: owner ? (holds.get(`${owner.id}:${r.order.packId}`) ?? null) : null };
+    // On the account: every pack of the order is (the way the first one came, for the label).
+    const all = owner ? r.packs.map((p) => holds.get(`${owner.id}:${p.id}`) ?? null) : [];
+    return { ...r, owner, owned: all.length && all.every(Boolean) ? all[0] : null };
   });
 }
 
 export async function getOrder(db: Q, id: string) {
-  const [row] = await db
+  const rows = await db
     .select({ order: orders, packTitle: packs.title, packSlug: packs.slug, creatorName: creators.name })
     .from(orders)
-    .innerJoin(packs, eq(orders.packId, packs.id))
+    .leftJoin(packs, eq(orders.packId, packs.id))
     .leftJoin(creators, eq(orders.creatorId, creators.id))
     .where(eq(orders.id, id))
     .limit(1);
-  if (!row) return null;
-  const owner = await orderOwner(db, row.order);
-  const [owned] = owner
-    ? await db
-        .select()
-        .from(entitlements)
-        .where(and(eq(entitlements.userId, owner.id), eq(entitlements.packId, row.order.packId)))
-        .limit(1)
-    : [];
-  return { ...row, owner, entitlement: owned ?? null };
+  if (!rows.length) return null;
+  const [row] = await withAccounts(db, await withPacks(db, rows));
+  return row;
 }
 
 /** The account an order belongs to: its user, or (the account was made again) the user with its e-mail. */
@@ -121,20 +130,22 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     await tx.update(orders).set({ status: "refunded", updatedAt: now }).where(eq(orders.id, orderId));
     let removed = false;
     const owner = await orderOwner(tx, order);
-    if (owner) {
+    const packIds = await packIdsOfOrder(tx, order);
+    if (owner && packIds.length) {
       const gone = await pg(tx)
         .delete(entitlements)
         .where(
           and(
             eq(entitlements.userId, owner.id),
-            eq(entitlements.packId, order.packId),
+            inArray(entitlements.packId, packIds),
             or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
           ),
         )
         .returning({ packId: entitlements.packId });
       removed = gone.length > 0;
     }
-    return { ok: true as const, value: { removed }, message: removed ? "Märgitud tagastatuks, pakk võeti ära." : "Märgitud tagastatuks." };
+    const taken = packIds.length > 1 ? "pakid võeti ära" : "pakk võeti ära";
+    return { ok: true as const, value: { removed }, message: removed ? `Märgitud tagastatuks, ${taken}.` : "Märgitud tagastatuks." };
   });
 }
 
@@ -144,8 +155,9 @@ export async function grantOrderPack(db: Q, orderId: string): Promise<FormResult
   if (!order) return fail({ _: "Tellimust ei leitud." });
   const owner = await orderOwner(db, order);
   if (!owner) return fail({ _: "Selle tellimuse e-postiga kontot ei ole. Pakki saab anda, kui inimene on sisse loginud." });
-  await grantPack(db, owner.id, order.packId, "admin", order.id);
-  return { ok: true, value: undefined, message: "Pakk antud." };
+  const packIds = await packIdsOfOrder(db, order);
+  for (const packId of packIds) await grantPack(db, owner.id, packId, "admin", order.id);
+  return { ok: true, value: undefined, message: packIds.length > 1 ? "Pakid antud." : "Pakk antud." };
 }
 
 /** Counts per status (for the filter chips). */

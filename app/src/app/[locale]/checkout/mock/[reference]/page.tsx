@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { packs } from "@/db/schema";
-import { orderByReference } from "@/domain/orders";
+import { bundlePacksOf, orderByReference } from "@/domain/orders";
 import { isLocale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
@@ -32,7 +32,9 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ lo
   const order = await orderByReference(db, reference);
   if (!order || order.userId !== user.id || order.provider !== "mock") notFound();
   if (order.status !== "pending") redirect(`${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(order.reference)}`);
-  const [pack] = await db.select({ title: packs.title }).from(packs).where(eq(packs.id, order.packId)).limit(1);
+  const titles = order.packId
+    ? (await db.select({ title: packs.title }).from(packs).where(eq(packs.id, order.packId)).limit(1)).map((p) => p.title)
+    : ((await bundlePacksOf(db, [order.id])).get(order.id) ?? []).map((p) => p.title);
 
   const t = getDict(locale).store.mock;
   const action = settleMock.bind(null, locale, order.reference);
@@ -51,7 +53,7 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ lo
           </div>
           <div className={styles.row}>
             <dt>{t.pack}</dt>
-            <dd>{pack ? pick(pack.title, locale) : "—"}</dd>
+            <dd>{titles.length ? titles.map((title) => pick(title, locale)).join(", ") : "—"}</dd>
           </div>
           <div className={`${styles.row} ${styles.total}`}>
             <dt>{t.amount}</dt>

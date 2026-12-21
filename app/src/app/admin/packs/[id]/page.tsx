@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { orders } from "@/db/schema";
 import { listCards } from "@/domain/admin/cards";
-import { getPack } from "@/domain/admin/packs";
+import { getPack, packHasOrders } from "@/domain/admin/packs";
 import { deleteEmptyDraftScenarios, listScenarios } from "@/domain/admin/scenarios";
 import { ActionButton } from "@/components/admin/admin-form";
 import { CardCount } from "@/components/admin/card-count";
@@ -47,10 +45,10 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   if (!pack) notFound();
   // scenarios opened by "+ Lisa stsenaarium" and left empty go away after an hour
   if (pack.kind === "scenarios") await deleteEmptyDraftScenarios(db, pack.id);
-  const [cards, scenarios, [sold], fp, rating, comments] = await Promise.all([
+  const [cards, scenarios, sold, fp, rating, comments] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),
-    db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
+    packHasOrders(db, id),
     packFingerprint(db, pack),
     packRating(db, id),
     packComments(db, id),

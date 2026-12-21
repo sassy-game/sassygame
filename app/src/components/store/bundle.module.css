@@ -1,0 +1,90 @@
+/* The bundle "Kolm maailma" (canvas page b5): three cards held as a hand, the store's offer and a pack page's line. */
+
+/* ---------------------------------------------------------------- the hand */
+.fan {
+  --w: 112px; --h: 156px; --step: 92px; --lift: 14px;
+  position: relative; flex: none; display: block;
+  width: calc(2 * var(--step) + var(--w)); height: calc(var(--h) + var(--lift) + 10px);
+}
+.fan[data-size="sm"] { --w: 96px; --h: 134px; --step: 74px; }
+.fan[data-size="lg"] { --w: 132px; --h: 184px; --step: 110px; }
+.card {
+  position: absolute; top: var(--lift); overflow: hidden; width: var(--w); height: var(--h);
+  border-radius: var(--r-sm); background: var(--wine); box-shadow: 0 14px 34px rgb(0 0 0 / 55%);
+  transition: rotate 300ms var(--ease), translate 300ms var(--ease);
+}
+.card:nth-child(1) { left: 0; rotate: -8deg; }
+.card:nth-child(2) { left: var(--step); top: 0; z-index: 2; }
+.card:nth-child(3) { left: calc(2 * var(--step)); rotate: 8deg; }
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card:not(.empty)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 38%, rgb(0 0 0 / 80%));
+}
+/* a side card's name stays clear of the middle card */
+.label { position: absolute; z-index: 1; left: 9px; right: 9px; bottom: 9px; display: grid; gap: 2px; text-align: left; }
+.card:nth-child(1) .label { right: calc(var(--w) - var(--step) + 9px); }
+.card:nth-child(3) .label { left: calc(var(--w) - var(--step) + 9px); text-align: right; }
+.label small { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); }
+.label b { font-family: var(--font-title); font-weight: 600; font-size: 15px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.empty {
+  display: grid; place-content: center; justify-items: center; gap: 6px; padding: 8px;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-2);
+  color: var(--text-2); font-size: 12px; font-weight: 600; text-align: center;
+}
+.plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-3); color: var(--text); }
+
+/* ---------------------------------------------------------------- the small hand */
+.minis { position: relative; flex: none; display: block; width: 104px; height: 56px; }
+.mini {
+  position: absolute; top: 2px; overflow: hidden; width: 38px; height: 52px; border-radius: 8px;
+  background: var(--wine); box-shadow: 0 0 0 1.5px var(--black), 0 4px 12px rgb(0 0 0 / 60%);
+}
+.mini[data-empty] { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line-2), 0 0 0 1.5px var(--black); }
+.mini:nth-child(1) { left: 2px; rotate: -9deg; }
+.mini:nth-child(2) { left: 33px; z-index: 1; }
+.mini:nth-child(3) { left: 64px; rotate: 9deg; }
+
+/* ---------------------------------------------------------------- the store's offer */
+.banner {
+  display: grid; justify-items: center; gap: 12px; margin-top: 24px; padding: 26px 20px 22px;
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); text-align: center;
+  overflow: hidden;
+}
+.banner::before { top: -60px; left: -40px; width: 130%; }
+.bannerTitle { margin: 4px 0 0; font-size: 34px; }
+.bannerText { margin: 0; max-width: 32ch; color: var(--text-2); font-size: var(--t-md); line-height: 1.45; }
+.bannerPrice { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; }
+.bannerPrice span { margin-left: 8px; font-family: var(--font-sans); font-weight: 500; font-size: var(--t-sm); color: var(--text-3); }
+.banner :global(.sg-btn) { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- a pack page's line */
+.line {
+  display: flex; align-items: center; gap: 14px; min-height: 76px; margin-top: 14px; padding: 12px 16px 12px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  color: var(--text); text-decoration: none; transition: border-color 200ms var(--ease);
+}
+.line:hover { border-color: var(--line-2); }
+.line .minis { width: 92px; height: 52px; }
+.line .mini { width: 34px; height: 46px; }
+.line .mini:nth-child(2) { left: 28px; }
+.line .mini:nth-child(3) { left: 54px; }
+.lineText { display: grid; gap: 2px; min-width: 0; }
+.lineText b { font-size: var(--t-md); font-weight: 600; }
+.lineText small { font-size: var(--t-sm); line-height: 1.35; color: var(--text-2); }
+.chev { flex: none; margin-left: auto; color: var(--text-3); }
+
+@media (min-width: 900px) {
+  .banner {
+    grid-template-columns: auto 1fr auto; grid-template-rows: auto auto auto; justify-items: start; column-gap: 40px;
+    margin-top: 40px; padding: 28px 36px; text-align: left;
+  }
+  .banner > .fan { grid-row: 1 / 4; align-self: center; }
+  .bannerTitle { font-size: 44px; align-self: end; }
+  .bannerText { max-width: 46ch; }
+  .banner :global(.sg-btn) { grid-column: 3; grid-row: 1 / 4; align-self: center; margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { fmtDateTime } from "@/domain/admin/form";
+import { loadBundleSettings } from "@/domain/bundle";
 import { listOrders, ORDER_STATUS_LABEL, orderFilterSchema, orderStatusCounts, type Order, type OrderStatus } from "@/domain/admin/orders";
 import { ActionButton } from "@/components/admin/admin-form";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
@@ -35,7 +36,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const filter = orderFilterSchema.parse({ status: sp.status, q: typeof sp.q === "string" ? sp.q : undefined, page: sp.page });
   const db = getDb();
-  const [{ rows, more, page }, counts] = await Promise.all([listOrders(db, filter), orderStatusCounts(db)]);
+  const [{ rows, more, page }, counts, bundle] = await Promise.all([listOrders(db, filter), orderStatusCounts(db), loadBundleSettings(db)]);
+  const bundleName = pick(bundle.title, "et") || "Kolm maailma";
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const href = (over: { status?: string | null; page?: number }) =>
     withParams("/admin/orders", { status: over.status === undefined ? filter.status : over.status, q: filter.q, page: over.page && over.page > 1 ? over.page : null });
@@ -73,7 +75,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           }
         >
           {rows.map((row) => (
-            <OrderRow key={row.order.id} {...row} />
+            <OrderRow key={row.order.id} {...row} bundleName={bundleName} />
           ))}
         </RowList>
       ) : (
@@ -110,9 +112,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
 type Row = Awaited<ReturnType<typeof listOrders>>["rows"][number];
 
-function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
+/** The order's pack, or a bundle's three ("Kolm maailma: A, B, C"). */
+const packsLabel = (packs: Row["packs"], bundleName: string | null) =>
+  bundleName ? `${bundleName}: ${packs.map((p) => pick(p.title, "et")).join(", ")}` : pick(packs[0]?.title, "et");
+
+function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned }: Row & { bundleName: string }) {
   const refundBlocked = noRefund(order.status);
-  const grantBlocked = owned ? "Pakk on juba kontol." : owner ? null : "Selle e-postiga kontot pole.";
+  const grantBlocked = owned ? (bundle ? "Pakid on juba kontol." : "Pakk on juba kontol.") : owner ? null : "Selle e-postiga kontot pole.";
   return (
     <RowDetail
       id={`tellimus-${order.id}`}
@@ -130,7 +136,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
             {order.email}
           </span>
           <span data-detail className={ui.clip}>
-            {pick(packTitle, "et")}
+            {packsLabel(packs, bundle ? bundleName : null)}
           </span>
           <span data-detail className={ui.num}>
             {euro(order.amountCents)}
@@ -151,9 +157,14 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
           <dd className={ui.mono}>{order.reference}</dd>
           <dt>Konto</dt>
           <dd>{owner ? <Link href={`${withParams("/admin/users", { q: owner.email })}#konto-${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
-          <dt>Pakk</dt>
+          <dt>{bundle ? bundleName : "Pakk"}</dt>
           <dd>
-            <Link href={`/admin/packs/${order.packId}`}>{pick(packTitle, "et")}</Link>
+            {packs.map((p, i) => (
+              <span key={p.id}>
+                {i ? ", " : null}
+                <Link href={`/admin/packs/${p.id}`}>{pick(p.title, "et")}</Link>
+              </span>
+            ))}
           </dd>
           <dt>Hind</dt>
           <dd>{euro(order.priceCents)}</dd>
@@ -179,7 +190,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
           <dd>{fmtDateTime(order.paidAt)}</dd>
           <dt>Keel</dt>
           <dd>{order.locale.toUpperCase()}</dd>
-          <dt>Pakk kontol</dt>
+          <dt>{bundle ? "Pakid kontol" : "Pakk kontol"}</dt>
           <dd>{owner ? owned ? <Badge tone="ok">Jah, {SOURCE[owned] ?? owned}</Badge> : <Badge tone="off">Ei</Badge> : "–"}</dd>
         </dl>
       </div>
@@ -190,7 +201,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
             variant="danger"
             disabled={!!refundBlocked}
             confirm={`Märkida ${order.reference} tagastatuks?`}
-            confirmBody="Ostuga saadud pakk võetakse kontolt ära. Raha tagastad käsitsi Montonios."
+            confirmBody={bundle ? "Kõik kolm ostuga saadud pakki võetakse kontolt ära. Raha tagastad käsitsi Montonios." : "Ostuga saadud pakk võetakse kontolt ära. Raha tagastad käsitsi Montonios."}
           >
             Märgi tagastatuks
           </ActionButton>
@@ -198,7 +209,7 @@ function OrderRow({ order, packTitle, creatorName, owner, owned }: Row) {
         </div>
         <div className={ui.actionGroup}>
           <ActionButton action={grantOrderAction.bind(null, order.id)} variant="ghost" disabled={!!grantBlocked}>
-            Anna pakk käsitsi
+            {bundle ? "Anna pakid käsitsi" : "Anna pakk käsitsi"}
           </ActionButton>
           {grantBlocked ? <span className={ui.rowNote}>{grantBlocked}</span> : null}
         </div>
