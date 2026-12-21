@@ -36,7 +36,7 @@ const FOCUS: Partial<Record<PhotoName, string>> = {
   "blindfold-coat": "50% 25%",
   masquerade: "50% 30%",
   neck: "50% 30%",
-  closeness: "50% 30%",
+  closeness: "50% 18%",
   foreheads: "50% 30%",
 };
 
@@ -94,8 +94,8 @@ export const isExtraPlace = (p: PhotoPlace): p is ExtraPlace => (EXTRA_PLACES as
 export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
   /** The first screen of Home, a tall photo (18.12: one photo, in place of the collage of three and a game card). */
   "home-hero": "red-kiss",
-  /** A world's photo card on Home and the first photo at the top of its page. Questions: not the hand on silk (Dim, 21.12). */
-  "world-questions": "tiptoe",
+  /** A world's photo card on Home and the first photo at the top of its page. Questions: the couple close (Dim, 21.12). */
+  "world-questions": "closeness",
   "world-games": "red-hands",
   "world-room": "rope-wrists",
   /** The welcome (age) screen. */
