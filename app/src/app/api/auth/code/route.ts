@@ -8,7 +8,7 @@ import { redeemCode } from "@/server/auth";
 import { logFailure } from "@/server/log";
 import { sameOrigin } from "@/server/origin";
 import { allow, clientIp, giveBack } from "@/server/ratelimit";
-import { SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
+import { OFFERS_COOKIE, offersCookieOptions, SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
 
 const Body = z.object({
   email: z.string().max(254),
@@ -35,12 +35,14 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json({ error: "rate" }, { status: 429 });
     }
-    const result = await redeemCode(db, email, code, { locale, ageConfirmed: true, termsAccepted: true });
+    const offers = request.cookies.get(OFFERS_COOKIE)?.value === "1";
+    const result = await redeemCode(db, email, code, { locale, ageConfirmed: true, termsAccepted: true, offers });
     if (result === "wrong") return NextResponse.json({ error: "wrong" }, { status: 400 });
     await giveBack(db, "loginCodeEmailDay", address, { hash: true });
     if (result === null) return NextResponse.json({ error: "expired" }, { status: 400 });
     const res = NextResponse.json({ ok: true, next: safeNext(parsed.data.next, `/${locale}/account`) });
     res.cookies.set(SESSION_COOKIE, result.sessionRaw, sessionCookieOptions());
+    res.cookies.set(OFFERS_COOKIE, "", offersCookieOptions(false));
     return res;
   } catch (e) {
     logFailure("[auth/code]", e);

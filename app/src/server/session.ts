@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { getDb } from "@/db/client";
 import { users } from "@/db/schema";
-import { readSession, SESSION_TTL_MS } from "./auth";
+import { LOGIN_TTL_MS, readSession, SESSION_TTL_MS } from "./auth";
 import { serverEnv } from "./env";
 import { logFailure } from "./log";
 
@@ -11,6 +11,21 @@ import { logFailure } from "./log";
 
 /** __Host- (Secure, path /, no domain) on https; a plain name on http://localhost where Secure would still work but __Host- needs https. */
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-sg_session" : "sg_session";
+/**
+ * The optional "offers and news" box was ticked on this browser's sign-in form (set by /api/auth/start, read and cleared
+ * when the sign-in is used here, by link or by code). Kept in the browser that ticked it, never with the sign-in: anyone
+ * can ask for a sign-in for any address, so only the person's own browser may say yes for them. A link opened in another
+ * browser signs in without it; the account page's switch turns offers on.
+ */
+export const OFFERS_COOKIE = process.env.NODE_ENV === "production" ? "__Host-sg_offers" : "sg_offers";
+export const offersCookieOptions = (on: boolean) =>
+  ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: on ? Math.floor(LOGIN_TTL_MS / 1000) : 0,
+  }) as const;
 /** Set when the visitor confirmed being 18+ (src/components/age-gate.tsx). */
 export const AGE_COOKIE = "sg_age";
 

@@ -35,6 +35,26 @@ describe("e-mail sign-in", () => {
     expect(s.idHash).not.toBe(first!.sessionRaw);
   });
 
+  test("offers are recorded only when the browser that uses the sign-in ticked the box", async () => {
+    // someone else asked for this sign-in: nothing about offers travels with it
+    const asked = await issueLogin(db, "offers-a@example.com");
+    await redeemLink(db, asked!.token, consent);
+    const [a] = await db.select().from(users).where(eq(users.email, "offers-a@example.com"));
+    expect(a.offersConsentAt).toBeNull();
+
+    // the person's own browser ticked it (the route reads its cookie into the consent)
+    const own = await issueLogin(db, "offers-b@example.com");
+    await redeemCode(db, "offers-b@example.com", own!.code, { ...consent, offers: true });
+    const [b] = await db.select().from(users).where(eq(users.email, "offers-b@example.com"));
+    expect(b.offersConsentAt).not.toBeNull();
+
+    // a later sign-in without the box keeps the earlier yes (the account page's switch turns it off)
+    const again = await issueLogin(db, "offers-b@example.com");
+    await redeemLink(db, again!.token, consent);
+    const [b2] = await db.select().from(users).where(eq(users.email, "offers-b@example.com"));
+    expect(b2.offersConsentAt?.getTime()).toBe(b.offersConsentAt?.getTime());
+  });
+
   test("a sign-in accepts the terms page's current version", async () => {
     const first = await issueLogin(db, "terms-reader@example.com");
     await redeemLink(db, first!.token, consent);

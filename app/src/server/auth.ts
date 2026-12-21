@@ -31,7 +31,12 @@ export async function currentTermsVersion(db: Db): Promise<number> {
 }
 
 /** What a sign-in records about the person on the way in. */
-export type Consent = { locale: Locale; ageConfirmed: true; termsAccepted: true };
+/**
+ * What the person agreed to on the form. `offers`: the optional "offers and news" box, read from the browser that asked
+ * for the sign-in (OFFERS_COOKIE, server/session.ts) and never from the sign-in itself: anyone can ask for a sign-in for
+ * any address, so a choice stored with it would let someone tick the box for another person.
+ */
+export type Consent = { locale: Locale; ageConfirmed: true; termsAccepted: true; offers?: boolean };
 
 export type Login = { sessionRaw: string; userId: string; isNew: boolean };
 
@@ -53,11 +58,8 @@ function sixDigits(): string {
 
 const codeHashOf = (tokenHash: string, code: string) => sha256(`${tokenHash}:${code}`);
 
-/**
- * A sign-in for `email` (link token + code), or null when the address already has LOGIN_CAP live ones. `offers`: the
- * optional tick box for offers and news was ticked; it is recorded when the sign-in is used (by link or by code).
- */
-export async function issueLogin(db: Db, email: string, now = new Date(), offers = false): Promise<{ token: string; code: string } | null> {
+/** A sign-in for `email` (link token + code), or null when the address already has LOGIN_CAP live ones. */
+export async function issueLogin(db: Db, email: string, now = new Date()): Promise<{ token: string; code: string } | null> {
   const address = normalizeEmail(email);
   return tx(db, async (t) => {
     await lockAddress(t, address);
@@ -76,17 +78,17 @@ export async function issueLogin(db: Db, email: string, now = new Date(), offers
       tokenHash,
       codeHash: await codeHashOf(tokenHash, code),
       expiresAt: new Date(now.getTime() + LOGIN_TTL_MS),
-      offers,
     });
     return { token, code };
   });
 }
 
 /**
- * Creates the user if new, records consent, starts a session. `offers`: the sign-in's form asked for offers and news (an
- * unticked box changes nothing: the switch on the account page turns them off).
+ * Creates the user if new, records consent, starts a session. `consent.offers`: this browser's form asked for offers and
+ * news (an unticked box changes nothing: the switch on the account page turns them off).
  */
-async function startSession(t: Db, address: string, now: Date, consent: Consent, offers: boolean): Promise<Login> {
+async function startSession(t: Db, address: string, now: Date, consent: Consent): Promise<Login> {
+  const offers = consent.offers === true;
   const [existing] = await t.select().from(users).where(eq(users.email, address)).limit(1);
   const termsVersion = await currentTermsVersion(t);
   const user =
@@ -148,7 +150,7 @@ export async function redeemLink(db: Db, token: string, consent: Consent, now = 
         and(eq(loginTokens.tokenHash, tokenHash), isNull(loginTokens.usedAt), gt(loginTokens.expiresAt, now)),
       )
       .returning();
-    return row ? startSession(t, row.email, now, consent, row.offers) : null;
+    return row ? startSession(t, row.email, now, consent) : null;
   });
 }
 
@@ -168,7 +170,7 @@ export async function redeemCode(db: Db, email: string, code: string, consent: C
     for (const row of live) {
       if ((await codeHashOf(row.tokenHash, code)) === row.codeHash) {
         await t.update(loginTokens).set({ usedAt: now }).where(eq(loginTokens.id, row.id));
-        return startSession(t, address, now, consent, row.offers);
+        return startSession(t, address, now, consent);
       }
     }
     await t

@@ -58,7 +58,10 @@ export const loginTokens = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: integer("attempts").notNull().default(0),
     usedAt: timestamp("used_at", { withTimezone: true }),
-    /** The optional offers tick box was ticked on the form that asked for this sign-in (kept until it is used). */
+    /**
+     * Not used (21.12): the offers choice is read from the browser that asked for the sign-in, not kept with it (anyone can
+     * ask for a sign-in for any address). Already in the shared database (migration 0005); drop it in a later change.
+     */
     offers: boolean("offers").notNull().default(false),
     createdAt: created(),
   },
