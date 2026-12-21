@@ -30,3 +30,7 @@
   .title { font-size: var(--t-2xl); }
   .lead { font-size: var(--t-md); }
 }
+
+/* even (the home's "start with these"): whole rows only; --n is the number of tiles, at most six */
+@media (min-width: 720px) { .even { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .even { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); } }

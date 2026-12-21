@@ -32,6 +32,7 @@ export function PackRow({
   t,
   owned,
   href,
+  even,
 }: {
   packs: Pack[];
   locale: Locale;
@@ -39,9 +40,11 @@ export function PackRow({
   owned?: Set<string>;
   /** Where a tile leads; the pack page by default. */
   href?: (pack: Pack) => string;
+  /** Whole rows only on a wider screen, so no tile is left alone on a row: rows of three on a tablet, one row of up to six from 1000px. */
+  even?: boolean;
 }) {
   return (
-    <ul className={styles.row}>
+    <ul className={even ? `${styles.row} ${styles.even}` : styles.row} style={even ? ({ "--n": Math.min(packs.length, 6) } as React.CSSProperties) : undefined}>
       {packs.map((pack) => (
         <li key={pack.id}>
           <PackTile pack={pack} locale={locale} t={t} owned={owned?.has(pack.id)} href={href?.(pack)} />

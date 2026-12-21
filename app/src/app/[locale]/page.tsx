@@ -151,7 +151,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {featured.length > 0 && (
           <section className={styles.section} aria-labelledby="featured-title">
             <SectionHead id="featured-title" title={t.featured.title} link={{ href: routes.store(locale), label: dict.common.actions.seeAll }} />
-            <PackRow packs={featured} locale={locale} t={tileTexts} owned={owned} />
+            <PackRow packs={featured} locale={locale} t={tileTexts} owned={owned} even />
           </section>
         )}
 

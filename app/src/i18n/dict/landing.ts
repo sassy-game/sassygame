@@ -178,7 +178,7 @@ export const landing = area(
       prev: "Previous slide",
       next: "Next slide",
       goTo: "Slide {n}: {name}",
-      auto: "The pictures move on by themselves",
+      auto: "Slides move on their own",
     },
     continue: { title: "Continue playing", lead: "Right where you left off." },
     how: {
@@ -240,7 +240,7 @@ export const landing = area(
       title: "Ближе — карта за картой.",
       kicker: "Игра для двоих · 18+",
       lead: "Вопросы, вызовы и сценарии для вас двоих.",
-      cta: "Играть в «{title}» бесплатно",
+      cta: "Бесплатно: «{title}»",
       ctaStore: "Смотреть наборы",
       browse: "Все наборы",
       note: "Без регистрации — начать можно за минуту.",
