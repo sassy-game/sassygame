@@ -788,22 +788,34 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .mapGroup h2 small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
 .mapRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .mapRow > * { min-width: 0; min-height: 0; height: 100%; aspect-ratio: 3 / 4; max-height: 340px; }
-/* a wide screen: the three groups side by side, every photo the same size (Home 1, the worlds 3, the first visit 2) */
+/* a wide screen: the three groups side by side, every photo the same size (Home 1, the worlds 3, the first visit 2);
+   the worlds' extra photos in a row of their own under them */
 @media (min-width: 1200px) {
   .map { grid-template-columns: 1fr 3fr 2fr; gap: 28px 20px; }
   .map > :first-child .mapRow { grid-template-columns: minmax(0, 1fr); }
-  .map > :last-child .mapRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map > :nth-child(3) .mapRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* with the picker open beside it the map has half the room: two rows of four, so the photos stay big enough to see */
 @media (min-width: 1200px) and (max-width: 1799px) {
   .desk:has(.picker[open]) .map { grid-template-columns: 1fr 3fr; }
-  .desk:has(.picker[open]) .map > :last-child { grid-column: 1 / -1; }
-  .desk:has(.picker[open]) .map > :last-child .mapRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .desk:has(.picker[open]) .map > :nth-child(3) { grid-column: 1 / -1; }
+  .desk:has(.picker[open]) .map > :nth-child(3) .mapRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
   .map { gap: 22px; }
   .mapRow { gap: 8px; }
   .mapGroup h2 small { display: none; }
+}
+
+/* the four extra photos at the top of each world's page (Maria, 21.12): a row per world under the map, in the wide
+   shape they have there; a place left out shows its name on the empty tile */
+.mapWide { grid-column: 1 / -1; }
+.mapWorld { display: grid; gap: 8px; min-width: 0; }
+.mapWorld h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.map .mapWide .mapRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.map .mapWide .mapRow > * { aspect-ratio: 4 / 3; max-height: 220px; }
+@media (max-width: 767px) {
+  .map .mapWide .mapRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* one place: the photo fills it; its name and state sit on a shade at its foot, white on the photo in either theme */
@@ -869,6 +881,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .pickerState b { color: var(--ink); font-weight: 600; }
 .pickerActions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .pickerActions :global(.sg-btn) { min-height: 48px; }
+.pickerActions > :nth-child(3) { grid-column: 1 / -1; }
 .pickerSub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pickerSub b { font-size: 15px; font-weight: 600; }
 .pickerSub small { font-size: 13px; color: var(--ink-3); }

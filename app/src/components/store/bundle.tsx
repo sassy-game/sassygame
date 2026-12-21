@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
+import { S_PATH } from "@/components/brand/logo";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto, type PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
@@ -71,24 +73,65 @@ export function offerHand(offer: BundleOffer, first?: Pick<Pack, "id">): Pack[] 
 
 const worldName = (t: Dict, w: World) => t.common.worlds[w].title;
 
-/** The store's offer, right after its welcome. Only when this person can take it (bundle.ts `available`). */
+// the embers rising in the offer (canvas page b6, motion 5 "Sädemed", Dim's pick): where each starts across the card,
+// how far it drifts sideways, its delay and how long it takes; the ones marked `wide` show only on a wide card
+const EMBERS = [
+  { x: 4, dx: 10, delay: -0.3, dur: 6 },
+  { x: 11, dx: -8, delay: -2.6, dur: 7, wide: true },
+  { x: 19, dx: 14, delay: -4.4, dur: 5.5 },
+  { x: 27, dx: -6, delay: -1.4, dur: 6.5 },
+  { x: 36, dx: 10, delay: -3.6, dur: 6, wide: true },
+  { x: 45, dx: -12, delay: -5.2, dur: 7 },
+  { x: 54, dx: 8, delay: -0.9, dur: 5.5 },
+  { x: 62, dx: -10, delay: -3.0, dur: 6.5, wide: true },
+  { x: 71, dx: 12, delay: -1.9, dur: 6 },
+  { x: 79, dx: -8, delay: -4.8, dur: 7 },
+  { x: 87, dx: 6, delay: -2.2, dur: 5.5, wide: true },
+  { x: 95, dx: -10, delay: -0.6, dur: 6.5 },
+];
+
+/**
+ * The store's offer, at the end of its front page (Maria, 21.12): red like a deed card, with small embers rising from
+ * its foot (none on a device that asks for less motion). Its big line is the slogan the owner sets in the admin, the
+ * title where that is empty. Only when this person can take it (bundle.ts `available`).
+ */
 export function BundleBanner({ offer, locale, t }: { offer: BundleOffer; locale: Locale; t: Dict }) {
   const b = t.store.bundle;
   const hand = offerHand(offer);
+  const big = pick(offer.settings.slogan, locale) || pick(offer.settings.title, locale);
   return (
-    <section className={`sg-glow ${styles.banner}`} aria-labelledby="bundle-title">
+    <section className={styles.banner} aria-labelledby="bundle-title">
+      {EMBERS.map((e, i) => (
+        <span
+          key={i}
+          className={styles.ember}
+          data-wide={e.wide ? "" : undefined}
+          style={{ left: `${e.x}%`, "--dx": `${e.dx}px`, animationDelay: `${e.delay}s`, animationDuration: `${e.dur}s` } as CSSProperties}
+          aria-hidden="true"
+        />
+      ))}
       <BundleFan size="sm" cards={hand.map((p, i) => ({ world: worldName(t, offer.worlds[i].world), photo: packPhoto(p) }))} />
-      <h2 id="bundle-title" className={`sg-title ${styles.bannerTitle}`}>
-        {pick(offer.settings.title, locale)}
-      </h2>
-      <p className={styles.bannerText}>{pick(offer.settings.text, locale)}</p>
-      <p className={styles.bannerPrice}>
-        {formatPrice(offer.settings.priceCents, locale)}
-        <span>{b.priceLabel}</span>
-      </p>
-      <Link href={routes.bundle(locale)} className="sg-btn sg-btn--white">
-        {b.choose}
-      </Link>
+      <div className={styles.bannerText}>
+        <span className={styles.bannerKick}>
+          <svg viewBox="0 0 104 140" aria-hidden="true">
+            <path d={S_PATH} />
+          </svg>
+          {b.kicker}
+        </span>
+        <h2 id="bundle-title" className={`sg-title ${styles.bannerTitle}`}>
+          {big}
+        </h2>
+        <p>{pick(offer.settings.text, locale)}</p>
+      </div>
+      <div className={styles.bannerBuy}>
+        <p className={styles.bannerPrice}>
+          {formatPrice(offer.settings.priceCents, locale)}
+          <span>{b.priceLabel}</span>
+        </p>
+        <Link href={routes.bundle(locale)} className="sg-btn sg-btn--white">
+          {b.choose}
+        </Link>
+      </div>
     </section>
   );
 }

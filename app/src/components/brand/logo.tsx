@@ -16,12 +16,16 @@ export function Mark({ size = 28, className }: { size?: number; className?: stri
 const WORDMARK = { src: "/brand/sassygame-wordmark.webp", width: 795, height: 128 };
 
 /**
- * Maria's logo "in the right font" (20.12): "sassy" bold, "game" light, white. `size` is its height in px. The image
- * has no name of its own (`alt=""`): the link around it names it.
+ * Maria's logo "in the right font" (20.12): "sassy" bold, "game" light, white, with the red flame in front of it again
+ * (Maria, 21.12: "nagu enne"; the opening screen still shows only the flame). `size` is its height in px. The flame is
+ * as tall as the logo, its middle on the letters' middle (Dim, 21.12): the picture also holds the tails of y and g under
+ * the letters (letters 3 to 95 of its 128 px), so the flame is raised by an eighth of the height. The image has no name
+ * of its own (`alt=""`): the link around it names it.
  */
 export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <span className={styles.logo}>
+    <span className={styles.logo} style={{ gap: Math.round(size * 0.3) }}>
+      <Mark size={size} className={styles.mark} />
       {/* eslint-disable-next-line @next/next/no-img-element -- one small see-through WebP, the same on every page */}
       <img src={WORDMARK.src} alt="" width={Math.round((size * WORDMARK.width) / WORDMARK.height)} height={size} decoding="async" fetchPriority="high" />
     </span>

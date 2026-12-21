@@ -114,6 +114,8 @@
   display: grid; gap: 14px; width: var(--page); margin-inline: auto; padding: 268px 8px 0;
 }
 .worldText :global(.sg-kicker) { color: var(--text-2); }
+/* the world's photos' dots and pause button (photo-turns.tsx), just above the kicker */
+.worldTurns { margin-bottom: 6px; }
 .worldText :global(.sg-lead) { margin: 0; font-size: var(--t-md); }
 /* a size smaller since 19.12 (the owner's note on Küsimused), the same on all three worlds */
 .worldTitle { margin: 0; font-size: clamp(2.5rem, 12vw, 2.875rem); }
@@ -158,7 +160,9 @@
 @media (min-width: 900px) {
   .world { margin-top: calc(-1 * var(--header-h)); --photo-h: calc(560px + var(--header-h)); }
   .worldHero { min-height: calc(560px + var(--header-h)); }
-  .worldText { padding-top: calc(300px + var(--header-h)); max-width: 720px; margin-left: calc((100% - var(--page)) / 2); }
+  .worldText { padding-top: calc(300px + var(--header-h)); }
+  /* the words keep a reading width; the photos' dots and pause button run the page's whole width */
+  .worldText > :not(.worldTurns) { max-width: 720px; }
   .worldTitle { font-size: 3.5rem; }
   .world[data-world="room"] { background: radial-gradient(90% 520px at 50% calc(420px + var(--header-h)), rgb(58 2 12 / 85%), transparent 72%); }
 }

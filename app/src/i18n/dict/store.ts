@@ -7,6 +7,8 @@ export const store = area(
     title: "Pood",
     world: {
       empty: "Siin maailmas pole veel ühtegi paketti.",
+      photosPause: "Peata fotod",
+      photosPlay: "Jätka fotosid",
       toStore: "Vaata poodi",
       packs: "Pakid",
       steps: {
@@ -82,6 +84,7 @@ export const store = area(
       locked: "Ülejäänud avanevad pärast ostu.",
     },
     bundle: {
+      kicker: "Pakkumine",
       priceLabel: "kolm pakki kokku",
       choose: "Vali oma kolm",
       lead: "Vali igast maailmast üks pakk. Kõik kolm kokku {price}.",
@@ -160,6 +163,8 @@ export const store = area(
     title: "Store",
     world: {
       empty: "There are no packs in this world yet.",
+      photosPause: "Pause the photos",
+      photosPlay: "Play the photos",
       toStore: "Browse the store",
       packs: "Packs",
       steps: {
@@ -235,6 +240,7 @@ export const store = area(
       locked: "The rest opens after you buy the pack.",
     },
     bundle: {
+      kicker: "Offer",
       priceLabel: "three packs in all",
       choose: "Pick your three",
       lead: "Pick one pack from each world. All three for {price}.",
@@ -313,6 +319,8 @@ export const store = area(
     title: "Магазин",
     world: {
       empty: "В этом мире пока нет наборов.",
+      photosPause: "Остановить фото",
+      photosPlay: "Продолжить фото",
       toStore: "Открыть магазин",
       packs: "Наборы",
       steps: {
@@ -388,6 +396,7 @@ export const store = area(
       locked: "Остальное откроется после покупки.",
     },
     bundle: {
+      kicker: "Предложение",
       priceLabel: "три набора вместе",
       choose: "Выберите свои три",
       lead: "Выберите по одному набору из каждого мира. Все три за {price}.",

@@ -210,6 +210,14 @@ describe("the admin's forms", () => {
     expect(await saveBundleForm(db, "settings", { enabled: "on", priceCents: "20", title: { et: "" } })).toMatchObject({ ok: false });
   });
 
+  test("settings: the slogan on the store's red card, per language, and its default", async () => {
+    expect(parseBundleSettings({}).slogan).toEqual(BUNDLE_DEFAULTS.slogan);
+    expect(BUNDLE_DEFAULTS.slogan.et).toBe("Õhtu kolmes vaatuses");
+    expect(await saveBundleForm(db, "settings", { priceCents: "19,90", title: { et: "Kolm" }, slogan: { et: "Üks õhtu", ru: "Один вечер" } })).toMatchObject({ ok: true });
+    expect(await loadBundleSettings(db)).toMatchObject({ priceCents: 1990, slogan: { et: "Üks õhtu", ru: "Один вечер" } });
+    expect(await saveBundleForm(db, "settings", { priceCents: "19,90", title: { et: "Kolm" }, slogan: { et: "x".repeat(61) } })).toMatchObject({ ok: false });
+  });
+
   test("packs: the ones not ticked are left out; packs not for sale now keep their place", async () => {
     const ghost = "00000000-0000-4000-8000-000000000000";
     await saveBundleSettings(db, { ...BUNDLE_DEFAULTS, excluded: [ghost] });

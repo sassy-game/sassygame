@@ -36,7 +36,7 @@ type Search = Record<string, string | string[] | undefined>;
 
 /**
  * The store (19.12, the owner's note: it felt muddled). The front: the best sellers as a row that moves on by itself,
- * then the three worlds and "every pack". A world shows as on its own page (Maria, 21.12: the same look both ways),
+ * then the three worlds and "every pack", and at its end the red offer "Kolm maailma" (Maria, 21.12). A world shows as on its own page (Maria, 21.12: the same look both ways),
  * every pack as a shelf; both with the spice filter (one step at a time) and free only. All live at /store, the choice
  * in the address (lib/store-filters.ts).
  */
@@ -97,8 +97,6 @@ function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best:
         <p className={styles.frontMore}>{c.more}</p>
       </header>
 
-      {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
-
       {best.length > 0 && (
         <div className={`sg-glow ${styles.bestWrap}`}>
           <Rail id="best-title" title={c.bestSellers} t={{ pause: c.pause, play: c.play, prev: c.prev, next: c.next, hint: c.railHint }}>
@@ -133,6 +131,8 @@ function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best:
           </li>
         </ul>
       </section>
+
+      {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
     </div>
   );
 }

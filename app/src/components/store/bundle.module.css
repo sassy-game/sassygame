@@ -45,18 +45,45 @@
 .mini:nth-child(2) { left: 33px; z-index: 1; }
 .mini:nth-child(3) { left: 64px; rotate: 9deg; }
 
-/* ---------------------------------------------------------------- the store's offer */
+/* ---------------------------------------------------------------- the store's offer
+   At the end of the store's front (Maria, 21.12): the deed card's red, lit from inside, with small embers rising from
+   its foot (canvas page b6, motion 5). On a computer the hand at the left, the words, then the price and the button. */
 .banner {
-  display: grid; justify-items: center; gap: 12px; margin-top: 24px; padding: 26px 20px 22px;
-  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); text-align: center;
-  overflow: hidden;
+  --rise: -300px;
+  position: relative; display: grid; justify-items: center; gap: 12px; margin-top: 48px; padding: 26px 20px 24px;
+  overflow: hidden; text-align: center;
+  border: 1px solid color-mix(in srgb, var(--red-ink) 45%, transparent); border-radius: var(--r-card);
+  background: radial-gradient(120% 80% at 50% 0%, var(--red-hi), var(--red) 38%, color-mix(in srgb, var(--red) 52%, var(--wine)) 78%, var(--wine));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 30%), 0 0 90px -10px color-mix(in srgb, var(--red-hi) 70%, transparent), 0 30px 70px -30px var(--black);
 }
-.banner::before { top: -60px; left: -40px; width: 130%; }
-.bannerTitle { margin: 4px 0 0; font-size: 34px; }
-.bannerText { margin: 0; max-width: 32ch; color: var(--text-2); font-size: var(--t-md); line-height: 1.45; }
-.bannerPrice { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; }
-.bannerPrice span { margin-left: 8px; font-family: var(--font-sans); font-weight: 500; font-size: var(--t-sm); color: var(--text-3); }
-.banner :global(.sg-btn) { margin-top: 4px; }
+.banner > :not(.ember) { position: relative; z-index: 1; }
+.banner .card { box-shadow: 0 14px 34px rgb(0 0 0 / 45%); }
+.bannerText { display: grid; gap: 12px; justify-items: center; }
+.bannerKick {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--text);
+}
+.bannerKick svg { width: 11px; height: 15px; fill: var(--text); }
+.bannerTitle { margin: 0; font-size: 34px; line-height: 1.08; color: var(--text); text-wrap: balance; }
+.bannerText p { margin: 0; max-width: 30ch; font-size: var(--t-md); line-height: 1.45; color: rgb(255 255 255 / 86%); }
+.bannerBuy { display: grid; gap: 14px; justify-items: center; width: 100%; }
+.bannerPrice { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 24px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+.bannerPrice span { margin-left: 8px; font-family: var(--font-sans); font-weight: 500; font-size: var(--t-sm); letter-spacing: 0; color: rgb(255 255 255 / 75%); }
+.bannerBuy :global(.sg-btn) { width: 100%; max-width: 300px; margin-top: 4px; }
+
+/* an ember: a small warm dot that rises from the foot of the card, drifts a little and fades */
+.ember {
+  position: absolute; bottom: 10px; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--red-ink) 16%, var(--text));
+  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--red-ink) 80%, transparent);
+  animation: rise 6s ease-out infinite;
+}
+.ember[data-wide] { display: none; }
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  12% { opacity: 0.95; }
+  100% { transform: translate(var(--dx), var(--rise)) scale(0.35); opacity: 0; }
+}
 
 /* ---------------------------------------------------------------- a pack page's line */
 .line {
@@ -76,15 +103,19 @@
 
 @media (min-width: 900px) {
   .banner {
-    grid-template-columns: auto 1fr auto; grid-template-rows: auto auto auto; justify-items: start; column-gap: 40px;
-    margin-top: 40px; padding: 28px 36px; text-align: left;
+    --rise: -190px;
+    grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: start; column-gap: 48px;
+    margin-top: 64px; padding: 30px 44px; text-align: left;
   }
-  .banner > .fan { grid-row: 1 / 4; align-self: center; }
-  .bannerTitle { font-size: 44px; align-self: end; }
-  .bannerText { max-width: 46ch; }
-  .banner :global(.sg-btn) { grid-column: 3; grid-row: 1 / 4; align-self: center; margin: 0; }
+  .bannerText { justify-items: start; }
+  .bannerTitle { font-size: 48px; }
+  .bannerText p { max-width: 44ch; font-size: 17px; }
+  .bannerBuy { width: auto; }
+  .bannerBuy :global(.sg-btn) { width: 240px; }
+  .ember[data-wide] { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
+  .ember { display: none !important; animation: none; }
 }

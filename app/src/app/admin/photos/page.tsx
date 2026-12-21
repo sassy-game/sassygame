@@ -4,13 +4,14 @@ import { AdminForm } from "@/components/admin/admin-form";
 import { PhotoPlace, type PlaceView } from "@/components/admin/photo-place";
 import { PageHead, ui } from "@/components/admin/ui";
 import { getDb } from "@/db/client";
-import { loadPlaceValues, PLACE_DEFAULT, placeValueText, type PhotoPlace as Place } from "@/domain/site-photos";
+import { WORLDS as WORLD_KEYS } from "@/domain/game-kinds";
+import { loadPlaceValues, PLACE_DEFAULT, placeValueText, worldExtraPlaces, type PhotoPlace as Place } from "@/domain/site-photos";
 import { savePhotoPlaceAction } from "../_actions/photos";
 import { adminPage } from "../_lib/guard";
 
 export const metadata: Metadata = { title: "Pildid" };
 
-type PlaceInfo = { place: Place; label: string; hint: string; views: PlaceView[] };
+type PlaceInfo = { place: Place; label: string; hint: string; views: PlaceView[]; hideable?: boolean };
 
 const WORLD_VIEWS: PlaceView[] = [
   { shape: "card", label: "Avalehel" },
@@ -30,10 +31,25 @@ const HOME: PlaceInfo[] = [
   },
 ];
 const WORLDS: PlaceInfo[] = [
-  { place: "world-questions", label: "Küsimused", hint: "Maailma kaart avalehel ja Küsimuste lehe ülaosa.", views: WORLD_VIEWS },
-  { place: "world-games", label: "Väljakutsed", hint: "Maailma kaart avalehel ja Väljakutsete lehe ülaosa.", views: WORLD_VIEWS },
-  { place: "world-room", label: "Mängutuba", hint: "Maailma kaart avalehel ja Mängutoa lehe ülaosa.", views: WORLD_VIEWS },
+  { place: "world-questions", label: "Küsimused", hint: "Maailma kaart avalehel ja Küsimuste lehe ülaosa esimene foto.", views: WORLD_VIEWS },
+  { place: "world-games", label: "Väljakutsed", hint: "Maailma kaart avalehel ja Väljakutsete lehe ülaosa esimene foto.", views: WORLD_VIEWS },
+  { place: "world-room", label: "Mängutuba", hint: "Maailma kaart avalehel ja Mängutoa lehe ülaosa esimene foto.", views: WORLD_VIEWS },
 ];
+/** The four photos after each world's first one, at the top of its page: they take turns there by themselves. */
+const WORLD_NAME = { questions: "Küsimused", games: "Väljakutsed", room: "Mängutuba" } as const;
+const WORLD_PAGE = { questions: "Küsimuste", games: "Väljakutsete", room: "Mängutoa" } as const;
+const EXTRA = WORLD_KEYS.map((w) => ({
+  world: w,
+  places: worldExtraPlaces(w).map(
+    (place, i): PlaceInfo => ({
+      place,
+      label: `${WORLD_NAME[w]} ${i + 2}`,
+      hint: `${WORLD_PAGE[w]} lehe ülaosas vahetuvad fotod ise. „Ära näita“ jätab selle foto lehelt ära.`,
+      views: [{ shape: "wide", label: "Maailma lehe ülaosas" }],
+      hideable: true,
+    }),
+  ),
+}));
 const FIRST: PlaceInfo[] = [
   { place: "welcome", label: "Vanuse kontroll", hint: "Esimene ekraan, kus küsitakse, kas oled 18-aastane.", views: [{ shape: "phone", label: "Telefonis" }] },
 ];
@@ -45,7 +61,14 @@ export default async function PhotosPage() {
     const v = values[p.place];
     return (
       <AdminForm key={p.place} autosave action={savePhotoPlaceAction.bind(null, p.place)}>
-        <PhotoPlace label={p.label} hint={p.hint} views={p.views} defaultValue={v ? placeValueText(v) : ""} fallback={PLACE_DEFAULT[p.place]} />
+        <PhotoPlace
+          label={p.label}
+          hint={p.hint}
+          views={p.views}
+          defaultValue={v ? placeValueText(v) : ""}
+          fallback={PLACE_DEFAULT[p.place]}
+          hideable={p.hideable}
+        />
       </AdminForm>
     );
   };
@@ -71,6 +94,17 @@ export default async function PhotosPage() {
         <section className={ui.mapGroup} aria-labelledby="map-first">
           <h2 id="map-first">Esimene külastus ja mäng</h2>
           <div className={ui.mapRow}>{FIRST.map(place)}</div>
+        </section>
+        <section className={`${ui.mapGroup} ${ui.mapWide}`} aria-labelledby="map-pages">
+          <h2 id="map-pages">
+            Maailmade lehed<small>veel kuni neli fotot lehe ülaosas, vahetuvad ise</small>
+          </h2>
+          {EXTRA.map((x) => (
+            <div key={x.world} className={ui.mapWorld}>
+              <h3>{WORLD_NAME[x.world]}</h3>
+              <div className={ui.mapRow}>{x.places.map(place)}</div>
+            </div>
+          ))}
         </section>
       </div>
     </>

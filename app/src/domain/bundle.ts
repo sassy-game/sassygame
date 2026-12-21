@@ -10,7 +10,8 @@ import { WORLD_OF_KIND, WORLDS, type World } from "./game-kinds";
 import { listPublishedPacks, ownedPackIds, type Pack } from "./packs";
 
 // The bundle "Kolm maailma" (Maria, 21.12): the buyer picks one paid pack from each world and pays one price for the three.
-// The owner sets it in the admin (Pakid, Kolm maailma): on or off, the price, its title and text, and packs left out of it.
+// The owner sets it in the admin (Pakid, Kolm maailma): on or off, the price, its title, slogan and text, and packs left
+// out of it.
 // Stored as one settings row ("bundle"). Free packs are never in it (they are free anyway), nor packs the buyer already has.
 // If the three picked packs cost less together than the bundle price, the buyer pays that lower sum. No discount codes
 // (Dim, 21.12): a bundle is already the cheaper way.
@@ -21,6 +22,8 @@ export type BundleSettings = {
   enabled: boolean;
   priceCents: number;
   title: I18n;
+  /** The big line on the store's red offer card (Maria, 21.12); where it is empty the title stands there. */
+  slogan: I18n;
   text: I18n;
   /** Paid packs the owner left out of the choice. */
   excluded: string[];
@@ -28,8 +31,9 @@ export type BundleSettings = {
 
 export const BUNDLE_DEFAULTS: BundleSettings = {
   enabled: true,
-  priceCents: 2000,
+  priceCents: 1990,
   title: { et: "Kolm maailma", en: "Three worlds", ru: "Три мира" },
+  slogan: { et: "Õhtu kolmes vaatuses", en: "An evening in three acts", ru: "Вечер в трёх актах" },
   text: {
     et: "Vali igast maailmast üks pakk: küsimused, väljakutsed ja üks stsenaarium.",
     en: "Pick one pack from each world: questions, challenges and one scenario.",
@@ -43,6 +47,7 @@ const stored = z.object({
   enabled: z.boolean().catch(BUNDLE_DEFAULTS.enabled),
   priceCents: z.number().int().min(1).max(1_000_000).catch(BUNDLE_DEFAULTS.priceCents),
   title: i18nShape.catch(BUNDLE_DEFAULTS.title),
+  slogan: i18nShape.catch(BUNDLE_DEFAULTS.slogan),
   text: i18nShape.catch(BUNDLE_DEFAULTS.text),
   excluded: z.array(z.string().uuid()).max(500).catch([]),
 });
@@ -133,12 +138,13 @@ const settingsForm = z.object({
   enabled: checkField,
   priceCents: eurosField({ positive: true }),
   title: i18nField({ required: true, max: 80 }),
+  slogan: i18nField({ max: 60 }),
   text: i18nField({ max: 300 }),
 });
 const packsForm = z.object({ included: z.array(z.string().uuid()).max(500).catch([]) });
 
 /**
- * Saves one of the admin's two forms: "settings" (on or off, the price, the title and text) or "packs" (which paid packs
+ * Saves one of the admin's two forms: "settings" (on or off, the price, the title, slogan and text) or "packs" (which paid packs
  * can be picked: the ones not ticked are left out; a pack published later is in it until the owner unticks it).
  */
 export async function saveBundleForm(db: Q, part: "settings" | "packs", input: Record<string, unknown>): Promise<FormResult> {

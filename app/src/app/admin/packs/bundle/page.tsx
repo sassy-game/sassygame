@@ -16,7 +16,7 @@ const euros = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
 /**
  * Pakid, Kolm maailma (canvas page b5, the owner's answer of 21.12): the offer where a buyer picks one pack from each world
- * and pays one price for the three. On or off, the price, its title and text, and which paid packs can be picked. Two
+ * and pays one price for the three. On or off, the price, its title, slogan and text, and which paid packs can be picked. Two
  * forms, each saves itself; the price only when the field is left, since every save is the next buyer's price.
  */
 export default async function BundleAdminPage() {
@@ -60,6 +60,13 @@ export default async function BundleAdminPage() {
             }
           />
           <I18nInput name="title" label="Pealkiri" defaultValue={conf.title} required maxLength={80} />
+          <I18nInput
+            name="slogan"
+            label="Loosung poe kaardil"
+            defaultValue={conf.slogan}
+            maxLength={60}
+            hint="Suur rida poe punasel kaardil. Kui see on tühi, on seal pealkiri."
+          />
           <I18nInput name="text" label="Lühike tekst poes" defaultValue={conf.text} multiline rows={2} maxLength={300} hint="Pealkirja all poe pakkumises." />
         </AdminForm>
       </section>
