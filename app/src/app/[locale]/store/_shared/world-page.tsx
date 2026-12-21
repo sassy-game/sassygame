@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/components/content/metadata";
 import { Steps } from "@/components/content/steps";
 import { VoluntaryNote } from "@/components/content/voluntary-note";
-import { PhotoTurns, TurnControls, TurnPhotos } from "@/components/photo/photo-turns";
+import { PhotoTurns, TurnControls, TurnPhotos, TurnSwipe } from "@/components/photo/photo-turns";
 import { SubBar } from "@/components/site/sub-bar";
 import { UnderBar } from "@/components/site/under-bar";
 import { getDb } from "@/db/client";
@@ -27,7 +27,7 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
 
 /**
  * One world (Questions, Challenges, Game Room), direction F: its photos full-bleed at the top, taking turns (Maria, 21.12:
- * up to five, set in Pildid), with the name and what it is (running up under the top bar, which is see-through there:
+ * up to five, set in Pildid; a phone can swipe them), with the name and what it is (running up under the top bar, which is see-through there:
  * UnderBar), then the same parts on all three (Maria,
  * 20.12): how it works in three steps, the spice filter and the packs as tiles. Challenges also shows its three kinds of
  * card; the Game Room says that every game is voluntary. The store shows a world the same way (Maria, 21.12: the same
@@ -52,7 +52,7 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
     <div className={styles.world} data-world={world}>
       <SubBar back={inStore ? routes.store(locale) : routes.home(locale)} backLabel={inStore ? t.store.title : t.common.actions.back} overlay />
       <PhotoTurns count={top.length}>
-        <header className={styles.worldHero}>
+        <TurnSwipe className={styles.worldHero}>
           <TurnPhotos photos={top} className={styles.worldPhoto} sizes="100vw" />
           <div className={styles.worldText}>
             <UnderBar />
@@ -62,7 +62,7 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
             <p className="sg-lead">{t.landing.worlds.more[world]}</p>
             {world === "room" ? <VoluntaryNote title={w.note.title} text={w.note.text} /> : null}
           </div>
-        </header>
+        </TurnSwipe>
       </PhotoTurns>
       <div className={`sg-page ${styles.worldPacks}`}>
         <section className={styles.worldPart} aria-labelledby="world-how">
