@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Pips } from "@/components/packs/pack-item";
 import { fill, type Dict } from "@/i18n/dict";
-import { hasSpiceFilter, levelsOf, type StoreFilters } from "@/lib/store-filters";
+import { levelsOf, type StoreFilters } from "@/lib/store-filters";
 import styles from "./store.module.css";
 
 type Spice = Pick<StoreFilters, "level" | "free">;
@@ -10,7 +10,8 @@ type Filterable = { intensity: number; priceCents: number };
 /**
  * "How spicy?": All, the spice steps that have packs, then Free (where there are free and paid packs both). One step at a
  * time; a tap on the chosen one lets it go. The choice is in the address (`href`), so Back and shared links work. The
- * same filter on the store's shelves and on every world's page (Maria, 20.12).
+ * same filter on the store's shelves and on every world's page (Maria, 20.12), there even when a world's packs are all
+ * one step (Maria, 21.12: the Game Room too), so the three look alike and the step shows.
  */
 export function SpiceFilter({
   packs,
@@ -34,7 +35,7 @@ export function SpiceFilter({
   const levels = levelsOf(f.level ? [...packs, { intensity: f.level }] : packs);
   const showFree = (packs.some((p) => p.priceCents === 0) && packs.some((p) => p.priceCents > 0)) || !!f.free;
   const filtered = !!(f.level || f.free);
-  if (!hasSpiceFilter(packs, f)) return null;
+  if (levels.length === 0 && !showFree) return null;
   const toggle = (key: string, label: React.ReactNode, on: boolean, to: string) => (
     <Link key={key} href={to} className={styles.chip} role="button" aria-pressed={on} scroll={false}>
       {label}
@@ -58,8 +59,8 @@ export function SpiceFilter({
       </div>
       <div className={styles.scroll}>
         <div className={styles.chips} role="group" aria-labelledby="spice-label">
-          {levels.length > 1 && toggle("all", t.all, !f.level, href({ free: f.free }))}
-          {levels.length > 1 &&
+          {levels.length > 0 && toggle("all", t.all, !f.level, href({ free: f.free }))}
+          {levels.length > 0 &&
             levels.map((l) =>
               toggle(
                 `l${l}`,
@@ -71,7 +72,7 @@ export function SpiceFilter({
                 href({ free: f.free, level: f.level === l ? undefined : l }),
               ),
             )}
-          {levels.length > 1 && showFree ? <span className={styles.sep} aria-hidden="true" /> : null}
+          {levels.length > 0 && showFree ? <span className={styles.sep} aria-hidden="true" /> : null}
           {showFree && toggle("free", t.free, !!f.free, href({ level: f.level, free: !f.free || undefined }))}
         </div>
       </div>

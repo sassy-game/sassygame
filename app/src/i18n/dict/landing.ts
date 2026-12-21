@@ -64,7 +64,7 @@ export const landing = area(
       prev: "Eelmine slaid",
       next: "Järgmine slaid",
       goTo: "Slaid {n}: {name}",
-      auto: "Pildid liiguvad ise edasi",
+      auto: "Liigub ise, libista ka sõrmega",
     },
     continue: { title: "Jätka mängimist", lead: "Sealt, kus pooleli jäi." },
     how: {
@@ -178,7 +178,7 @@ export const landing = area(
       prev: "Previous slide",
       next: "Next slide",
       goTo: "Slide {n}: {name}",
-      auto: "Slides move on their own",
+      auto: "Moves on its own; swipe it too",
     },
     continue: { title: "Continue playing", lead: "Right where you left off." },
     how: {
@@ -292,7 +292,7 @@ export const landing = area(
       prev: "Предыдущий слайд",
       next: "Следующий слайд",
       goTo: "Слайд {n}: {name}",
-      auto: "Слайды листаются сами",
+      auto: "Листается сам, можно и пальцем",
     },
     continue: { title: "Продолжить игру", lead: "С того места, где вы остановились." },
     how: {

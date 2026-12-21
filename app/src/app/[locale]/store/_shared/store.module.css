@@ -17,31 +17,11 @@
   .worldList { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 }
 
-/* ---------------------------------------------------------------- a world in the store, or every pack (19.12) */
+/* ---------------------------------------------------------------- every pack (19.12) */
 
-/* A world: its photo at the top, melting into the page (as on its own page, shorter), the name on it. Every pack: no
-   photo, the name on the black. */
-.shelf { position: relative; isolation: isolate; --photo-h: 330px; }
-.shelfHero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 310px; }
-.shelf[data-world="all"] .shelfHero { min-height: 0; }
-.shelfPhoto, .shelfHero::after, .shelf[data-world="room"] .shelfHero::before {
-  -webkit-mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
-  mask-image: linear-gradient(180deg, #000 42%, rgb(0 0 0 / 55%) 70%, transparent);
-}
-.shelfPhoto { position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: var(--photo-h); object-fit: cover; }
-.shelf:not([data-world="all"]) .shelfHero::after {
-  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 28%, rgb(0 0 0 / 58%) 72%);
-}
-.shelf[data-world="room"] { background: radial-gradient(90% 420px at 50% 300px, rgb(58 2 12 / 85%), transparent 72%); }
-.shelf[data-world="room"] .shelfHero::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: var(--photo-h); z-index: -1; pointer-events: none;
-  background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
-}
-.shelfText { display: grid; gap: 8px; width: var(--page); margin-inline: auto; padding: 0 8px; }
-.shelf[data-world="all"] .shelfText { padding-top: 16px; }
+/* Every pack: the name on the black (a world in the store shows as on its own page, below). */
+.shelfText { display: grid; gap: 8px; width: var(--page); margin-inline: auto; padding: 16px 8px 0; }
 .shelfText :global(.sg-kicker) { color: var(--text-2); }
-.shelfText :global(.sg-lead) { margin: 0; font-size: var(--t-md); }
 .shelfTitle { margin: 0; font-size: clamp(2.5rem, 12vw, 2.875rem); overflow-wrap: anywhere; }
 /* on a computer the way back is a link over the name (a phone has its own bar with the back arrow) */
 .backLink { display: none; }
@@ -56,11 +36,7 @@
 .clear { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
 
 @media (min-width: 900px) {
-  .shelf:not([data-world="all"]) { margin-top: calc(-1 * var(--header-h)); --photo-h: calc(440px + var(--header-h)); }
-  .shelf:not([data-world="all"]) .shelfHero { min-height: calc(420px + var(--header-h)); }
-  .shelf[data-world="room"] { background: radial-gradient(90% 480px at 50% calc(360px + var(--header-h)), rgb(58 2 12 / 85%), transparent 72%); }
-  .shelfText { gap: 12px; }
-  .shelf[data-world="all"] .shelfText { padding-top: 40px; }
+  .shelfText { gap: 12px; padding-top: 40px; }
   .backLink {
     display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px;
     color: var(--text-2); font-size: var(--t-sm); text-decoration: none;
