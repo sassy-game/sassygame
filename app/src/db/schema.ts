@@ -102,10 +102,9 @@ export const worldEnum = pgEnum("world", ["questions", "games", "room"]);
 /**
  * How a pack is played (src/domain/game-kinds.ts):
  * - questions: question cards from light to deep (QUESTIONS)
- * - this_or_that: two options, both partners choose, then reveal (GAMES)
- * - guess: one answers in secret, the other guesses (GAMES)
- * - challenge: task cards, taking turns (GAMES)
- * - surprise: draw a random task card (GAMES)
+ * - challenge: one deck of questions, choices and red deed ("task") cards (GAMES)
+ * - surprise: mostly red deed cards (GAMES)
+ * - this_or_that, guess: no longer used (Maria, 21.12; drizzle 0006 made their packs "challenge")
  * - scenarios: a collection of guided scenarios (GAME ROOM)
  */
 export const packKindEnum = pgEnum("pack_kind", ["questions", "this_or_that", "guess", "challenge", "surprise", "scenarios"]);
@@ -153,10 +152,9 @@ export const cardTypeEnum = pgEnum("card_type", ["question", "choice", "task", "
 /**
  * One card of a pack.
  * - question: body
- * - choice (THIS OR THAT): body (optional lead-in) + optionA + optionB
- * - guess: body (the question) + optionA/optionB (or empty for an open answer)
- * - task / challenge: body
- * A this_or_that pack may mix "task" cards in: those are its SURPRISE CARDS.
+ * - choice: body (optional lead-in) + optionA + optionB, talked over
+ * - task: a red deed card: body, and optionA + optionB when the player picks a side
+ * - guess, challenge: no longer used (drizzle 0006 and 0005 turned them into question / choice and task)
  */
 export const cards = pgTable(
   "cards",

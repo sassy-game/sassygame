@@ -49,9 +49,9 @@ describe("patchCard", () => {
     expect(!r.ok && r.errors._).toMatch(/ei leitud/);
   });
 
-  test("guess answers go together: A and B in one patch are fine", async () => {
-    const pack = await makePack(db, { kind: "guess" });
-    const id = await addCard(db, pack.id, { type: "guess", level: 1, body: { et: "Mäed või meri?" }, optionA: {}, optionB: {} });
+  test("a deed card's two options go together: A and B in one patch are fine", async () => {
+    const pack = await makePack(db, { kind: "challenge", world: "games" });
+    const id = await addCard(db, pack.id, { type: "task", level: 1, body: { et: "Mäed või meri?" }, optionA: {}, optionB: {} });
     expect((await patchCard(db, pack.id, id, { cells: [{ field: "optionA", locale: "et", value: "Mäed" }] })).ok).toBe(false);
     const both = await patchCard(db, pack.id, id, {
       cells: [
@@ -65,7 +65,7 @@ describe("patchCard", () => {
 
 describe("createCardFromRow", () => {
   test("a whole card is made last; a choice needs both A and B", async () => {
-    const pack = await makePack(db, { kind: "this_or_that", world: "games" });
+    const pack = await makePack(db, { kind: "challenge", world: "games" });
     const half = await createCardFromRow(db, pack.id, { type: "choice", level: 2, cells: [{ field: "optionA", locale: "et", value: "Kohv" }] });
     expect(half.ok).toBe(false);
     const whole = await createCardFromRow(db, pack.id, {

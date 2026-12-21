@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cardsLeft, currentCard, deckDone, draw, newDeck, reshuffle, seededRandom, shuffledOrder } from "@/domain/play/deck";
+import { cardsLeft, currentCard, deckDone, deckOrder, draw, newDeck, reshuffle, seededRandom, shuffledOrder } from "@/domain/play/deck";
 
 const drawAll = (n: number, seed: number) => {
   let deck = newDeck(n, seed);
@@ -70,5 +70,23 @@ describe("surprise deck", () => {
     const one = drawAll(1, 1);
     expect(one.seen).toEqual([0]);
     expect(reshuffle(one.deck, 2).order).toEqual([0]);
+  });
+});
+
+describe("a CHALLENGES deck", () => {
+  test("deed cards keep their place in the pack, the rest is shuffled around them", () => {
+    // places 2, 5 and 9 are deed cards
+    const fixed = Array.from({ length: 12 }, (_, i) => i === 2 || i === 5 || i === 9);
+    const orders = [1, 2, 3, 4].map((seed) => deckOrder(fixed, seed));
+    for (const order of orders) {
+      expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+      expect([order[2], order[5], order[9]]).toEqual([2, 5, 9]);
+    }
+    expect(new Set(orders.map((o) => o.join())).size).toBeGreaterThan(1);
+    expect(deckOrder(fixed, 7)).toEqual(deckOrder(fixed, 7));
+  });
+
+  test("a deck of only deed cards plays in the pack's order", () => {
+    expect(deckOrder([true, true, true], 3)).toEqual([0, 1, 2]);
   });
 });

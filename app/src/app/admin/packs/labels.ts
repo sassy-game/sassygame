@@ -17,12 +17,13 @@ export const KIND_LABEL: Record<PackKind, string> = {
   scenarios: "Stsenaariumid",
 };
 
+/** this_or_that and guess are not offered any more (21.12); their texts stay for the record. */
 export const KIND_HINT: Record<PackKind, string> = {
   questions: "Küsimuskaardid kergest sügavani.",
-  this_or_that: "Kordamööda, kaardid segamini. Peamiselt valikud („Kas eelistaksid …?“), vahel küsimus või üllatus.",
-  guess: "Kordamööda, kaardid segamini. Küsimused teineteise kohta, vahel valik või üllatus.",
-  challenge: "Kordamööda, kaardid segamini. Peamiselt tegevused, vahel küsimus või valik.",
-  surprise: "Kordamööda, kaardid segamini. Peamiselt üllatused: tegevus on peidus, kuni mängija kaardi avab.",
+  this_or_that: "Valikud, kus mõlemad valisid salaja (enam ei pakuta).",
+  guess: "Küsimused teineteise kohta (enam ei pakuta).",
+  challenge: "Üks kaardipakk: küsimused, valikud ja punased teokaardid.",
+  surprise: "Peamiselt punased teokaardid: kaart pöördub ümber, kui see tuleb.",
   scenarios: "Juhendatud stsenaariumide kogu (Mängutuba).",
 };
 

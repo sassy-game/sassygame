@@ -2,7 +2,7 @@ import { and, asc, eq, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { cards, orders, packs, scenarios } from "@/db/schema";
-import { CARD_TYPES_OF_KIND, PACK_KINDS, WORLD_OF_KIND, WORLDS, type PackKind } from "@/domain/game-kinds";
+import { CARD_TYPES_OF_KIND, OFFERED_KINDS, PACK_KINDS, WORLD_OF_KIND, WORLDS, type PackKind } from "@/domain/game-kinds";
 import { isMediaKey } from "@/server/media-url";
 import {
   checkField,
@@ -35,7 +35,7 @@ export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock
 const packFields = z.object({
     // /checkout/return and /checkout/mock/… are pages of their own: a pack with such a slug could never be bought.
     slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "See slug on rakenduse enda jaoks, vali teine."),
-    kind: z.enum(PACK_KINDS, { error: "Vali paki tüüp." }),
+    kind: z.enum(OFFERED_KINDS, { error: "Vali paki tüüp." }),
     title: i18nField({ required: true, max: 120 }),
     tagline: i18nField({ max: 200 }),
     description: i18nField({ max: 4000 }),

@@ -24,9 +24,9 @@ describe("slugFromTitle", () => {
 
 describe("drafts", () => {
   test("a draft is made at once, of its kind and world, hidden, last", async () => {
-    const { id } = await createDraftPack(db, "this_or_that");
+    const { id } = await createDraftPack(db, "challenge");
     const p = (await getPack(db, id))!;
-    expect([p.kind, p.world, p.status, p.title]).toEqual(["this_or_that", "games", "draft", {}]);
+    expect([p.kind, p.world, p.status, p.title]).toEqual(["challenge", "games", "draft", {}]);
     expect(p.slug).toMatch(/^uus-pakk-/);
   });
 
@@ -76,7 +76,7 @@ describe("drafts", () => {
     expect([p.priceCents, p.intensity, p.featured]).toEqual([690, 3, true]);
     await addCard(db, id, { type: "question", level: 1, body: { et: "Küsimus" }, optionA: {}, optionB: {} });
     // a question also plays in CHALLENGES (one mixed deck)
-    expect((await updatePackPart(db, id, "settings", { ...settings, kind: "this_or_that" })).ok).toBe(true);
+    expect((await updatePackPart(db, id, "settings", { ...settings, kind: "challenge" })).ok).toBe(true);
     await addCard(db, id, { type: "choice", level: 1, body: {}, optionA: { et: "A" }, optionB: { et: "B" } });
     const r = await updatePackPart(db, id, "settings", { ...settings, kind: "questions" });
     expect(!r.ok && r.errors.kind).toMatch(/Tüüpi ei saa muuta/);
