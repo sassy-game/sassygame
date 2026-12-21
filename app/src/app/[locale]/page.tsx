@@ -123,7 +123,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <Hero
         slides={heroSlides(locale, dict, packs, owned, photos)}
-        t={{ label: t.slides.label, pause: t.slides.pause, play: t.slides.play, prev: t.slides.prev, next: t.slides.next, goTo: t.slides.goTo }}
+        t={{ label: t.slides.label, pause: t.slides.pause, play: t.slides.play, prev: t.slides.prev, next: t.slides.next, goTo: t.slides.goTo, auto: t.slides.auto }}
       />
       <div className={`sg-page ${styles.home}`}>
         <Intro

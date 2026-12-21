@@ -1,6 +1,6 @@
 /*
   The home page's first screen: slides (19.12, the owner's note). Each slide is a full photo with its words at the foot;
-  the bars and the pause button sit under the words. The photo runs up under the top bar (see-through there, UnderBar),
+  the arrows and the pause button sit under the words. The photo runs up under the top bar (see-through there, UnderBar),
   so the hero is moved up by the bar's height and that much taller.
   Phone: the tall photo fills the screen (object-fit: cover, kept on the subject by its focus point).
   Tablet on its end: the tall photo shows whole at the right in a 2:3 box, its black running into the page's black.
@@ -56,35 +56,27 @@
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; padding-top: 6px; }
 .browse :global(svg) { width: 18px; height: 18px; }
 
-/* ---------------------------------------------------------------- the bars and the buttons */
+/* ---------------------------------------------------------------- the arrows (Maria, 20.12: in place of the bars) */
 .controls {
   position: absolute; z-index: 2; left: 0; right: 0; bottom: 18px;
-  width: var(--page); margin-inline: auto; padding-left: 4px;
-  display: flex; align-items: center; gap: 14px;
+  width: var(--page); margin-inline: auto;
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
 }
-.bars { flex: 1; min-width: 0; display: flex; gap: 6px; }
-.bar {
-  flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  display: grid; align-content: center; gap: 8px; text-align: left;
-  font: inherit; font-size: 13px; font-weight: 500; color: var(--text-3);
-}
-.bar[aria-current] { color: var(--text); }
-.bar i { position: relative; display: block; height: 3px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / 26%); }
-.bar b { position: absolute; inset: 0; background: var(--text); transform-origin: left center; scale: 0 1; }
-.bar[data-state="done"] b { scale: 1 1; }
-.bar[data-state="on"] b { animation: fill 6000ms linear forwards; }
-.hero:not([data-running]) .bar b { animation-play-state: paused; }
-@keyframes fill { from { scale: 0 1; } to { scale: 1 1; } }
-.barName { display: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-
-.ctl { flex: none; display: flex; gap: 8px; }
+/* a quiet line at the left on a phone: the slides move on by themselves (hidden while they stand still) */
+.auto { margin-right: auto; padding-left: 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--text-3); }
+.ctl { position: relative; flex: none; display: flex; align-items: center; gap: 2px; margin-right: -10px; }
 .btn {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: rgb(0 0 0 / 38%); color: var(--text); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  background: none; color: var(--text-2);
 }
-.btn:hover { background: rgb(0 0 0 / 60%); }
+.btn:hover { color: var(--text); background: rgb(0 0 0 / 34%); }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .btn svg { width: 20px; height: 20px; }
-.step { display: none; }
+.count { min-width: 3.4em; text-align: center; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+/* the clock: an empty mark whose 6 s animation ends in the next slide; paused with the slides */
+.clock { position: absolute; width: 0; height: 0; overflow: hidden; animation: tick 6000ms linear forwards; }
+.hero:not([data-running]) .clock { animation-play-state: paused; }
+@keyframes tick { from { opacity: 0.99; } to { opacity: 1; } }
 
 @media (min-width: 600px) {
   .text { padding-bottom: 104px; gap: 20px; }
@@ -98,20 +90,18 @@
   .photo { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
 }
 
-/* A computer: the whole first screen, every photo full-bleed and centred, the words lower left, the bars with their
-   names under them and the arrows at the right. */
+/* A computer: the whole first screen, every photo full-bleed and centred, the words lower left, the arrows at the right. */
 @media (min-width: 900px) {
   .hero { min-height: max(640px, 100svh); }
   .photo { inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
   .photo[data-wide] { object-position: 50% 45% !important; }
   .slide::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 50%, rgb(0 0 0 / 60%) 78%, var(--black)); }
-  .text { padding-bottom: clamp(140px, 18vh, 180px); gap: 22px; }
+  .hero { --foot: clamp(140px, 18vh, 180px); }
+  .text { padding-bottom: var(--foot); gap: 22px; }
   .name { font-size: clamp(4rem, 5.8vw, 5.25rem); }
-  .controls { bottom: clamp(32px, 5vh, 56px); gap: 40px; }
-  .bars { max-width: 760px; }
-  .barName { display: block; }
-  .ctl { margin-left: auto; }
-  .step { display: grid; }
+  /* on the row of the main button, at the right (canvas page b4, board 12) */
+  .controls { bottom: calc(var(--foot) + 5px); }
+  .auto { display: none; }
 }
 @media (min-width: 1200px) {
   .title { font-size: clamp(4rem, 4.4vw, 5rem); }
@@ -119,9 +109,9 @@
 }
 
 /* less motion: the slides change with a plain fade, no zoom. The site cuts every animation to 1 ms then (globals.css);
-   the bar's fill is the slides' clock, not motion for the eye, so it keeps its 6 s, and the fade keeps a short time. */
+   the clock is not motion for the eye, so it keeps its 6 s, and the fade keeps a short time. */
 @media (prefers-reduced-motion: reduce) {
   .photo, .slide[data-on] .photo { animation: none; scale: none; }
-  .bar[data-state="on"] b { animation-duration: 6000ms !important; }
+  .clock { animation-duration: 6000ms !important; }
   .slide, .slide[data-on] { transition-duration: 400ms !important; }
 }

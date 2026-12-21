@@ -2,7 +2,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { cards, packs } from "@/db/schema";
-import { CARD_TYPES, CARD_TYPES_OF_KIND, type CardType, type PackKind } from "@/domain/game-kinds";
+import { CARD_TYPES, CARD_TYPES_OF_KIND, hasOptionalPair, isDeedType, type CardType, type PackKind } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
 import { CARD_TEXT_MAX, parseBulkCards, parseBulkTranslations } from "./card-bulk";
@@ -17,10 +17,10 @@ export type Card = typeof cards.$inferSelect;
 /** What each card type is called in the admin: the words the player sees on the card in CHALLENGES. */
 export const CARD_TYPE_LABEL: Record<CardType, string> = {
   question: "Küsimus",
-  choice: "Valik (kaks varianti)",
-  task: "Üllatus (peidetud tegevus)",
+  choice: "Valik (A või B)",
+  task: "Teokaart (punane)",
   guess: "Küsimus teise kohta",
-  challenge: "Tegevus (peidetud)",
+  challenge: "Teokaart (punane)",
 };
 
 export const cardTypeLabel = (type: CardType) => CARD_TYPE_LABEL[type];
@@ -45,11 +45,12 @@ export function cardSchema(kind: PackKind) {
         return;
       }
       if (!hasEt(v.body)) ctx.addIssue({ code: "custom", path: ["body", "et"], message: "Eestikeelne tekst on kohustuslik." });
-      if (v.type === "guess" && hasEt(v.optionA) !== hasEt(v.optionB)) {
-        ctx.addIssue({ code: "custom", path: [hasEt(v.optionA) ? "optionB" : "optionA", "et"], message: "Anna mõlemad vastusevariandid või mitte kumbagi." });
+      if (hasOptionalPair(v.type) && hasEt(v.optionA) !== hasEt(v.optionB)) {
+        const message = isDeedType(v.type) ? "Anna mõlemad valikud või mitte kumbagi." : "Anna mõlemad vastusevariandid või mitte kumbagi.";
+        ctx.addIssue({ code: "custom", path: [hasEt(v.optionA) ? "optionB" : "optionA", "et"], message });
       }
     })
-    .transform((v) => (v.type === "choice" || v.type === "guess" ? v : { ...v, optionA: {}, optionB: {} }));
+    .transform((v) => (v.type === "choice" || hasOptionalPair(v.type) ? v : { ...v, optionA: {}, optionB: {} }));
 }
 
 export type CardInput = z.output<ReturnType<typeof cardSchema>>;

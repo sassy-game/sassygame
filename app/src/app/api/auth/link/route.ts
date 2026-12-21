@@ -6,7 +6,7 @@ import { redeemLink } from "@/server/auth";
 import { serverEnv } from "@/server/env";
 import { logFailure } from "@/server/log";
 import { sameOrigin } from "@/server/origin";
-import { SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
+import { OFFERS_COOKIE, offersCookieOptions, SESSION_COOKIE, sessionCookieOptions } from "@/server/session";
 
 // The e-mail's link never signs in by itself: GET only leads to the confirmation page (/<locale>/login/confirm), which shows the
 // address and POSTs here. So a link someone else sends you cannot sign you into their account unnoticed, and mail scanners that
@@ -34,10 +34,12 @@ export async function POST(request: NextRequest) {
   const failed = NextResponse.redirect(new URL(`/${locale}/login?e=link`, site), 303);
   if (!form || !sameOrigin(request)) return failed;
   try {
-    const login = await redeemLink(getDb(), String(form.get("t") ?? ""), { locale, ageConfirmed: true, termsAccepted: true });
+    const offers = request.cookies.get(OFFERS_COOKIE)?.value === "1";
+    const login = await redeemLink(getDb(), String(form.get("t") ?? ""), { locale, ageConfirmed: true, termsAccepted: true, offers });
     if (!login) return failed;
     const res = NextResponse.redirect(new URL(safeNext(form.get("n"), `/${locale}/account`), site), 303);
     res.cookies.set(SESSION_COOKIE, login.sessionRaw, sessionCookieOptions());
+    res.cookies.set(OFFERS_COOKIE, "", offersCookieOptions(false));
     return res;
   } catch (e) {
     logFailure("[auth/link]", e);

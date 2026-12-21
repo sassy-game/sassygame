@@ -1,11 +1,11 @@
 import { area } from "../area";
 
-// The players (/play/…). Names are put in as "Label: {name}" where Estonian and Russian would have to inflect them.
+// The players (/play/…).
 
-// CHALLENGES (every pack of the games world) plays one way since 16.12: turn by turn, the cards shuffled.
-const TURNS_ET = "Kordamööda: iga kaart on sellele, kelle kord on. Kaardid tulevad segamini: küsimused, valikud ja üllatused.";
-const TURNS_EN = "Take turns: each card is for whoever's turn it is. The cards come shuffled: questions, choices and surprises.";
-const TURNS_RU = "По очереди: каждая карта для того, чья сейчас очередь. Карты перемешаны: вопросы, выбор и сюрпризы.";
+// CHALLENGES (every pack of the games world), Maria 20.12: one plain deck, Back and Next, no names and no turns.
+const DECK_ET = "Lugege kaart ette ja libistage edasi. Kaardid tulevad segamini: küsimused, valikud ja vahel üks punane teokaart.";
+const DECK_EN = "Read the card aloud and swipe on. The cards come shuffled: questions, choices and now and then a red dare.";
+const DECK_RU = "Прочитайте карту вслух и листайте дальше. Карты перемешаны: вопросы, выбор и иногда красное задание.";
 
 export const game = area(
   {
@@ -24,39 +24,22 @@ export const game = area(
     progressLabel: "Kaart {n} / {total}",
     next: "Edasi",
     back: "Tagasi",
-    skip: "Jäta vahele",
-    done: "Tehtud",
-    ready: "Olen valmis",
-    turn: "Kord: {name}",
     howTo: {
-      questions: "Lugege kaart ette ja vastake kordamööda. Küsimused lähevad tasapisi sügavamale.",
-      this_or_that: TURNS_ET,
-      guess: TURNS_ET,
-      challenge: TURNS_ET,
-      surprise: TURNS_ET,
+      questions: "Lugege kaart ette, vastake ja libistage edasi. Küsimused lähevad tasapisi sügavamale.",
+      this_or_that: DECK_ET,
+      guess: DECK_ET,
+      challenge: DECK_ET,
+      surprise: DECK_ET,
     },
-    turns: {
+    deck: {
       question: "Küsimus",
-      choice: "Valik",
-      surprise: "Üllatus",
-      answered: "Vastatud",
-      picked: "Valitud",
-      open: "Ava kaart",
-      tapToOpen: "Puuduta, et avada",
-      onlyFor: "Seda kaarti näeb ainult {name}. {other} ei vaata, kuni kaart on avatud.",
-    },
-    names: {
-      title: "Kes mängivad?",
-      hint: "Valikuline. Nimed jäävad ainult sellesse seadmesse.",
-      first: "Esimese nimi",
-      second: "Teise nimi",
-      partner1: "Partner 1",
-      partner2: "Partner 2",
-    },
-    pass: {
-      title: "Anna telefon edasi",
-      to: "Järgmisena: {name}",
-      hint: "Ilma piilumata!",
+      choice: "Vali üks",
+      deed: "Teokaart",
+      deedChoice: "Teokaart · sinu valik",
+      or: "või",
+      choiceFoot: "Rääkige, miks just see.",
+      deedFoot: "Selle teeb see, kellele kaart avanes.",
+      deedChoiceFoot: "Vali üks ja tehke.",
     },
     end: {
       title: "Pakk on läbi",
@@ -87,7 +70,6 @@ export const game = area(
     },
     questions: {
       level: "Tase {n} / 5",
-      asks: "Küsib: {name}",
     },
     scenarios: {
       heading: "Stsenaariumid",
@@ -103,6 +85,10 @@ export const game = area(
       finish: "Lõpeta",
       finished: "Stsenaarium on läbi",
       finishedText: "Võtke hetk ja rääkige, mis meeldis. Või lihtsalt olge koos.",
+      voluntary: {
+        title: "Iga mäng on vabatahtlik",
+        text: "Leppige enne algust kokku, mis tundub teile mõlemale sobiv. Kumbki võib igal hetkel mängu lõpetada, ilma midagi selgitamata. Tänane jah ei tähenda jah igaks päevaks.",
+      },
       nextScenario: "Järgmine stsenaarium",
       all: "Kõik stsenaariumid",
       lockedTitle: "See stsenaarium on täiskogus",
@@ -140,39 +126,22 @@ export const game = area(
     progressLabel: "Card {n} of {total}",
     next: "Next",
     back: "Back",
-    skip: "Skip",
-    done: "Done",
-    ready: "I'm ready",
-    turn: "Turn: {name}",
     howTo: {
-      questions: "Read the card aloud and take turns answering. The questions slowly go deeper.",
-      this_or_that: TURNS_EN,
-      guess: TURNS_EN,
-      challenge: TURNS_EN,
-      surprise: TURNS_EN,
+      questions: "Read the card aloud, answer and swipe on. The questions slowly go deeper.",
+      this_or_that: DECK_EN,
+      guess: DECK_EN,
+      challenge: DECK_EN,
+      surprise: DECK_EN,
     },
-    turns: {
+    deck: {
       question: "Question",
-      choice: "Choice",
-      surprise: "Surprise",
-      answered: "Answered",
-      picked: "Picked",
-      open: "Open the card",
-      tapToOpen: "Tap to open",
-      onlyFor: "Only {name} sees this card. {other} doesn't look until it's open.",
-    },
-    names: {
-      title: "Who's playing?",
-      hint: "Optional. Names stay on this device only.",
-      first: "First name",
-      second: "Second name",
-      partner1: "Partner 1",
-      partner2: "Partner 2",
-    },
-    pass: {
-      title: "Pass the phone",
-      to: "Next up: {name}",
-      hint: "No peeking!",
+      choice: "Pick one",
+      deed: "Dare",
+      deedChoice: "Dare · your choice",
+      or: "or",
+      choiceFoot: "Say why that one.",
+      deedFoot: "This one is for whoever opened it.",
+      deedChoiceFoot: "Pick one and do it.",
     },
     end: {
       title: "That's the whole pack",
@@ -203,7 +172,6 @@ export const game = area(
     },
     questions: {
       level: "Level {n} of 5",
-      asks: "Asking: {name}",
     },
     scenarios: {
       heading: "Scenarios",
@@ -219,6 +187,10 @@ export const game = area(
       finish: "Finish",
       finished: "Scenario complete",
       finishedText: "Take a moment to say what you liked. Or simply stay close.",
+      voluntary: {
+        title: "Every game is voluntary",
+        text: "Agree before you start on what feels right for you both. Either of you can stop the game at any moment, without explaining anything. Yes today doesn't mean yes every day.",
+      },
       nextScenario: "Next scenario",
       all: "All scenarios",
       lockedTitle: "This scenario is in the full collection",
@@ -256,39 +228,22 @@ export const game = area(
     progressLabel: "Карта {n} из {total}",
     next: "Дальше",
     back: "Назад",
-    skip: "Пропустить",
-    done: "Готово",
-    ready: "Я готов(а)",
-    turn: "Ход: {name}",
     howTo: {
-      questions: "Прочитайте карту вслух и отвечайте по очереди. Вопросы постепенно становятся глубже.",
-      this_or_that: TURNS_RU,
-      guess: TURNS_RU,
-      challenge: TURNS_RU,
-      surprise: TURNS_RU,
+      questions: "Прочитайте карту вслух, ответьте и листайте дальше. Вопросы постепенно становятся глубже.",
+      this_or_that: DECK_RU,
+      guess: DECK_RU,
+      challenge: DECK_RU,
+      surprise: DECK_RU,
     },
-    turns: {
+    deck: {
       question: "Вопрос",
-      choice: "Выбор",
-      surprise: "Сюрприз",
-      answered: "Ответ дан",
-      picked: "Выбор сделан",
-      open: "Открыть карту",
-      tapToOpen: "Нажмите, чтобы открыть",
-      onlyFor: "Эту карту видит только {name}. {other} не смотрит, пока она не открыта.",
-    },
-    names: {
-      title: "Кто играет?",
-      hint: "По желанию. Имена хранятся только на этом устройстве.",
-      first: "Имя первого",
-      second: "Имя второго",
-      partner1: "Партнёр 1",
-      partner2: "Партнёр 2",
-    },
-    pass: {
-      title: "Передайте телефон",
-      to: "Следующий ход: {name}",
-      hint: "Не подглядывать!",
+      choice: "Выберите одно",
+      deed: "Задание",
+      deedChoice: "Задание · твой выбор",
+      or: "или",
+      choiceFoot: "Расскажите, почему именно это.",
+      deedFoot: "Его выполняет тот, кому открылась карта.",
+      deedChoiceFoot: "Выбери одно и сделайте.",
     },
     end: {
       title: "Набор пройден",
@@ -319,7 +274,6 @@ export const game = area(
     },
     questions: {
       level: "Уровень {n} из 5",
-      asks: "Спрашивает: {name}",
     },
     scenarios: {
       heading: "Сценарии",
@@ -335,6 +289,10 @@ export const game = area(
       finish: "Завершить",
       finished: "Сценарий завершён",
       finishedText: "Поговорите минутку о том, что понравилось. Или просто побудьте рядом.",
+      voluntary: {
+        title: "Каждая игра — по желанию",
+        text: "Договоритесь до начала, что подходит вам обоим. Каждый из вас может остановить игру в любой момент, ничего не объясняя. «Да» сегодня не значит «да» на каждый день.",
+      },
       nextScenario: "Следующий сценарий",
       all: "Все сценарии",
       lockedTitle: "Этот сценарий — в полной коллекции",

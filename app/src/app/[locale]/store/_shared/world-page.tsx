@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/components/content/metadata";
+import { Steps } from "@/components/content/steps";
+import { VoluntaryNote } from "@/components/content/voluntary-note";
+import { Photo } from "@/components/photo/photo";
+import { SubBar } from "@/components/site/sub-bar";
+import { UnderBar } from "@/components/site/under-bar";
 import { getDb } from "@/db/client";
 import type { World } from "@/domain/game-kinds";
 import { listPublishedPacks, ownedPackIds } from "@/domain/packs";
 import { sitePhotosOrDefault, worldPlace } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
-import { getDict } from "@/i18n/dict";
+import { fill, getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
+import { hasSpiceFilter, matchesStore, storeFiltersOf, worldHref, type StoreSearch } from "@/lib/store-filters";
 import { currentUser } from "@/server/session";
-import { Photo } from "@/components/photo/photo";
-import { SubBar } from "@/components/site/sub-bar";
-import { UnderBar } from "@/components/site/under-bar";
-import { EmptyState, PackCards } from "./pack-grid";
+import { EmptyState, PackGrid } from "./pack-grid";
+import { SpiceFilter } from "./spice-filter";
 import styles from "./store.module.css";
 
 export async function worldMetadata(params: Promise<{ locale: string }>, world: World): Promise<Metadata> {
@@ -22,16 +26,23 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
 }
 
 /**
- * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and the intro
- * (running up under the top bar, which is see-through there: UnderBar), then its published packs as photo cards. Challenges first says how its cards work (every pack plays the same way:
- * turn by turn, the cards shuffled).
+ * One world (Questions, Challenges, Game Room), direction F: its photo full-bleed at the top with the name and what it
+ * is (running up under the top bar, which is see-through there: UnderBar), then the same parts on all three (Maria,
+ * 20.12): how it works in three steps, the spice filter and the packs as tiles. Challenges also shows its three kinds of
+ * card; the Game Room says that every game is voluntary.
  */
-export async function WorldPage({ locale, world }: { locale: Locale; world: World }) {
+export async function WorldPage({ locale, world, search }: { locale: Locale; world: World; search: StoreSearch }) {
   const t = getDict(locale);
+  const w = t.store.world;
+  const c = t.store.catalogue;
   const db = getDb();
   const user = await currentUser();
   const [packs, owned, photos] = await Promise.all([listPublishedPacks(db, { world }), ownedPackIds(db, user?.id), sitePhotosOrDefault(db)]);
-  const kicker = world === "room" ? "Sassygame" : t.common.worlds[world].title;
+  const { level, free } = storeFiltersOf(search);
+  const f = { level, free };
+  const shown = packs.filter((p) => matchesStore(p, f));
+  const packsWord = (n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
+  const filter = hasSpiceFilter(packs, f);
 
   return (
     <div className={styles.world} data-world={world}>
@@ -43,34 +54,63 @@ export async function WorldPage({ locale, world }: { locale: Locale; world: Worl
           <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
           <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
           <p className="sg-lead">{t.landing.worlds.more[world]}</p>
+          {world === "room" ? <VoluntaryNote title={w.note.title} text={w.note.text} /> : null}
         </div>
       </header>
       <div className={`sg-page ${styles.worldPacks}`}>
+        <section className={styles.worldPart} aria-labelledby="world-how">
+          <h2 id="world-how" className={styles.sectionTitle}>
+            {t.landing.how.title}
+          </h2>
+          <Steps items={w.steps[world]} />
+        </section>
+
         {world === "games" ? (
-          <section className={styles.legend} aria-labelledby="world-legend">
-            <h2 id="world-legend" className="sg-visually-hidden">
-              {t.store.world.legendTitle}
+          <section className={styles.worldPart} aria-labelledby="world-kinds">
+            <h2 id="world-kinds" className={styles.sectionTitle}>
+              {w.kindsTitle}
             </h2>
-            <dl>
-              {t.store.world.legend.map((l) => (
-                <div key={l.name}>
-                  <dt>{l.name}</dt>
-                  <dd>{l.text}</dd>
-                </div>
+            <ul className={styles.kinds}>
+              {(["question", "choice", "deed"] as const).map((k) => (
+                <li key={k} className={styles.kind} data-red={k === "deed" ? "" : undefined}>
+                  <span className={styles.kindName}>{w.kinds[k].name}</span>
+                  <span>
+                    <strong>{w.kinds[k].title}</strong>
+                    {w.kinds[k].text}
+                  </span>
+                </li>
               ))}
-            </dl>
-            <p>{t.store.world.shuffled}</p>
+            </ul>
           </section>
         ) : null}
+
         {packs.length === 0 ? (
-          <EmptyState text={t.store.world.empty} href={routes.store(locale)} cta={t.store.world.toStore} />
+          <div className={styles.worldPart}>
+            <EmptyState text={w.empty} href={routes.store(locale)} cta={w.toStore} />
+          </div>
         ) : (
           // a soft glow behind the packs (the Game Room has its own red light already)
-          <section className={world === "room" ? styles.section : `sg-glow ${styles.section}`} aria-labelledby="world-packs">
-            <h2 id="world-packs" className={styles.sectionTitle}>
-              {t.store.world.packs}
-            </h2>
-            <PackCards packs={packs} locale={locale} t={t.common} owned={owned} kicker={() => kicker} />
+          <section className={`${styles.worldPart} ${world === "room" ? "" : "sg-glow"}`} aria-labelledby={filter ? undefined : "world-packs"} aria-label={filter ? w.packs : undefined}>
+            {filter ? (
+              <SpiceFilter
+                packs={packs}
+                f={f}
+                shown={shown.length}
+                href={(spice) => worldHref(locale, world, spice)}
+                t={c}
+                levels={t.common.intensity.levels}
+                packsWord={packsWord}
+              />
+            ) : (
+              <h2 id="world-packs" className={styles.sectionTitle}>
+                {w.packs}
+              </h2>
+            )}
+            {shown.length === 0 ? (
+              <EmptyState text={c.empty} href={worldHref(locale, world, {})} cta={c.clear} />
+            ) : (
+              <PackGrid packs={shown} locale={locale} t={t.common} owned={owned} />
+            )}
           </section>
         )}
       </div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/components/content/metadata";
-import { Pips } from "@/components/packs/pack-item";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
@@ -17,11 +16,12 @@ import { sitePhotosOrDefault, worldPlace, type SitePhotos } from "@/domain/site-
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict, type Dict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
-import { inView, levelsOf, matchesStore, storeFiltersOf, storeHref, type StoreFilters } from "@/lib/store-filters";
+import { inView, matchesStore, storeFiltersOf, storeHref, type StoreFilters } from "@/lib/store-filters";
 import { logFailure } from "@/server/log";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { EmptyState, PackGrid } from "./_shared/pack-grid";
+import { SpiceFilter } from "./_shared/spice-filter";
 import styles from "./_shared/store.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -79,6 +79,7 @@ function Front({ locale, t, all, owned, photos, best }: Common & { best: Pack[] 
       <header className={styles.frontHead}>
         <h1>{t.store.title}</h1>
         <p className="sg-lead">{c.lead}</p>
+        <p className={styles.frontMore}>{c.more}</p>
       </header>
 
       {best.length > 0 && (
@@ -124,15 +125,7 @@ function Shelf({ locale, t, f, all, owned, photos }: Common & { f: StoreFilters 
   const world = f.view === "all" ? undefined : f.view;
   const here = all.filter((p) => inView(p, f.view));
   const packs = here.filter((p) => matchesStore(p, f));
-  const levels = levelsOf(f.level ? [...here, { intensity: f.level }] : here);
-  const hasFree = here.some((p) => p.priceCents === 0);
-  const showFree = (hasFree && here.some((p) => p.priceCents > 0)) || !!f.free;
   const filtered = !!(f.level || f.free);
-  const toggle = (key: string, label: React.ReactNode, on: boolean, href: string) => (
-    <Link key={key} href={href} className={styles.chip} role="button" aria-pressed={on} scroll={false}>
-      {label}
-    </Link>
-  );
 
   return (
     <div className={styles.shelf} data-world={world ?? "all"}>
@@ -152,42 +145,15 @@ function Shelf({ locale, t, f, all, owned, photos }: Common & { f: StoreFilters 
       </header>
 
       <div className={`sg-page ${styles.shelfBody}`}>
-        {(levels.length > 1 || showFree) && (
-          <nav className={styles.spice} aria-label={c.filters}>
-            <div className={styles.spiceHead}>
-              <span id="spice-label" className={styles.spiceLabel}>
-                {c.spice}
-              </span>
-              <span className={styles.count} aria-live="polite">
-                {filtered ? fill(c.shown, { n: packs.length, total: here.length }) : packsWord(t, here.length)}
-                {filtered ? (
-                  <Link href={storeHref(locale, { view: f.view })} className={styles.clear} scroll={false}>
-                    {c.clear}
-                  </Link>
-                ) : null}
-              </span>
-            </div>
-            <div className={styles.scroll}>
-              <div className={styles.chips} role="group" aria-labelledby="spice-label">
-                {levels.length > 1 && toggle("all", c.all, !f.level, storeHref(locale, f, { level: undefined }))}
-                {levels.length > 1 &&
-                  levels.map((l) =>
-                    toggle(
-                      `l${l}`,
-                      <>
-                        <Pips level={l} />
-                        {t.common.intensity.levels[l as 1 | 2 | 3 | 4 | 5]}
-                      </>,
-                      f.level === l,
-                      storeHref(locale, f, { level: f.level === l ? undefined : l }),
-                    ),
-                  )}
-                {levels.length > 1 && showFree ? <span className={styles.sep} aria-hidden="true" /> : null}
-                {showFree && toggle("free", c.free, !!f.free, storeHref(locale, f, { free: !f.free || undefined }))}
-              </div>
-            </div>
-          </nav>
-        )}
+        <SpiceFilter
+          packs={here}
+          f={f}
+          shown={packs.length}
+          href={(spice) => storeHref(locale, { view: f.view, ...spice })}
+          t={c}
+          levels={t.common.intensity.levels}
+          packsWord={(n) => packsWord(t, n)}
+        />
 
         {packs.length === 0 ? (
           filtered ? (

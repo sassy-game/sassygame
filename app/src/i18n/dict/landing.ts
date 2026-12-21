@@ -38,10 +38,10 @@ export const landing = area(
       cta: "Vaata pakke",
       more: {
         questions:
-          "Kõige turvalisem algus. Erineva sügavusega küsimused, mis aitavad teil teineteist paremini tundma õppida, luua lähedust ja jõuda vestluses natuke sügavamale.",
+          "Kõige lihtsam algus: tavaline kaardipakk küsimustega, mis lähevad tasapisi sügavamale. Lugege kaart ette, vastake ja libistage edasi. Kontot pole vaja ja esimene pakk on tasuta.",
         games:
-          "Järgmine samm: küsimused ja teod läbisegi. Kaardid liiguvad teie vahel kordamööda ja iga kaart on ülesanne sellele, kelle kord parasjagu on.",
-        room: "Paljud on vähemalt korra elus ette kujutanud, milline oleks olla sellises toas. Nüüd on see võimalus olemas. Siin on valmis stsenaariumid, tegevused ja fantaasia: teie loote meeleolu, kaardid juhatavad.",
+          "Üks kaardipakk, kus küsimused, valikud ja punased teokaardid tulevad segamini. Lugege kaart ette, arutage või tehke, mis kaardil kirjas, ja libistage edasi. Te ei tea kunagi, millal järgmine teokaart avaneb.",
+        room: "Siin kaarte pole. Iga stsenaarium on samm-sammult lahti kirjutatud: mida vaja läheb, reeglid ja tegevused üksteise järel. Teie loote meeleolu, tekst juhatab.",
       },
       kicker: { questions: "Turvaline algus", games: "Julgem", room: "Kõige julgem" },
       packs: { one: "1 pakk", many: "{n} pakki" },
@@ -64,13 +64,14 @@ export const landing = area(
       prev: "Eelmine slaid",
       next: "Järgmine slaid",
       goTo: "Slaid {n}: {name}",
+      auto: "Pildid liiguvad ise edasi",
     },
     continue: { title: "Jätka mängimist", lead: "Sealt, kus pooleli jäi." },
     how: {
       title: "Kuidas see käib",
-      pick: { title: "Valige pakk", text: "Alustage kergelt või minge sügavamale. Iga paki juures on näha, kui julgeks see läheb." },
-      pass: { title: "Andke telefon edasi", text: "Üks telefon kahe peale. Iga kaart on ülesanne sellele, kelle kord on, siis ulatage edasi." },
-      pace: { title: "Mängige omas tempos", text: "Jätke ükskõik milline kaart vahele, tehke paus ja jätkake hiljem. Vastused jäävad teie vahele." },
+      pick: { title: "Valige maailm", text: "Küsimused, Väljakutsed või Mängutuba. Igas maailmas mängite isemoodi." },
+      pass: { title: "Mängige ühes telefonis", text: "Küsimustes ja Väljakutsetes libistate kaarte edasi ja tagasi. Mängutoas loete stsenaariumi samm-sammult." },
+      pace: { title: "Teie tempos", text: "Jätke kaart vahele, tehke paus ja jätkake hiljem. Lõpetada võib igal hetkel." },
     },
     journal: {
       lead: "Mõtted lähedasemateks õhtuteks, kaartide tegijatelt.",
@@ -83,7 +84,7 @@ export const landing = area(
       link: "Loe kasutustingimusi",
     },
     install: {
-      title: "Pange SASSYGAME oma avakuvale",
+      title: "Lisa SASSYGAME oma avakuvale",
       lead: "SASSYGAME on veebirakendus: poodi minna ega midagi alla laadida pole vaja. Lisage see avakuvale ja see avaneb nagu iga teine äpp.",
       benefits: {
         fullscreen: { title: "Täisekraan", text: "Pole aadressiriba ega brauseri nuppe. Ainult kaart ja teie kahekesi." },
@@ -151,10 +152,10 @@ export const landing = area(
       cta: "See the packs",
       more: {
         questions:
-          "The safest place to start. Questions of every depth that help you know each other better, feel closer and take the conversation a little deeper.",
+          "The simplest start: a plain deck of questions that go a little deeper as you play. Read the card aloud, answer and swipe on. No account needed, and the first pack is free.",
         games:
-          "The next step: questions and actions, mixed. The cards pass between you turn by turn, and each card is for whoever's turn it is.",
-        room: "Many people have imagined, at least once, what it would be like to be in a room like this. Now you can be. Ready scenarios, activities and fantasy: you set the mood, the cards lead the way.",
+          "One deck where questions, choices and red dare cards come mixed. Read the card aloud, talk it over or do what it says, and swipe on. You never know when the next dare opens.",
+        room: "No cards here. Each scenario is written out step by step: what you need, the rules and the actions one after another. You set the mood, the text leads the way.",
       },
       kicker: { questions: "A safe start", games: "Bolder", room: "The boldest" },
       packs: { one: "1 pack", many: "{n} packs" },
@@ -177,13 +178,14 @@ export const landing = area(
       prev: "Previous slide",
       next: "Next slide",
       goTo: "Slide {n}: {name}",
+      auto: "The pictures move on by themselves",
     },
     continue: { title: "Continue playing", lead: "Right where you left off." },
     how: {
       title: "How it works",
-      pick: { title: "Pick a pack", text: "Start light or go deeper. Every pack shows how intense it gets before you open it." },
-      pass: { title: "Pass the phone", text: "One phone between you. Each card is for whoever's turn it is, then hand it over." },
-      pace: { title: "Play at your pace", text: "Skip any card, pause whenever you like and pick it up later. Your answers stay between the two of you." },
+      pick: { title: "Pick a world", text: "Questions, Challenges or the Game Room. Each world plays its own way." },
+      pass: { title: "Play on one phone", text: "In Questions and Challenges you swipe the cards back and forth. In the Game Room you read a scenario step by step." },
+      pace: { title: "At your own pace", text: "Skip a card, take a break and carry on later. You can stop at any moment." },
     },
     journal: {
       lead: "Ideas for closer evenings, from the people who make the cards.",
@@ -196,7 +198,7 @@ export const landing = area(
       link: "Read the terms",
     },
     install: {
-      title: "Put SASSYGAME on your home screen",
+      title: "Add SASSYGAME to your home screen",
       lead: "SASSYGAME is a web app: no app store, nothing to download. Add it to your home screen and it opens like any other app.",
       benefits: {
         fullscreen: { title: "Full screen", text: "No address bar, no browser buttons. Just the card and the two of you." },
@@ -264,10 +266,10 @@ export const landing = area(
       cta: "Смотреть наборы",
       more: {
         questions:
-          "Самое безопасное начало. Вопросы разной глубины, которые помогут лучше узнать друг друга, стать ближе и зайти в разговоре чуть глубже.",
+          "Самое простое начало: обычная колода вопросов, которые постепенно становятся глубже. Прочитайте карту вслух, ответьте и листайте дальше. Аккаунт не нужен, первый набор бесплатный.",
         games:
-          "Следующий шаг: вопросы и действия вперемешку. Карты переходят от одного к другому по очереди, и каждая карта — задание для того, чей сейчас ход.",
-        room: "Многие хотя бы раз представляли, каково это — оказаться в такой комнате. Теперь это возможно. Готовые сценарии, действия и фантазии: настроение создаёте вы, дальше ведут карты.",
+          "Одна колода, где вопросы, выбор и красные карты-задания идут вперемешку. Прочитайте карту вслух, обсудите или сделайте то, что на ней написано, и листайте дальше. Никогда не знаешь, когда откроется следующее задание.",
+        room: "Здесь нет карт. Каждый сценарий расписан шаг за шагом: что понадобится, правила и действия одно за другим. Настроение создаёте вы, текст ведёт.",
       },
       kicker: { questions: "Безопасное начало", games: "Смелее", room: "Самое смелое" },
       packs: { one: "1 набор", many: "Наборов: {n}" },
@@ -290,13 +292,14 @@ export const landing = area(
       prev: "Предыдущий слайд",
       next: "Следующий слайд",
       goTo: "Слайд {n}: {name}",
+      auto: "Слайды листаются сами",
     },
     continue: { title: "Продолжить игру", lead: "С того места, где вы остановились." },
     how: {
       title: "Как это устроено",
-      pick: { title: "Выберите набор", text: "Начните с лёгкого или идите глубже. У каждого набора заранее видно, насколько он смелый." },
-      pass: { title: "Передавайте телефон", text: "Один телефон на двоих. Каждая карта — для того, чей ход, потом передайте телефон." },
-      pace: { title: "Играйте в своём темпе", text: "Пропускайте любые карты, делайте паузу и возвращайтесь позже. Ваши ответы остаются между вами." },
+      pick: { title: "Выберите мир", text: "Вопросы, Вызовы или Игровая комната. В каждом мире играют по-своему." },
+      pass: { title: "Играйте на одном телефоне", text: "В Вопросах и Вызовах вы листаете карты вперёд и назад. В Игровой комнате читаете сценарий шаг за шагом." },
+      pace: { title: "В своём темпе", text: "Пропустите карту, сделайте паузу и продолжите позже. Остановиться можно в любой момент." },
     },
     journal: {
       lead: "Идеи для более близких вечеров — от тех, кто придумывает карты.",

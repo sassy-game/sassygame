@@ -24,6 +24,7 @@ import {
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
+import { averageText, publicScore } from "@/domain/ratings";
 import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
@@ -78,11 +79,12 @@ export default async function PackPage({ params }: { params: Params }) {
   const pack = await getPlayablePack(db, slug, user);
   if (!pack) notFound();
   const scenarioPack = pack.kind === "scenarios";
-  const [owned, favs, counts, items] = await Promise.all([
+  const [owned, favs, counts, items, score] = await Promise.all([
     ownedPackIds(db, user?.id),
     favouritePackIds(db, user?.id),
     contentCounts(db, [pack]),
     scenarioPack ? scenariosOf(db, pack.id) : cardsOf(db, pack.id),
+    publicScore(db, pack.id),
   ]);
   const n = counts.get(pack.id) ?? 0;
 
@@ -194,6 +196,15 @@ export default async function PackPage({ params }: { params: Params }) {
                 </span>
                 {usage && <span>{usage}</span>}
                 <span>{countText}</span>
+                {score && (
+                  <span className={styles.score}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M12 3.2l2.66 5.39 5.95.87-4.3 4.2 1.01 5.92L12 16.78 6.68 19.58l1.01-5.92-4.3-4.2 5.95-.87z" />
+                    </svg>
+                    <span className="sg-visually-hidden">{fill(s.scoreLabel, { avg: averageText(score.average, locale), n: score.count })}</span>
+                    <span aria-hidden="true">{fill(s.score, { avg: averageText(score.average, locale), n: score.count })}</span>
+                  </span>
+                )}
               </p>
 
               <div className={styles.actions} id="pack-actions">

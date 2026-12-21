@@ -9,8 +9,8 @@ import type { Pack } from "@/domain/admin/packs";
 import { CARD_TYPES_OF_KIND, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { bulkCardsAction } from "../../_actions/packs";
 
-const TURNS_NOTE =
-  "Väljakutsetes mängitakse kordamööda ja kaardid tulevad segamini. Küsimus: vastab see, kelle kord on. Valik: kaks varianti, mängija valib ühe. Üllatus: tegevus, mis on peidus, kuni mängija kaardi avab. Tüüpi saab vahetada rea nupuga.";
+const DECK_NOTE =
+  "Väljakutsed on üks kaardipakk, kaardid tulevad segamini. Küsimus: loete ette ja räägite. Valik: A või B, mille üle arutate. Teokaart: punane ülesanne sellele, kes kaardi avas; kui annad sellele kaks valikut, valib mängija, kas teeb ise või laseb partneril teha. Liiki saab vahetada rea nupuga.";
 
 const stored = (c: Card): StoredCard => ({ id: c.id, type: c.type, level: c.level, position: c.position, body: c.body, optionA: c.optionA, optionB: c.optionB });
 
@@ -20,7 +20,7 @@ export function CardsSection({ pack, cards }: { pack: Pack; cards: Card[] }) {
   const typeLabels = Object.fromEntries(types.map((t) => [t, cardTypeLabel(t)]));
   // the row's type button is small: "Valik (kaks varianti)" → "Valik"
   const shortLabels = Object.fromEntries(types.map((t) => [t, typeLabels[t].replace(/\s*\(.*\)$/, "")]));
-  const note = WORLD_OF_KIND[pack.kind] === "games" ? TURNS_NOTE : undefined;
+  const note = WORLD_OF_KIND[pack.kind] === "games" ? DECK_NOTE : undefined;
 
   return (
     <section className={ui.section} id="kaardid">

@@ -17,6 +17,7 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [offers, setOffers] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(linkError ? "link" : null);
@@ -32,7 +33,7 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
     if (!consent) return setError("consent");
     setBusy(true);
     setError(null);
-    const r = await post("/api/auth/start", { email, locale, consent: true, next });
+    const r = await post("/api/auth/start", { email, locale, consent: true, offers, next });
     setBusy(false);
     if (!r.ok) return setError(r.error && r.error in t.errors ? r.error : "server");
     setDevCode(r.devCode ?? null);
@@ -124,6 +125,18 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
             {t.termsLink}
           </Link>
           {after}
+        </span>
+      </label>
+      <label className={styles.agree}>
+        <input type="checkbox" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
+        <span className={styles.box} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16">
+            <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span>
+          {t.offers}
+          <small className={styles.optional}>{t.offersHint}</small>
         </span>
       </label>
       {error && <p className="sg-error" role="alert">{t.errors[error]}</p>}

@@ -31,7 +31,12 @@ export async function currentTermsVersion(db: Db): Promise<number> {
 }
 
 /** What a sign-in records about the person on the way in. */
-export type Consent = { locale: Locale; ageConfirmed: true; termsAccepted: true };
+/**
+ * What the person agreed to on the form. `offers`: the optional "offers and news" box, read from the browser that asked
+ * for the sign-in (OFFERS_COOKIE, server/session.ts) and never from the sign-in itself: anyone can ask for a sign-in for
+ * any address, so a choice stored with it would let someone tick the box for another person.
+ */
+export type Consent = { locale: Locale; ageConfirmed: true; termsAccepted: true; offers?: boolean };
 
 export type Login = { sessionRaw: string; userId: string; isNew: boolean };
 
@@ -78,8 +83,12 @@ export async function issueLogin(db: Db, email: string, now = new Date()): Promi
   });
 }
 
-/** Creates the user if new, records consent, starts a session. */
+/**
+ * Creates the user if new, records consent, starts a session. `consent.offers`: this browser's form asked for offers and
+ * news (an unticked box changes nothing: the switch on the account page turns them off).
+ */
 async function startSession(t: Db, address: string, now: Date, consent: Consent): Promise<Login> {
+  const offers = consent.offers === true;
   const [existing] = await t.select().from(users).where(eq(users.email, address)).limit(1);
   const termsVersion = await currentTermsVersion(t);
   const user =
@@ -87,7 +96,7 @@ async function startSession(t: Db, address: string, now: Date, consent: Consent)
     (
       await t
         .insert(users)
-        .values({ email: address, locale: consent.locale, ageConfirmedAt: now, termsAcceptedAt: now, termsVersion })
+        .values({ email: address, locale: consent.locale, ageConfirmedAt: now, termsAcceptedAt: now, termsVersion, offersConsentAt: offers ? now : null })
         .returning()
     )[0];
   if (existing) {
@@ -97,6 +106,7 @@ async function startSession(t: Db, address: string, now: Date, consent: Consent)
         lastSeenAt: now,
         ageConfirmedAt: existing.ageConfirmedAt ?? now,
         ...(existing.termsVersion !== termsVersion ? { termsAcceptedAt: now, termsVersion } : {}),
+        ...(offers && !existing.offersConsentAt ? { offersConsentAt: now } : {}),
       })
       .where(eq(users.id, existing.id));
   }

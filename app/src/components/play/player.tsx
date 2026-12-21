@@ -2,21 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { PhotoSource } from "@/components/photo/photos";
 import type { PlayCard } from "@/domain/play/cards";
 import { randomSeed } from "@/domain/play/deck";
-import { NAME_MAX } from "@/domain/play/names";
 import { resumeIndex } from "@/domain/play/preview";
 import type { SavedGame } from "@/domain/play/saved";
-import type { BoardProps } from "./board";
 import { LockedNote } from "./end-screen";
+import { DeckBoard } from "./deck-board";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
-import { QuestionsBoard } from "./questions-board";
 import { fill, type GameTexts } from "./texts";
-import { TurnsBoard } from "./turns-board";
 import { type SaveAction, useProgress } from "./use-progress";
-import { usePartners } from "./use-partners";
 import { EmojiText } from "@/components/content/emoji-text";
 import { RateGame, type RateActions } from "./rate-game";
 
@@ -24,14 +19,9 @@ export type CardKind = "questions" | "this_or_that" | "guess" | "challenge" | "s
 
 type Game = { start: number; seed: number; saved: SavedGame; round: number };
 
-/** QUESTIONS in the admin's order; every CHALLENGES pack (whatever its kind) as one shuffled deck, turn by turn. */
-function Board({ kind, ...props }: BoardProps & { kind: CardKind }) {
-  return kind === "questions" ? <QuestionsBoard {...props} /> : <TurnsBoard {...props} />;
-}
-
 /**
- * Plays a card pack on one phone. Starts with the pack, the consent line and the optional partner names, offers to
- * continue where the players stopped, then hands over to the board of the pack's kind.
+ * Plays a card pack on one phone. Starts with the pack and the consent line, offers to continue where the players
+ * stopped, then hands over to the deck (QUESTIONS in the pack's order; every CHALLENGES pack as one shuffled deck).
  * `cards` are only the playable ones (the server sliced off the locked ones); `saved` is a signed-in player's position.
  */
 export function Player({
@@ -45,7 +35,6 @@ export function Player({
   packHref,
   t,
   saveAction,
-  taskPhoto,
   endNote,
   rate,
 }: {
@@ -59,14 +48,12 @@ export function Player({
   packHref: string;
   t: GameTexts;
   saveAction: SaveAction | null;
-  taskPhoto: PhotoSource;
   /** Shown under the last card (an admin's try of a pack that is not live yet). */
   endNote?: React.ReactNode;
   /** The stars on the last card, when the whole deck can be played: `action` saves them (null: an admin's try). */
   rate?: { actions: RateActions | null };
 }) {
   const { local, save } = useProgress(slug, saveAction);
-  const { names, setName, name } = usePartners([t.names.partner1, t.names.partner2]);
   const [game, setGame] = useState<Game | null>(null);
 
   // A signed-in player continues from the server (any device), else from this phone.
@@ -82,21 +69,19 @@ export function Player({
   if (game) {
     return (
       <div className={styles.screen}>
-        <Board
+        <DeckBoard
           key={game.round}
-          kind={kind}
+          world={kind === "questions" ? "questions" : "games"}
           cards={cards}
           start={game.start}
           seed={game.seed}
           saved={game.saved}
           t={t}
-          name={name}
           lockedCount={lockedCount}
           packHref={packHref}
           exitHref={packHref}
           onProgress={(position, extra) => save(position, extra)}
           onRestart={() => begin(0)}
-          taskPhoto={taskPhoto}
           endNote={endNote}
           rate={rate ? <RateGame game={slug} t={t.rate} actions={rate.actions} /> : undefined}
         />
@@ -133,28 +118,6 @@ export function Player({
         )
       ) : (
         <>
-          <fieldset className={styles.names}>
-            <legend className={styles.namesTitle}>{t.names.title}</legend>
-            <p className={styles.namesHint}>{t.names.hint}</p>
-            <div className={styles.nameRow}>
-              {([0, 1] as const).map((p) => (
-                <div key={p} className={styles.nameField}>
-                  <label htmlFor={`partner-${p}`}>{p === 0 ? t.names.first : t.names.second}</label>
-                  <input
-                    id={`partner-${p}`}
-                    className="sg-input"
-                    value={names[p]}
-                    placeholder={p === 0 ? t.names.partner1 : t.names.partner2}
-                    onChange={(e) => setName(p, e.target.value)}
-                    maxLength={NAME_MAX}
-                    autoComplete="off"
-                    autoCapitalize="words"
-                    enterKeyHint="done"
-                  />
-                </div>
-              ))}
-            </div>
-          </fieldset>
 
           <div className={styles.stack}>
             {resume !== null && <p className={styles.hint}>{fill(t.continueAt, { n: stoppedAt, total: cards.length })}</p>}

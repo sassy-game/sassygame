@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import styles from "./account.module.css";
@@ -39,6 +39,46 @@ export function LanguageChoice({ value, saved, action, t }: { value: Locale; sav
         <p className={styles.hint}>{t.languageHint}</p>
       </fieldset>
     </form>
+  );
+}
+
+/**
+ * Offers and news by e-mail, as a switch that saves itself (Maria, 20.12). The same choice as the optional tick box at
+ * sign-in. "Saved" shows for two seconds; if the save fails, the switch goes back.
+ */
+export function OffersSwitch({ value, action, t }: { value: boolean; action: (on: boolean) => Promise<boolean>; t: Pick<T, "offers" | "offersHint" | "saved"> }) {
+  const [on, setOn] = useState(value);
+  const [saved, setSaved] = useState(false);
+  const [pending, start] = useTransition();
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  const change = (next: boolean) => {
+    setOn(next);
+    start(async () => {
+      const ok = await action(next);
+      if (ok) setSaved(true);
+      else setOn(!next);
+    });
+  };
+  return (
+    <div className={styles.offers}>
+      <label className={styles.offersRow}>
+        <span className={styles.offersText}>
+          <span className={styles.offersTitle}>{t.offers}</span>
+          <span className={styles.offersHint}>{t.offersHint}</span>
+        </span>
+        <span className={styles.switch}>
+          <input type="checkbox" role="switch" checked={on} disabled={pending} onChange={(e) => change(e.target.checked)} />
+          <span aria-hidden="true" />
+        </span>
+      </label>
+      <span className={styles.saved} role="status">
+        {saved ? t.saved : ""}
+      </span>
+    </div>
   );
 }
 

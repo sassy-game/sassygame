@@ -1,65 +1,60 @@
 /*
-  The flame intro (19.12). Shown only while <html data-intro="play"> (set before the first paint, once per visit).
-  Timeline: 0-600 ms a red line draws the S; 420-900 ms it fills from the bottom; 900-1200 ms it flickers; 1200-1620 ms
-  it steps left as the name comes out from behind it; from 1800 ms it flies to the top bar (flame-intro.tsx).
-  The S starts 2.68em to the right, so it stands alone in the middle until the name shows.
+  The flame intro (19.12; 20.12: only the flame). Shown only while <html data-intro="play"> (set before the first
+  paint, once per visit) and while it lands ("landing"). Timeline: 0-600 ms a red line draws the S; 420-900 ms it fills
+  from the bottom; 900-1200 ms it flickers; from 1500 ms it flies to the top bar's logo and melts into it
+  (flame-intro.tsx).
 */
 
 .intro { display: none; }
-:global(html[data-intro="play"]) .intro {
+:global(html[data-intro="play"]) .intro, :global(html[data-intro="landing"]) .intro {
   display: block; position: fixed; inset: 0; z-index: 200; cursor: pointer;
   /* in case the scripts never come: gone after 5 s all the same */
   animation: gone 300ms ease 5s forwards;
 }
-/* the top bar's logo waits until the intro's logo lands on it (5 s at the most, as above) */
+/* the top bar's logo waits until the flame comes to it (5 s at the most, as above), then fades in under it */
+:global([data-intro-target]) { transition: opacity 420ms ease; }
 :global(html[data-intro="play"] [data-intro-target]) { opacity: 0; animation: back 1ms linear 5.2s forwards; }
 @keyframes gone { to { opacity: 0; visibility: hidden; } }
 @keyframes back { to { opacity: 1; } }
 
 .backdrop { position: absolute; inset: 0; background: var(--black); }
 
-.logo, .bloom { font-size: clamp(44px, 5vw, 72px); }
+.logo, .bloom { font-size: clamp(84px, 11vw, 128px); }
 .logo {
   position: fixed; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); transform-origin: 50% 50%;
-  display: inline-flex; align-items: center; gap: 0.3em;
-  line-height: 1; letter-spacing: -0.025em; white-space: nowrap; color: var(--text);
+  display: inline-flex; line-height: 1;
 }
-.word { font-family: var(--font-sans); font-weight: 300; animation: name 1620ms cubic-bezier(0.45, 0, 0.2, 1) both; }
-.word b { font-weight: 700; }
-.mark { width: 0.743em; height: 1em; overflow: visible; transform-origin: 50% 100%; animation: step 1620ms cubic-bezier(0.45, 0, 0.2, 1) both; }
+.mark { width: 0.743em; height: 1em; overflow: visible; transform-origin: 50% 100%; animation: flicker 1200ms cubic-bezier(0.45, 0, 0.2, 1) both; }
 .fill { fill: var(--red-hi); animation: rise 900ms ease-out both; }
 .line {
-  fill: none; stroke: var(--red-ink); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1;
+  fill: none; stroke: var(--red-ink); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1;
   animation: draw 600ms cubic-bezier(0.5, 0, 0.3, 1) both;
 }
-/* the red light behind the S, following it as it steps aside */
+/* the red light behind the flame */
 .bloom {
-  position: fixed; left: 50%; top: 50%; z-index: 1; width: 12em; height: 12em; border-radius: 50%; pointer-events: none;
+  position: fixed; left: 50%; top: 50%; z-index: 1; width: 4em; height: 4em; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgb(224 22 47 / 55%), rgb(200 16 46 / 22%) 45%, rgb(58 2 12 / 0%));
-  transform: translate(calc(-50% - 2.68em), -50%);
-  animation: glow 1620ms ease-out both;
+  transform: translate(-50%, -50%);
+  animation: glow 1200ms ease-out both;
 }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes rise { 0%, 46.7% { clip-path: inset(100% 0 0 0); } 100% { clip-path: inset(0); } }
-@keyframes step {
-  0%, 55.5% { transform: translateX(2.68em); }
-  61% { transform: translateX(2.68em) scale(0.97, 1.06) skewX(-2deg); }
-  68.5% { transform: translateX(2.68em) scale(1.02, 0.97) skewX(1.5deg); }
-  74% { transform: translateX(2.68em); }
-  100% { transform: translateX(0); }
+@keyframes flicker {
+  0%, 75% { transform: none; }
+  82% { transform: scale(0.97, 1.06) skewX(-2deg); }
+  91% { transform: scale(1.02, 0.97) skewX(1.5deg); }
+  100% { transform: none; }
 }
-@keyframes name { 0%, 74% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0); } }
 @keyframes glow {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
-  43% { opacity: 1; }
-  74% { transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 1; transform: translate(calc(-50% - 2.68em), -50%) scale(1); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-/* less motion: the whole logo at once, a short fade in; it fades out with the black (flame-intro.tsx) */
+/* less motion: the flame at once, a short fade in; it fades out with the black (flame-intro.tsx) */
 @media (prefers-reduced-motion: reduce) {
-  .word, .mark, .fill, .line, .bloom { animation: none; }
+  .mark, .fill, .line, .bloom { animation: none; }
   .logo { animation: show 300ms ease both; }
 }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }

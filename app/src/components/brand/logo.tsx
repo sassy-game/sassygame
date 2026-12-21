@@ -12,14 +12,18 @@ export function Mark({ size = 28, className }: { size?: number; className?: stri
   );
 }
 
-/** The S and the wordmark: "sassy" bold, "game" light (direction F). `size` is the height of the S and of the type. */
-export function Logo({ size = 23 }: { size?: number }) {
+/** The wordmark file (public/brand): 795 × 128 px, white on see-through. */
+const WORDMARK = { src: "/brand/sassygame-wordmark.webp", width: 795, height: 128 };
+
+/**
+ * Maria's logo "in the right font" (20.12): "sassy" bold, "game" light, white. `size` is its height in px. The image
+ * has no name of its own (`alt=""`): the link around it names it.
+ */
+export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <span className={styles.logo} style={{ fontSize: size }}>
-      <Mark size={size} />
-      <span className={styles.word}>
-        <b>sassy</b>game
-      </span>
+    <span className={styles.logo}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small see-through WebP, the same on every page */}
+      <img src={WORDMARK.src} alt="" width={Math.round((size * WORDMARK.width) / WORDMARK.height)} height={size} decoding="async" fetchPriority="high" />
     </span>
   );
 }

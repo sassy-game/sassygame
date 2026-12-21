@@ -26,22 +26,22 @@ export function toPlayCard(card: Pick<Card, "id" | "type" | "level" | "body" | "
   };
 }
 
-/** Both options filled in: a choice to pick from (THIS OR THAT, GUESS with options). */
+/** Both options filled in: a choice to talk over (CHALLENGES), or a deed card the player picks a side of. */
 export const hasOptions = (card: Pick<PlayCard, "a" | "b">) => card.a.trim() !== "" && card.b.trim() !== "";
 
-/** A "task" card (or a choice card without both options) is a SURPRISE CARD: an action, not a choice. */
-export const isSurpriseCard = (card: Pick<PlayCard, "type" | "a" | "b">) => card.type === "task" || !hasOptions(card);
-
 /**
- * How a card plays in CHALLENGES (the games world, the owner's letter of 16.12): one mixed deck, turn by turn, and each
- * card is for whoever's turn it is. "question": answered aloud; "choice": two options, the player picks one; "surprise":
- * an action, hidden until the player opens it.
+ * How a card plays in CHALLENGES (the games world, Maria's notes of 20.12): one plain deck, Back and Next, no names and
+ * no turns. "question": read it out and talk; "choice": A or B, talked over (nothing to press); "deed": a red deed card,
+ * a task for whoever opened it; "deedChoice": a red deed card with two options (do it yourself, or let the partner).
+ * A guess card plays as a question or a choice (Maria decides whether those stay, 20.12).
  */
-export type TurnMode = "question" | "choice" | "surprise";
+export type DeckMode = "question" | "choice" | "deed" | "deedChoice";
 
-export function turnMode(card: Pick<PlayCard, "type" | "a" | "b">): TurnMode {
-  if (card.type === "question") return "question";
-  if (card.type === "guess") return hasOptions(card) ? "choice" : "question";
-  if (card.type === "choice") return hasOptions(card) ? "choice" : "surprise";
-  return "surprise";
+export function deckMode(card: Pick<PlayCard, "type" | "a" | "b">): DeckMode {
+  const options = hasOptions(card);
+  if (card.type === "task" || card.type === "challenge") return options ? "deedChoice" : "deed";
+  return options && card.type !== "question" ? "choice" : "question";
 }
+
+/** A red card: the screen turns red and the card turns over when it comes. */
+export const isDeed = (mode: DeckMode) => mode === "deed" || mode === "deedChoice";

@@ -1,0 +1,17 @@
+/* "Every game is voluntary" (canvas page b4, boards 14 and 15). */
+.note {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start;
+  padding: 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: rgb(20 20 21 / 72%);
+}
+.icon { width: 26px; height: 26px; fill: none; stroke: var(--red-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.text { margin: 0; color: var(--text-2); font-size: 0.9375rem; line-height: 1.45; }
+.title { display: block; margin-bottom: 2px; color: var(--text); font-size: 1rem; font-weight: 600; }
+
+/* the box: red-lit, as Home's consent note */
+.note[data-look="box"] {
+  gap: 10px 12px; padding: 22px 20px; border-radius: var(--r-lg);
+  border-color: color-mix(in srgb, var(--red-ink) 28%, var(--line));
+  background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--red) 22%, transparent), rgb(20 20 21 / 90%) 60%);
+}
+.note[data-look="box"] .title { margin-bottom: 6px; font-size: 1.1875rem; }
+.note[data-look="box"] .text { font-size: 0.9375rem; line-height: 1.5; }

@@ -32,7 +32,7 @@ All copy comes from `app/src/db/seed.ts` and `app/src/i18n/dict/*`. Nothing from
 - **Ground:** dark velvet.
 - **Spotlight:** one blurred pool of light per screen, taken from the moodboard. Put it behind the hero or behind the card in play, never twice on one screen.
 - **The card:** the playing card is the one thing people remember. Spend boldness on the card and keep everything else quiet.
-- **Fonts:** Yeseva One for display text, card text and world names. Onest for everything else.
+- **Fonts:** Yeseva One for display text, card text and world names. Onest for everything else. (Since 20.12: Manrope for everything, Oswald capitals only for titles on photos; see `app/src/app/fonts.ts`.)
 
 ## Token changes for `app/src/app/globals.css`
 

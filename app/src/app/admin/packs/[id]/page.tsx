@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { sitePhotosOrDefault } from "@/domain/site-photos";
 import { orders } from "@/db/schema";
 import { listCards } from "@/domain/admin/cards";
 import { getPack } from "@/domain/admin/packs";
@@ -48,11 +47,10 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   if (!pack) notFound();
   // scenarios opened by "+ Lisa stsenaarium" and left empty go away after an hour
   if (pack.kind === "scenarios") await deleteEmptyDraftScenarios(db, pack.id);
-  const [cards, scenarios, [sold], photos, fp, rating, comments] = await Promise.all([
+  const [cards, scenarios, [sold], fp, rating, comments] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),
     db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
-    sitePhotosOrDefault(db),
     packFingerprint(db, pack),
     packRating(db, id),
     packComments(db, id),
@@ -144,7 +142,6 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
                   packId={pack.id}
                   kind={pack.kind}
                   photo={packPhoto(pack)}
-                  taskPhoto={photos.task}
                   initial={cards.map((c) => ({ key: c.id, type: c.type, level: c.level, body: c.body, optionA: c.optionA, optionB: c.optionB }))}
                 />
               </InspectorSection>

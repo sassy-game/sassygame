@@ -2,8 +2,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { cards } from "@/db/schema";
 import { accessTo, cardsOf, ownedPackIds, grantPack } from "@/domain/packs";
-import { hasOptions, isSurpriseCard, toPlayCard, turnMode } from "@/domain/play/cards";
-import { cleanName, NAME_MAX, parseNames, partnerName } from "@/domain/play/names";
+import { deckMode, hasOptions, toPlayCard } from "@/domain/play/cards";
 import { isPlayable, previewSlice, resumeIndex } from "@/domain/play/preview";
 import { lines, textSize } from "@/domain/play/text";
 import { makePack, makeTestDb, makeUser, tx } from "../helpers/db";
@@ -80,42 +79,21 @@ describe("what reaches the browser", () => {
     const card = toPlayCard({ id: "x", type: "choice", level: 9, body: tx("Hommik", "Morning"), optionA: tx("A"), optionB: {} }, "en");
     expect(card).toEqual({ id: "x", type: "choice", level: 5, body: "Morning", a: "A", b: "" });
     expect(hasOptions(card)).toBe(false);
-    expect(isSurpriseCard(card)).toBe(true);
-    expect(isSurpriseCard({ type: "choice", a: "x", b: "y" })).toBe(false);
-    expect(isSurpriseCard({ type: "task", a: "x", b: "y" })).toBe(true);
   });
 
-  test("in CHALLENGES every card plays as a question, a choice or a surprise", () => {
-    expect(turnMode({ type: "question", a: "", b: "" })).toBe("question");
-    expect(turnMode({ type: "choice", a: "Magamistoas", b: "Kuskil avalikus kohas" })).toBe("choice");
-    expect(turnMode({ type: "choice", a: "Ainult üks", b: "" })).toBe("surprise");
-    expect(turnMode({ type: "task", a: "", b: "" })).toBe("surprise");
-    expect(turnMode({ type: "challenge", a: "", b: "" })).toBe("surprise");
-    expect(turnMode({ type: "guess", a: "", b: "" })).toBe("question");
-    expect(turnMode({ type: "guess", a: "Tee", b: "Kohv" })).toBe("choice");
+  test("in CHALLENGES every card plays as a question, a choice or a red deed card", () => {
+    expect(deckMode({ type: "question", a: "", b: "" })).toBe("question");
+    expect(deckMode({ type: "choice", a: "Magamistoas", b: "Kuskil avalikus kohas" })).toBe("choice");
+    expect(deckMode({ type: "choice", a: "Ainult üks", b: "" })).toBe("question");
+    expect(deckMode({ type: "task", a: "", b: "" })).toBe("deed");
+    expect(deckMode({ type: "task", a: "Suudlen ise", b: "Lasen end suudelda" })).toBe("deedChoice");
+    expect(deckMode({ type: "challenge", a: "", b: "" })).toBe("deed");
+    expect(deckMode({ type: "guess", a: "", b: "" })).toBe("question");
+    expect(deckMode({ type: "guess", a: "Tee", b: "Kohv" })).toBe("choice");
   });
 });
 
-describe("partner names and texts", () => {
-  test("names are trimmed and capped", () => {
-    expect(cleanName("  Anna   Maria")).toBe("Anna Maria");
-    expect(cleanName("x".repeat(40))).toHaveLength(NAME_MAX);
-    expect(cleanName(5)).toBe("");
-  });
-
-  test("names read back from storage, bad data reads as none", () => {
-    expect(parseNames('["Anna","Mart"]')).toEqual(["Anna", "Mart"]);
-    expect(parseNames("{")).toEqual(["", ""]);
-    expect(parseNames('{"a":1}')).toEqual(["", ""]);
-    expect(parseNames(null)).toEqual(["", ""]);
-  });
-
-  test("a missing name falls back to Partner 1/2", () => {
-    const fallback: [string, string] = ["Partner 1", "Partner 2"];
-    expect(partnerName(["Anna", " "], 0, fallback)).toBe("Anna");
-    expect(partnerName(["Anna", " "], 1, fallback)).toBe("Partner 2");
-  });
-
+describe("texts", () => {
   test("rules one per line", () => {
     expect(lines("One\r\n\n  Two  \nThree\n")).toEqual(["One", "Two", "Three"]);
     expect(lines("")).toEqual([]);

@@ -12,7 +12,7 @@ const text = (col: typeof cards.body, lang: string) => sql`btrim(coalesce(${col}
 
 function missingIn(l: Locale): SQL {
   return sql`(case when ${cards.type} = 'choice' then ${text(cards.optionA, l)} = '' or ${text(cards.optionB, l)} = ''
-    else ${text(cards.body, l)} = '' or (${cards.type} = 'guess' and ${text(cards.optionA, "et")} <> '' and (${text(cards.optionA, l)} = '' or ${text(cards.optionB, l)} = '')) end)`;
+    else ${text(cards.body, l)} = '' or (${cards.type} in ('guess', 'task', 'challenge') and ${text(cards.optionA, "et")} <> '' and (${text(cards.optionA, l)} = '' or ${text(cards.optionB, l)} = '')) end)`;
 }
 
 const done = (l: Locale) => sql<number>`(count(*) filter (where not ${missingIn(l)}))::int`;

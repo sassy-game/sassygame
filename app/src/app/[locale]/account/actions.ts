@@ -23,6 +23,26 @@ export async function saveLanguage(formData: FormData): Promise<void> {
 }
 
 /**
+ * The offers and news switch (Maria, 20.12): on records when the person asked for them, off forgets it. Saves itself;
+ * false when it could not be saved (the switch then goes back).
+ */
+export async function saveOffers(on: boolean): Promise<boolean> {
+  if (typeof on !== "boolean") return false;
+  const user = await currentUser();
+  if (!user) return false;
+  try {
+    await getDb()
+      .update(users)
+      .set({ offersConsentAt: on ? (user.offersConsentAt ?? new Date()) : null })
+      .where(eq(users.id, user.id));
+    return true;
+  } catch (e) {
+    logFailure("[account] the offers choice could not be saved", e);
+    return false;
+  }
+}
+
+/**
  * Deletes the signed-in account once the confirmation box is ticked. The user row goes; its sessions, entitlements, favourites and
  * plays go with it (on delete cascade); its orders stay for the books with their e-mail, and user_id set to null. Then the session
  * cookie is cleared and the person lands on the home page.

@@ -11,9 +11,9 @@ import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
-import { DeleteAccount, LanguageChoice, SignOutButton } from "./account-client";
+import { DeleteAccount, LanguageChoice, OffersSwitch, SignOutButton } from "./account-client";
 import styles from "./account.module.css";
-import { deleteAccount, saveLanguage } from "./actions";
+import { deleteAccount, saveLanguage, saveOffers } from "./actions";
 import { EmojiText } from "@/components/content/emoji-text";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -45,6 +45,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           <span className={styles.email}>{user.email}</span>
         </div>
         <LanguageChoice value={preferred} saved={saved} action={saveLanguage} t={p} />
+        <OffersSwitch value={user.offersConsentAt !== null} action={saveOffers} t={p} />
       </section>
 
       <section aria-labelledby="purchases">

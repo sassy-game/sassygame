@@ -4,7 +4,8 @@
 
   Colour: true black, one red, white type. The photos carry the mood; the interface stays out of their way.
     Every world uses the same red; there are no world colours.
-  Type: Onest for everything; Oswald 600 in capitals only for pack and world titles set on photos (.sg-title).
+  Type: Manrope for everything (the owner's choice, 20.12); Oswald 600 in capitals only for pack and world titles set on
+  photos (.sg-title).
   The admin maps these names onto its own colours (.desk in components/admin/admin.module.css).
 */
 
@@ -35,8 +36,8 @@
   --accent-ink: var(--red-ink);
   --on-accent: #fff;
 
-  --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-title: "Oswald", "Onest", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-title: "Oswald", "Manrope", system-ui, sans-serif;
 
   /* Type scale (1.25, from 16px). The smallest text is 12px. */
   --t-xs: 0.8rem;

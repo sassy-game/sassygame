@@ -165,12 +165,12 @@ const PACKS: PackSeed[] = [
     priceCents: 590,
     previewCount: 2,
     cards: [
-      { type: "challenge", body: t("Sosista oma partnerile kõrva midagi, mida sa pole talle kunagi öelnud.", "Whisper something you have never told your partner into their ear.", "Прошепчи партнёру на ухо то, чего никогда ему не говорил(а).") },
-      { type: "challenge", body: t("Tantsi ühe laulu jooksul nii, nagu keegi ei vaataks.", "Dance for one song as if nobody were watching.", "Станцуй одну песню так, будто никто не смотрит.") },
-      { type: "challenge", body: t("Anna oma partnerile kahe minuti õlamassaaž.", "Give your partner a two-minute shoulder massage.", "Сделай партнёру двухминутный массаж плеч.") },
-      { type: "challenge", body: t("Kirjelda kolme sõnaga, mida sa praegu tunned.", "Describe in three words what you are feeling right now.", "Опиши тремя словами, что ты сейчас чувствуешь.") },
-      { type: "challenge", body: t("Suudle oma partnerit kohta, mille tema valib.", "Kiss your partner wherever they choose.", "Поцелуй партнёра туда, куда он(а) выберет.") },
-      { type: "challenge", body: t("Seo oma partneri silmad kinni ja lase tal arvata, mis on sinu käes.", "Blindfold your partner and let them guess what is in your hand.", "Завяжи партнёру глаза и дай угадать, что у тебя в руке.") },
+      { type: "task", body: t("Sosista oma partnerile kõrva midagi, mida sa pole talle kunagi öelnud.", "Whisper something you have never told your partner into their ear.", "Прошепчи партнёру на ухо то, чего никогда ему не говорил(а).") },
+      { type: "task", body: t("Tantsi ühe laulu jooksul nii, nagu keegi ei vaataks.", "Dance for one song as if nobody were watching.", "Станцуй одну песню так, будто никто не смотрит.") },
+      { type: "task", body: t("Anna oma partnerile kahe minuti õlamassaaž.", "Give your partner a two-minute shoulder massage.", "Сделай партнёру двухминутный массаж плеч.") },
+      { type: "task", body: t("Kirjelda kolme sõnaga, mida sa praegu tunned.", "Describe in three words what you are feeling right now.", "Опиши тремя словами, что ты сейчас чувствуешь.") },
+      { type: "task", body: t("Suudle oma partnerit kohta, mille tema valib.", "Kiss your partner wherever they choose.", "Поцелуй партнёра туда, куда он(а) выберет.") },
+      { type: "task", body: t("Seo oma partneri silmad kinni ja lase tal arvata, mis on sinu käes.", "Blindfold your partner and let them guess what is in your hand.", "Завяжи партнёру глаза и дай угадать, что у тебя в руке.") },
     ],
   },
   {

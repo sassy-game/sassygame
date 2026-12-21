@@ -22,7 +22,7 @@ export const common = area(
     },
     worlds: {
       questions: { title: "Küsimused", tagline: "Vestlus, mis viib sügavamale" },
-      games: { title: "Väljakutsed", tagline: "Küsimused ja teod kordamööda" },
+      games: { title: "Väljakutsed", tagline: "Küsimused, valikud ja teokaardid" },
       room: { title: "Mängutuba", tagline: "Fantaasia ja stsenaariumid" },
     },
     actions: {
@@ -81,7 +81,7 @@ export const common = area(
     },
     worlds: {
       questions: { title: "Questions", tagline: "Questions that take you deeper" },
-      games: { title: "Challenges", tagline: "Questions and actions, turn by turn" },
+      games: { title: "Challenges", tagline: "Questions, choices and dares" },
       room: { title: "Game Room", tagline: "Fantasy and scenarios" },
     },
     actions: {
@@ -140,7 +140,7 @@ export const common = area(
     },
     worlds: {
       questions: { title: "Вопросы", tagline: "Вопросы, которые ведут глубже" },
-      games: { title: "Вызовы", tagline: "Вопросы и действия по очереди" },
+      games: { title: "Вызовы", tagline: "Вопросы, выбор и задания" },
       room: { title: "Игровая комната", tagline: "Фантазии и сценарии" },
     },
     actions: {

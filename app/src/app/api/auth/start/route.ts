@@ -11,12 +11,15 @@ import { sameOrigin } from "@/server/origin";
 import { loginMail } from "@/server/login-mail";
 import { mailConfigured, sendMail } from "@/server/mail";
 import { allow, clientIp } from "@/server/ratelimit";
+import { OFFERS_COOKIE, offersCookieOptions } from "@/server/session";
 
 const Body = z.object({
   email: z.string().max(254),
   locale: z.enum(LOCALES),
   /** "I am 18 or older and accept the terms": the form cannot be sent without it. */
   consent: z.literal(true),
+  /** The optional "send me offers and news of new games" box (unticked unless the person ticks it). */
+  offers: z.boolean().optional(),
   next: z.string().max(500).optional(),
 });
 
@@ -36,16 +39,20 @@ export async function POST(request: NextRequest) {
     const devMode = !env.production && !mailConfigured();
     if (env.production && !mailConfigured()) return NextResponse.json({ error: "mail" }, { status: 503 });
 
-    const login = await issueLogin(db, email);
+    const login = await issueLogin(db, email, new Date());
     if (!login) return NextResponse.json({ error: "cap" }, { status: 429 });
 
     const next = safeNext(parsed.data.next, `/${locale}/account`);
     const link = `${env.SITE_URL}/${locale}/login/confirm?t=${encodeURIComponent(login.token)}&n=${encodeURIComponent(next)}`;
-    if (devMode) return NextResponse.json({ ok: true, devCode: login.code, devLink: link });
-
-    const sent = await sendMail(db, loginMail(email, locale, link, login.code));
-    if (!sent.ok) return NextResponse.json({ error: "mail" }, { status: 503 });
-    return NextResponse.json({ ok: true });
+    if (!devMode) {
+      const sent = await sendMail(db, loginMail(email, locale, link, login.code));
+      if (!sent.ok) return NextResponse.json({ error: "mail" }, { status: 503 });
+    }
+    const res = NextResponse.json(devMode ? { ok: true, devCode: login.code, devLink: link } : { ok: true });
+    // the offers box stays with this browser, to be read when the sign-in is used here (server/session.ts)
+    const offers = parsed.data.offers === true;
+    res.cookies.set(OFFERS_COOKIE, offers ? "1" : "", offersCookieOptions(offers));
+    return res;
   } catch (e) {
     logFailure("[auth/start]", e);
     return NextResponse.json({ error: "server" }, { status: 500 });
