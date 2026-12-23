@@ -49,8 +49,7 @@
   display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
 }
 .kicker { color: var(--text-2); }
-.title { margin: 0; max-width: 13ch; font-size: clamp(2.5rem, 11.4vw, 4rem); }
-/* a world's or a pack's name, as on its own page */
+/* the slide's big line, the same on every slide (Maria, 23.12): as a world's or a pack's name on its own page */
 .name { margin: 0; max-width: 100%; font-size: clamp(2.75rem, 14.5vw, 3.625rem); text-wrap: balance; overflow-wrap: break-word; }
 .lead { margin: 0; max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; color: var(--text-2); }
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; padding-top: 6px; }
@@ -108,7 +107,8 @@
   .slide::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 50%, rgb(0 0 0 / 60%) 78%, var(--black)); }
   .hero { --foot: clamp(140px, 18vh, 180px); }
   .text { padding-bottom: var(--foot); gap: 22px; }
-  .name { font-size: clamp(4rem, 5.8vw, 5.25rem); }
+  /* a long line takes two rows at the left, so it stays off the photo's middle (the faces) */
+  .name { max-width: 9em; font-size: clamp(4rem, 5.8vw, 5.25rem); }
   /* on the row of the main button, at the right (canvas page b4, board 12): the dots, the arrows, the pause */
   .controls { bottom: calc(var(--foot) + 5px); justify-content: flex-end; }
   .auto { display: none; }
@@ -116,7 +116,6 @@
   .step { display: grid; }
 }
 @media (min-width: 1200px) {
-  .title { font-size: clamp(4rem, 4.4vw, 5rem); }
   .lead { max-width: 36ch; }
 }
 

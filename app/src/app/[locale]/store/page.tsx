@@ -85,7 +85,7 @@ function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best:
   const c = t.store.catalogue;
   const count = (w: World) => all.filter((p) => WORLD_OF_KIND[p.kind] === w).length;
   return (
-    <div className={`sg-page ${styles.front}`}>
+    <div className={`sg-page sg-glows ${styles.front}`}>
       <header className={styles.frontHead}>
         <h1>{t.store.title}</h1>
         <p className="sg-lead">{c.lead}</p>
@@ -137,7 +137,7 @@ function Shelf({ locale, t, f, all, owned }: Omit<Common, "photos"> & { f: Store
 
   return (
     <div>
-      <SubBar back={routes.store(locale)} backLabel={t.store.title} label={c.allPacks} />
+      <SubBar back={routes.store(locale)} backLabel={t.store.title} label={c.allPacks} menu={locale} />
       <header className={styles.shelfText}>
         <Link href={routes.store(locale)} className={styles.backLink}>
           <SiteIcon name="back" size={18} />
@@ -147,7 +147,7 @@ function Shelf({ locale, t, f, all, owned }: Omit<Common, "photos"> & { f: Store
         <h1 className={`sg-title ${styles.shelfTitle}`}>{c.allPacks}</h1>
       </header>
 
-      <div className={`sg-page ${styles.shelfBody}`}>
+      <div className={`sg-page sg-glows ${styles.shelfBody}`}>
         <SpiceFilter
           packs={all}
           f={f}

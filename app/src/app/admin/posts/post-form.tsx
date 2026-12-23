@@ -25,7 +25,7 @@ export function PostTexts({ post }: { post: Post }) {
       <div className={ui.writeSplit}>
         <div className={ui.writeFields}>
           <I18nInput name="title" label="Pealkiri" defaultValue={post.title} required maxLength={160} autoFocus={!post.title.et} />
-          <I18nInput name="excerpt" label="Lühitutvustus" defaultValue={post.excerpt} multiline rows={2} maxLength={400} hint="Näidatakse ajakirja nimekirjas." />
+          <I18nInput name="excerpt" label="Lühitutvustus" defaultValue={post.excerpt} multiline rows={2} maxLength={400} hint="Näidatakse blogi nimekirjas." />
           <I18nInput name="body" label="Tekst" defaultValue={post.body} multiline rows={18} tools={<TextTools name="body" />} hint={BODY_HINT} />
         </div>
         <TextPreview names={{ title: "title", lead: "excerpt", body: "body" }} />

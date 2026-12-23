@@ -48,7 +48,7 @@ export default async function LegalPage({ params }: { params: Params }) {
 
   return (
     <>
-    <SubBar back={routes.home(locale)} backLabel={dict.common.actions.back} label={names[key as LegalKey]} />
+    <SubBar back={routes.home(locale)} backLabel={dict.common.actions.back} label={names[key as LegalKey]} menu={locale} />
     <div className="sg-page">
       <article className={styles.page}>
         <header className={styles.header}>

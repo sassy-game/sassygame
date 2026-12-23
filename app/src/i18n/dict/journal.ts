@@ -1,10 +1,10 @@
 import { area } from "../area";
 
-// THE SASSY JOURNAL and the legal pages (both are texts from the database, shown with the same renderer).
+// THE SASSY TALK (the blog, at /journal; "The Sassy Journal" until 23.12) and the legal pages (both are texts from the database, shown with the same renderer).
 
 export const journal = area(
   {
-    title: "The Sassy Journal",
+    title: "The Sassy Talk",
     lead: "Mõtted, lood ja väikesed rituaalid lähedasemateks õhtuteks.",
     empty: "Esimesed lood on juba teel.",
     back: "Kõik lood",
@@ -20,7 +20,7 @@ export const journal = area(
     },
   },
   {
-    title: "The Sassy Journal",
+    title: "The Sassy Talk",
     lead: "Ideas, stories and small rituals for closer evenings.",
     empty: "The first stories are on their way.",
     back: "All stories",
@@ -36,7 +36,7 @@ export const journal = area(
     },
   },
   {
-    title: "The Sassy Journal",
+    title: "The Sassy Talk",
     lead: "Идеи, истории и маленькие ритуалы для более близких вечеров.",
     empty: "Первые истории уже в пути.",
     back: "Все статьи",

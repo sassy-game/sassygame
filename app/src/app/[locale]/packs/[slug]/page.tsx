@@ -161,6 +161,7 @@ export default async function PackPage({ params }: { params: Params }) {
           back={routes.store(locale)}
           backLabel={s.back}
           end={favForm(styles.favCompact, true)}
+          menu={locale}
           overlay
         />
         <div className={styles.hero}>
@@ -173,7 +174,7 @@ export default async function PackPage({ params }: { params: Params }) {
         </div>
 
         <div className={`sg-page ${styles.page}`}>
-          <div className={styles.layout}>
+          <div className={`sg-glows ${styles.layout}`}>
             <div className={`sg-glow ${styles.info}`}>
               <UnderBar />
               <Link href={routes.store(locale)} className={styles.back}>

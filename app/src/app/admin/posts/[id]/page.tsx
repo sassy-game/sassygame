@@ -46,7 +46,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHead
         title={title}
-        crumb={{ href: "/admin/posts", label: "Ajakiri" }}
+        crumb={{ href: "/admin/posts", label: "Blogi" }}
         badge={<span className={ui.wideOnly}>{scheduled ? <Badge tone="info">Ajastatud {fmtDate(post.publishedAt)}</Badge> : <StatusBadge status={post.status} />}</span>}
       >
         <span className={`${ui.headFacts} ${ui.wideOnly}`}>{facts}</span>

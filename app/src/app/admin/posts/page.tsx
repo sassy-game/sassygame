@@ -14,9 +14,9 @@ import { mediaUrl } from "@/server/media-url";
 import { createDraftPostAction } from "../_actions/content";
 import { adminPage } from "../_lib/guard";
 
-export const metadata: Metadata = { title: "Ajakiri" };
+export const metadata: Metadata = { title: "Blogi" };
 
-// Ajakiri: one list, newest first. A row click opens the editor. Chips by state (a published article with a future
+// Blogi: one list, newest first. A row click opens the editor. Chips by state (a published article with a future
 // date is "Ajastatud"), search by title, author or address.
 
 const COLS = "minmax(200px, 2.4fr) minmax(100px, 1fr) 96px 64px 84px 120px";
@@ -41,7 +41,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Ajakiri" lead="Saidi ajakirja artiklid. Vajuta artiklile, et seda muuta; uus artikkel jääb mustandiks, kuni vajutad „Avalda“.">
+      <PageHead title="Blogi" lead="Saidi blogi „The Sassy Talk“ artiklid. Vajuta artiklile, et seda muuta; uus artikkel jääb mustandiks, kuni vajutad „Avalda“.">
         <span className={ui.wideOnly}>
           <ActionButton action={createDraftPostAction} variant="primary">
             + Uus artikkel
