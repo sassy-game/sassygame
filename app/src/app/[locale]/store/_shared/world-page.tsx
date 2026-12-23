@@ -50,7 +50,7 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
 
   return (
     <div className={styles.world} data-world={world}>
-      <SubBar back={inStore ? routes.store(locale) : routes.home(locale)} backLabel={inStore ? t.store.title : t.common.actions.back} overlay />
+      <SubBar back={inStore ? routes.store(locale) : routes.home(locale)} backLabel={inStore ? t.store.title : t.common.actions.back} menu={locale} overlay />
       <PhotoTurns count={top.length}>
         <TurnSwipe className={styles.worldHero}>
           <TurnPhotos photos={top} className={styles.worldPhoto} sizes="100vw" />
@@ -64,7 +64,7 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
           </div>
         </TurnSwipe>
       </PhotoTurns>
-      <div className={`sg-page ${styles.worldPacks}`}>
+      <div className={`sg-page sg-glows ${styles.worldPacks}`}>
         <section className={styles.worldPart} aria-labelledby="world-how">
           <h2 id="world-how" className={styles.sectionTitle}>
             {t.landing.how.title}

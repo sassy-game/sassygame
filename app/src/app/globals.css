@@ -69,6 +69,10 @@
   /* A soft red glow ("kuma", 18.12) behind a part of a black page, so a long black page does not run together. Made of
      the red and the wine only, softer than the Game Room's light. Used through .sg-glow. */
   --glow: radial-gradient(closest-side, rgb(200 16 46 / 17%), rgb(58 2 12 / 34%) 48%, rgb(58 2 12 / 0%));
+  /* the same, stronger, where a page needs more contrast (the store's front and the bundle; Maria, 21.12 and 23.12) */
+  --glow-strong: radial-gradient(closest-side, rgb(200 16 46 / 30%), rgb(58 2 12 / 52%) 50%, rgb(58 2 12 / 0%));
+  /* the hairline red frame around a pack's photo (Maria, 21.12 and 23.12) */
+  --frame: color-mix(in srgb, var(--red-ink) 55%, transparent);
 
   color-scheme: dark;
 }
@@ -132,6 +136,10 @@ img { max-width: 100%; display: block; }
   background: var(--glow);
 }
 .sg-glow[data-glow="right"]::before { left: auto; right: -32%; }
+/* Around several parts with a glow: every glow goes behind all the words inside. Without it a glow, which starts above
+   its own part, lies over the end of the part before it and dims the text there (Maria, 23.12). */
+.sg-glows { isolation: isolate; }
+.sg-glows .sg-glow { isolation: auto; }
 .sg-narrow { width: min(560px, 100% - 2rem); margin-inline: auto; }
 .sg-muted { color: var(--text-2); }
 .sg-lead { font-size: 1.0625rem; line-height: 1.5; color: var(--text-2); max-width: 60ch; }

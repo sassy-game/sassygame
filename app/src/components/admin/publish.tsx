@@ -20,7 +20,7 @@ export type SetStatus = (status: ContentStatus) => Promise<ActionResult>;
 
 const WORDS = {
   pack: { hide: "Peida poest", lead: "Avaldatud pakk on poes kõigile näha ja seda saab osta.", title: "Avalda pakk", again: "Avalda pakk uuesti" },
-  post: { hide: "Peida", lead: "Avaldatud artikkel on ajakirjas kõigile näha.", title: "Avalda artikkel", again: "Avalda artikkel uuesti" },
+  post: { hide: "Peida", lead: "Avaldatud artikkel on blogis kõigile näha.", title: "Avalda artikkel", again: "Avalda artikkel uuesti" },
 } as const;
 
 export function StatusButton({ what, status, checks, setStatus }: { what: "pack" | "post"; status: ContentStatus; checks: Checks; setStatus: SetStatus }) {
@@ -238,7 +238,7 @@ function HidePostDialog({ setStatus, open, onClose }: { setStatus: SetStatus; op
         </>
       }
     >
-      <p className={styles.dialogLead}>Artikkel kaob ajakirjast ja selle link lakkab töötamast, kuni avaldad selle uuesti.</p>
+      <p className={styles.dialogLead}>Artikkel kaob blogist ja selle link lakkab töötamast, kuni avaldad selle uuesti.</p>
       {error ? (
         <p className={styles.fieldError} role="alert">
           {error}

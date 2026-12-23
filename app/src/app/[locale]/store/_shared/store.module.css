@@ -5,7 +5,7 @@
 /* the store's glow a little stronger than other pages' (Maria, 21.12: more contrast), still soft and spread wide */
 .front {
   padding-top: 0;
-  --glow: radial-gradient(closest-side, rgb(200 16 46 / 30%), rgb(58 2 12 / 52%) 50%, rgb(58 2 12 / 0%));
+  --glow: var(--glow-strong);
 }
 .frontHead { display: grid; gap: 8px; padding: 24px 8px 0; }
 .frontHead h1 { margin: 0; }

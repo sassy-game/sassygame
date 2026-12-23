@@ -14,8 +14,6 @@ export type HeroSlide = {
   name: string;
   kicker: string;
   title: string;
-  /** "world": the name of a world or a pack, in Oswald capitals; "line": the main message. */
-  look: "line" | "world";
   lead: string;
   cta: { href: string; label: string; play?: boolean };
   browse?: { href: string; label: string };
@@ -104,9 +102,9 @@ export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
           <div className={styles.text}>
             <span className={`sg-kicker ${styles.kicker}`}>{s.kicker}</span>
             {i === 0 ? (
-              <h1 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}><EmojiText text={s.title} /></h1>
+              <h1 className={`sg-title ${styles.name}`}><EmojiText text={s.title} /></h1>
             ) : (
-              <h2 className={s.look === "world" ? `sg-title ${styles.name}` : styles.title}><EmojiText text={s.title} /></h2>
+              <h2 className={`sg-title ${styles.name}`}><EmojiText text={s.title} /></h2>
             )}
             <p className={styles.lead}><EmojiText text={s.lead} /></p>
             <div className={styles.actions}>

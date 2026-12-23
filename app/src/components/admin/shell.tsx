@@ -34,7 +34,7 @@ type Section = {
 const SECTIONS: Section[] = [
   { href: "/admin", label: "Ülevaade", icon: "grid" },
   { href: "/admin/packs", label: "Pakid", icon: "packs", group: "Sisu", count: "packs" },
-  { href: "/admin/posts", label: "Ajakiri", icon: "doc", group: "Sisu", count: "posts" },
+  { href: "/admin/posts", label: "Blogi", icon: "doc", group: "Sisu", count: "posts" },
   { href: "/admin/pages", label: "Lehed", icon: "page", group: "Sisu" },
   { href: "/admin/photos", label: "Pildid", icon: "image", group: "Sisu" },
   { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: true },

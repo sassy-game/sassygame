@@ -7,7 +7,7 @@
   position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
   display: flex; flex-direction: column; justify-content: flex-end;
   width: min(300px, 78vw); aspect-ratio: 3 / 4; padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--red-ink) 55%, transparent);
+  border: 1px solid var(--frame);
   border-radius: var(--r-card); background: var(--wine); color: var(--text); text-decoration: none;
 }
 .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: scale 600ms var(--ease); }

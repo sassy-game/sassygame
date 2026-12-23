@@ -29,7 +29,7 @@ export const landing = area(
     },
     intro: {
       text: "SASSYGAME on mäng kahele, mis elab sinu telefonis. Vali pakk ja lase kaartidel vestlust juhtida: kergetest küsimustest julgete väljakutseteni.",
-      note: "Kontot pole vaja, alustad minutiga. Iga kaardi võib vahele jätta.",
+      note: "Tasuta pakke ja proovikaarte saad mängida ilma kontota. Iga kaardi võib vahele jätta.",
       installHint: "Avaneb nagu äpp. Poodi minna pole vaja.",
     },
     worlds: {
@@ -38,7 +38,7 @@ export const landing = area(
       cta: "Vaata pakke",
       more: {
         questions:
-          "Kõige lihtsam algus: tavaline kaardipakk küsimustega, mis lähevad tasapisi sügavamale. Loe kaart ette, vasta ja libista edasi. Kontot pole vaja ja esimene pakk on tasuta.",
+          "Kõige lihtsam algus: tavaline kaardipakk küsimustega, mis lähevad tasapisi sügavamale. Loe kaart ette, vasta ja libista edasi. Esimene pakk on tasuta ja selle jaoks pole kontot vaja.",
         games:
           "Üks kaardipakk, kus küsimused, valikud ja punased teokaardid tulevad segamini. Loe kaart ette, aruta või tee, mis kaardil kirjas, ja libista edasi. Sa ei tea kunagi, millal järgmine teokaart avaneb.",
         room: "Siin kaarte pole. Iga stsenaarium on samm-sammult lahti kirjutatud: mida vaja läheb, reeglid ja tegevused üksteise järel. Meeleolu loote teie kahekesi, tekst juhatab.",
@@ -75,7 +75,7 @@ export const landing = area(
     },
     journal: {
       lead: "Mõtted lähedasemateks õhtuteks, kaartide tegijatelt.",
-      readAll: "Loe ajakirja",
+      readAll: "Loe blogi",
     },
     consent: {
       title: "Iga mäng on vabatahtlik",
@@ -143,7 +143,7 @@ export const landing = area(
     },
     intro: {
       text: "SASSYGAME is a game for two that lives on your phone. Pick a pack, pass the phone back and forth and let the cards lead the conversation, from easy questions to bold challenges.",
-      note: "No account needed, you start in a minute. Any card can be skipped.",
+      note: "You can play the free packs and the sample cards without an account. Any card can be skipped.",
       installHint: "Opens like an app. No app store needed.",
     },
     worlds: {
@@ -152,7 +152,7 @@ export const landing = area(
       cta: "See the packs",
       more: {
         questions:
-          "The simplest start: a plain deck of questions that go a little deeper as you play. Read the card aloud, answer and swipe on. No account needed, and the first pack is free.",
+          "The simplest start: a plain deck of questions that go a little deeper as you play. Read the card aloud, answer and swipe on. The first pack is free and needs no account.",
         games:
           "One deck where questions, choices and red dare cards come mixed. Read the card aloud, talk it over or do what it says, and swipe on. You never know when the next dare opens.",
         room: "No cards here. Each scenario is written out step by step: what you need, the rules and the actions one after another. You set the mood, the text leads the way.",
@@ -189,7 +189,7 @@ export const landing = area(
     },
     journal: {
       lead: "Ideas for closer evenings, from the people who make the cards.",
-      readAll: "Read the journal",
+      readAll: "Read the blog",
     },
     consent: {
       title: "Every game is voluntary",
@@ -237,7 +237,7 @@ export const landing = area(
       title: "Вопросы, игры и сценарии для двоих",
     },
     hero: {
-      title: "Ближе — карта за картой.",
+      title: "Ближе\u00a0— карта за картой.",
       kicker: "Игра для двоих · 18+",
       lead: "Вопросы, вызовы и сценарии для вас двоих.",
       cta: "Бесплатно: «{title}»",
@@ -257,7 +257,7 @@ export const landing = area(
     },
     intro: {
       text: "SASSYGAME — игра для двоих, которая живёт в вашем телефоне. Выберите набор, передавайте телефон друг другу по очереди и позвольте картам вести разговор: от лёгких вопросов до смелых заданий.",
-      note: "Аккаунт не нужен, начнёте за минуту. Любую карту можно пропустить.",
+      note: "В бесплатные наборы и пробные карты можно играть без аккаунта. Любую карту можно пропустить.",
       installHint: "Открывается как приложение. Магазин приложений не нужен.",
     },
     worlds: {
@@ -266,7 +266,7 @@ export const landing = area(
       cta: "Смотреть наборы",
       more: {
         questions:
-          "Самое простое начало: обычная колода вопросов, которые постепенно становятся глубже. Прочитайте карту вслух, ответьте и листайте дальше. Аккаунт не нужен, первый набор бесплатный.",
+          "Самое простое начало: обычная колода вопросов, которые постепенно становятся глубже. Прочитайте карту вслух, ответьте и листайте дальше. Первый набор бесплатный, и аккаунт для него не нужен.",
         games:
           "Одна колода, где вопросы, выбор и красные карты-задания идут вперемешку. Прочитайте карту вслух, обсудите или сделайте то, что на ней написано, и листайте дальше. Никогда не знаешь, когда откроется следующее задание.",
         room: "Здесь нет карт. Каждый сценарий расписан шаг за шагом: что понадобится, правила и действия одно за другим. Настроение создаёте вы, текст ведёт.",
@@ -303,7 +303,7 @@ export const landing = area(
     },
     journal: {
       lead: "Идеи для более близких вечеров — от тех, кто придумывает карты.",
-      readAll: "Читать журнал",
+      readAll: "Читать блог",
     },
     consent: {
       title: "Каждая игра — только по желанию",

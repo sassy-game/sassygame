@@ -63,14 +63,20 @@ export default async function PostPage({ params }: { params: Params }) {
 
   return (
     <>
-    <SubBar back={routes.journal(locale)} backLabel={t.back} label={dict.common.nav.journal} />
+    <SubBar back={routes.journal(locale)} backLabel={t.back} label={dict.common.nav.journal} menu={locale} />
     <div className="sg-page">
       <article className={styles.article}>
+        <Link href={routes.journal(locale)} className={styles.back}>
+          <span aria-hidden="true">←</span>
+          {t.back}
+        </Link>
+        {/* the photo first, then the title (Maria, 23.12) */}
+        {post.coverKey && (
+          <div className={styles.cover}>
+            <PostCover post={post} sizes="(min-width: 760px) 720px, 100vw" priority />
+          </div>
+        )}
         <header className={styles.header}>
-          <Link href={routes.journal(locale)} className={styles.back}>
-            <span aria-hidden="true">←</span>
-            {t.back}
-          </Link>
           <p className={styles.meta}>
             <time dateTime={published.toISOString()}>{formatDate(published, locale)}</time>
             {post.authorName && (
@@ -87,12 +93,6 @@ export default async function PostPage({ params }: { params: Params }) {
             </p>
           )}
         </header>
-
-        {post.coverKey && (
-          <div className={styles.cover}>
-            <PostCover post={post} sizes="(min-width: 760px) 720px, 100vw" priority />
-          </div>
-        )}
 
         <Body className={`${prose.prose} ${styles.body}`} text={pick(post.body, locale)} />
       </article>

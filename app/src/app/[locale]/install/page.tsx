@@ -40,7 +40,7 @@ export default async function InstallPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-    <SubBar back={routes.home(locale)} backLabel={getDict(locale).common.actions.back} label={getDict(locale).common.footer.install} />
+    <SubBar back={routes.home(locale)} backLabel={getDict(locale).common.actions.back} label={getDict(locale).common.footer.install} menu={locale} />
     <div className="sg-page">
       <header className={styles.intro}>
         <h1 className={styles.title}>{t.title}</h1>

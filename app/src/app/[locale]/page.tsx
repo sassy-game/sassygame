@@ -73,7 +73,6 @@ function heroSlides(locale: Locale, dict: Dict, packs: Pack[], owned: Set<string
     name: s.main,
     kicker: t.hero.kicker,
     title: t.hero.title,
-    look: "line",
     lead: t.hero.lead,
     cta: starter
       ? { href: routes.play(locale, starter.slug), label: fill(t.hero.cta, { title: pick(starter.title, locale) }), play: true }
@@ -86,7 +85,6 @@ function heroSlides(locale: Locale, dict: Dict, packs: Pack[], owned: Set<string
       name: dict.common.worlds[w].title,
       kicker: `${s.world} · ${t.worlds.kicker[w]}`,
       title: dict.common.worlds[w].title,
-      look: "world",
       lead: s.lead[w],
       cta: { href: routes.world(locale, w), label: s.cta[w] },
       photo: photos[worldPlace(w)],
@@ -99,7 +97,6 @@ function heroSlides(locale: Locale, dict: Dict, packs: Pack[], owned: Set<string
       name: pick(p.title, locale),
       kicker: `${s.pack} · ${dict.common.worlds[WORLD_OF_KIND[p.kind]].title}`,
       title: pick(p.title, locale),
-      look: "world",
       lead: pick(p.tagline, locale),
       cta: { href: routes.pack(locale, p.slug), label: fill(s.packCta, { price: priceLabel(p, locale, dict.common.price, owned.has(p.id)) }) },
       photo: packPhoto(p),
@@ -125,7 +122,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         slides={heroSlides(locale, dict, packs, owned, photos)}
         t={{ label: t.slides.label, pause: t.slides.pause, play: t.slides.play, prev: t.slides.prev, next: t.slides.next, goTo: t.slides.goTo, auto: t.slides.auto }}
       />
-      <div className={`sg-page ${styles.home}`}>
+      <div className={`sg-page sg-glows ${styles.home}`}>
         <Intro
           text={t.intro.text}
           note={t.intro.note}
@@ -148,6 +145,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </section>
         )}
 
+        <HowItWorks t={t.how} />
+
         {featured.length > 0 && (
           <section className={styles.section} aria-labelledby="featured-title">
             <SectionHead id="featured-title" title={t.featured.title} link={{ href: routes.store(locale), label: dict.common.actions.seeAll }} />
@@ -155,7 +154,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </section>
         )}
 
-        <HowItWorks t={t.how} />
 
         {posts.length > 0 && (
           <section className={`sg-glow ${styles.section}`} data-glow="right" aria-labelledby="journal-title">
