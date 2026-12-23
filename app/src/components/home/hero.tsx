@@ -92,13 +92,15 @@ export function Hero({ slides, t }: { slides: HeroSlide[]; t: HeroTexts }) {
           aria-hidden={i === at ? undefined : true}
           inert={i !== at}
         >
-          <Photo
-            photo={s.photo}
-            className={styles.photo}
-            sizes="100vw"
-            wideFrom={i === 0 ? "(min-width: 900px)" : undefined}
-            priority={i === 0}
-          />
+          <div className={styles.back}>
+            <Photo
+              photo={s.photo}
+              className={styles.photo}
+              sizes="100vw"
+              wideFrom={i === 0 ? "(min-width: 900px)" : undefined}
+              priority={i === 0}
+            />
+          </div>
           <div className={styles.text}>
             <span className={`sg-kicker ${styles.kicker}`}>{s.kicker}</span>
             {i === 0 ? (

@@ -8,7 +8,8 @@
 */
 
 .hero {
-  position: relative; isolation: isolate; overflow: hidden;
+  /* over the glow of the part below, which shows through the photo's foot (browsers differ when no order is given) */
+  position: relative; z-index: 1; overflow: hidden;
   margin-top: calc(-1 * var(--header-h));
   min-height: clamp(584px, calc(100svh - var(--tabbar-h)), 1004px);
   /* a sideways swipe changes the slide; up and down still scroll the page */
@@ -22,8 +23,15 @@
   opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms;
 }
 .slide[data-on] { z-index: 1; opacity: 1; visibility: visible; transition: opacity 700ms ease; }
+/* the photo's foot turns see-through under the words and the bars, so the page's red glow carries on across the end of
+   the hero with no edge (Maria, 23.12), as on a world's and a pack's page */
+.back {
+  position: absolute; inset: 0; z-index: -1; isolation: isolate; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 38%, rgb(0 0 0 / 20%) 72%, transparent calc(100% - 120px));
+  mask-image: linear-gradient(180deg, #000 38%, rgb(0 0 0 / 20%) 72%, transparent calc(100% - 120px));
+}
 .photo {
-  position: absolute; top: 0; right: 0; z-index: -2;
+  position: absolute; top: 0; right: 0;
   width: auto; height: 100%; max-width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
   background: var(--wine);
   /* the slide that is leaving stays as close as it came, while it fades */
@@ -34,14 +42,9 @@
 .hero:not([data-running]) .photo { animation-play-state: paused; }
 @keyframes zoom { from { scale: 1; } to { scale: 1.07; } }
 /* the Game Room under its red light, as on its own page */
-.slide[data-red]::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.slide[data-red] .back::after {
+  content: ""; position: absolute; inset: 0;
   background: var(--red); mix-blend-mode: multiply; opacity: 0.55;
-}
-/* the foot of the photo fades into the page, under the words and the bars */
-.slide::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 38%, rgb(0 0 0 / 80%) 72%, var(--black));
 }
 
 .text {
@@ -104,7 +107,10 @@
   .hero { min-height: max(640px, 100svh); }
   .photo { inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
   .photo[data-wide] { object-position: 50% 45% !important; }
-  .slide::after { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 50%, rgb(0 0 0 / 60%) 78%, var(--black)); }
+  .back {
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, rgb(0 0 0 / 40%) 78%, transparent);
+    mask-image: linear-gradient(180deg, #000 50%, rgb(0 0 0 / 40%) 78%, transparent);
+  }
   .hero { --foot: clamp(140px, 18vh, 180px); }
   .text { padding-bottom: var(--foot); gap: 22px; }
   /* a long line takes two rows at the left, so it stays off the photo's middle (the faces) */
