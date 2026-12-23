@@ -67,12 +67,8 @@ export const landing = area(
       auto: "Liigub ise, libista ka sõrmega",
     },
     continue: { title: "Jätka mängimist", lead: "Sealt, kus pooleli jäi." },
-    how: {
-      title: "Kuidas see käib",
-      pick: { title: "Vali maailm", text: "Küsimused, Väljakutsed või Mängutuba. Igas maailmas mängid isemoodi." },
-      pass: { title: "Üks telefon kahe peale", text: "Küsimustes ja Väljakutsetes libistad kaarte edasi ja tagasi. Mängutoas loed stsenaariumi samm-sammult." },
-      pace: { title: "Omas tempos", text: "Jäta kaart vahele, tee paus ja jätka hiljem. Lõpetada võib igal hetkel." },
-    },
+    how: { title: "Kuidas see käib" },
+    whoFor: { start: "Alusta siit: {title}" },
     journal: {
       lead: "Mõtted lähedasemateks õhtuteks, kaartide tegijatelt.",
       readAll: "Loe blogi",
@@ -181,12 +177,8 @@ export const landing = area(
       auto: "Moves on its own; swipe it too",
     },
     continue: { title: "Continue playing", lead: "Right where you left off." },
-    how: {
-      title: "How it works",
-      pick: { title: "Pick a world", text: "Questions, Challenges or the Game Room. Each world plays its own way." },
-      pass: { title: "Play on one phone", text: "In Questions and Challenges you swipe the cards back and forth. In the Game Room you read a scenario step by step." },
-      pace: { title: "At your own pace", text: "Skip a card, take a break and carry on later. You can stop at any moment." },
-    },
+    how: { title: "How it works" },
+    whoFor: { start: "Start here: {title}" },
     journal: {
       lead: "Ideas for closer evenings, from the people who make the cards.",
       readAll: "Read the blog",
@@ -295,12 +287,8 @@ export const landing = area(
       auto: "Листается сам, можно и пальцем",
     },
     continue: { title: "Продолжить игру", lead: "С того места, где вы остановились." },
-    how: {
-      title: "Как это устроено",
-      pick: { title: "Выберите мир", text: "Вопросы, Вызовы или Игровая комната. В каждом мире играют по-своему." },
-      pass: { title: "Играйте на одном телефоне", text: "В Вопросах и Вызовах вы листаете карты вперёд и назад. В Игровой комнате читаете сценарий шаг за шагом." },
-      pace: { title: "В своём темпе", text: "Пропустите карту, сделайте паузу и продолжите позже. Остановиться можно в любой момент." },
-    },
+    how: { title: "Как это устроено" },
+    whoFor: { start: "Начните здесь: {title}" },
     journal: {
       lead: "Идеи для более близких вечеров — от тех, кто придумывает карты.",
       readAll: "Читать блог",

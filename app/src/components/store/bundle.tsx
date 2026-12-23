@@ -17,23 +17,20 @@ import styles from "./bundle.module.css";
 // The bundle "Kolm maailma" (canvas page b5): three cards held as a hand are its picture everywhere: in the store's offer,
 // on top of the choice, and small in the line under a pack's buy button and in the choice's bottom bar.
 
-/** One card of the hand: a pack's photo (and its name), or the empty place of a world still to pick. */
-export type FanCard = { world: string; photo?: PhotoSource; title?: string };
+/** One card of the hand: a pack's photo, or the empty place of a world still to pick. */
+export type FanCard = { world: string; photo?: PhotoSource };
 
-/** Three cards held as a hand, the middle one on top. `labels`: each card's world and pack name on it. */
-export function BundleFan({ cards, size = "md", labels = false }: { cards: FanCard[]; size?: "sm" | "md" | "lg"; labels?: boolean }) {
+/**
+ * Three cards held as a hand, the middle one on top. "md" (the choice): each card has a white edge and a black gap around
+ * it, so the dark photos do not run together (canvas page b7, Maria's pick B, 23.12).
+ */
+export function BundleFan({ cards, size = "md" }: { cards: FanCard[]; size?: "sm" | "md" }) {
   return (
     <span className={styles.fan} data-size={size} aria-hidden="true">
       {cards.map((c, i) =>
         c.photo ? (
           <span key={i} className={styles.card}>
             <Photo photo={c.photo} className={styles.cover} sizes="140px" />
-            {labels && c.title ? (
-              <span className={styles.label}>
-                <small>{c.world}</small>
-                <b>{c.title}</b>
-              </span>
-            ) : null}
           </span>
         ) : (
           <span key={i} className={`${styles.card} ${styles.empty}`}>

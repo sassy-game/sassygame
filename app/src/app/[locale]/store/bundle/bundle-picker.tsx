@@ -3,6 +3,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { EmojiText } from "@/components/content/emoji-text";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
@@ -121,13 +122,27 @@ export function BundlePicker({
         </Link>
         <div className={styles.hand}>
           <BundleFan
-            labels
             size="md"
-            cards={worlds.map((w, i) => ({ world: w.name, photo: picked[i]?.photo, title: picked[i]?.title }))}
+            cards={worlds.map((w, i) => ({ world: w.name, photo: picked[i]?.photo }))}
           />
         </div>
         <h1 className={`sg-title ${styles.title}`}>{title}</h1>
-        <p className={styles.lead}>{complete ? `${picked.map((p) => p!.title).join(", ")}. ${t.change}` : lead}</p>
+        <p className={styles.lead}>{complete ? `${t.three} ${t.change}` : lead}</p>
+        <ul className={styles.three} aria-label={t.yourThree}>
+          {worlds.map((w, i) => (
+            <li key={w.world}>
+              {picked[i] ? (
+                <span className={styles.chosen}>
+                  <EmojiText text={picked[i].title} />
+                </span>
+              ) : (
+                <a href={`#maailm-${w.world}`} className={styles.toChoose}>
+                  {w.name}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
 
         <div className={styles.bar} data-complete={complete ? "" : undefined}>
           <div className={styles.barRow}>
