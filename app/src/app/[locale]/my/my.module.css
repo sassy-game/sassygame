@@ -1,22 +1,62 @@
-/* My games: the game to continue, one list at a time, an empty state. */
+/* My games: the games in progress, one list at a time, an empty state. */
 
 .title { margin: 0 0 1.25rem; }
 
-/* Continue panel */
-.cont {
-  display: grid; gap: 0.85rem; margin-bottom: 1.5rem; padding: 1rem; max-width: 560px;
-  border-radius: 22px; background: var(--surface);
+/* Every game in progress (canvas page b7): on a phone the latest one big, the others as short cards with a round button;
+   from 720 px photo cards side by side. One card's markup serves both: the grid areas move. */
+.going { display: grid; gap: 14px; margin-bottom: 28px; }
+.goingHead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.goingHead h2 { margin: 0; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.012em; }
+.goingHead span { flex: none; color: var(--text-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cards > li { min-width: 0; }
+.card {
+  display: grid; grid-template: "photo words go" auto "photo far go" auto / 60px minmax(0, 1fr) 44px; gap: 7px 14px; align-items: center;
+  height: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
+  color: var(--text); text-decoration: none; transition: background 160ms var(--ease);
 }
-.contTop { display: flex; align-items: center; gap: 0.85rem; }
-.contBody { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
-.contTitle { font-weight: 600; line-height: 1.3; }
-.contSub { color: var(--text-2); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-.prog { height: 3px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 18%, transparent); overflow: hidden; }
-.prog i { display: block; height: 100%; border-radius: inherit; background: var(--text); }
+.card:hover { background: var(--surface-2); }
+.photo { grid-area: photo; width: 60px; height: 60px; border-radius: var(--r-sm); object-fit: cover; background: var(--wine); }
+.words { grid-area: words; min-width: 0; display: grid; gap: 4px; }
+.name { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.when { color: var(--text-2); font-size: var(--t-sm); line-height: 1.35; }
+.card:not([data-first]) .when { display: none; }
+.kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.2em; line-height: 1.3; text-transform: uppercase; color: var(--text-3); }
+.far { grid-area: far; min-width: 0; display: grid; gap: 7px; }
+.farText { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; color: var(--text-2); font-size: 13.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 18%, transparent); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--red-ink); }
+.go, .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red); }
+.go { grid-area: go; }
+.card:not([data-first]) .go span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card[data-first] {
+  grid-template: "photo words" auto "far far" auto "go go" auto / 84px minmax(0, 1fr); gap: 14px;
+  padding: 14px; border-color: var(--frame);
+}
+.card[data-first] .photo { width: 84px; height: 104px; }
+.card[data-first] .name { font-size: 19px; }
+.card[data-first] .go { display: flex; justify-content: center; gap: 8px; width: 100%; height: 54px; border-radius: var(--r-pill); font-size: 17px; font-weight: 600; }
+.cards[data-one] { max-width: 560px; }
+
+@media (min-width: 720px) {
+  .cards:not([data-one]) { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .cards:not([data-one]) .card {
+    grid-template: "photo" 168px "words" 1fr "far" auto "go" auto / minmax(0, 1fr); gap: 14px; align-items: start; padding: 0 0 16px; overflow: hidden;
+  }
+  .cards:not([data-one]) .photo { width: 100%; height: 100%; border-radius: 0; }
+  .cards:not([data-one]) .card > :not(.photo) { margin-inline: 16px; }
+  .cards:not([data-one]) .card .when { display: block; }
+  .cards:not([data-one]) .card .name { font-size: 17px; }
+  .cards:not([data-one]) .card .kicker { display: none; }
+  .cards:not([data-one]) .card .go {
+    display: flex; justify-content: center; gap: 8px; width: auto; height: 48px; border-radius: var(--r-pill); font-size: var(--t-md); font-weight: 600;
+  }
+  .cards:not([data-one]) .card:not([data-first]) .go { background: var(--surface-3); }
+  .cards:not([data-one]) .card .go span { position: static; width: auto; height: auto; clip-path: none; }
+}
 
 /* My packs | Favourites */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 12px; background: var(--surface-2); max-width: 560px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 12px; background: var(--surface-2); }
 .seg a {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0 0.75rem;
   border-radius: 10px; color: var(--text-2); font-size: var(--t-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
@@ -26,8 +66,21 @@
 .n { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .seg a[aria-current="page"] .n { color: var(--text-2); }
 
-.list { list-style: none; margin: 1rem 0 0; padding: 0; max-width: 720px; border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.list { list-style: none; margin: 1rem 0 0; padding: 0; border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
 .list > li + li { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+/* a pack of theirs: photo, name, how far they are, a round play button; the whole row opens the game */
+.row { display: flex; align-items: center; gap: 14px; min-height: 86px; padding: 12px 14px 12px 12px; color: var(--text); text-decoration: none; }
+.row:hover { background: var(--surface-2); }
+.rowText { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.state { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: 13.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.state svg { flex: none; color: var(--red-ink); }
+.round { flex: none; background: var(--surface-3); }
+/* a computer: rows no wider than they can be read across, the count beside its title */
+@media (min-width: 900px) {
+  .seg { max-width: 560px; }
+  .list { max-width: 720px; }
+  .goingHead { justify-content: flex-start; }
+}
 .listEmpty { display: grid; gap: 0.75rem; justify-items: start; margin-top: 1.25rem; }
 .listEmpty p { margin: 0; max-width: 46ch; }
 

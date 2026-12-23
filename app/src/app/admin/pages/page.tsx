@@ -15,7 +15,11 @@ export default async function PagesPage() {
   const pages = new Map((await listPages(getDb())).map((p) => [p.key, p]));
   return (
     <>
-      <PageHead title="Lehed" lead="Tingimused ja privaatsus, mida iga ostja näeb. Vajuta lehele, et teksti muuta." />
+      <PageHead title="Lehed" lead="Tingimused ja privaatsus, mida iga ostja näeb. Vajuta lehele, et teksti muuta. „Kellele mäng sobib?“ on osa avalehest: selle nimed, tekstid ja pakid.">
+        <Link href="/admin/pages/kellele" className="sg-btn sg-btn--quiet">
+          Kellele mäng sobib?
+        </Link>
+      </PageHead>
       <div className={`${ui.tableWrap} ${ui.wideOnly}`}>
         <table className={ui.table}>
           <thead>

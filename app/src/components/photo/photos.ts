@@ -72,7 +72,10 @@ export function photo(name: PhotoName): PhotoSource {
  * The places on the site and in play that show one photo each (not a pack's or a scenario's own cover). The owner can
  * change each in the admin (Pildid, domain/site-photos.ts); these are the defaults until she does.
  */
-export const MAIN_PLACES = ["home-hero", "world-questions", "world-games", "world-room", "welcome", "task"] as const;
+export const MAIN_PLACES = [
+  "home-hero", "world-questions", "world-games", "world-room", "welcome", "task",
+  "who-night", "who-date", "who-young", "who-long",
+] as const;
 export type MainPlace = (typeof MAIN_PLACES)[number];
 
 /**
@@ -102,6 +105,11 @@ export const PLACE_DEFAULT: Record<PhotoPlace, PhotoName> = {
   welcome: "silhouettes",
   /** A task card ("surprise") in play. */
   task: "ice",
+  /** Home, "Kellele mäng sobib?" (Maria, 23.12): one for each of the four (domain/who-for.ts). */
+  "who-night": "masquerade",
+  "who-date": "knee",
+  "who-young": "red-kiss",
+  "who-long": "foreheads",
   /** The other photos at the top of a world's page, from that world's own set. */
   "world-questions-2": "foreheads",
   "world-questions-3": "profile-left",

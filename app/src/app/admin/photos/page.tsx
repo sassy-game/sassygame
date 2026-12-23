@@ -50,6 +50,17 @@ const EXTRA = WORLD_KEYS.map((w) => ({
     }),
   ),
 }));
+/** Home's "Kellele mäng sobib?": one photo for each of the four; their names and texts are on their own page. */
+const WHO_VIEWS: PlaceView[] = [
+  { shape: "wide", label: "Telefonis" },
+  { shape: "card", label: "Arvutis" },
+];
+const WHO: PlaceInfo[] = [
+  { place: "who-night", label: "Üheöösuhe", hint: "Avaleht, „Kellele mäng sobib?“, esimene nimi.", views: WHO_VIEWS },
+  { place: "who-date", label: "Kohting", hint: "Avaleht, „Kellele mäng sobib?“, teine nimi.", views: WHO_VIEWS },
+  { place: "who-young", label: "Noor paar", hint: "Avaleht, „Kellele mäng sobib?“, kolmas nimi.", views: WHO_VIEWS },
+  { place: "who-long", label: "Kaua koos", hint: "Avaleht, „Kellele mäng sobib?“, neljas nimi.", views: WHO_VIEWS },
+];
 const FIRST: PlaceInfo[] = [
   { place: "welcome", label: "Vanuse kontroll", hint: "Esimene ekraan, kus küsitakse, kas oled 18-aastane.", views: [{ shape: "phone", label: "Telefonis" }] },
 ];
@@ -94,6 +105,12 @@ export default async function PhotosPage() {
         <section className={ui.mapGroup} aria-labelledby="map-first">
           <h2 id="map-first">Esimene külastus ja mäng</h2>
           <div className={ui.mapRow}>{FIRST.map(place)}</div>
+        </section>
+        <section className={`${ui.mapGroup} ${ui.mapWide}`} aria-labelledby="map-who">
+          <h2 id="map-who">
+            Kellele mäng sobib?<small>avalehel; nimed ja tekstid muudad „Lehtede“ all</small>
+          </h2>
+          <div className={ui.mapRow}>{WHO.map(place)}</div>
         </section>
         <section className={`${ui.mapGroup} ${ui.mapWide}`} aria-labelledby="map-pages">
           <h2 id="map-pages">

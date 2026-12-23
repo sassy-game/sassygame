@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PackItem, PackThumb } from "@/components/packs/pack-item";
+import { Photo } from "@/components/photo/photo";
+import { packPhoto } from "@/components/photo/photos";
+import { SiteIcon } from "@/components/site/icons";
 import { Mark } from "@/components/brand/logo";
 import { getDb } from "@/db/client";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { contentCounts, favouritePackIds, listPublishedPacks, ownedPackIds, ownedPacks, recentPlays } from "@/domain/packs";
+import { contentCounts, favouritePackIds, listPublishedPacks, ownedPackIds, ownedPacks } from "@/domain/packs";
+import { startedPlays, unfinished, type Progress } from "@/domain/play/progress";
 import { isLocale, type Locale } from "@/i18n/config";
-import { fill, getDict } from "@/i18n/dict";
+import { fill, getDict, type Dict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
@@ -28,8 +32,37 @@ function when(date: Date, locale: Locale, now = Date.now()): string {
   return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-Math.max(0, days), "day");
 }
 
+/** How much of a pack is played, as a line; the words beside it say the same. */
+function Bar({ progress }: { progress: Progress }) {
+  return (
+    <span className={styles.bar} aria-hidden="true">
+      <i style={{ width: `${Math.round((progress.played / progress.total) * 100)}%` }} />
+    </span>
+  );
+}
+
+/** Under a pack's name in the list: how much is played and left, played through, or not started. */
+function PackState({ progress, count, scenarios, m }: { progress?: Progress; count: number; scenarios: boolean; m: Dict["account"]["my"] }) {
+  const words = scenarios ? m.scenarios : m.cards;
+  const size = count === 1 ? words.one : fill(words.many, { n: count });
+  if (!progress) return <span className={styles.state}>{`${m.notStarted}, ${size}`}</span>;
+  if (progress.done)
+    return (
+      <span className={styles.state} data-done="">
+        <SiteIcon name="check" size={16} />
+        {`${m.finished}, ${size}`}
+      </span>
+    );
+  return (
+    <>
+      <span className={styles.state}>{`${fill(m.done, { n: progress.played, total: progress.total })}, ${fill(m.left, { n: progress.left })}`}</span>
+      <Bar progress={progress} />
+    </>
+  );
+}
+
 /**
- * My games: the game to continue, then one list at a time (My packs or Favourites, chosen in the address so Back works).
+ * My games (canvas page b7, Maria 23.12): every game in progress with how much is played and how much is left, then one list at a time (My packs or Favourites, chosen in the address so Back works).
  * With no packs and no favourites, an invitation to the free pack.
  */
 export default async function MyGames({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ list?: string }> }) {
@@ -38,39 +71,22 @@ export default async function MyGames({ params, searchParams }: { params: Promis
   if (!user) redirect(routes.login(locale, routes.my(locale)));
   const db = getDb();
   // what they bought stays here even after a pack leaves the store (archived)
-  const [all, mine, owned, favs, recent] = await Promise.all([
+  const [all, mine, owned, favs, started] = await Promise.all([
     listPublishedPacks(db),
     ownedPacks(db, user.id),
     ownedPackIds(db, user.id),
     favouritePackIds(db, user.id),
-    recentPlays(db, user.id, 50),
+    startedPlays(db, user),
   ]);
-  const counts = await contentCounts(db, recent.map((r) => r.pack));
+  const counts = await contentCounts(db, mine);
   const t = getDict(locale);
   const m = t.account.my;
   const favouritePacks = all.filter((p) => favs.has(p.id));
   const showFavourites = (await searchParams).list === "favourites";
-  const playOf = new Map(recent.map((r) => [r.pack.id, r]));
+  const progressOf = new Map(started.map((s) => [s.pack.id, s.progress]));
+  const open = unfinished(started);
 
-  const progress = (packId: string) => {
-    const r = playOf.get(packId);
-    const total = counts.get(packId) ?? 0;
-    if (!r) return null;
-    const n = Math.min(r.position + 1, total);
-    return { n, total, done: total > 0 && n >= total, at: r.lastPlayedAt };
-  };
-  const current = recent.find((r) => {
-    const p = progress(r.pack.id);
-    return p && p.total > 0 && !p.done;
-  });
-  const state = (packId: string) => {
-    const p = progress(packId);
-    if (!p) return m.notStarted;
-    if (p.done) return m.finished;
-    return fill(m.played, { when: when(p.at, locale) });
-  };
-
-  if (mine.length === 0 && favouritePacks.length === 0 && !current) {
+  if (mine.length === 0 && favouritePacks.length === 0 && open.length === 0) {
     const free = all.find((p) => p.priceCents === 0);
     return (
       <div className="sg-page">
@@ -100,33 +116,42 @@ export default async function MyGames({ params, searchParams }: { params: Promis
   }
 
   const list = showFavourites ? favouritePacks : mine;
-  const cp = current ? progress(current.pack.id) : null;
 
   return (
-    <div className="sg-page">
+    <div className="sg-page sg-glows">
       <h1 className={styles.title}>{m.title}</h1>
 
-      {current && cp && (
-        <section
-          className={styles.cont}
-          aria-labelledby="my-continue"
-        >
-          <div className={styles.contTop}>
-            <PackThumb pack={current.pack} />
-            <span className={styles.contBody}>
-              <span id="my-continue" className={styles.kicker}>
-                {m.continue}
-              </span>
-              <span className={styles.contTitle}><EmojiText text={pick(current.pack.title, locale)} /></span>
-              <span className={styles.contSub}>{fill(m.cardOf, { n: cp.n, total: cp.total })}</span>
-            </span>
+      {open.length > 0 && (
+        <section className={`sg-glow ${styles.going}`} data-glow="right" aria-labelledby="my-continue">
+          <div className={styles.goingHead}>
+            <h2 id="my-continue">{m.recent}</h2>
+            <span>{fill(m.going, { n: open.length })}</span>
           </div>
-          <div className={styles.prog} role="img" aria-label={fill(m.progress, { n: cp.n, total: cp.total })}>
-            <i style={{ width: `${Math.round((cp.n / cp.total) * 100)}%` }} />
-          </div>
-          <Link href={routes.play(locale, current.pack.slug)} className="sg-btn sg-btn--primary sg-btn--block">
-            {m.continue}
-          </Link>
+          <ul className={styles.cards} data-one={open.length === 1 ? "" : undefined}>
+            {open.map(({ pack, at, progress }, i) => (
+              <li key={pack.id}>
+                <Link href={routes.play(locale, pack.slug)} className={styles.card} data-first={i === 0 ? "" : undefined}>
+                  <Photo photo={packPhoto(pack)} className={styles.photo} sizes="(min-width: 720px) 360px, 84px" />
+                  <span className={styles.words}>
+                    {i === 0 && <span className={styles.kicker}>{m.latest}</span>}
+                    <span className={styles.name}><EmojiText text={pick(pack.title, locale)} /></span>
+                    <span className={styles.when}>{fill(m.played, { when: when(at, locale) })}</span>
+                  </span>
+                  <span className={styles.far}>
+                    <span className={styles.farText}>
+                      <span>{fill(m.done, { n: progress.played, total: progress.total })}</span>
+                      <span>{fill(m.left, { n: progress.left })}</span>
+                    </span>
+                    <Bar progress={progress} />
+                  </span>
+                  <span className={styles.go}>
+                    <SiteIcon name="play" filled size={20} />
+                    <span>{m.continue}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -146,15 +171,16 @@ export default async function MyGames({ params, searchParams }: { params: Promis
               {showFavourites ? (
                 <PackItem pack={pack} locale={locale} t={t.common} owned={owned.has(pack.id)} />
               ) : (
-                <PackItem
-                  pack={pack}
-                  locale={locale}
-                  t={t.common}
-                  owned
-                  href={routes.play(locale, pack.slug)}
-                  sub={state(pack.id)}
-                  action={t.common.actions.play}
-                />
+                <Link href={routes.play(locale, pack.slug)} className={styles.row}>
+                  <PackThumb pack={pack} />
+                  <span className={styles.rowText}>
+                    <span className={styles.name}><EmojiText text={pick(pack.title, locale)} /></span>
+                    <PackState progress={progressOf.get(pack.id)} count={counts.get(pack.id) ?? 0} scenarios={pack.kind === "scenarios"} m={m} />
+                  </span>
+                  <span className={styles.round} aria-hidden="true">
+                    <SiteIcon name="play" filled size={20} />
+                  </span>
+                </Link>
               )}
             </li>
           ))}
