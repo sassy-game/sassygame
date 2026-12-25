@@ -57,6 +57,13 @@
       "when": 1797845525945,
       "tag": "0007_bundle_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798208309038,
+      "tag": "0008_free_scenario",
+      "breakpoints": true
     }
   ]
 }

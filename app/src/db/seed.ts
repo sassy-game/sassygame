@@ -262,6 +262,61 @@ const PACKS: PackSeed[] = [
       },
     ],
   },
+  {
+    // free, with one whole scenario, so anyone can see the Game Room's own screens (Maria, 25.12); also in drizzle/0008
+    slug: "first-evening",
+    world: "room",
+    kind: "scenarios",
+    title: t("Esimene õhtu", "First Evening", "Первый вечер"),
+    tagline: t("Üks tasuta stsenaarium proovimiseks", "One free scenario to try", "Один бесплатный сценарий на пробу"),
+    description: t(
+      "Üks juhendatud stsenaarium, et näha, kuidas Game Room käib. Vaja läheb salli, vaikset tuba ja umbes veerand tundi.",
+      "One guided scenario to see how the Game Room works. You need a scarf, a quiet room and about a quarter of an hour.",
+      "Один сценарий с подсказками, чтобы увидеть, как устроена Game Room. Нужны шарф, тихая комната и около четверти часа.",
+    ),
+    usage: t("Kodune õhtu · 10–20 min", "Night in · 10–20 min", "Вечер дома · 10–20 мин"),
+    intensity: 2,
+    priceCents: 0,
+    previewCount: 0,
+    scenarios: [
+      {
+        slug: "eyes-closed",
+        title: t("Suletud silmad", "Eyes Closed", "С закрытыми глазами"),
+        tagline: t("Üks juhib, teine usaldab", "One leads, the other trusts", "Один ведёт, другой доверяет"),
+        intro: t(
+          "Ühel teist on silmad kinni seotud, teine juhib. Kui ei näe, muutub iga hääl ja iga puudutus selgemaks. Poole peal vahetate kohad.",
+          "One of you wears a blindfold, the other leads. When you cannot see, every sound and every touch becomes clearer. Halfway through you swap.",
+          "У одного завязаны глаза, другой ведёт. Когда не видишь, каждый звук и каждое прикосновение становятся отчётливее. На середине вы меняетесь.",
+        ),
+        setup: t("Pehme sall, vaikne muusika, soe tuba.", "A soft scarf, quiet music, a warm room.", "Мягкий шарф, тихая музыка, тёплая комната."),
+        rules: t(
+          "Enne algust leppige kokku stopp-sõna.\nJuhtija ütleb ette, kui teeb midagi uut.\nKumbki võib igal hetkel lõpetada.",
+          "Agree on a stop word before you start.\nThe one who leads says so before doing anything new.\nEither of you can stop at any moment.",
+          "До начала договоритесь о стоп-слове.\nВедущий предупреждает, прежде чем сделать что-то новое.\nЛюбой может остановиться в любой момент.",
+        ),
+        steps: [
+          t("Otsustage, kes juhib esimesena.", "Decide who leads first.", "Решите, кто ведёт первым."),
+          t(
+            "Seo partneri silmad salliga kinni ja küsi, kas nii on hea.",
+            "Cover your partner's eyes with the scarf and ask if it feels right.",
+            "Завяжи партнёру глаза шарфом и спроси, удобно ли.",
+          ),
+          t(
+            "Puuduta tema kätt, kaela ja selga nii aeglaselt kui suudad. Tema ütleb, mida tundis.",
+            "Touch their hand, neck and back as slowly as you can. They say what they felt.",
+            "Прикоснись к руке, шее и спине партнёра как можно медленнее. Партнёр говорит, что почувствовал.",
+          ),
+          t(
+            "Sosista talle üks asi, mis sulle tema juures kõige rohkem meeldib.",
+            "Whisper one thing you like most about them.",
+            "Прошепчи партнёру, что тебе нравится в нём больше всего.",
+          ),
+          t("Kui taimer heliseb, vahetage kohad.", "When the timer rings, swap places.", "Когда прозвенит таймер, поменяйтесь местами."),
+        ],
+        timer: [10, 20],
+      },
+    ],
+  },
 ];
 
 const POSTS = [
