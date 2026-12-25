@@ -140,6 +140,8 @@ const CHOSEN: Record<string, PhotoName> = {
   "starter-room": "doorway",
   "strangers-at-the-bar": "masquerade",
   "slow-evening": "feather",
+  "first-evening": "blindfold-coat",
+  "eyes-closed": "blindfold-close",
   // the owner's own pack, until she uploads its cover
   pussypedia: "rose-petals",
 };

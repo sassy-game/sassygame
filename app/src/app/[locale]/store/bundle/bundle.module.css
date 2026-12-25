@@ -2,18 +2,13 @@
    hand, the price and the button stay on the left while the worlds scroll on the right. */
 
 .page { position: relative; isolation: isolate; padding: 8px 0 calc(176px + env(safe-area-inset-bottom)); }
-/* the red behind the page (Maria, 23.12: more of it): one glow behind the hand, one behind each world, side by side in turn */
-.page::before, .world::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  width: min(1100px, 160%); aspect-ratio: 5 / 4; background: var(--glow-strong);
+/* the red is only behind the hand and its words, and ends where they end; the worlds stand on black (Maria, 25.12) */
+.side::before {
+  content: ""; position: absolute; z-index: -1; inset: -120px -12% -32px; pointer-events: none; background: var(--glow-strong);
 }
-.page::before { top: -80px; left: -30%; }
-.world { position: relative; }
-.world::before { top: -60px; left: -40%; }
-.world:nth-child(odd)::before { left: auto; right: -40%; }
 
 /* ---------------------------------------------------------------- the hand and the title */
-.side { display: grid; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; }
+.side { position: relative; display: grid; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; }
 .back { display: none; }
 .hand { display: grid; justify-items: center; padding-top: 10px; }
 .title { margin: 6px 0 0; font-size: 46px; text-wrap: balance; }

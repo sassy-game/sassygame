@@ -149,7 +149,8 @@ export default async function PackPage({ params }: { params: Params }) {
   const href = playable ? routes.play(locale, pack.slug) : routes.checkout(locale, pack.slug);
   const tryLabel =
     !scenarioPack && pack.previewCount > 1 ? fill(s.tryN, { n: pack.previewCount }) : t.common.actions.tryFree;
-  const countText = fill(scenarioPack ? s.scenariosN : s.cardsN, { n });
+  const countWords = scenarioPack ? s.scenariosN : s.cardsN;
+  const countText = n === 1 ? countWords.one : fill(countWords.many, { n });
 
   return (
     <>

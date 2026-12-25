@@ -13,7 +13,8 @@ import type { Pack } from "./packs";
 // line or two and a pack to start with. The owner edits the title, the names, the texts and the packs in the admin (Lehed,
 // "Kellele mäng sobib?"); the photos are places in Pildid ("who-<key>"). Stored as one settings row ("who-for").
 
-export const WHO_KEYS = ["night", "date", "young", "long"] as const;
+/** In the order Home shows them; the first one is open. One night comes second, not first (Maria, 25.12). */
+export const WHO_KEYS = ["date", "night", "young", "long"] as const;
 export type WhoKey = (typeof WHO_KEYS)[number];
 
 /** `packId`: the pack to start with; null: no link; undefined: not chosen yet, the demo pack in WHO_START then. */

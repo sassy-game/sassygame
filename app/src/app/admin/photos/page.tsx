@@ -56,8 +56,8 @@ const WHO_VIEWS: PlaceView[] = [
   { shape: "card", label: "Arvutis" },
 ];
 const WHO: PlaceInfo[] = [
-  { place: "who-night", label: "Üheöösuhe", hint: "Avaleht, „Kellele mäng sobib?“, esimene nimi.", views: WHO_VIEWS },
-  { place: "who-date", label: "Kohting", hint: "Avaleht, „Kellele mäng sobib?“, teine nimi.", views: WHO_VIEWS },
+  { place: "who-date", label: "Kohting", hint: "Avaleht, „Kellele mäng sobib?“, esimene nimi.", views: WHO_VIEWS },
+  { place: "who-night", label: "Üheöösuhe", hint: "Avaleht, „Kellele mäng sobib?“, teine nimi.", views: WHO_VIEWS },
   { place: "who-young", label: "Noor paar", hint: "Avaleht, „Kellele mäng sobib?“, kolmas nimi.", views: WHO_VIEWS },
   { place: "who-long", label: "Kaua koos", hint: "Avaleht, „Kellele mäng sobib?“, neljas nimi.", views: WHO_VIEWS },
 ];
