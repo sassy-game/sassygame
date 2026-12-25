@@ -36,7 +36,7 @@ export default async function BundlePage({ params, searchParams }: { params: Pro
   const user = await currentUser();
   const offer = await bundleOffer(getDb(), user?.id);
   const title = pick(offer.settings.title, locale);
-  const bar = <SubBar back={routes.store(locale)} backLabel={t.store.title} label={title} menu={locale} />;
+  const bar = <SubBar back={routes.store(locale)} backLabel={t.store.title} label={title} menu={locale} clear={offer.available} />;
 
   if (!offer.available) {
     return (

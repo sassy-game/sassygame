@@ -25,7 +25,9 @@
 
 .inside { display: grid; gap: 12px; padding-bottom: 20px; }
 .inside p { margin: 0; max-width: 46ch; color: var(--text-2); }
-.photo { position: relative; display: block; height: 214px; overflow: hidden; border: 1px solid var(--frame); border-radius: var(--r-md); background: var(--wine); }
+/* a quiet white hairline: on Home the red frame belongs to the packs only (Maria, 25.12). The wine stays inside the
+   line, or it would shine through and make it red again. */
+.photo { position: relative; display: block; height: 214px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--wine) padding-box; }
 .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .start { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; font-weight: 600; line-height: 1.3; text-decoration: none; }
 .start:hover { text-decoration: underline; }
@@ -61,7 +63,7 @@
   .inside { gap: 6px; padding-bottom: 26px; }
   .inside p { font-size: 18px; }
   .photo { display: none; }
-  .stage { position: relative; display: block; height: 560px; overflow: hidden; border: 1px solid var(--frame); border-radius: var(--r-card); background: var(--wine); }
+  .stage { position: relative; display: block; height: 560px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--wine) padding-box; }
   .stage img { opacity: 0; transition: opacity 400ms var(--ease); }
   .stage img:first-child,
   .wide:has(.item:nth-child(2)[open]) .stage img:nth-child(2),

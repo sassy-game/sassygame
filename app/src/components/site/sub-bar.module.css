@@ -7,6 +7,10 @@
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
 .bar[data-overlay] { min-height: 72px; margin-bottom: -72px; padding-top: 8px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* over a page's own colour, until it scrolls (UnderBar) */
+.bar[data-clear] { transition: background-color 240ms var(--ease); }
+:global(html:not([data-bar-solid])) .bar[data-clear] { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:global(html:not([data-bar-solid])) .bar[data-clear] .mid { color: var(--text); }
 .btn, .spacer {
   flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0;
   border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; text-decoration: none;

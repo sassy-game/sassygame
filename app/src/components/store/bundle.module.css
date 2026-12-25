@@ -7,8 +7,8 @@
   width: calc(2 * var(--step) + var(--w)); height: calc(var(--h) + var(--lift) + 10px);
 }
 .fan[data-size="sm"] { --w: 96px; --h: 134px; --step: 74px; }
-/* the choice's hand: up to 124 px a card, less on a narrow phone so the tilted corners stay on the screen */
-.fan[data-size="md"] { --w: min(124px, 31.5vw); --h: calc(var(--w) * 1.39); --step: calc(var(--w) * 0.79); }
+/* the choice's hand: up to 124 px a card (less where the page says so: --fan-w), less on a narrow phone so the tilted corners stay on the screen */
+.fan[data-size="md"] { --w: min(var(--fan-w, 124px), 31.5vw); --h: calc(var(--w) * 1.39); --step: calc(var(--w) * 0.79); }
 .card {
   position: absolute; top: var(--lift); overflow: hidden; width: var(--w); height: var(--h);
   border-radius: var(--r-sm); background: var(--wine); box-shadow: 0 14px 34px rgb(0 0 0 / 55%);
@@ -22,14 +22,14 @@
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgb(0 0 0 / 0%) 38%, rgb(0 0 0 / 80%));
 }
-/* a white edge, then a black gap: the cards overlap but do not melt together (Maria, 23.12) */
-.fan[data-size="md"] .card:not(.empty) { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 70%), 0 0 0 6px var(--black), 0 16px 30px rgb(0 0 0 / 70%); }
+/* a white edge: the cards overlap but do not melt together (Maria, 23.12; no black gap since they stand on red, 25.12) */
+.fan[data-size="md"] .card:not(.empty) { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 78%), 0 16px 34px rgb(0 0 0 / 50%); }
 .empty {
   display: grid; place-content: center; justify-items: center; gap: 6px; padding: 8px;
   background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-2);
   color: var(--text-2); font-size: 12px; font-weight: 600; text-align: center;
 }
-.fan[data-size="md"] .empty { box-shadow: inset 0 0 0 1.5px var(--line-2), 0 0 0 6px var(--black); }
+.fan[data-size="md"] .empty { box-shadow: inset 0 0 0 1.5px var(--line-2), 0 16px 34px rgb(0 0 0 / 50%); }
 .plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-3); color: var(--text); }
 
 /* ---------------------------------------------------------------- the small hand */
@@ -51,7 +51,7 @@
   position: relative; display: grid; justify-items: center; gap: 12px; margin-top: 48px; padding: 26px 20px 24px;
   overflow: hidden; text-align: center;
   border: 1px solid color-mix(in srgb, var(--red-ink) 45%, transparent); border-radius: var(--r-card);
-  background: radial-gradient(120% 80% at 50% 0%, var(--red-hi), var(--red) 38%, color-mix(in srgb, var(--red) 52%, var(--wine)) 78%, var(--wine));
+  background: var(--red-lit);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 30%), 0 0 90px -10px color-mix(in srgb, var(--red-hi) 70%, transparent), 0 30px 70px -30px var(--black);
 }
 .banner > :not(.ember) { position: relative; z-index: 1; }

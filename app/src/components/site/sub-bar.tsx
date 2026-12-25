@@ -12,6 +12,8 @@ import styles from "./sub-bar.module.css";
  * `menu`: the page's language, which puts the menu button in; checkout leaves it out, so nothing leads away from paying.
  * `overlay`: the page starts with a full-bleed photo, which runs up under the bar; the buttons are glass and the label
  * is left out (the photo's title says it).
+ * `clear`: the page starts with a colour that runs up under the bar (the bundle's red): the bar is see-through until the
+ * page's <UnderBar phone> scrolls up to it, then the usual one.
  */
 export function SubBar({
   back,
@@ -20,6 +22,7 @@ export function SubBar({
   end,
   menu,
   overlay = false,
+  clear = false,
 }: {
   back: string;
   backLabel: string;
@@ -27,9 +30,10 @@ export function SubBar({
   end?: React.ReactNode;
   menu?: Locale;
   overlay?: boolean;
+  clear?: boolean;
 }) {
   return (
-    <div className={styles.bar} data-subbar="" data-overlay={overlay ? "" : undefined}>
+    <div className={styles.bar} data-subbar="" data-overlay={overlay ? "" : undefined} data-clear={clear ? "" : undefined}>
       <Link href={back} className={styles.btn} aria-label={backLabel}>
         <SiteIcon name="back" />
       </Link>

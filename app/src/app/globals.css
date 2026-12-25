@@ -71,6 +71,8 @@
   --glow: radial-gradient(closest-side, rgb(200 16 46 / 17%), rgb(58 2 12 / 34%) 48%, rgb(58 2 12 / 0%));
   /* the same, stronger, where a page needs more contrast (the store's front and the bundle; Maria, 21.12 and 23.12) */
   --glow-strong: radial-gradient(closest-side, rgb(200 16 46 / 30%), rgb(58 2 12 / 52%) 50%, rgb(58 2 12 / 0%));
+  /* the red lit from inside: a deed card, the bundle's offer in the store and the top of its choice (Maria, 20.12 to 25.12) */
+  --red-lit: radial-gradient(120% 80% at 50% 0%, var(--red-hi), var(--red) 38%, color-mix(in srgb, var(--red) 52%, var(--wine)) 78%, var(--wine));
   /* the hairline red frame around a pack's photo (Maria, 21.12 and 23.12) */
   --frame: color-mix(in srgb, var(--red-ink) 55%, transparent);
 

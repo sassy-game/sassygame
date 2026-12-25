@@ -7,7 +7,8 @@ import { EmojiText } from "@/components/content/emoji-text";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
-import { BundleFan, BundleMinis } from "@/components/store/bundle";
+import { UnderBar } from "@/components/site/under-bar";
+import { BundleFan, BundleMinis, Embers } from "@/components/store/bundle";
 import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import { formatPrice } from "@/lib/money";
@@ -116,11 +117,15 @@ export function BundlePicker({
   return (
     <Form action={action} className={styles.page}>
       <aside className={styles.side}>
+        <span className={styles.embers} aria-hidden="true">
+          <Embers />
+        </span>
         <Link href={backHref} className={styles.back}>
           <SiteIcon name="back" size={18} />
           {backLabel}
         </Link>
         <div className={styles.hand}>
+          <UnderBar phone />
           <BundleFan
             size="md"
             cards={worlds.map((w, i) => ({ world: w.name, photo: picked[i]?.photo }))}
