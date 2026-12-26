@@ -5,7 +5,8 @@ import { MONTH_RE, tallinnMonthRange, TZ } from "./form";
 
 // The creators' sales report: per creator and month (Tallinn time, by the payment time), the paid orders attributed to
 // them (orders.creatorId), the gross revenue (what the buyer paid, amountCents) and the commission due. Commissions are
-// paid by hand, so the report also comes as CSV. Refunded, pending, failed and cancelled orders do not count.
+// paid by hand, so the report also comes as CSV. Refunded, pending, failed and cancelled orders do not count. A gift card
+// counts once, when it is bought (that is when the money comes): what it later pays for brings no revenue again.
 
 export type ReportRow = {
   month: string;

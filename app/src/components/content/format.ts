@@ -7,5 +7,15 @@ export function formatDate(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(TAG[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Tallinn" }).format(date);
 }
 
+const ET_UNTIL = ["jaanuarini", "veebruarini", "märtsini", "aprillini", "maini", "juunini", "juulini", "augustini", "septembrini", "oktoobrini", "novembrini", "detsembrini"];
+
+/** The last day something works, as part of a sentence: "23. detsembrini 2027" / "until 23 December 2027" / "до 23 декабря 2027 г.". */
+export function formatUntil(date: Date, locale: Locale): string {
+  if (locale === "en") return `until ${formatDate(date, locale)}`;
+  if (locale === "ru") return `до ${formatDate(date, locale)}`;
+  const part = (type: "day" | "month" | "year") => Number(new Intl.DateTimeFormat("en-GB", { [type]: "numeric", timeZone: "Europe/Tallinn" }).format(date));
+  return `${part("day")}. ${ET_UNTIL[part("month") - 1]} ${part("year")}`;
+}
+
 /** The media URL of an uploaded file (served by /media/<key>). */
 export const mediaUrl = (key: string) => `/media/${key.split("/").map(encodeURIComponent).join("/")}`;

@@ -17,6 +17,9 @@ const C = {
   line: "#242424",
   red: "#c8102e",
   wine: "#3a020c",
+  /** The stops of --red-lit, the red lit from inside. */
+  redHi: "#e0162f",
+  redLow: "#84091e",
   frame: "#8f2b35",
 } as const;
 
@@ -34,6 +37,8 @@ export type Part =
   | { is: "card"; photo: string; title: string }
   /** Three packs side by side, the middle one a little higher (the bundle). */
   | { is: "hand"; photos: string[] }
+  /** The red gift card: the logo, the amount, what it is. */
+  | { is: "gift"; amount: string; label: string }
   | { is: "heading"; text: string }
   /** Paragraphs split by an empty line. `strong`: a first line in white. */
   | { is: "text"; text: string; strong?: string; big?: boolean }
@@ -83,7 +88,7 @@ function photoCell(photo: string, title: string, width: number, height: number, 
 const inner = (cells: string) => `<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr>${cells}</tr></table>`;
 const linked = (html: string, href?: string) => (href ? `<a href="${esc(href)}" style="color:${C.text};text-decoration:none">${html}</a>` : html);
 
-function partHtml(p: Part): string {
+function partHtml(p: Part, site: string): string {
   switch (p.is) {
     case "picture":
       return row(linked(`<img src="${esc(p.photo)}" width="480" alt="" style="display:block;width:100%;max-width:480px;height:auto;border:0">`, p.href), "padding:0");
@@ -100,6 +105,14 @@ function partHtml(p: Part): string {
             .join(""),
         ),
         "padding:34px 4px 10px",
+      );
+    case "gift":
+      // a program that knows no gradients shows a plain red card
+      return row(
+        inner(
+          `<td width="300" bgcolor="${C.red}" style="width:300px;border-radius:20px;background-color:${C.red};background-image:radial-gradient(120% 80% at 50% 0%,${C.redHi},${C.red} 38%,${C.redLow} 78%,${C.wine})"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="left" style="padding:18px 18px 0"><img src="${esc(site)}/mail/logo-white.png" width="97" height="15" alt="SASSYGAME" style="display:block;border:0;color:${C.text};font-family:${SANS};font-size:14px"></td></tr><tr><td align="center" height="106" valign="middle" style="height:106px;font-family:${TITLE};font-weight:600;font-size:64px;line-height:1.1;color:${C.text}">${esc(p.amount)}</td></tr><tr><td align="right" style="padding:0 18px 15px;font-family:${SANS};font-size:13px;line-height:1.5;color:${C.text}">${esc(p.label)}</td></tr></table></td>`,
+        ),
+        "padding:28px 20px 6px",
       );
     case "heading":
       return row(
@@ -186,7 +199,7 @@ ${v.preheader ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.black}" style="background-color:${C.black}"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px">
 <tr><td align="center" style="padding:26px 20px 12px"><a href="${site}" style="text-decoration:none"><img src="${site}/mail/logo.png" width="142" height="22" alt="SASSYGAME" style="display:block;border:0;color:${C.text};font-family:${SANS};font-size:18px"></a></td></tr>
-${v.parts.map(partHtml).join("\n")}
+${v.parts.map((p) => partHtml(p, v.site)).join("\n")}
 <tr><td align="center" style="padding:32px 0 0"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:22px 26px 28px;border-top:1px solid ${C.line}">${footer}</td></tr></table></td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -199,6 +212,8 @@ function partText(p: Part): string {
       return "";
     case "card":
       return p.title;
+    case "gift":
+      return `${p.label}: ${p.amount}`;
     case "heading":
       return p.text.toUpperCase();
     case "text":

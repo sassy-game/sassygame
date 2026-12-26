@@ -1,13 +1,14 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
-import { kvEntries, mailLog, orders } from "@/db/schema";
-import { markPaid, placeBundleOrder, placeOrder } from "@/domain/orders";
+import { giftCards, kvEntries, mailLog, orders } from "@/db/schema";
+import { createGiftCard, giftCardOfOrder } from "@/domain/gift-cards";
+import { markPaid, placeBundleOrder, placeGiftCardOrder, placeOrder } from "@/domain/orders";
 import { saveCompany, saveMailTexts } from "@/domain/mails";
 import type { Mail, MailOptions, MailResult } from "@/server/mail";
 import { mailBudget, mailLimit, sendMail } from "@/server/mail";
 import { resetServerEnv } from "@/server/env";
-import { MAX_ATTEMPTS, sendLoginMail, sendMissedOrderMails, sendOnce, sendOrderMail, sweepMailLog } from "@/server/mails/send";
+import { MAX_ATTEMPTS, sendDueGiftMails, sendGiftMail, sendLoginMail, sendMissedOrderMails, sendOnce, sendOrderMail, sendPaidMails, sweepMailLog } from "@/server/mails/send";
 import type { PaymentProvider } from "@/server/payments/provider";
 import { mockProvider } from "@/server/payments/mock";
 import { handleNotify, returnView } from "@/server/payments/routes";
@@ -253,4 +254,74 @@ test("the log is emptied after 400 days", async () => {
   ]);
   expect(await sweepMailLog(db)).toBe(1);
   expect((await db.select().from(mailLog)).map((r) => r.key)).toEqual(["new"]);
+});
+
+describe("gift cards", () => {
+  const details = { amountCents: 2500, recipientEmail: "friend@example.com", senderName: "Mark", message: "Head õhtut!", sendAt: null as Date | null };
+  const later = new Date(Date.now() + 5 * 86_400_000);
+
+  async function bought(sendAt: Date | null = null) {
+    const user = await makeUser(db);
+    const order = await placeGiftCardOrder(db, { user, gift: { ...details, sendAt }, provider: "mock", locale: "et", prefix: "SG-" });
+    await markPaid(db, order.reference, { amountCents: order.amountCents, currency: "EUR" });
+    return { user, order, card: (await giftCardOfOrder(db, order.id))! };
+  }
+  const given = (sendAt: Date | null = null) => createGiftCard(db, { ...details, sendAt, locale: "et", orderId: null });
+  const read = async (id: string) => (await db.select().from(giftCards).where(eq(giftCards.id, id)))[0];
+
+  test("a paid one brings two letters, once: the buyer's confirmation and the card to the person it is for", async () => {
+    const { user, order, card } = await bought();
+    const p = post();
+    await sendPaidMails(db, order.id, p.send);
+    await sendPaidMails(db, order.id, p.send);
+    expect(p.sent.map((s) => s.mail.to)).toEqual([user.email, "friend@example.com"]);
+    const theirs = p.sent[1].mail;
+    for (const word of [card.code, "Mark", "Head õhtut!"]) expect(theirs.text).toContain(word);
+    // what it cost whom is the buyer's own business
+    expect(theirs.text).not.toContain(user.email);
+    expect(theirs.text).not.toContain(order.reference);
+    expect((await read(card.id)).sentAt).not.toBeNull();
+  });
+
+  test("one with a day waits for it; the buyer hears at once; the morning run of that day sends it, once", async () => {
+    const { user, order, card } = await bought(later);
+    const p = post();
+    await sendPaidMails(db, order.id, p.send);
+    expect(p.sent.map((s) => s.mail.to)).toEqual([user.email]);
+    expect(await sendDueGiftMails(db, p.send)).toBe(0);
+    const thatDay = new Date(later.getTime() + 6 * 3_600_000);
+    expect(await sendDueGiftMails(db, p.send, thatDay)).toBe(1);
+    expect(await sendDueGiftMails(db, p.send, thatDay)).toBe(0);
+    expect(p.sent[1].mail.text).toContain(card.code);
+  });
+
+  test("one that is not paid for, or stopped, is never sent, not even when asked again", async () => {
+    const user = await makeUser(db);
+    const order = await placeGiftCardOrder(db, { user, gift: details, provider: "mock", locale: "et", prefix: "SG-" });
+    const unpaid = (await giftCardOfOrder(db, order.id))!;
+    const stopped = await given();
+    await db.update(giftCards).set({ voidedAt: new Date() }).where(eq(giftCards.id, stopped.id));
+    const p = post();
+    for (const c of [unpaid, stopped]) for (const again of [false, true]) expect(await sendGiftMail(db, c.id, p.send, new Date(), again)).toBe("skipped");
+    expect(await sendDueGiftMails(db, p.send)).toBe(0);
+    expect(p.sent).toHaveLength(0);
+  });
+
+  test("the owner can send it again, as often as needed, and before its day; its day then sends nothing more", async () => {
+    const card = await given(later);
+    const p = post();
+    expect(await sendGiftMail(db, card.id, p.send, new Date(), true)).toBe("sent");
+    expect(await sendGiftMail(db, card.id, p.send, new Date(), true)).toBe("sent");
+    expect(await sendDueGiftMails(db, p.send, new Date(later.getTime() + 1))).toBe(0);
+    expect(p.sent).toHaveLength(2);
+  });
+
+  test("one that did not go out is sent by the morning run", async () => {
+    const card = await given();
+    expect(await sendGiftMail(db, card.id, post({ ok: false, reason: "failed" }).send)).toBe("failed");
+    expect(await sendGiftMail(db, (await given()).id, post({ ok: false, reason: "daily_cap" }).send)).toBe("held");
+    const p = post();
+    expect(await sendDueGiftMails(db, p.send)).toBe(2);
+    expect((await read(card.id)).sentAt).not.toBeNull();
+  });
 });

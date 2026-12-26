@@ -10,8 +10,15 @@
 .packTagline { display: block; margin: 0; color: var(--text-2); font-size: var(--t-sm); }
 
 .codeRow { display: flex; gap: 0.5rem; }
-.codeRow input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.06em; }
-.applied { margin: 0.4rem 0 0; min-height: 1.5em; color: var(--ok); font-size: var(--t-sm); }
+.codeRow > :first-child { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.06em; }
+.codeRow > button { flex: none; }
+.codeError { margin: 0; }
+/* a code that counts: its box, and under it what it does */
+.label { font-size: var(--t-sm); color: var(--text-2); }
+.applied { display: flex; align-items: center; overflow-wrap: anywhere; }
+.appliedNote { display: flex; align-items: flex-start; gap: 0.4rem; margin: 0; color: var(--ok); font-size: var(--t-sm); }
+.appliedNote svg { flex: none; margin-top: 0.1em; }
+.addCode { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 .summary { display: grid; gap: 0.5rem; margin: 1rem 0 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .row { display: flex; justify-content: space-between; gap: 1rem; }

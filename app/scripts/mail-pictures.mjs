@@ -4,6 +4,7 @@
 //   top/<name>.jpg   780 x 660: across the top of a letter (shown at 390 x 330), out of the black at its top and gone at its foot
 //   card/<name>.jpg  376 x 516: a pack's card (shown at 188 x 258), dark at its foot, where its title stands
 //   logo.png         the flame and the wordmark, white on see-through (shown at 160 x 22)
+//   logo-white.png   the same with a white flame, for the red gift card
 // `sharp` comes with Next (it is Next's own image tool), so nothing extra is installed for this.
 import { mkdirSync, readdirSync } from "node:fs";
 import sharp from "sharp";
@@ -59,11 +60,12 @@ const flameW = Math.round(H * (104 / 140));
 const wordW = Math.round((H * 795) / 128);
 const lift = Math.round(H / 8);
 const gap = Math.round(H * 0.3);
-const flame = Buffer.from(`<svg width="${flameW}" height="${H}" viewBox="0 0 104 140" xmlns="http://www.w3.org/2000/svg"><path fill="#e0162f" d="${S_PATH}"/></svg>`);
+const flame = (fill) => Buffer.from(`<svg width="${flameW}" height="${H}" viewBox="0 0 104 140" xmlns="http://www.w3.org/2000/svg"><path fill="${fill}" d="${S_PATH}"/></svg>`);
 const word = await sharp("public/brand/sassygame-wordmark.webp").resize(wordW, H).png().toBuffer();
-await sharp({ create: { width: flameW + gap + wordW, height: H + lift, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite([{ input: flame, left: 0, top: 0 }, { input: word, left: flameW + gap, top: lift }])
-  .png({ compressionLevel: 9 })
-  .toFile(`${OUT}/logo.png`);
+for (const [name, fill] of [["logo", "#e0162f"], ["logo-white", "#ffffff"]])
+  await sharp({ create: { width: flameW + gap + wordW, height: H + lift, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: flame(fill), left: 0, top: 0 }, { input: word, left: flameW + gap, top: lift }])
+    .png({ compressionLevel: 9 })
+    .toFile(`${OUT}/${name}.png`);
 const logo = await sharp(`${OUT}/logo.png`).metadata();
 console.log(`${names.length} photos, logo ${logo.width} x ${logo.height}`);

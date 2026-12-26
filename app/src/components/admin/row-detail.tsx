@@ -102,8 +102,9 @@ export function RowDetail({
           ref={dialog}
           className={`${styles.sheet} ${styles.rowSheet}`}
           aria-labelledby={titleId}
-          onClose={() => {
-            if (open) show(false);
+          onClose={(e) => {
+            // React also passes on the closing of a dialog opened from inside the sheet (a question before an action)
+            if (open && e.target === e.currentTarget) show(false);
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) show(false);

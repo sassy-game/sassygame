@@ -19,7 +19,7 @@ export function SiteMenu({ locale, t, className }: { locale: Locale; t: Dict["co
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
-  const link = (href: string, label: string, icon?: "book" | "install") => (
+  const link = (href: string, label: string, icon?: "book" | "gift" | "install") => (
     <Link href={href} className={styles.link} onClick={close}>
       {icon && <SiteIcon name={icon} />}
       <span>{label}</span>
@@ -47,6 +47,7 @@ export function SiteMenu({ locale, t, className }: { locale: Locale; t: Dict["co
           </ul>
           <div className={styles.group}>
             {link(routes.journal(locale), t.nav.journal, "book")}
+            {link(routes.giftCard(locale), t.footer.giftCard, "gift")}
             {link(routes.install(locale), t.footer.install, "install")}
           </div>
           <div className={styles.group}>

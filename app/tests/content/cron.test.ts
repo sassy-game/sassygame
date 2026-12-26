@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
-import { kvEntries, loginTokens, sessions } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { giftCards, kvEntries, loginTokens, sessions } from "@/db/schema";
+import { giftCardOfOrder } from "@/domain/gift-cards";
+import { placeGiftCardOrder } from "@/domain/orders";
 import { resetServerEnv } from "@/server/env";
 import { isCronRequest } from "@/app/api/cron/cron-auth";
 import { GET } from "@/app/api/cron/sweep/route";
@@ -75,9 +78,19 @@ describe("GET /api/cron/sweep", () => {
       { idHash: "s-live", userId: user.id, expiresAt: future },
     ]);
 
+    // two gift cards nobody has paid for: one from today, one from 15 days ago
+    const gift = { amountCents: 2500, recipientEmail: "a@example.com", senderName: "Mark", message: null, sendAt: null };
+    const [fresh, stale] = [
+      await placeGiftCardOrder(db, { user, gift, provider: "mock", locale: "et", prefix: "SG-" }),
+      await placeGiftCardOrder(db, { user, gift, provider: "mock", locale: "et", prefix: "SG-" }),
+    ];
+    await db.update(giftCards).set({ createdAt: new Date(Date.now() - 15 * 86_400_000) }).where(eq(giftCards.orderId, stale.id));
+
     const res = await call(`Bearer ${SECRET}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1, mails: 0 });
+    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1, mails: 0, giftCards: 1 });
+    expect(await giftCardOfOrder(db, stale.id)).toBeNull();
+    expect(await giftCardOfOrder(db, fresh.id)).not.toBeNull();
 
     expect((await db.select().from(kvEntries)).map((r) => r.key)).toEqual(["rl:live"]);
     expect((await db.select().from(sessions)).map((r) => r.idHash)).toEqual(["s-live"]);

@@ -1,12 +1,13 @@
 import { photoNameFor } from "@/components/photo/photos";
-import { formatDate } from "@/components/content/format";
+import { formatDate, formatUntil } from "@/components/content/format";
 import { WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
+import type { GiftCard } from "@/domain/gift-cards";
 import { wordsOf, type MailSettings } from "@/domain/mails";
 import type { Order } from "@/domain/orders";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick, type I18n } from "@/i18n/field";
-import { formatPrice } from "@/lib/money";
+import { formatPrice, formatPriceShort } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { mediaUrl } from "../media-url";
 import { makeLetter, type Footer, type Letter, type Part, type Row } from "./layout";
@@ -31,6 +32,19 @@ const FIXED = {
     nowOne: "Maksmisel palusid paki kohe avada ja kinnitasid, et 14-päevast tagastusõigust sel juhul ei ole.",
     nowAll: "Maksmisel palusid pakid kohe avada ja kinnitasid, et 14-päevast tagastusõigust sel juhul ei ole.",
     terms: "Ostu- ja tagastustingimused",
+    gift: "Kinkekaart",
+    giftCode: "Kaardi kood",
+    valid: "Kehtib {until}",
+    quote: "„{text}”",
+    giftHow: "Sisesta kood maksmisel. Mis üle jääb, ootab kaardil järgmist korda. Hoia koodi nagu raha.",
+    whyGift: "Said selle kirja, sest keegi kinkis sulle kinkekaardi. Mäng on täiskasvanutele.",
+    inboxGift: "Kinkija on {name}. Kood on kirjas.",
+    inboxGiftBought: "Kaardi kood on kirjas.",
+    giftTo: "Saaja",
+    giftFrom: "Kellelt",
+    giftWhen: "Saadame",
+    giftNow: "Kohe",
+    giftSpare: "Kui kiri saajani ei jõua, anna talle kood ise edasi.",
     reg: "reg",
     questions: "Küsimused:",
     adults: "Ainult 18+",
@@ -50,6 +64,19 @@ const FIXED = {
     nowOne: "At checkout you asked us to open the pack right away and confirmed that the 14-day right of withdrawal then no longer applies.",
     nowAll: "At checkout you asked us to open the packs right away and confirmed that the 14-day right of withdrawal then no longer applies.",
     terms: "Purchase and refund terms",
+    gift: "Gift card",
+    giftCode: "Card code",
+    valid: "Valid {until}",
+    quote: "“{text}”",
+    giftHow: "Type the code at checkout. What is left stays on the card for next time. Keep the code like money.",
+    whyGift: "You got this e-mail because someone gave you a gift card. The game is for adults.",
+    inboxGift: "It is from {name}. The code is inside.",
+    inboxGiftBought: "The card's code is inside.",
+    giftTo: "For",
+    giftFrom: "From",
+    giftWhen: "We send it",
+    giftNow: "Right away",
+    giftSpare: "If the e-mail does not reach them, pass the code on yourself.",
     reg: "reg",
     questions: "Questions:",
     adults: "18+ only",
@@ -69,6 +96,19 @@ const FIXED = {
     nowOne: "При оплате вы попросили сразу открыть набор и подтвердили, что в этом случае 14-дневного права на отказ от покупки нет.",
     nowAll: "При оплате вы попросили сразу открыть наборы и подтвердили, что в этом случае 14-дневного права на отказ от покупки нет.",
     terms: "Условия покупки и возврата",
+    gift: "Подарочная карта",
+    giftCode: "Код карты",
+    valid: "Действует {until}",
+    quote: "«{text}»",
+    giftHow: "Введите код при оплате. Остаток сохранится на карте до следующего раза. Берегите код, как деньги.",
+    whyGift: "Вы получили это письмо, потому что вам подарили карту. Игра для взрослых.",
+    inboxGift: "Подарок от {name}. Код внутри.",
+    inboxGiftBought: "Код карты внутри.",
+    giftTo: "Кому",
+    giftFrom: "От кого",
+    giftWhen: "Отправим",
+    giftNow: "Сразу",
+    giftSpare: "Если письмо не дойдёт, передайте код сами.",
     reg: "рег. №",
     questions: "Вопросы:",
     adults: "Только 18+",
@@ -119,7 +159,7 @@ export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: strin
   });
 }
 
-export type OrderForLetter = Pick<Order, "reference" | "priceCents" | "discountCents" | "discountCode" | "amountCents" | "paidAt" | "createdAt" | "immediateAccessAt">;
+export type OrderForLetter = Pick<Order, "reference" | "priceCents" | "discountCents" | "discountCode" | "giftCardCents" | "amountCents" | "paidAt" | "createdAt" | "immediateAccessAt">;
 
 /** The purchase letter, for one pack or for the bundle's three. */
 export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: OrderForLetter; packs: LetterPack[]; bundleTitle: I18n | null }): Letter {
@@ -139,6 +179,7 @@ export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: Orde
       ? packs.map((p) => ({ label: title(p), value: worlds[WORLD_OF_KIND[p.kind]].title }))
       : [{ label: packs[0] ? title(packs[0]) : "SASSYGAME", value: money(order.priceCents) }]),
     ...(order.discountCents > 0 ? [{ label: order.discountCode ? `${f.discount} ${order.discountCode}` : f.discount, value: `−${money(order.discountCents)}` }] : []),
+    ...(order.giftCardCents > 0 ? [{ label: f.gift, value: `−${money(order.giftCardCents)}` }] : []),
     { label: f.paid, value: money(order.amountCents), strong: true },
   ];
   const href = ctx.site + (bundle || !packs[0] ? routes.my(locale) : routes.play(locale, packs[0].slug));
@@ -160,4 +201,70 @@ export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: Orde
     },
   ];
   return makeLetter({ locale, site: ctx.site, subject: w.subject, preheader: bundle ? f.inboxBundle : f.inboxOrder, parts, footer: footer(ctx, locale, f.whyOrder) });
+}
+
+export type GiftForLetter = Pick<GiftCard, "code" | "amountCents" | "recipientEmail" | "senderName" | "message" | "sendAt" | "expiresAt">;
+
+const nbsp = (s: string) => s.replace(/ /g, "\u00a0");
+const giftCode = (locale: Locale, card: GiftForLetter): Part => {
+  const f = FIXED[locale];
+  return { is: "code", label: f.giftCode, code: card.code, note: f.valid.replace("{until}", nbsp(formatUntil(card.expiresAt, locale))) };
+};
+
+/** The gift card's letter, to the person it is for. */
+export function giftLetter(ctx: LetterContext, locale: Locale, card: GiftForLetter): Letter {
+  const f = FIXED[locale];
+  const amount = formatPriceShort(card.amountCents, locale);
+  const w = wordsOf(ctx.settings.texts.gift, locale, { kinkija: card.senderName, summa: amount });
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: f.inboxGift.replace("{name}", () => card.senderName),
+    parts: [
+      { is: "gift", amount, label: f.gift },
+      { is: "heading", text: w.heading },
+      { is: "text", text: w.text },
+      ...(card.message ? [{ is: "text", text: f.quote.replace("{text}", () => card.message!), big: true } as const] : []),
+      giftCode(locale, card),
+      { is: "button", label: w.button, href: ctx.site + routes.store(locale) },
+      { is: "fine", text: f.giftHow },
+    ],
+    footer: footer(ctx, locale, f.whyGift),
+  });
+}
+
+/** The buyer's own letter about the gift card: what was paid, who gets it and when, and the code in case its letter is lost. */
+export function giftBoughtLetter(ctx: LetterContext, locale: Locale, d: { order: OrderForLetter; card: GiftForLetter }): Letter {
+  const f = FIXED[locale];
+  const { order, card } = d;
+  const amount = formatPriceShort(card.amountCents, locale);
+  const w = wordsOf(ctx.settings.texts.giftBought, locale, { saaja: card.recipientEmail, summa: amount });
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: f.inboxGiftBought,
+    parts: [
+      { is: "gift", amount, label: f.gift },
+      { is: "heading", text: w.heading },
+      { is: "text", text: w.text },
+      giftCode(locale, card),
+      { is: "fine", text: f.giftSpare },
+      {
+        is: "rows",
+        rows: [
+          { label: f.order, value: order.reference },
+          { label: f.date, value: nbsp(formatDate(order.paidAt ?? order.createdAt, locale)) },
+          { label: f.giftFrom, value: card.senderName },
+          { label: f.giftTo, value: card.recipientEmail },
+          { label: f.giftWhen, value: card.sendAt ? nbsp(formatDate(card.sendAt, locale)) : f.giftNow },
+          { label: f.paid, value: formatPrice(order.amountCents, locale), strong: true },
+        ],
+      },
+      { is: "button", label: w.button, href: ctx.site + routes.store(locale) },
+      { is: "fine", text: "", link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") } },
+    ],
+    footer: footer(ctx, locale, f.whyOrder),
+  });
 }

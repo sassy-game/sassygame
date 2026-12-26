@@ -12,6 +12,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dict["common"] })
         <Mark size={30} />
         <p className={styles.rights}>{t.footer.rights}</p>
         <nav className={styles.links}>
+          <Link href={routes.giftCard(locale)}>{t.footer.giftCard}</Link>
           <Link href={routes.legal(locale, "terms")}>{t.footer.terms}</Link>
           <Link href={routes.legal(locale, "privacy")}>{t.footer.privacy}</Link>
           <Link href={routes.legal(locale, "refunds")}>{t.footer.refunds}</Link>

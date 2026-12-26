@@ -28,6 +28,7 @@ const GROUPS: { kind: HitKind | "section"; label: string; icon: IconName }[] = [
   { kind: "order", label: "Tellimused", icon: "receipt" },
   { kind: "user", label: "Kasutajad", icon: "users" },
   { kind: "code", label: "Sooduskoodid", icon: "tag" },
+  { kind: "gift", label: "Kinkekaardid", icon: "gift" },
   { kind: "creator", label: "Loojad", icon: "link" },
 ];
 

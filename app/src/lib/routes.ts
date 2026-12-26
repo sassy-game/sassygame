@@ -14,6 +14,8 @@ export const routes = {
   bundle: (l: Locale, pick?: string) => `/${l}/store/bundle${pick ? `?pack=${encodeURIComponent(pick)}` : ""}`,
   /** Its checkout: one pack per world, as the choice's form sends them (?questions=…&games=…&room=…). */
   bundleCheckout: (l: Locale, picks?: Readonly<Record<string, string>>) => `/${l}/checkout/bundle${picks ? `?${new URLSearchParams(picks)}` : ""}`,
+  /** Buying a gift card. */
+  giftCard: (l: Locale) => `/${l}/gift-card`,
   checkoutReturn: (l: Locale) => `/${l}/checkout/return`,
   /** The test payment page (PAYMENT_PROVIDER=mock only). */
   checkoutMock: (l: Locale, reference: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}`,

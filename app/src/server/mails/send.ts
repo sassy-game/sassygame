@@ -1,17 +1,18 @@
-import { and, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { mailLog, orderPacks, orders, packs } from "@/db/schema";
+import { giftCards, mailLog, orderPacks, orders, packs } from "@/db/schema";
 import { pg } from "@/domain/admin/db";
 import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
+import { giftCardOfOrder, type GiftCard } from "@/domain/gift-cards";
 import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
-import type { Order } from "@/domain/orders";
+import { isBundleOrder, type Order } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
 import { sendMail, type Mail, type MailOptions, type MailResult, type MailShare } from "../mail";
 import type { Letter } from "./layout";
-import { loginLetter, orderLetter, replyTo, type LetterPack } from "./letters";
+import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, replyTo, type LetterPack } from "./letters";
 
 // Sending the shop's own letters. A letter must never break a purchase: everything here answers with a result and logs
 // its failures; a purchase letter that did not go out is tried again by the daily mail run (api/cron/mail).
@@ -111,23 +112,79 @@ export async function letterPacks(db: Q, order: Pick<Order, "id" | "packId">): P
   return rows.sort((a, b) => rank(a) - rank(b));
 }
 
+const localeOf = (v: string): Locale => (isLocale(v) ? v : "et");
+
 /** The purchase letter of a paid order, once. Safe to call from every door a payment comes in by. */
 export async function sendOrderMail(db: Q, orderId: string, send?: Send, now = new Date()): Promise<Sent> {
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
   if (!order || order.status !== "paid") return "skipped";
-  return sendOnce(db, { key: `order:${order.id}`, kind: order.packId ? "order" : "bundle", send, now }, async () => {
+  const locale = localeOf(order.locale);
+  const key = `order:${order.id}`;
+  if (order.kind === "gift_card") {
+    return sendOnce(db, { key, kind: "giftBought", send, now }, async () => {
+      const [settings, card] = await Promise.all([loadMailSettings(db), giftCardOfOrder(db, order.id)]);
+      return card && addressed(order.email, giftBoughtLetter(context(settings), locale, { order, card }), settings);
+    });
+  }
+  const bundle = isBundleOrder(order);
+  return sendOnce(db, { key, kind: bundle ? "bundle" : "order", send, now }, async () => {
     const [settings, list] = await Promise.all([loadMailSettings(db), letterPacks(db, order)]);
-    const bundleTitle = order.packId ? null : (await loadBundleSettings(db)).title;
-    const locale = isLocale(order.locale) ? order.locale : "et";
+    const bundleTitle = bundle ? (await loadBundleSettings(db)).title : null;
     return addressed(order.email, orderLetter(context(settings), locale, { order, packs: list, bundleTitle }), settings);
   });
+}
+
+/** Does this card's letter go out now: it works, it has not gone, and its day has come? */
+const giftDue = (c: GiftCard, now: Date) => !!c.activatedAt && !c.voidedAt && !c.sentAt && (!c.sendAt || c.sendAt <= now);
+
+/**
+ * The gift card's letter, to the person it is for: once, on its day. `again` (the owner asked) sends it whatever went
+ * out before; a card that does not work any more is never sent.
+ */
+export async function sendGiftMail(db: Q, cardId: string, send?: Send, now = new Date(), again = false): Promise<Sent> {
+  const [card] = await db.select().from(giftCards).where(eq(giftCards.id, cardId)).limit(1);
+  if (!card || !(again ? card.activatedAt && !card.voidedAt : giftDue(card, now))) return "skipped";
+  const sent = await sendOnce(db, { key: again ? `gift:${card.id}:${crypto.randomUUID()}` : `gift:${card.id}`, kind: "gift", send, now }, async () => {
+    const settings = await loadMailSettings(db);
+    return addressed(card.recipientEmail, giftLetter(context(settings), localeOf(card.locale), card), settings);
+  });
+  if (sent === "sent") await db.update(giftCards).set({ sentAt: now }).where(eq(giftCards.id, card.id));
+  return sent;
+}
+
+/** Every letter a paid order brings: the buyer's, and a gift card's when it goes out at once. */
+export async function sendPaidMails(db: Q, orderId: string, send?: Send, now = new Date()): Promise<void> {
+  await sendOrderMail(db, orderId, send, now);
+  const card = await giftCardOfOrder(db, orderId);
+  if (card) await sendGiftMail(db, card.id, send, now);
+}
+
+/** The morning run: gift cards whose day it is, and those whose letter did not go out when it should have. */
+export async function sendDueGiftMails(db: Q, send?: Send, now = new Date()): Promise<number> {
+  const due = await db
+    .select({ id: giftCards.id })
+    .from(giftCards)
+    .leftJoin(mailLog, eq(mailLog.key, sql`'gift:' || ${giftCards.id}::text`))
+    .where(
+      and(
+        isNotNull(giftCards.activatedAt),
+        isNull(giftCards.voidedAt),
+        isNull(giftCards.sentAt),
+        or(isNull(giftCards.sendAt), lte(giftCards.sendAt, now)),
+        or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS))),
+      ),
+    )
+    .limit(50);
+  let n = 0;
+  for (const c of due) if ((await sendGiftMail(db, c.id, send, now)) === "sent") n += 1;
+  return n;
 }
 
 const RETRY_DAYS = 3;
 
 /**
  * The daily run's safety net: paid orders of the last three days whose letter never went out (the request died, or
- * Resend did not answer). Only orders with the checkout's tick: older ones are from before the letters.
+ * Resend did not answer). Packs only with the checkout's tick: older orders are from before the letters.
  */
 export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date()): Promise<number> {
   const since = new Date(now.getTime() - RETRY_DAYS * 86_400_000);
@@ -135,7 +192,7 @@ export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date())
     .select({ id: orders.id })
     .from(orders)
     .leftJoin(mailLog, eq(mailLog.key, sql`'order:' || ${orders.id}::text`))
-    .where(and(eq(orders.status, "paid"), gte(orders.paidAt, since), isNotNull(orders.immediateAccessAt), or(isNull(mailLog.id), inArray(mailLog.status, ["failed", "sending"]))))
+    .where(and(eq(orders.status, "paid"), gte(orders.paidAt, since), or(isNotNull(orders.immediateAccessAt), eq(orders.kind, "gift_card")), or(isNull(mailLog.id), inArray(mailLog.status, ["failed", "sending"]))))
     .limit(50);
   let n = 0;
   for (const o of missed) if ((await sendOrderMail(db, o.id, send, now)) === "sent") n += 1;

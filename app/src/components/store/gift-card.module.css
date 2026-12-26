@@ -1,0 +1,25 @@
+/* The gift card's picture and the store's row that leads to it (canvas "E-mails", 23.12, board 13). */
+
+.card {
+  position: relative; display: grid; place-items: center; width: min(300px, 100%); aspect-ratio: 300 / 190; margin-inline: auto;
+  border-radius: var(--r-md); background: var(--red-lit); color: var(--text);
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--red) 40%, transparent);
+}
+.logo { position: absolute; left: 18px; top: 18px; }
+/* the flame is red on black; on the red card it is white, like the letters */
+.logo path { fill: var(--text); }
+.amount { font-family: var(--font-title); font-weight: 600; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+.label { position: absolute; right: 18px; bottom: 15px; font-size: 13px; }
+
+/* over the bundle's glow, which would dim its words */
+.row {
+  position: relative; z-index: 1; margin-top: 24px;
+  display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px;
+  border-radius: var(--r-md); background: var(--surface); color: var(--text); text-decoration: none;
+}
+.row:hover .rowTitle { text-decoration: underline; }
+.mini { flex: none; display: grid; place-items: center; width: 72px; height: 46px; border-radius: var(--r-xs); background: var(--red-lit); }
+.rowText { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rowTitle { font-size: var(--t-lg); font-weight: 600; line-height: 1.25; }
+.rowLead { color: var(--text-2); font-size: var(--t-sm); line-height: 1.4; }
+.chev { flex: none; color: var(--text-3); }

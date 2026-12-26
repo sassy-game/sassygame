@@ -1,18 +1,18 @@
-import { and, count, gt, gte, eq } from "drizzle-orm";
+import { and, count, gt, gte, eq, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { orderPacks, orders } from "@/db/schema";
 import type { Pack } from "./packs";
 
 // "Enim ostetud" in the store (19.12, the owner's note): the packs sold most in the last 30 days. Free packs are not
-// sold, so only paid orders over 0 count. Until there are enough sales (before launch, none), the row is filled with
-// the packs the owner marked as featured, then the others in the store's own order.
+// sold, so only paid orders over 0 count, paid with money or with a gift card. Until there are enough sales (before
+// launch, none), the row is filled with the packs the owner marked as featured, then the others in the store's own order.
 
 export const BEST_SELLER_DAYS = 30;
 export const BEST_SELLER_COUNT = 5;
 
 /** Paid sales per pack id since `since`; each pack of a bundle counts as one sale of it. */
 export async function salesSince(db: Q, since: Date): Promise<Map<string, number>> {
-  const paid = and(eq(orders.status, "paid"), gt(orders.amountCents, 0), gte(orders.paidAt, since));
+  const paid = and(eq(orders.status, "paid"), gt(sql`${orders.amountCents} + ${orders.giftCardCents}`, 0), gte(orders.paidAt, since));
   const [single, bundled] = await Promise.all([
     db.select({ packId: orders.packId, n: count() }).from(orders).where(paid).groupBy(orders.packId),
     db.select({ packId: orderPacks.packId, n: count() }).from(orderPacks).innerJoin(orders, eq(orderPacks.orderId, orders.id)).where(paid).groupBy(orderPacks.packId),

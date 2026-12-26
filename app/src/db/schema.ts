@@ -15,6 +15,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { I18n } from "@/i18n/field";
 
@@ -353,11 +354,17 @@ export const orders = pgTable(
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     /** Kept when the account is deleted: the books need it. */
     email: text("email").notNull(),
-    /** Null for a bundle order (drizzle 0007): its packs are in order_packs. */
+    /** What was bought: "packs" (one pack, or the bundle's three) or "gift_card" (the card itself is in gift_cards). */
+    kind: text("kind").$type<"packs" | "gift_card">().notNull().default("packs"),
+    /** Null for a bundle order (drizzle 0007), whose packs are in order_packs, and for a gift card. */
     packId: uuid("pack_id").references(() => packs.id, { onDelete: "restrict" }),
     priceCents: integer("price_cents").notNull(),
     discountCents: integer("discount_cents").notNull().default(0),
+    /** What the payment provider takes: the price less the discount and what a gift card pays. */
     amountCents: integer("amount_cents").notNull(),
+    /** The part a gift card pays; taken from the card when the order is paid (domain/gift-cards.ts). */
+    giftCardId: uuid("gift_card_id").references((): AnyPgColumn => giftCards.id, { onDelete: "set null" }),
+    giftCardCents: integer("gift_card_cents").notNull().default(0),
     discountCodeId: uuid("discount_code_id").references(() => discountCodes.id, { onDelete: "set null" }),
     discountCode: text("discount_code"),
     creatorId: uuid("creator_id").references(() => creators.id, { onDelete: "set null" }),
@@ -378,7 +385,9 @@ export const orders = pgTable(
     uniqueIndex("orders_reference_key").on(t.reference),
     index("orders_user_idx").on(t.userId),
     index("orders_creator_idx").on(t.creatorId, t.status),
+    index("orders_gift_card_idx").on(t.giftCardId),
     check("orders_amount_nonneg", sql`${t.amountCents} >= 0`),
+    check("orders_gift_card_nonneg", sql`${t.giftCardCents} >= 0`),
   ],
 );
 
@@ -400,6 +409,61 @@ export const orderPacks = pgTable(
 // ---------------------------------------------------------------- e-mails
 
 export const mailStatusEnum = pgEnum("mail_status", ["sending", "sent", "failed", "skipped"]);
+
+/**
+ * Gift cards: bought in the store or given by the owner. A bought one is written down with its pending order and works
+ * from the moment that is paid (`activatedAt`); never paid, it is deleted after two weeks (the daily sweep).
+ */
+export const giftCards = pgTable(
+  "gift_cards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** "SG-7KQ4-M9XP": whoever has it can spend it. Never in a log or an address. */
+    code: text("code").notNull(),
+    /** The order it was bought with; null when the owner gave it. */
+    orderId: uuid("order_id").references((): AnyPgColumn => orders.id, { onDelete: "restrict" }),
+    amountCents: integer("amount_cents").notNull(),
+    /** What is left on it. */
+    balanceCents: integer("balance_cents").notNull(),
+    recipientEmail: text("recipient_email").notNull(),
+    senderName: text("sender_name").notNull(),
+    message: text("message"),
+    locale: text("locale").notNull().default("et"),
+    /** The day its letter goes out; null: at once. */
+    sendAt: timestamp("send_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** Taken back: its order was refunded, or the owner cancelled it. */
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    /** The owner's own note. */
+    note: text("note"),
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex("gift_cards_code_key").on(t.code),
+    uniqueIndex("gift_cards_order_key").on(t.orderId),
+    check("gift_cards_amount", sql`${t.amountCents} > 0 and ${t.balanceCents} between 0 and ${t.amountCents}`),
+  ],
+);
+
+/** What each paid order took from a gift card, and when a refund put it back. */
+export const giftCardUses = pgTable(
+  "gift_card_uses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cardId: uuid("card_id")
+      .notNull()
+      .references(() => giftCards.id, { onDelete: "restrict" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "restrict" }),
+    amountCents: integer("amount_cents").notNull(),
+    createdAt: created(),
+    returnedAt: timestamp("returned_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("gift_card_uses_order_key").on(t.orderId), index("gift_card_uses_card_idx").on(t.cardId)],
+);
 
 /**
  * One row per letter the shop sends by itself: so that none goes out twice (`key`), one that failed is tried again, and

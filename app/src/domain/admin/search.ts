@@ -5,18 +5,19 @@ import { cards, creators, discountCodes, orders, packs, pages, posts, scenarios,
 import { LOCALES } from "@/i18n/config";
 import { pick, type I18n } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
+import { listGiftCards } from "./gift-cards";
 import { containsPattern, ORDER_STATUS_LABEL } from "./orders";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
 
 // Search everywhere (docs/design/admin.md 3, `CommandSearch`): packs by title and address, card text, scenarios (their
 // texts and steps), articles, the
-// legal pages, orders by reference or e-mail, users by e-mail, codes and creators. A few hits per kind, each with the
+// legal pages, orders by reference or e-mail, users by e-mail, codes, gift cards and creators. A few hits per kind, each with the
 // address that opens it (a row that opens in place gets its #anchor).
 
 export const SEARCH_MIN = 2;
 const PER_KIND = 5;
 
-export type HitKind = "pack" | "card" | "scenario" | "post" | "page" | "order" | "user" | "code" | "creator";
+export type HitKind = "pack" | "card" | "scenario" | "post" | "page" | "order" | "user" | "code" | "gift" | "creator";
 export type Hit = { kind: HitKind; id: string; title: string; sub: string; href: string };
 
 /** Any language of a translated column contains the pattern. */
@@ -48,7 +49,7 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
   if (q.length < SEARCH_MIN) return [];
   const like = containsPattern(q);
 
-  const [packRows, cardRows, scenarioRows, postRows, pageRows, orderRows, userRows, codeRows, creatorRows] = await Promise.all([
+  const [packRows, cardRows, scenarioRows, postRows, pageRows, orderRows, userRows, codeRows, creatorRows, gifts] = await Promise.all([
     db
       .select({ id: packs.id, title: packs.title, slug: packs.slug, status: packs.status })
       .from(packs)
@@ -106,6 +107,7 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
     db.select({ id: users.id, email: users.email }).from(users).where(ilike(users.email, like)).orderBy(desc(users.createdAt)).limit(PER_KIND),
     db.select({ id: discountCodes.id, code: discountCodes.code, note: discountCodes.note }).from(discountCodes).where(or(ilike(discountCodes.code, like), ilike(discountCodes.note, like))).limit(PER_KIND),
     db.select({ id: creators.id, name: creators.name, slug: creators.slug }).from(creators).where(or(ilike(creators.name, like), ilike(creators.slug, like))).limit(PER_KIND),
+    listGiftCards(db, q),
   ]);
 
   const needle = q.toLowerCase();
@@ -148,6 +150,13 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
     })),
     ...userRows.map((u) => ({ kind: "user" as const, id: u.id, title: u.email, sub: "Konto", href: `/admin/users?q=${encodeURIComponent(u.email)}#konto-${u.id}` })),
     ...codeRows.map((c) => ({ kind: "code" as const, id: c.id, title: c.code, sub: c.note?.trim() || "Sooduskood", href: `/admin/codes#kood-${c.id}` })),
+    ...gifts.rows.slice(0, PER_KIND).map(({ card }) => ({
+      kind: "gift" as const,
+      id: card.id,
+      title: card.code,
+      sub: `${formatPrice(card.amountCents, "et")}, ${card.recipientEmail}`,
+      href: `/admin/gift-cards?card=${card.id}#kinkekaart-${card.id}`,
+    })),
     ...creatorRows.map((c) => ({ kind: "creator" as const, id: c.id, title: c.name, sub: `/r/${c.slug}`, href: `/admin/creators#looja-${c.id}` })),
   ];
 }

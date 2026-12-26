@@ -7,7 +7,8 @@ import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
 import { tallinnDateString, tallinnMonth, tallinnMonthRange, tallinnTime } from "./form";
 
 // Ülevaade (docs/design/admin.md 6.1): four figures, what needs attention, the latest orders, what was edited last and
-// the sales of the last 14 days. Days and months are Tallinn's.
+// the sales of the last 14 days. Days and months are Tallinn's. Sales are money that came in: a gift card counts when it is
+// bought, and what it later pays for does not count again.
 
 const DAY_MS = 86_400_000;
 const paidTime = sql`coalesce(${orders.paidAt}, ${orders.createdAt})`;

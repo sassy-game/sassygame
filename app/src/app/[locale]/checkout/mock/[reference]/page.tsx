@@ -34,7 +34,9 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ lo
   if (order.status !== "pending") redirect(`${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(order.reference)}`);
   const titles = order.packId
     ? (await db.select({ title: packs.title }).from(packs).where(eq(packs.id, order.packId)).limit(1)).map((p) => p.title)
-    : ((await bundlePacksOf(db, [order.id])).get(order.id) ?? []).map((p) => p.title);
+    : order.kind === "gift_card"
+      ? [{ [locale]: getDict(locale).store.gift.card }]
+      : ((await bundlePacksOf(db, [order.id])).get(order.id) ?? []).map((p) => p.title);
 
   const t = getDict(locale).store.mock;
   const action = settleMock.bind(null, locale, order.reference);

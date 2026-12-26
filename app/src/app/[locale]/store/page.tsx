@@ -5,11 +5,13 @@ import { SiteIcon } from "@/components/site/icons";
 import { SubBar } from "@/components/site/sub-bar";
 import { Rail } from "@/components/store/rail";
 import { BundleBanner } from "@/components/store/bundle";
+import { GiftCardRow } from "@/components/store/gift-card";
 import { BestCard, WorldLink } from "@/components/store/store-cards";
 import { getDb, type Q } from "@/db/client";
 import { bestSellers, rankBestSellers } from "@/domain/best-sellers";
 import { bundleOffer, type BundleOffer } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
+import { loadGiftSettings } from "@/domain/gift-cards";
 import { listPublishedPacks, ownedPackIds, type Pack } from "@/domain/packs";
 import { sitePhotosOrDefault, worldPlace, type SitePhotos } from "@/domain/site-photos";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -35,7 +37,7 @@ type Search = Record<string, string | string[] | undefined>;
 
 /**
  * The store (19.12, the owner's note: it felt muddled). The front: the best sellers as a row that moves on by itself,
- * then the three worlds, and at its end the red offer "Kolm maailma" (Maria, 21.12). The "every pack" tile left the front
+ * then the three worlds, and at its end the red offer "Kolm maailma" (Maria, 21.12) and the gift card. The "every pack" tile left the front
  * (Maria, 21.12: the three worlds already hold every pack); its shelf still opens from its address. A world shows as on
  * its own page (Maria, 21.12: the same look both ways), every pack as a shelf; both with the spice filter (one step at a
  * time) and free only. All live at /store, the choice in the address (lib/store-filters.ts).
@@ -52,7 +54,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   return f.view ? (
     <Shelf locale={locale} t={t} f={f} all={all} owned={owned} />
   ) : (
-    <Front locale={locale} t={t} all={all} owned={owned} photos={photos} best={await bestOrStore(db, all)} bundle={await offerOrNone(db, user?.id)} />
+    <Front locale={locale} t={t} all={all} owned={owned} photos={photos} best={await bestOrStore(db, all)} bundle={await offerOrNone(db, user?.id)} gifts={await giftsSold(db)} />
   );
 }
 
@@ -77,11 +79,21 @@ async function offerOrNone(db: Q, userId: string | undefined): Promise<BundleOff
   }
 }
 
+/** Are gift cards on sale? If that cannot be read, no row (logged). */
+async function giftsSold(db: Q): Promise<boolean> {
+  try {
+    return (await loadGiftSettings(db)).enabled;
+  } catch (e) {
+    logFailure("[store] reading the gift cards failed", e);
+    return false;
+  }
+}
+
 type Common = { locale: Locale; t: Dict; all: Pack[]; owned: Set<string>; photos: SitePhotos };
 
 const packsWord = (t: Dict, n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
 
-function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best: Pack[]; bundle: BundleOffer | null }) {
+function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & { best: Pack[]; bundle: BundleOffer | null; gifts: boolean }) {
   const c = t.store.catalogue;
   const count = (w: World) => all.filter((p) => WORLD_OF_KIND[p.kind] === w).length;
   return (
@@ -125,6 +137,7 @@ function Front({ locale, t, all, owned, photos, best, bundle }: Common & { best:
       </section>
 
       {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
+      {gifts && <GiftCardRow locale={locale} t={t.store.gift} />}
     </div>
   );
 }

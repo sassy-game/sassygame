@@ -2,14 +2,16 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Q } from "@/db/client";
 import type * as schema from "@/db/schema";
-import { entitlements, orderPacks, orders, packs } from "@/db/schema";
+import { entitlements, giftCards, orderPacks, orders, packs } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { creatorForOrder } from "./attribution";
 import { applyDiscount, checkCode, limitProblem, normalizeCode, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
 import { WORLD_OF_KIND, WORLDS } from "./game-kinds";
+import { activateCard, checkGiftCard, createGiftCard, spendCard, type GiftBuyer, type GiftDetails, type GiftProblem } from "./gift-cards";
 import { grantPack, type Pack } from "./packs";
 
-// Orders: one purchase attempt of one pack, or of the bundle (three packs in order_packs, see bundle.ts). The price always comes from the pack row and the discount from the code row, never from
+// Orders: one purchase attempt of one pack, of the bundle (three packs in order_packs, see bundle.ts) or of a gift card
+// (gift-cards.ts). A gift card can pay for packs, wholly or in part; the provider then takes only the rest. The price always comes from the pack row and the discount from the code row, never from
 // the browser. A paid order grants the pack in the same transaction, and marking an order paid is idempotent: the first call moves
 // it to paid, every later call (a webhook retry, the return page, a reload) changes nothing.
 
@@ -17,6 +19,8 @@ export type Order = typeof orders.$inferSelect;
 
 /** The provider of an order that cost nothing (a 100 % discount): no payment was taken. */
 export const FREE_PROVIDER = "free";
+/** The provider of an order a gift card paid for wholly. */
+export const GIFT_PROVIDER = "gift_card";
 export const DEFAULT_REFERENCE_PREFIX = "SG-";
 
 /** 2 to 16 capitals, digits or hyphens, starting with a letter and not ending in a digit (so the number after it reads unambiguously). */
@@ -94,13 +98,41 @@ async function owns(db: Q, userId: string, packId: string): Promise<boolean> {
   return !!row;
 }
 
-/** What a checkout with this code would cost (for the code check on the checkout page). */
-export async function quote(db: Q, pack: Pick<Pack, "priceCents">, codeInput: unknown, now = new Date()): Promise<({ ok: true; code: string | null } & Totals) | { ok: false; problem: CodeProblem }> {
-  const typed = normalizeCode(codeInput);
-  if (!typed) return { ok: true, code: null, ...applyDiscount(pack.priceCents, null) };
-  const check = await checkCode(db, typed, now);
-  if (!check.ok) return check;
-  return { ok: true, code: check.code.code, ...applyDiscount(pack.priceCents, check.code) };
+export type CheckoutProblem = CodeProblem | GiftProblem;
+export type Quote = Totals & {
+  /** The discount code that counts, as stored. */
+  code: string | null;
+  /** The gift card that pays, and what stays on it after this purchase. */
+  card: { code: string; leftCents: number } | null;
+  giftCardCents: number;
+  /** What is left to pay with money. */
+  toPayCents: number;
+};
+
+/** What `toPay` costs a buyer with a gift card (none typed: all of it). A card is left alone when nothing is left to pay. */
+async function withCard(db: Q, toPay: number, cardInput: unknown, buyer: GiftBuyer, now: Date, lock = false) {
+  const none = { ok: true as const, cardId: null, card: null, giftCardCents: 0, toPayCents: toPay };
+  if (!cardInput || toPay <= 0) return none;
+  const c = await checkGiftCard(db, cardInput, buyer, now, lock);
+  if (!c.ok) return c;
+  const giftCardCents = Math.min(c.availableCents, toPay);
+  return { ok: true as const, cardId: c.card.id, card: { code: c.card.code, leftCents: c.card.balanceCents - giftCardCents }, giftCardCents, toPayCents: toPay - giftCardCents };
+}
+
+/** What a checkout with this code and this gift card would cost, for the checkout page. */
+export async function quote(
+  db: Q,
+  item: { priceCents: number; packIds: readonly string[]; userId: string },
+  typed: { code?: unknown; card?: unknown },
+  now = new Date(),
+): Promise<({ ok: true } & Quote) | { ok: false; problem: CheckoutProblem }> {
+  const wanted = normalizeCode(typed.code);
+  const check = wanted ? await checkCode(db, wanted, now) : null;
+  if (check && !check.ok) return check;
+  const totals = applyDiscount(item.priceCents, check?.code ?? null);
+  const paid = await withCard(db, totals.totalCents, typed.card, item, now);
+  if (!paid.ok) return paid;
+  return { ok: true, code: check?.code.code ?? null, ...totals, card: paid.card, giftCardCents: paid.giftCardCents, toPayCents: paid.toPayCents };
 }
 
 export type PlaceInput = {
@@ -108,6 +140,8 @@ export type PlaceInput = {
   pack: Pick<Pack, "id" | "priceCents">;
   /** As typed; blank = no code. */
   codeInput?: unknown;
+  /** A gift card's code as typed; blank = none. */
+  cardInput?: unknown;
   /** The `sg_ref` cookie (a creator slug), if any. */
   refSlug?: string | null;
   /** The payment provider that will take the money ("mock", "montonio"). */
@@ -122,9 +156,9 @@ export type PlaceInput = {
 export type PlaceResult =
   /** The person owns the pack already: nothing was created. */
   | { kind: "owned" }
-  /** The typed code does not work: nothing was created. */
-  | { kind: "code"; problem: CodeProblem }
-  /** Granted without payment: a free pack (no order) or a 100 % discount (a paid order of 0). */
+  /** The typed code or gift card does not work: nothing was created. */
+  | { kind: "code"; problem: CheckoutProblem }
+  /** Granted without payment: a free pack (no order), a 100 % discount or a gift card that covers it (a paid order of 0). */
   | { kind: "granted"; order: Order | null }
   /** A pending order: send the person to the provider. */
   | { kind: "pending"; order: Order };
@@ -133,7 +167,8 @@ export type PlaceResult =
  * Starts the purchase of one pack. The price is the pack's, the discount the code's (checked again here), the creator from
  * attribution.ts. A free pack is granted at once; a total of 0 is recorded as a paid order and granted in one transaction;
  * anything else is a pending order. With a code, the order is written under the code's lock, and a limited code is checked
- * against limitProblem there, so its last use cannot be taken twice.
+ * against limitProblem there, so its last use cannot be taken twice. A gift card's row is locked the same way, so what
+ * the order counts on is really there.
  */
 export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult> {
   const now = input.now ?? new Date();
@@ -171,7 +206,7 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
     updatedAt: now,
   };
 
-  if (totals.totalCents > 0 && code?.maxUses == null) return { kind: "pending", order: await insertOrder(db, input.prefix, values) };
+  if (totals.totalCents > 0 && code?.maxUses == null && !input.cardInput) return { kind: "pending", order: await insertOrder(db, input.prefix, values) };
 
   return inTx(db, async (t) => {
     if (code) {
@@ -179,11 +214,26 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
       const problem = await limitProblem(t, code, now, user.id, pack.id);
       if (problem) return { kind: "code", problem } as const;
     }
-    if (totals.totalCents > 0) return { kind: "pending", order: await insertOrder(t, input.prefix, values) } as const;
-    const order = await insertOrder(t, input.prefix, { ...values, provider: FREE_PROVIDER, status: "paid", paidAt: now });
-    await grantPack(t, user.id, pack.id, "purchase", order.id);
-    return { kind: "granted", order } as const;
+    const paid = await withCard(t, totals.totalCents, input.cardInput, { userId: user.id, packIds: [pack.id] }, now, true);
+    if (!paid.ok) return { kind: "code", problem: paid.problem } as const;
+    const { order, granted } = await insertWithCard(t, input.prefix, values, paid, now);
+    if (granted) await grantPack(t, user.id, pack.id, "purchase", order.id);
+    return { kind: granted ? "granted" : "pending", order } as const;
   });
+}
+
+/** Writes the order with what its gift card pays: paid at once when nothing is left for the provider, else pending. */
+async function insertWithCard(t: Q, prefix: string, values: NewOrder, paid: { cardId: string | null; giftCardCents: number; toPayCents: number }, now: Date) {
+  const granted = paid.toPayCents <= 0;
+  const order = await insertOrder(t, prefix, {
+    ...values,
+    amountCents: paid.toPayCents,
+    giftCardId: paid.cardId,
+    giftCardCents: paid.giftCardCents,
+    ...(granted ? { provider: paid.cardId ? GIFT_PROVIDER : FREE_PROVIDER, status: "paid" as const, paidAt: now } : {}),
+  });
+  if (granted) await spendCard(t, order, now);
+  return { order, granted };
 }
 
 export type BundlePlaceInput = {
@@ -192,6 +242,8 @@ export type BundlePlaceInput = {
   packs: Pick<Pack, "id" | "priceCents">[];
   /** The bundle price from the settings; the order costs this or the packs' own sum, whichever is lower. */
   bundlePriceCents: number;
+  /** A gift card's code as typed; blank = none. */
+  cardInput?: unknown;
   refSlug?: string | null;
   provider: string;
   locale: Locale;
@@ -203,9 +255,13 @@ export type BundlePlaceInput = {
 
 /**
  * Starts the purchase of the bundle: one pending order (no pack of its own) and its packs in order_packs, each with its own
- * price, in one transaction. No discount codes. Nothing is created when the person already owns one of the packs.
+ * price, in one transaction. No discount codes, but a gift card can pay (all of it: a paid order, the packs granted at
+ * once). Nothing is created when the person already owns one of the packs.
  */
-export async function placeBundleOrder(db: Q, input: BundlePlaceInput): Promise<{ kind: "owned" } | { kind: "pending"; order: Order }> {
+export async function placeBundleOrder(
+  db: Q,
+  input: BundlePlaceInput,
+): Promise<{ kind: "owned" } | { kind: "code"; problem: GiftProblem } | { kind: "pending" | "granted"; order: Order }> {
   const now = input.now ?? new Date();
   const { user } = input;
   for (const p of input.packs) if (await owns(db, user.id, p.id)) return { kind: "owned" };
@@ -214,7 +270,9 @@ export async function placeBundleOrder(db: Q, input: BundlePlaceInput): Promise<
   if (input.packs.length === 0 || price <= 0) throw new RangeError("a bundle order needs packs and a price");
   const creatorId = await creatorForOrder(db, { refSlug: input.refSlug });
   return inTx(db, async (t) => {
-    const order = await insertOrder(t, input.prefix, {
+    const paid = await withCard(t, price, input.cardInput, { userId: user.id, packIds: input.packs.map((p) => p.id) }, now, true);
+    if (!paid.ok) return { kind: "code", problem: paid.problem } as const;
+    const values: NewOrder = {
       userId: user.id,
       email: user.email,
       packId: null,
@@ -230,9 +288,48 @@ export async function placeBundleOrder(db: Q, input: BundlePlaceInput): Promise<
       status: "pending",
       createdAt: now,
       updatedAt: now,
-    });
+    };
+    const { order, granted } = await insertWithCard(t, input.prefix, values, paid, now);
     await t.insert(orderPacks).values(input.packs.map((p) => ({ orderId: order.id, packId: p.id, priceCents: p.priceCents })));
-    return { kind: "pending", order } as const;
+    if (granted) for (const p of input.packs) await grantPack(t, user.id, p.id, "purchase", order.id);
+    return { kind: granted ? "granted" : "pending", order } as const;
+  });
+}
+
+export type GiftPlaceInput = {
+  user: { id: string; email: string };
+  /** Checked against what the store sells (gift-cards.ts parseGiftForm). */
+  gift: GiftDetails;
+  refSlug?: string | null;
+  provider: string;
+  locale: Locale;
+  prefix: string;
+  now?: Date;
+};
+
+/** Starts the purchase of a gift card: a pending order and the card it buys, which works once the order is paid. */
+export async function placeGiftCardOrder(db: Q, input: GiftPlaceInput): Promise<Order> {
+  const now = input.now ?? new Date();
+  const { user, gift } = input;
+  const creatorId = await creatorForOrder(db, { refSlug: input.refSlug });
+  return inTx(db, async (t) => {
+    const order = await insertOrder(t, input.prefix, {
+      kind: "gift_card",
+      userId: user.id,
+      email: user.email,
+      packId: null,
+      priceCents: gift.amountCents,
+      discountCents: 0,
+      amountCents: gift.amountCents,
+      creatorId,
+      locale: input.locale,
+      provider: input.provider,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await createGiftCard(t, { ...gift, locale: input.locale, orderId: order.id }, now);
+    return order;
   });
 }
 
@@ -244,11 +341,12 @@ export type PaidResult =
   | { kind: "refused"; order: Order }
   /** Paid before: nothing changed. */
   | { kind: "already"; order: Order }
-  /** This call paid it and granted the pack (a bundle's packs). */
+  /** This call paid it and granted the pack (a bundle's packs), or made the bought gift card work. */
   | { kind: "paid"; order: Order };
 
 /**
- * Marks an order paid and grants its pack, in one transaction. `amountCents` and `currency` are what the provider says was paid;
+ * Marks an order paid and grants its pack (or makes the gift card it bought work), and takes a gift card's part from the
+ * card, in one transaction. `amountCents` and `currency` are what the provider says was paid;
  * they must be the stored order's exactly. Idempotent: only the first call (status pending, failed or cancelled, never paid
  * before) changes anything. A payment that arrives after a cancel still counts: the money is in.
  */
@@ -263,7 +361,9 @@ export async function markPaid(db: Q, reference: string, paid: { amountCents: nu
       .where(and(eq(orders.id, order.id), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"])))
       .returning();
     if (row) {
-      if (row.userId) for (const packId of await packIdsOfOrder(t, row)) await grantPack(t, row.userId, packId, "purchase", row.id);
+      if (row.kind === "gift_card") await activateCard(t, row, now);
+      else if (row.userId) for (const packId of await packIdsOfOrder(t, row)) await grantPack(t, row.userId, packId, "purchase", row.id);
+      await spendCard(t, row, now);
       return { kind: "paid", order: row } as const;
     }
     const [current] = await t.select().from(orders).where(eq(orders.id, order.id)).limit(1);
@@ -286,27 +386,34 @@ export async function setProviderOrderId(db: Q, orderId: string, providerOrderId
   await db.update(orders).set({ providerOrderId, updatedAt: new Date() }).where(eq(orders.id, orderId));
 }
 
-/** A person's paid orders, newest first, with the packs' titles and slugs (purchase history); a bundle lists its three. */
+/** Is this the bundle's order (no pack of its own, and not a gift card)? */
+export const isBundleOrder = (o: Pick<Order, "kind" | "packId">) => o.kind === "packs" && !o.packId;
+
+/** A person's paid orders, newest first, with the packs' titles and slugs (purchase history); a bundle lists its three, a gift card who it is for. */
 export async function paidOrdersOf(db: Q, userId: string) {
   const rows = await db
     .select({
       id: orders.id,
+      kind: orders.kind,
       reference: orders.reference,
       amountCents: orders.amountCents,
+      giftCardCents: orders.giftCardCents,
       discountCents: orders.discountCents,
       discountCode: orders.discountCode,
       paidAt: orders.paidAt,
       packTitle: packs.title,
       packSlug: packs.slug,
+      giftTo: giftCards.recipientEmail,
     })
     .from(orders)
     .leftJoin(packs, eq(orders.packId, packs.id))
+    .leftJoin(giftCards, eq(giftCards.orderId, orders.id))
     .where(and(eq(orders.userId, userId), eq(orders.status, "paid")))
     .orderBy(desc(orders.paidAt));
-  const bundles = await bundlePacksOf(db, rows.filter((r) => !r.packSlug).map((r) => r.id));
+  const bundles = await bundlePacksOf(db, rows.filter((r) => r.kind === "packs" && !r.packSlug).map((r) => r.id));
   return rows.map(({ packTitle, packSlug, ...r }) => ({
     ...r,
-    bundle: !packSlug,
+    bundle: r.kind === "packs" && !packSlug,
     packs: packSlug ? [{ title: packTitle ?? {}, slug: packSlug }] : (bundles.get(r.id) ?? []).map((p) => ({ title: p.title, slug: p.slug })),
   }));
 }
