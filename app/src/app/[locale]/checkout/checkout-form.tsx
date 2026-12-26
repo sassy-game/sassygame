@@ -34,7 +34,7 @@ export function CheckoutForm({
   bundle?: boolean;
 }) {
   const form = useRef<HTMLFormElement>(null);
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState(initial.typed);
   const [more, setMore] = useState(false);
   const [intent, setIntent] = useState<"change" | "pay">("change");
   const [now, setNow] = useState(false);

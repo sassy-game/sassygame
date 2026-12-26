@@ -135,6 +135,7 @@ export const store = area(
       nowAll: "Ava pakid kohe. Saan aru, et siis ei ole mul 14-\u2060päevast tagastusõigust.",
       errors: {
         unknown: "Sellist koodi pole.",
+        otherPack: "See kood kehtib teisele pakile.",
         inactive: "See kood ei kehti.",
         notStarted: "See kood ei kehti veel.",
         expired: "Selle koodi aeg on läbi.",
@@ -344,6 +345,7 @@ export const store = area(
       nowAll: "Open the packs right away. I understand that I then have no 14-\u2060day right to return them.",
       errors: {
         unknown: "That code does not exist.",
+        otherPack: "This code is for another pack.",
         inactive: "This code is not valid.",
         notStarted: "This code is not valid yet.",
         expired: "This code has expired.",
@@ -553,6 +555,7 @@ export const store = area(
       nowAll: "Откройте наборы сразу. Я понимаю, что тогда у меня нет 14-\u2060дневного права на возврат.",
       errors: {
         unknown: "Такого промокода нет.",
+        otherPack: "Этот код действует для другого набора.",
         inactive: "Этот промокод недействителен.",
         notStarted: "Этот промокод ещё не действует.",
         expired: "Срок действия промокода истёк.",

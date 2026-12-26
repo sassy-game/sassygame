@@ -42,10 +42,12 @@ export const users = pgTable(
      * the switch on the account page, Maria 20.12); null: no. Never ticked for them.
      */
     offersConsentAt: timestamp("offers_consent_at", { withTimezone: true }),
+    /** In the "no more offers" link of a letter: whoever has it can stop or restart this person's offers, nothing else. */
+    mailToken: uuid("mail_token").notNull().defaultRandom(),
     createdAt: created(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   },
-  (t) => [uniqueIndex("users_email_key").on(t.email)],
+  (t) => [uniqueIndex("users_email_key").on(t.email), uniqueIndex("users_mail_token_key").on(t.mailToken)],
 );
 
 /** One e-mail sign-in: a link token and a 6-digit code, both stored only as hashes. */
@@ -329,11 +331,15 @@ export const discountCodes = pgTable(
     endsAt: timestamp("ends_at", { withTimezone: true }),
     /** Null = unlimited. Counted from paid orders. */
     maxUses: integer("max_uses"),
+    /** A personal code (a reminder's discount): only this person can use it, and only for this pack. Null: anyone, any pack. */
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    packId: uuid("pack_id").references(() => packs.id, { onDelete: "cascade" }),
     note: text("note"),
     createdAt: created(),
   },
   (t) => [
     uniqueIndex("discount_codes_code_key").on(t.code),
+    index("discount_codes_user_idx").on(t.userId),
     check(
       "discount_codes_one_kind",
       sql`(${t.percentOff} is not null and ${t.amountOffCents} is null and ${t.percentOff} between 1 and 100)

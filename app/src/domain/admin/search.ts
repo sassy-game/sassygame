@@ -1,4 +1,4 @@
-import { asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Q } from "@/db/client";
 import { cards, creators, discountCodes, orders, packs, pages, posts, scenarios, users } from "@/db/schema";
@@ -105,7 +105,7 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
       .orderBy(desc(orders.createdAt))
       .limit(PER_KIND),
     db.select({ id: users.id, email: users.email }).from(users).where(ilike(users.email, like)).orderBy(desc(users.createdAt)).limit(PER_KIND),
-    db.select({ id: discountCodes.id, code: discountCodes.code, note: discountCodes.note }).from(discountCodes).where(or(ilike(discountCodes.code, like), ilike(discountCodes.note, like))).limit(PER_KIND),
+    db.select({ id: discountCodes.id, code: discountCodes.code, note: discountCodes.note }).from(discountCodes).where(and(isNull(discountCodes.userId), or(ilike(discountCodes.code, like), ilike(discountCodes.note, like)))).limit(PER_KIND),
     db.select({ id: creators.id, name: creators.name, slug: creators.slug }).from(creators).where(or(ilike(creators.name, like), ilike(creators.slug, like))).limit(PER_KIND),
     listGiftCards(db, q),
   ]);

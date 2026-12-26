@@ -17,5 +17,14 @@ export function formatUntil(date: Date, locale: Locale): string {
   return `${part("day")}. ${ET_UNTIL[part("month") - 1]} ${part("year")}`;
 }
 
+const ET_ON = ["jaanuaril", "veebruaril", "märtsil", "aprillil", "mail", "juunil", "juulil", "augustil", "septembril", "oktoobril", "novembril", "detsembril"];
+
+/** A near day as part of a sentence, without the year: "(hiljemalt) 29. detsembril" / "(by) 29 December" / "(до) 29 декабря". */
+export function formatOnDay(date: Date, locale: Locale): string {
+  if (locale !== "et") return new Intl.DateTimeFormat(TAG[locale], { day: "numeric", month: "long", timeZone: "Europe/Tallinn" }).format(date);
+  const part = (type: "day" | "month") => Number(new Intl.DateTimeFormat("en-GB", { [type]: "numeric", timeZone: "Europe/Tallinn" }).format(date));
+  return `${part("day")}. ${ET_ON[part("month") - 1]}`;
+}
+
 /** The media URL of an uploaded file (served by /media/<key>). */
 export const mediaUrl = (key: string) => `/media/${key.split("/").map(encodeURIComponent).join("/")}`;

@@ -343,10 +343,12 @@ The one editor with a draft.
 ### 6.12 Kirjad
 
 - **Three figures** (wide screens): who asked for offers, by language; letters sent today of the day's limit; where answers go.
-- **"Pood saadab ise":** a row per letter with when it goes, to whom and how many in 30 days. A tap opens its editor.
+- **"Pood saadab ise":** a row per letter with when it goes, to whom, whether it is on and how many in 30 days. A tap opens its editor. The shop's own letters are "alati"; the two reminders have a switch in the row.
+- **A reminder's settings** (`MailSettingsForm`, above the texts): "Saada seda kirja" (`SwitchRow`) and the days, the discount and how long its code works, each with − and + (`StepperRow`, nothing is typed). Saved on their own, and the letter beside them is drawn again. The second reminder says so when it cannot go because the first one is off.
 - **"Sinu ettevõte":** the name, registry code and answer address under every letter. A made-up example until the name is filled in.
 - **A letter's editor** (`AdminForm autosave`): subject, heading, text and button in three languages, and beside them the letter as it will look, drawn by the server from what is typed (on a phone behind "Vaata kirja"). An emptied field goes back to the original text.
 - **Words the shop fills in** ("{kood}") have a button each; one the letter does not know is refused under its field.
+- **Reminders go only to people who asked for offers.** The discount code in the second one belongs to one person and one pack, works once, and is not listed under Sooduskoodid.
 - **"Saada proov mulle"** sends exactly what is shown, only ever to the signed-in admin's own address.
 - What is not hers to change is said by the letter itself: the order's facts, the 14-day sentence, how long a code works.
 

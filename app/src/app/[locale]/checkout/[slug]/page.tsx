@@ -14,6 +14,7 @@ import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../checkout.module.css";
 import { checkoutAction } from "./actions";
 import { CheckoutForm } from "../checkout-form";
+import { readCheckout } from "../read-form";
 import { plainCheckout } from "../state";
 import { SubBar } from "@/components/site/sub-bar";
 import { Photo } from "@/components/photo/photo";
@@ -25,11 +26,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: getDict(isLocale(locale) ? locale : "et").store.checkout.title, robots: { index: false } };
 }
 
-export default async function CheckoutPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+type Search = Record<string, string | string[] | undefined>;
+
+export default async function CheckoutPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Search> }) {
   const { slug } = await params;
+  // a letter's button brings its discount code along: filled in here, and checked like a typed one
+  const { code: given } = await searchParams;
+  const code = typeof given === "string" ? given : undefined;
   const locale = await pageLocale(params);
   const user = await currentUser();
-  if (!user) redirect(routes.login(locale, routes.checkout(locale, slug)));
+  if (!user) redirect(routes.login(locale, routes.checkout(locale, slug, code)));
   const db = getDb();
   const pack = await getPackBySlug(db, slug);
   if (!pack) notFound();
@@ -38,6 +44,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const t = getDict(locale);
   const c = t.store.checkout;
   const world = WORLD_OF_KIND[pack.kind];
+  const form = new FormData();
+  if (code) form.set("typed", code);
+  const initial = code ? await readCheckout(db, { priceCents: pack.priceCents, packIds: [pack.id], userId: user.id }, form, { codes: true }) : plainCheckout(pack.priceCents);
   const unavailable = pack.priceCents > 0 && !paymentProvider();
 
   return (
@@ -58,7 +67,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
       </Link>
 
       {unavailable && <p className="sg-note">{c.errors.notAvailable}</p>}
-      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={plainCheckout(pack.priceCents)} locale={locale} t={c} />
+      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={initial} locale={locale} t={c} />
 
       <p className={styles.fine}>
         {fill(c.buyingAs, { email: user.email })}{" "}

@@ -3,14 +3,16 @@ import Link from "next/link";
 import { AdminForm } from "@/components/admin/admin-form";
 import { TextInput } from "@/components/admin/fields";
 import { Icon } from "@/components/admin/icons";
+import { InlineSwitch } from "@/components/admin/inline-switch";
 import { RowList } from "@/components/admin/lists";
 import { PageHead, ui } from "@/components/admin/ui";
 import { getDb } from "@/db/client";
+import { isReminderKind, loadReminderSettings } from "@/domain/reminders";
 import { COMPANY_SAMPLE, loadMailSettings, MAIL_KINDS, offerReaders, sentCounts } from "@/domain/mails";
 import { mailBudget, mailsToday } from "@/server/mail";
-import { saveCompanyAction } from "../_actions/mails";
+import { saveCompanyAction, switchReminderAction } from "../_actions/mails";
 import { adminPage } from "../_lib/guard";
-import { MAIL_INFO } from "./info";
+import { MAIL_INFO, reminderWhen } from "./info";
 
 export const metadata: Metadata = { title: "Kirjad" };
 
@@ -18,7 +20,7 @@ export const metadata: Metadata = { title: "Kirjad" };
 export default async function MailsPage() {
   if (!(await adminPage("/admin/mails"))) return null;
   const db = getDb();
-  const [{ company }, counts, readers, today] = await Promise.all([loadMailSettings(db), sentCounts(db), offerReaders(db), mailsToday(db)]);
+  const [{ company }, counts, readers, today, reminders] = await Promise.all([loadMailSettings(db), sentCounts(db), offerReaders(db), mailsToday(db), loadReminderSettings(db)]);
   const { cap, reserve } = mailBudget();
 
   return (
@@ -52,13 +54,14 @@ export default async function MailsPage() {
       <section className={ui.section} aria-labelledby="mails-auto">
         <h2 id="mails-auto">Pood saadab ise</h2>
         <RowList
-          cols="minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1fr) 100px 24px"
-          colsMid="minmax(0, 1.2fr) minmax(0, 1.4fr) 100px 24px"
+          cols="minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 0.9fr) 64px 100px 24px"
+          colsMid="minmax(0, 1.2fr) minmax(0, 1.4fr) 64px 100px 24px"
           head={
             <>
               <span>Kiri</span>
               <span>Millal</span>
               <span data-wide>Kellele</span>
+              <span>Sees</span>
               <span className={ui.num}>30 päevaga</span>
               <span />
             </>
@@ -66,6 +69,10 @@ export default async function MailsPage() {
         >
           {MAIL_KINDS.map((kind) => {
             const m = MAIL_INFO[kind];
+            const reminder = isReminderKind(kind) ? kind : null;
+            const when = reminder ? reminderWhen(reminders)[reminder] : m.when;
+            // the second one follows the first: with that one off it never goes
+            const waits = kind === "remind2" && reminders.remind2.on && !reminders.remind1.on;
             return (
               <div key={kind} className={ui.rowItem}>
                 <div className={ui.rowLine}>
@@ -73,12 +80,20 @@ export default async function MailsPage() {
                     <Link href={`/admin/mails/${kind}`} className={ui.rowLink}>
                       {m.title}
                     </Link>
-                    <span className={`${ui.rowSub} ${ui.phoneOnly}`}>{m.when}</span>
+                    <span className={`${ui.rowSub} ${ui.phoneOnly}`}>{when}</span>
+                    {waits ? <span className={ui.rowSub}>Ei lähe, kuni esimene meeldetuletus on väljas</span> : null}
                   </span>
-                  <span>{m.when}</span>
+                  <span>{when}</span>
                   <span data-wide>{m.who}</span>
+                  {reminder ? (
+                    <span data-tag>
+                      <InlineSwitch checked={reminders[reminder].on} label={`${m.title}: saada seda kirja`} action={switchReminderAction.bind(null, reminder)} />
+                    </span>
+                  ) : (
+                    <span className={ui.faint}>alati</span>
+                  )}
                   <span className={ui.num}>{counts.get(kind) ?? 0}</span>
-                  <span data-tag className={ui.rowChevron} aria-hidden="true">
+                  <span data-tag={reminder ? undefined : ""} className={ui.rowChevron} aria-hidden="true">
                     <Icon name="right" size={18} />
                   </span>
                 </div>

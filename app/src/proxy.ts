@@ -3,13 +3,13 @@ import { isLocale, LOCALE_COOKIE, localeFromAcceptLanguage } from "@/i18n/config
 import { GATE_COOKIE, gateValue } from "@/lib/site-gate";
 
 // 1. Staging gate: when SITE_GATE (a passphrase) is set, every page and API asks for it first (/gate), except what must work
-//    without a browser: the gate itself, the payment provider's notifications, the cron, and the packs' covers (a letter
+//    without a browser: the gate itself, the payment provider's notifications, the cron, a mail program's own "unsubscribe", and the packs' covers (a letter
 //    shows them in the reader's mail program; their addresses are random and only covers live there).
 // 2. Languages: public pages live under /<locale>/… . A page path without a locale gets one: the saved choice (cookie), else
 //    the browser's language, else Estonian. /admin, /api, /media, /r/<slug>, /gate, /design (the design review
 //    pages, static files in public/design) and /photos (the generated photos of direction F) are not localised.
 
-const GATE_FREE = [/^\/gate$/, /^\/api\/gate$/, /^\/api\/cron\//, /^\/api\/payments\/notify$/, /^\/media\/covers\//];
+const GATE_FREE = [/^\/gate$/, /^\/api\/gate$/, /^\/api\/cron\//, /^\/api\/payments\/notify$/, /^\/api\/mail\/stop$/, /^\/media\/covers\//];
 const NOT_LOCALISED = /^\/(api|admin|media|r|gate|design|photos)(\/|$)/;
 
 export async function proxy(request: NextRequest) {

@@ -3,6 +3,7 @@
   "regions": ["fra1"],
   "crons": [
     { "path": "/api/cron/sweep", "schedule": "0 3 * * *" },
-    { "path": "/api/cron/mail/morning", "schedule": "0 6 * * *" }
+    { "path": "/api/cron/mail/morning", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/mail/evening", "schedule": "0 16 * * *" }
   ]
 }

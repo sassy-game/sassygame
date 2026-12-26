@@ -1,6 +1,7 @@
-import type { MailKind } from "@/domain/mails";
+import type { MailKind, TextField } from "@/domain/mails";
+import type { ReminderSettings } from "@/domain/reminders";
 
-/** What the owner reads about each letter. */
+/** What the owner reads about each letter. A reminder's `when` follows its settings (`reminderWhen`). */
 export const MAIL_INFO: Record<MailKind, { title: string; when: string; who: string; lead: string }> = {
   login: {
     title: "Sisselogimiskood",
@@ -32,7 +33,38 @@ export const MAIL_INFO: Record<MailKind, { title: string; when: string; who: str
     who: "Kinkekaardi ostja",
     lead: "Läheb inimesele, kes kinkekaardi ostis. Tellimuse andmed ja kaardi koodi paneb pood kirja ise. Muuda teksti, kõik salvestub ise.",
   },
+  remind1: {
+    title: "Meeldetuletus",
+    when: "Pärast pooleli jäänud ostu",
+    who: "Pakkumiste soovijad",
+    lead: "Läheb õhtul neile, kes soovisid pakkumisi ja jätsid ostu pooleli. Kui inimene vahepeal ostab, kirja ei tule.",
+  },
+  remind2: {
+    title: "Meeldetuletus soodustusega",
+    when: "Pärast esimest meeldetuletust",
+    who: "Pakkumiste soovijad",
+    lead: "Läheb õhtul neile, kes ei lõpetanud paki ostu ka pärast esimest kirja. Kui inimene ostab, kirja ei tule.",
+  },
+};
+
+export const days = (n: number) => (n === 1 ? "1 päev" : `${n} päeva`);
+
+/** When each reminder goes, as it is set now. */
+export const reminderWhen = (s: ReminderSettings) => ({
+  remind1: `${days(s.remind1.days)} pärast pooleli jäänud ostu`,
+  remind2: `${days(s.remind2.days)} pärast esimest, ${s.remind2.percent}% soodsam`,
+});
+
+/** In which fields a letter's words are offered as buttons. */
+export const WORDS_AT: Record<MailKind, Partial<Record<TextField, string[]>>> = {
+  login: { subject: ["kood"], text: ["kood"] },
+  order: { text: ["pakk"] },
+  bundle: { heading: ["komplekt"], text: ["komplekt"] },
+  gift: { text: ["kinkija", "summa"] },
+  giftBought: { text: ["saaja", "summa"] },
+  remind1: { text: ["pakk", "hind"], button: ["hind"] },
+  remind2: { subject: ["soodustus"], heading: ["soodustus"], text: ["kuupäev", "soodustus", "hind", "pakk"], button: ["hind"] },
 };
 
 /** The words the shop fills in, as the buttons name them. */
-export const WORD_LABEL: Record<string, string> = { kood: "kood", pakk: "paki nimi", komplekt: "komplekti nimi", kinkija: "kinkija nimi", summa: "kaardi summa", saaja: "saaja aadress" };
+export const WORD_LABEL: Record<string, string> = { kood: "kood", pakk: "paki nimi", komplekt: "komplekti nimi", kinkija: "kinkija nimi", summa: "kaardi summa", saaja: "saaja aadress", hind: "hind", soodustus: "soodustus", kuupäev: "viimane päev" };

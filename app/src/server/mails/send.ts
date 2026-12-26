@@ -79,8 +79,8 @@ export async function sendOnce(
   }
 }
 
-const context = (settings: MailSettings) => ({ settings, site: serverEnv().SITE_URL });
-const addressed = (to: string, letter: Letter, settings: MailSettings): Mail => ({ to, ...letter, replyTo: replyTo(settings) });
+export const context = (settings: MailSettings) => ({ settings, site: serverEnv().SITE_URL });
+export const addressed = (to: string, letter: Letter, settings: MailSettings): Mail => ({ to, ...letter, replyTo: replyTo(settings) });
 
 /** The sign-in letter. Its words come from the admin; if they cannot be read, the default ones go out: a code cannot wait. */
 export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link: string; code: string }, send: Send = sendMail): Promise<MailResult> {
@@ -102,7 +102,7 @@ export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link
   return r;
 }
 
-const packColumns = { slug: packs.slug, kind: packs.kind, title: packs.title, coverKey: packs.coverKey };
+export const packColumns = { slug: packs.slug, kind: packs.kind, title: packs.title, coverKey: packs.coverKey };
 
 /** The order's packs as a letter shows them; a bundle's three in world order. */
 export async function letterPacks(db: Q, order: Pick<Order, "id" | "packId">): Promise<LetterPack[]> {
@@ -112,7 +112,7 @@ export async function letterPacks(db: Q, order: Pick<Order, "id" | "packId">): P
   return rows.sort((a, b) => rank(a) - rank(b));
 }
 
-const localeOf = (v: string): Locale => (isLocale(v) ? v : "et");
+export const localeOf = (v: string): Locale => (isLocale(v) ? v : "et");
 
 /** The purchase letter of a paid order, once. Safe to call from every door a payment comes in by. */
 export async function sendOrderMail(db: Q, orderId: string, send?: Send, now = new Date()): Promise<Sent> {

@@ -1,5 +1,5 @@
 import { photoNameFor } from "@/components/photo/photos";
-import { formatDate, formatUntil } from "@/components/content/format";
+import { formatDate, formatOnDay, formatUntil } from "@/components/content/format";
 import { WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
 import type { GiftCard } from "@/domain/gift-cards";
 import { wordsOf, type MailSettings } from "@/domain/mails";
@@ -45,6 +45,14 @@ const FIXED = {
     giftWhen: "Saadame",
     giftNow: "Kohe",
     giftSpare: "Kui kiri saajani ei jõua, anna talle kood ise edasi.",
+    whyOffer: "Said selle kirja, sest soovisid SASSYGAME'i pakkumisi ja uudiseid.",
+    stop: "Ei soovi enam pakkumisi",
+    inboxRemind1: "Sinu valik on alles.",
+    inboxRemind2: "Viimane päev: {day}.",
+    changedMind: "Mõtlesid ümber? Siis ei pea sa midagi tegema.",
+    yourCode: "Sinu kood",
+    codeByItself: "Nupp lisab koodi ise",
+    codeOnce: "Kood kehtib ühe korra ja ainult sellele pakile.",
     reg: "reg",
     questions: "Küsimused:",
     adults: "Ainult 18+",
@@ -77,6 +85,14 @@ const FIXED = {
     giftWhen: "We send it",
     giftNow: "Right away",
     giftSpare: "If the e-mail does not reach them, pass the code on yourself.",
+    whyOffer: "You got this e-mail because you asked for SASSYGAME offers and news.",
+    stop: "No more offers, please",
+    inboxRemind1: "Your choice is still here.",
+    inboxRemind2: "Last day: {day}.",
+    changedMind: "Changed your mind? Then there is nothing you need to do.",
+    yourCode: "Your code",
+    codeByItself: "The button adds the code for you",
+    codeOnce: "The code works once, and only for this pack.",
     reg: "reg",
     questions: "Questions:",
     adults: "18+ only",
@@ -109,6 +125,14 @@ const FIXED = {
     giftWhen: "Отправим",
     giftNow: "Сразу",
     giftSpare: "Если письмо не дойдёт, передайте код сами.",
+    whyOffer: "Вы получили это письмо, потому что просили присылать предложения и новости SASSYGAME.",
+    stop: "Больше не присылать предложения",
+    inboxRemind1: "Ваш выбор сохранён.",
+    inboxRemind2: "Последний день: {day}.",
+    changedMind: "Передумали? Тогда ничего делать не нужно.",
+    yourCode: "Ваш код",
+    codeByItself: "Кнопка добавит код сама",
+    codeOnce: "Код действует один раз и только для этого набора.",
     reg: "рег. №",
     questions: "Вопросы:",
     adults: "Только 18+",
@@ -127,6 +151,12 @@ function footer({ settings }: LetterContext, locale: Locale, why: string): Foote
     adults: f.adults,
   };
 }
+
+/** The foot of a letter that is an offer: why it came, and the way out of the next ones. */
+const offerFooter = (ctx: LetterContext, locale: Locale, stopHref: string): Footer => ({
+  ...footer(ctx, locale, FIXED[locale].whyOffer),
+  stop: { label: FIXED[locale].stop, href: stopHref },
+});
 
 /** Where an answer to a letter goes: the owner's address, once it is filled in. */
 export const replyTo = (s: MailSettings) => s.company.email || undefined;
@@ -266,5 +296,48 @@ export function giftBoughtLetter(ctx: LetterContext, locale: Locale, d: { order:
       { is: "fine", text: "", link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") } },
     ],
     footer: footer(ctx, locale, f.whyOrder),
+  });
+}
+
+export type ReminderForLetter = {
+  /** One pack, or a bundle's three. */
+  packs: LetterPack[];
+  /** Where the purchase goes on: a path of the site. */
+  path: string;
+  /** What it costs now. */
+  cents: number;
+  /** The page that stops the offers. */
+  stopHref: string;
+  /** The second letter: its personal code, the price without it and the code's last moment. */
+  offer?: { code: string; percent: number; fullCents: number; endsAt: Date };
+};
+
+/** The letter about an unfinished purchase: the first without a discount, the second with a code of its own. */
+export function reminderLetter(ctx: LetterContext, locale: Locale, d: ReminderForLetter): Letter {
+  const f = FIXED[locale];
+  const { packs, offer } = d;
+  const price = formatPrice(d.cents, locale);
+  const title = packs.length === 1 ? pick(packs[0].title, locale) : "";
+  const w = wordsOf(ctx.settings.texts[offer ? "remind2" : "remind1"], locale, {
+    pakk: packs.map((p) => pick(p.title, locale)).join(", "),
+    hind: price,
+    ...(offer ? { soodustus: `${offer.percent}%`, kuupäev: nbsp(formatOnDay(offer.endsAt, locale)) } : {}),
+  });
+  const lastDay = offer ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "Europe/Tallinn" }).format(offer.endsAt) : "";
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: offer ? f.inboxRemind2.replace("{day}", () => lastDay) : f.inboxRemind1,
+    parts: [
+      packs.length === 1 ? { is: "card", photo: packPicture(ctx.site, packs[0], "card"), title } : { is: "hand", photos: packs.map((p) => packPicture(ctx.site, p, "card")) },
+      { is: "heading", text: w.heading },
+      ...(offer ? [{ is: "price", old: formatPrice(offer.fullCents, locale), now: price } as const] : []),
+      { is: "text", text: w.text },
+      ...(offer ? [{ is: "code", label: f.yourCode, code: offer.code, note: f.codeByItself } as const] : []),
+      { is: "button", label: w.button, href: ctx.site + d.path },
+      { is: "fine", text: offer ? f.codeOnce : f.changedMind },
+    ],
+    footer: offerFooter(ctx, locale, d.stopHref),
   });
 }
