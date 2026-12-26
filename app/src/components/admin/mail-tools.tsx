@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ActionResult } from "./action-result";
 import { useAdminForm } from "./form-context";
@@ -46,10 +46,13 @@ export function MailPreview({
   initial,
   preview,
   proof,
+  children,
 }: {
   initial: Preview;
   preview: (lang: string, fd: FormData) => Promise<Preview | null>;
   proof: (lang: string, fd: FormData) => Promise<ActionResult>;
+  /** More buttons after "Saada proov mulle" (an own letter's "Saada kõigile…"). */
+  children?: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { lang } = useAdminForm();
@@ -113,13 +116,14 @@ export function MailPreview({
           <button type="button" className="sg-btn sg-btn--ghost sg-btn--sm" disabled={sending} onClick={send}>
             {sending ? "Saadan…" : "Saada proov mulle"}
           </button>
+          {children}
         </span>
       </div>
       <p role="status" className={styles.status} data-tone={note?.ok ? "ok" : "bad"} hidden={!note}>
         {note ? (note.ok ? note.message : Object.values(note.errors ?? {})[0]) : ""}
       </p>
       <div className={`${styles.previewBody} ${styles.mailFrame}`}>
-        <p>{shown.subject}</p>
+        <p data-empty={!shown.subject || undefined}>{shown.subject || "Kirjal ei ole veel teemat"}</p>
         {/* no scripts, no links that lead anywhere: a picture of the letter */}
         <iframe title="Kirja eelvaade" sandbox="" srcDoc={shown.html} />
       </div>

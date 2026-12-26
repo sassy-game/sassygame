@@ -7,12 +7,10 @@ import { isMailKind, loadMailSettings, parseMailTexts, saveCompany, saveMailText
 import { isReminderKind, saveReminderForm, switchReminder } from "@/domain/reminders";
 import { isLocale } from "@/i18n/config";
 import { logFailure } from "@/server/log";
-import { sendMail } from "@/server/mail";
-import { replyTo } from "@/server/mails/letters";
 import { sampleLetter } from "@/server/mails/sample";
-import { allow } from "@/server/ratelimit";
 import { adminAction, invalid, toResult } from "../_lib/action";
 import { requireAdmin } from "../_lib/guard";
+import { sendProof } from "../_lib/proof";
 
 // Kirjad: each letter's words and the company's details save themselves; the picture beside a letter follows the typing.
 
@@ -59,20 +57,8 @@ export async function sendProofAction(kind: string, lang: string, fd: FormData):
   const admin = await requireAdmin();
   const typed = parseMailTexts(formObject(fd));
   if (!isMailKind(kind) || !isLocale(lang) || !typed.ok) return invalid({ _: "Paranda enne punaselt märgitud väljad." });
-  try {
-    const db = getDb();
-    if (!(await allow(db, "mailProof", admin.id))) return invalid({ _: "Liiga palju proove järjest. Proovi tunni aja pärast uuesti." });
+  return sendProof(admin, async (db) => {
     const [letter, settings] = await Promise.all([sampleLetter(db, kind, lang, typed.value), loadMailSettings(db)]);
-    const r = await sendMail(db, { ...letter, to: admin.email, subject: `[Proov] ${letter.subject}`, replyTo: replyTo(settings) }, { share: "offer" });
-    if (r.ok) return { ok: true, message: `Proov on teel: ${admin.email}` };
-    const why = {
-      not_configured: "Siin arvutis kirju ei saadeta: saatmine töötab ainult veebis.",
-      daily_cap: "Tänane kirjade hulk on täis. Proovi homme uuesti.",
-      failed: "Kirja saatmine ei õnnestunud. Proovi mõne minuti pärast uuesti.",
-    };
-    return invalid({ _: why[r.reason] });
-  } catch (e) {
-    logFailure("[admin] letter proof", e);
-    return invalid({ _: "Kirja saatmine ei õnnestunud. Proovi uuesti." });
-  }
+    return { letter, settings };
+  });
 }
