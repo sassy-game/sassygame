@@ -10,6 +10,7 @@ import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
+import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider } from "@/server/payments";
 import { returnView } from "@/server/payments/routes";
 import { currentUser } from "@/server/session";
@@ -38,7 +39,7 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
   }
   const user = await currentUser();
   const db = getDb();
-  const view = await returnView(db, paymentProvider(), query, user?.id ?? null);
+  const view = await returnView(db, paymentProvider(), query, user?.id ?? null, new Date(), letterAfterPaid);
   const [pack] = view.order?.packId ? await db.select().from(packs).where(eq(packs.id, view.order.packId)).limit(1) : [];
   // a bundle order: its three packs, under the bundle's own name
   const bundle = view.order && !view.order.packId ? (await bundlePacksOf(db, [view.order.id])).get(view.order.id) ?? [] : null;

@@ -18,7 +18,7 @@ import type { BundlePayState } from "./state";
  * Pays for the bundle: the three picks are checked again against the offer (published, paid, not left out, not owned),
  * the price is the bundle's (or the three packs' own sum when that is lower), and no discount code applies.
  */
-export async function bundlePayAction(locale: Locale, slugs: string[]): Promise<BundlePayState> {
+export async function bundlePayAction(locale: Locale, slugs: string[], _prev: BundlePayState, formData: FormData): Promise<BundlePayState> {
   if (!isLocale(locale) || !Array.isArray(slugs)) return { error: "server" };
   const back = routes.bundleCheckout(locale);
   const user = await currentUser();
@@ -32,6 +32,7 @@ export async function bundlePayAction(locale: Locale, slugs: string[]): Promise<
     const packs = resolvePicks(offer, slugs.map(String));
     if (!packs) destination = routes.bundle(locale);
     else {
+      if (formData.get("now") !== "on") return { error: "consent" };
       const provider = paymentProvider();
       if (!provider) return { error: "notAvailable" };
       const result = await placeBundleOrder(db, {
@@ -39,6 +40,7 @@ export async function bundlePayAction(locale: Locale, slugs: string[]): Promise<
         packs,
         bundlePriceCents: offer.settings.priceCents,
         refSlug: (await cookies()).get(REF_COOKIE)?.value ?? null,
+        immediateAccess: true,
         provider: provider.name,
         locale,
         prefix: provider.referencePrefix ?? referencePrefix() ?? DEFAULT_REFERENCE_PREFIX,

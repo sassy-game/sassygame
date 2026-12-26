@@ -44,6 +44,8 @@ export function clientIp(headers: Pick<Headers, "get">): string {
 /** Limits per action: [slots, window in seconds]. */
 export const LIMITS = {
   loginStartIp: [10, 10 * 60],
+  /** Sign-in letters per address per day: the day's letters are few, and one visitor must not use them up for everyone. */
+  loginStartIpDay: [30, 24 * 60 * 60],
   loginStartEmail: [4, 10 * 60],
   loginCodeIp: [20, 10 * 60],
   loginCodeEmail: [10, 10 * 60],
@@ -61,6 +63,8 @@ export const LIMITS = {
   rateIp: [30, 24 * 60 * 60],
   /** Saved comments after the stars, per address per day (each one a write, signed in or not); the field asks for few. */
   commentIp: [40, 24 * 60 * 60],
+  /** "Saada proov mulle" in the admin, per admin per hour: each one is a letter of the day's count. */
+  mailProof: [20, 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type LimitName = keyof typeof LIMITS;

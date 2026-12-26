@@ -7,7 +7,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 - **Project:** `sassygame`, region `fra1`, Node 22.x.
 - **Root Directory:** `app`. The build runs `npm run vercel-build`, which applies the database migrations and then runs `next build`.
 - **Domains:** `sassygame.diipsolutions.eu` is the staging domain (CNAME and TXT records in Cloudflare DNS). The production domain will be added at launch.
-- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions and rate-limit rows.
+- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows and old rows of the letter log. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came. The Hobby plan allows each cron once a day.
 
 ### Environment variables
 
@@ -18,6 +18,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 | `ADMIN_EMAILS` | Production, Preview | Comma-separated addresses that may open `/admin`. |
 | `MAIL_FROM` | Production, Preview | `SASSYGAME <hello@sassygame.diipsolutions.eu>` |
 | `RESEND_API_KEY` | Production, Preview | Resend → API keys → "Sending access" for the domain. Secret. |
+| `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it and sign-in letters 9 before it, so that neither a campaign nor a flood of sign-in requests uses up the purchase letters' share. A purchase letter over the limit goes out the next morning. |
 | `PAYMENT_PROVIDER` | Production, Preview | `mock` until Montonio is live, then `montonio`. A production build refuses `mock` unless `SITE_GATE` is set. |
 | `MONTONIO_ENV`, `MONTONIO_ACCESS_KEY`, `MONTONIO_SECRET_KEY` | Production | From the Montonio partner system. Keys are secrets. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Production, Preview | R2 bucket `sassygame-media` and an API token scoped to it. Keys are secrets. |
@@ -54,6 +55,12 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 2. R2 → **Manage API tokens** → **Create API token**: permission *Object Read & Write*, applied to `sassygame-media` only. Copy the **Access Key ID** and **Secret Access Key** (the secret is shown once).
 3. Add `R2_ACCOUNT_ID` (on the R2 overview page), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (Sensitive) and `R2_BUCKET=sassygame-media` for Production and Preview, then redeploy.
 
+## Letters
+
+- The look is `app/src/server/mails/layout.ts`; the words are `app/src/domain/mails.ts`, changed by the owner in the admin (Kirjad).
+- Pictures and fonts of the letters are in `app/public/mail` and load without the staging passphrase, as do the packs' uploaded covers (`/media/covers/`): a mail program has no passphrase. After changing a photo in `app/public/photos`, run `node scripts/mail-pictures.mjs` in `app/`.
+- Every purchase letter goes out once: `mail_log` has a row per order. No address and no text is kept there.
+
 ## Git deploys
 
 - The CLI can deploy from the repository root: `vercel deploy --prod`.
@@ -63,6 +70,9 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 
 - [ ] Production domain added in Vercel and DNS. `SITE_URL` updated.
 - [ ] Resend domain for the production domain verified. `MAIL_FROM` updated.
+- [ ] Company name, registry code and answer address filled in (admin → Kirjad): they stand under every letter.
+- [ ] Resend plan checked against the expected number of letters. `MAIL_DAILY_CAP` updated with it.
+- [ ] Decided whether the sign-in form needs a bot check: one address can ask for 30 sign-in letters a day, but many addresses together could still use up the day's share.
 - [ ] Montonio live keys in place, `PAYMENT_PROVIDER=montonio`, and one real test purchase refunded.
 - [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed).
 - [ ] Demo packs archived. Real content published.

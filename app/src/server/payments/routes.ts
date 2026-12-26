@@ -2,10 +2,16 @@ import type { Q } from "@/db/client";
 import { orderByReference, type Order } from "@/domain/orders";
 import { logFailure } from "../log";
 import type { PaymentProvider } from "./provider";
-import { settle } from "./settle";
+import { settle, type SettleResult } from "./settle";
 
 // The provider's two ways back, without Next.js (tested with PGlite): the webhook (src/app/api/payments/notify/route.ts) and the
 // payer's return (src/app/[locale]/checkout/return/page.tsx).
+
+/** Called for an order that is paid, by this event or an earlier one: the purchase letter, which goes out once (server/mails/send.ts). */
+export type OnPaid = (order: Order) => void;
+const tell = (r: SettleResult, onPaid?: OnPaid) => {
+  if (r.kind === "done" && (r.outcome === "paid" || r.outcome === "already")) onPaid?.(r.order);
+};
 
 /** Montonio's webhook bodies are a few hundred bytes. */
 export const MAX_NOTIFY_BODY = 8 * 1024;
@@ -38,7 +44,7 @@ async function readBounded(request: Request): Promise<string | null> {
  * a provider that notifies (none, or the mock); 400 for a body or token that cannot be trusted; 503 when the database fails or a
  * token in doubt cannot be confirmed (Montonio retries); 200 for everything understood, an unknown reference included.
  */
-export async function handleNotify(request: Request, deps: { db: Q; provider: PaymentProvider | null; now?: Date }): Promise<Response> {
+export async function handleNotify(request: Request, deps: { db: Q; provider: PaymentProvider | null; now?: Date; onPaid?: OnPaid }): Promise<Response> {
   const { provider } = deps;
   if (!provider || provider.name === "mock") return json(404, { ok: false });
   let body: unknown;
@@ -52,7 +58,7 @@ export async function handleNotify(request: Request, deps: { db: Q; provider: Pa
   const verified = await provider.verifyNotification(body);
   if (!verified.ok) return json(verified.reason === "unconfirmed" ? 503 : 400, { ok: false });
   try {
-    await settle(deps.db, provider, verified.event, deps.now);
+    tell(await settle(deps.db, provider, verified.event, deps.now), deps.onPaid);
     return json(200, { ok: true });
   } catch (e) {
     logFailure("[payments] webhook: not settled", e);
@@ -75,7 +81,7 @@ const viewOf = (order: Order): ReturnView => ({
  * webhook may come before, after or never). Without one, `ref` names the order (the mock page sends the payer here with it). The
  * order itself is only shown to its owner (`userId`); anyone else gets the status alone, or nothing for a bare `ref`.
  */
-export async function returnView(db: Q, provider: PaymentProvider | null, params: URLSearchParams, userId: string | null, now = new Date()): Promise<ReturnView> {
+export async function returnView(db: Q, provider: PaymentProvider | null, params: URLSearchParams, userId: string | null, now = new Date(), onPaid?: OnPaid): Promise<ReturnView> {
   const own = (order: Order | null): Order | null => (order && userId && order.userId === userId ? order : null);
   if (provider && provider.name !== "mock" && (params.has("order-token") || params.has("order_token"))) {
     const verified = await provider.verifyReturn(params);
@@ -83,6 +89,7 @@ export async function returnView(db: Q, provider: PaymentProvider | null, params
     try {
       const result = await settle(db, provider, verified.event, now);
       if (result.kind === "unknown") return { status: "unknown", order: null };
+      tell(result, onPaid);
       const view = viewOf(result.order);
       return { ...view, order: own(view.order) };
     } catch (e) {

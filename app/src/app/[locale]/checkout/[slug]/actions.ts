@@ -9,6 +9,7 @@ import { getPackBySlug } from "@/domain/packs";
 import { isLocale, type Locale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
 import { logFailure } from "@/server/log";
+import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider, referencePrefix } from "@/server/payments";
 import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
@@ -42,6 +43,11 @@ export async function checkoutAction(locale: Locale, slug: string, prev: Checkou
     if (!(await allow(db, "checkoutIp", ip))) return { ...prev, code: typed, error: "rate" };
     const q = await quote(db, pack, typed);
     if (!q.ok) return { ...plain, error: q.problem };
+    // the law's tick: a pack that costs money opens right away only when the buyer asks for it
+    const now = formData.get("now") === "on";
+    if (pack.priceCents > 0 && !now) {
+      return { code: typed, applied: q.code, priceCents: q.priceCents, discountCents: q.discountCents, totalCents: q.totalCents, error: "consent" };
+    }
     const provider = paymentProvider();
     if (q.totalCents > 0 && !provider) return { ...prev, code: typed, error: "notAvailable" };
 
@@ -50,6 +56,7 @@ export async function checkoutAction(locale: Locale, slug: string, prev: Checkou
       pack,
       codeInput: typed,
       refSlug: (await cookies()).get(REF_COOKIE)?.value ?? null,
+      immediateAccess: now,
       provider: provider?.name ?? FREE_PROVIDER,
       locale,
       prefix: provider?.referencePrefix ?? referencePrefix() ?? DEFAULT_REFERENCE_PREFIX,
@@ -58,6 +65,7 @@ export async function checkoutAction(locale: Locale, slug: string, prev: Checkou
     if (result.kind === "code") return { ...plain, error: result.problem };
     if (result.kind === "owned") destination = routes.pack(locale, pack.slug);
     else if (result.kind === "granted") {
+      if (result.order) letterAfterPaid(result.order);
       destination = result.order ? `${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(result.order.reference)}` : routes.pack(locale, pack.slug);
     } else {
       try {

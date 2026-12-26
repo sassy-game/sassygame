@@ -114,6 +114,8 @@ export type PlaceInput = {
   provider: string;
   locale: Locale;
   prefix: string;
+  /** "Open it right away, I then have no 14-day right to return it" was ticked (the checkout asks it before every payment). */
+  immediateAccess?: boolean;
   now?: Date;
 };
 
@@ -162,6 +164,7 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
     discountCode: code?.code ?? null,
     creatorId,
     locale: input.locale,
+    immediateAccessAt: input.immediateAccess ? now : null,
     provider: input.provider,
     status: "pending",
     createdAt: now,
@@ -193,6 +196,8 @@ export type BundlePlaceInput = {
   provider: string;
   locale: Locale;
   prefix: string;
+  /** "Open it right away, I then have no 14-day right to return it" was ticked (the checkout asks it before every payment). */
+  immediateAccess?: boolean;
   now?: Date;
 };
 
@@ -220,6 +225,7 @@ export async function placeBundleOrder(db: Q, input: BundlePlaceInput): Promise<
       discountCode: null,
       creatorId,
       locale: input.locale,
+      immediateAccessAt: input.immediateAccess ? now : null,
       provider: input.provider,
       status: "pending",
       createdAt: now,

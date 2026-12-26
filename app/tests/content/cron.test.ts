@@ -77,7 +77,7 @@ describe("GET /api/cron/sweep", () => {
 
     const res = await call(`Bearer ${SECRET}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1 });
+    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1, mails: 0 });
 
     expect((await db.select().from(kvEntries)).map((r) => r.key)).toEqual(["rl:live"]);
     expect((await db.select().from(sessions)).map((r) => r.idHash)).toEqual(["s-live"]);

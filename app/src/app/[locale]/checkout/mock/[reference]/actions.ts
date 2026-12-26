@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { markUnpaid, orderByReference } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
+import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider } from "@/server/payments";
 import { settle } from "@/server/payments/settle";
 import { currentUser } from "@/server/session";
@@ -24,7 +25,8 @@ export async function settleMock(locale: Locale, reference: string, formData: Fo
   const order = await orderByReference(db, reference);
   if (!order || order.userId !== user.id || order.provider !== "mock") return;
   if (formData.get("outcome") === "pay") {
-    await settle(db, provider, { reference, status: "paid", amountCents: order.amountCents, currency: "EUR", providerOrderId: null });
+    const r = await settle(db, provider, { reference, status: "paid", amountCents: order.amountCents, currency: "EUR", providerOrderId: null });
+    if (r.kind === "done" && r.outcome === "paid") letterAfterPaid(r.order);
   } else {
     await markUnpaid(db, reference, "cancelled");
   }
