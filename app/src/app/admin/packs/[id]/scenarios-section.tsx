@@ -24,8 +24,7 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
               <tr>
                 <th>Järjekord</th>
                 <th>Pealkiri</th>
-                <th className={ui.num}>Samme</th>
-                <th>Taimer</th>
+                <th>Kestus</th>
                 <th>Keeled</th>
                 <th>Hinnang</th>
                 <th />
@@ -51,7 +50,6 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
                     </Link>
                     <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{s.slug}</div>
                   </td>
-                  <td className={ui.num} data-label="Samme">{s.steps.length}</td>
                   <td className={ui.nowrap}>{s.timerMinMinutes !== null ? `${s.timerMinMinutes}–${s.timerMaxMinutes} min` : "–"}</td>
                   <td>
                     <Langs values={[s.title, s.intro, ...s.steps]} />

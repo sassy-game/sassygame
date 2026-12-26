@@ -12,15 +12,12 @@ export function PlayBar({
   t,
   n,
   total,
-  steps = false,
 }: {
   exitHref: string;
   t: Pick<GameTexts, "exit" | "exitLabel" | "progress" | "progressLabel">;
   /** 1-based number of the card on the table. */
   n?: number;
   total?: number;
-  /** One bar per step (a GAME ROOM scenario) in place of one line. */
-  steps?: boolean;
 }) {
   const showCount = typeof n === "number" && typeof total === "number" && total > 0;
   return (
@@ -37,18 +34,11 @@ export function PlayBar({
         )}
         <span className={styles.barEnd} aria-hidden="true" />
       </div>
-      {showCount &&
-        (steps ? (
-          <div className={styles.steps} aria-hidden="true">
-            {Array.from({ length: total }, (_, i) => (
-              <i key={i} data-on={i < n ? "" : undefined} />
-            ))}
-          </div>
-        ) : (
-          <div className={styles.track} aria-hidden="true">
-            <div className={styles.fill} style={{ width: `${Math.min(100, (n / total) * 100)}%` }} />
-          </div>
-        ))}
+      {showCount && (
+        <div className={styles.track} aria-hidden="true">
+          <div className={styles.fill} style={{ width: `${Math.min(100, (n / total) * 100)}%` }} />
+        </div>
+      )}
     </div>
   );
 }

@@ -64,7 +64,7 @@ Motion only answers what the person did: it shows where something came from and 
 | `--rise`, `--dur-sheet` | 28px, 460ms | a phone sheet arriving; 0 and `--dur-fast` with "less motion" |
 
 - **Dialogs** fade in and settle from 97%; **sheets** (phone) rise 28px into place over 460ms with `--ease` while the scrim fades in (200ms), and can be dragged down to close from their handle or head (`sheet-drag.ts`). Closing takes 200ms with `--ease-in`; the content stays until it has left (`useLinger`). With "less motion" a sheet only fades (120ms).
-- **Lists that change order** (the card table, scenario steps) glide: each row moves from where it was to where it is (`useFlip` in `motion.ts`); a new row fades in. Rows off screen do not animate.
+- **Lists that change order** (the card table) glide: each row moves from where it was to where it is (`useFlip` in `motion.ts`); a new row fades in. Rows off screen do not animate.
 - **A row opening in place** and a **row menu** fade in from a few pixels above. **Disclosures** grow to their height where the browser can.
 - **Waiting for a page:** `app/admin/loading.tsx` shows the page's outline, only if it takes longer than ~150ms.
 - **Less motion** (`prefers-reduced-motion`): nothing slides, glides or scales; fades stay, so changes are still visible.
@@ -82,7 +82,7 @@ There is no Save button anywhere in the admin.
 | Address (slug) | On blur only, after the availability check | pack, scenario, article, creator |
 | Number, price, date | On blur, and only when the value is valid | price, "Proovikaarte", percent, dates, "Kasutusi kokku", timer |
 | Select, segmented control, switch, checkbox, colour, level | At once | intensity, "Tõsta esile", "Aktiivne", related packs, card level |
-| Reorder | At once on drop | packs, cards, scenarios, steps |
+| Reorder | At once on drop | packs, cards, scenarios |
 | Image | Upload starts on pick or drop; the image key is saved when the upload ends | "Kaanepilt" |
 
 Rules:
@@ -107,7 +107,7 @@ Rules:
 | Kind of a pack | Select; refused when the cards do not fit | Would orphan the cards |
 | Create a record | One click or one row, see 2.3 | Must be intended |
 | Bulk paste | Preview, then "Lisa N kaarti" | Creates many records |
-| Delete a card or a step | At once, with 7 s undo | Frequent and cheap to undo |
+| Delete a card | At once, with 7 s undo | Frequent and cheap to undo |
 | Delete a pack, scenario, article, code, creator | `ConfirmDialog` | Cannot be undone |
 | Delete an account | `TypedConfirmDialog` (type the e-mail) | Cannot be undone, affects a person |
 | "Märgi tagastatuks" | `ConfirmDialog` | Takes the pack from the account |
@@ -127,7 +127,6 @@ Nothing has a "Loo" form. A record exists as soon as it has its minimum.
 | Code | "+ Uus kood" → `NewRow` at the top of the table | Created on blur of "Kood" when it is 3–32 characters of `A–Z 0–9 _ -` and free. Starts at 10 % and **switched off** |
 | Creator | "+ Uus looja" → `NewRow` at the top | Created on blur of "Nimi". Commission 10 % |
 | Card | Enter in the new-card row | See "Card table" |
-| Step | Enter in the new-step row | |
 
 - **Addresses follow the title.** Until a pack or article is first published, its address is rebuilt from the Estonian title each time the title is saved. Editing the address by hand stops that.
 - **Empty drafts do not pile up.** A new pack, scenario or article that still has no text and no cards when the user leaves is deleted.
@@ -288,9 +287,9 @@ Rows by card type:
 
 ### 6.5 Scenario editor
 
-- **Paired fields** (`PairedFields`): the language being edited, with the Estonian text beside it when "Eesti tekst kõrval" is on. Both sides can be edited. Fields: Pealkiri, Lühikirjeldus, Sissejuhatus, Mida on vaja, Reeglid (one rule per line).
-- **"Sammud"** (`StepList`): the card table's keyboard, two columns in paired mode. The last row is always an empty step.
-- **Inspector:** Taimer ("Vähemalt", "Kõige rohkem", in minutes; both empty means no timer), Aadress, Kaanepilt, "Nii näeb mängija", "Kustuta stsenaarium".
+- **Paired fields** (`PairedFields`): the language being edited, with the Estonian text beside it when "Eesti tekst kõrval" is on. Both sides can be edited. Fields: Pealkiri, Lühikirjeldus, Sissejuhatus, Mida on vaja, Reeglid (one rule per line), Stsenaarium.
+- **"Stsenaarium":** the scenario itself, one plain text per language (Maria, 26.12: no steps and no timer). An empty line starts a new paragraph. Players see it on a page of its own after "Alustame". A scenario written in steps before that opens here as one text.
+- **Inspector:** how long it takes ("Vähemalt", "Kõige rohkem", in minutes; both empty: no time is shown), Aadress, Kaanepilt, "Nii näeb mängija", "Kustuta stsenaarium".
 - Publishing belongs to the pack, not the scenario.
 
 ### 6.6 Article editor
@@ -426,7 +425,6 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
 | `CardTable`, `CardRow`, `CardCell`, `NewCardRow`, `LevelButton` | The card editor |
 | `CardComposer` | The phone's card input above the keyboard |
 | `BulkPasteDialog` | Bulk add and bulk translate |
-| `StepList` | Scenario steps |
 | `Inspector`, `CoverUpload`, `PlayerPreview` | The right column of an editor |
 | `StatusButton`, `PublishDialog`, `UnpublishDialog`, `KindPicker` | Status changes and pack creation |
 | `ConfirmDialog`, `TypedConfirmDialog`, `UndoToast` | Destructive actions |
@@ -453,10 +451,9 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
 **Built (November 2026).** Most of the above is in the app. Differences and gaps:
 
 - On a phone an order or a user opens in a sheet over the list; its buttons stay at the sheet's bottom.
-- The scenario steps have the card table's keys: Enter (the last step starts a new one), ↑ ↓ at the first or last line, Alt+↑ / Alt+↓, Ctrl/Cmd+Backspace with 7 s to undo. The last row is not an always-empty step ("+ Lisa samm" stays), and Tab does not move between languages (a step shows one language at a time).
 - "Kustuta pakk" is disabled with its reason when the pack has orders. A creator can be deleted until an order has come through them (pending and refunded orders count too); their codes stay, without a creator.
 - Changes an autosave form could not send are kept on the device and offered back ("Taasta ja salvesta"), not sent by themselves: the record may have changed elsewhere meanwhile. The card table does the same for its cards, leaving out what the server already has. Leaving the page relies on the browser's own warning (no "Jää siia / Lahku" dialog).
 - On a phone the pack editor is one page (no "Kaardid / Andmed" switch); the card composer shows while the cards are on screen. Swipe to delete is not built (the card sheet has Delete, with undo); cards move by dragging their grip.
-- Search everywhere looks in card text and in scenarios (their texts and steps).
+- Search everywhere looks in card text and in scenarios (all their texts).
 - Tried in Chromium at 375, 800, 1024 and 1200 px, with the keyboard simulated. Not yet tried on a real phone keyboard (iOS Safari, Android Chrome), which is where the composer's `visualViewport` placement matters.
 - The Estonian texts are new where today's admin has no equivalent. Maria should read them once.

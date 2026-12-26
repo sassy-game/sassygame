@@ -221,8 +221,7 @@ export function MultiCheck({ name, label, hint, options, defaultValues }: Common
 
 /**
  * A translatable text: one input per language, one shown at a time (tabs; the form's language switch moves them all).
- * A dot on a tab: that language has text. Estonian is the one that may be required. `arrayName`: the inputs are named
- * `${name}.${lang}[]` (repeated rows, e.g. scenario steps).
+ * A dot on a tab: that language has text. Estonian is the one that may be required.
  */
 export function I18nInput({
   name,
@@ -234,7 +233,6 @@ export function I18nInput({
   multiline = false,
   rows = 3,
   maxLength,
-  arrayName = false,
   autoFocusOnReset,
   placeholder,
   autoFocus = false,
@@ -249,7 +247,6 @@ export function I18nInput({
   multiline?: boolean;
   rows?: number;
   maxLength?: number;
-  arrayName?: boolean;
   placeholder?: string;
 }) {
   const id = useId();
@@ -262,7 +259,7 @@ export function I18nInput({
     en: !!defaultValue?.en?.trim(),
     ru: !!defaultValue?.ru?.trim(),
   }));
-  const errorOf = (l: Locale) => (arrayName ? undefined : errors[`${name}.${l}`]);
+  const errorOf = (l: Locale) => errors[`${name}.${l}`];
   const ownError = errors[name];
 
   return (
@@ -295,7 +292,7 @@ export function I18nInput({
       {LOCALES.map((l) => {
         const props = {
           id: `${id}-${l}`,
-          name: arrayName ? `${name}.${l}[]` : `${name}.${l}`,
+          name: `${name}.${l}`,
           defaultValue: defaultValue?.[l] ?? "",
           hidden: shown !== l,
           lang: l,

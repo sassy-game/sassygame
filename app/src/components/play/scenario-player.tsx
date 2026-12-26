@@ -2,24 +2,24 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { TimerBounds } from "@/domain/play/timer";
-import { PlayCard } from "./play-card";
+import type { Duration } from "@/domain/play/duration";
+import { paragraphs } from "@/domain/play/text";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
-import { ScenarioTimer } from "./scenario-timer";
 import scenario from "./scenario.module.css";
-import { fill, type GameTexts } from "./texts";
+import { fill, minutesLabel, type GameTexts } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 import type { SaveAction } from "./use-progress";
 import { EmojiText } from "@/components/content/emoji-text";
 import { VoluntaryNote } from "@/components/content/voluntary-note";
 import { RateGame, type RateActions } from "./rate-game";
 
-type Phase = { at: "intro" } | { at: "step"; i: number } | { at: "done" };
+type Phase = { at: "intro" | "text" | "done" };
 
 /**
- * One GAME ROOM scenario: the story, what you need and the rules, then the steps one at a time, with the timer below
- * the steps when the scenario has one. A signed-in player's position in the collection is saved on start and finish.
+ * One GAME ROOM scenario: the story, what you need and the rules, then the scenario itself on a page of the same look, as
+ * one plain text (Maria, 26.12: no step cards and no timer). A signed-in player's position in the collection is saved on
+ * start and finish.
  */
 export function ScenarioPlayer({
   index,
@@ -28,8 +28,8 @@ export function ScenarioPlayer({
   intro,
   setup,
   rules,
-  steps,
-  timer,
+  text,
+  duration,
   packHref,
   collectionHref,
   next,
@@ -46,8 +46,9 @@ export function ScenarioPlayer({
   intro: string;
   setup: string;
   rules: string[];
-  steps: string[];
-  timer: TimerBounds | null;
+  /** The scenario itself; an empty line starts a new paragraph. */
+  text: string;
+  duration: Duration | null;
   packHref: string;
   collectionHref: string;
   /** The next playable scenario of the collection. */
@@ -62,19 +63,25 @@ export function ScenarioPlayer({
   rate: { game: string; actions: RateActions | null };
 }) {
   const [phase, setPhase] = useState<Phase>({ at: "intro" });
-  const actions = useKeepFocus<HTMLDivElement>(phase.at === "step" ? phase.i : phase.at);
+  const head = useKeepFocus<HTMLElement>(phase.at);
+  const actions = useKeepFocus<HTMLDivElement>(phase.at);
   const ts = t.scenarios;
 
   const save = (position: number) => {
     saveAction?.(position).catch(() => {});
   };
+  // each page is read from its top: the button that leads to the next one sits at the end of a long text
+  const go = (to: Phase) => {
+    setPhase(to);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const begin = () => {
     save(index);
-    setPhase(steps.length > 0 ? { at: "step", i: 0 } : { at: "done" });
+    go({ at: text.trim() ? "text" : "done" });
   };
   const finish = () => {
     save(index + 1);
-    setPhase({ at: "done" });
+    go({ at: "done" });
   };
 
   let content: React.ReactNode;
@@ -118,9 +125,9 @@ export function ScenarioPlayer({
           </section>
         )}
         <p className={styles.consent}>{t.consent}</p>
-        {timer && (
+        {duration && (
           <p className={styles.hint}>
-            {t.timer.title}: {timer.min === timer.max ? fill(ts.minutesFixed, { n: timer.min }) : fill(ts.minutes, { min: timer.min, max: timer.max })}
+            {ts.duration}: {minutesLabel(ts, duration)}
           </p>
         )}
         <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={begin}>
@@ -128,22 +135,25 @@ export function ScenarioPlayer({
         </button>
       </>
     );
-  } else if (phase.at === "step") {
-    const i = phase.i;
-    const last = i === steps.length - 1;
+  } else if (phase.at === "text") {
     content = (
       <>
-        <PlayBar exitHref={packHref} t={{ ...t, progressLabel: ts.step }} n={i + 1} total={steps.length} steps />
-        <p className={scenario.stepTitle}><EmojiText text={title} /></p>
-        <div className={styles.stage} data-room="m" aria-live="polite">
-          <PlayCard key={i} eyebrow={<span>{fill(ts.step, { n: i + 1, total: steps.length })}</span>} text={steps[i]} />
-        </div>
-        <div className={styles.actions} ref={actions}>
-          <button type="button" className="sg-btn sg-btn--glass" onClick={() => setPhase(i === 0 ? { at: "intro" } : { at: "step", i: i - 1 })}>
+        <PlayBar exitHref={packHref} t={t} />
+        {/* the focus goes to the title, not to "finish": a screen reader goes on with the text */}
+        <header className={scenario.head} ref={head}>
+          <h1 className={styles.introTitle} tabIndex={-1} data-main=""><EmojiText text={title} /></h1>
+        </header>
+        <article className={`${styles.card} ${scenario.story} ${scenario.body}`}>
+          {paragraphs(text).map((p, i) => (
+            <p key={i}><EmojiText text={p} /></p>
+          ))}
+        </article>
+        <div className={styles.actions}>
+          <button type="button" className="sg-btn sg-btn--glass" onClick={() => go({ at: "intro" })}>
             {t.back}
           </button>
-          <button type="button" className="sg-btn sg-btn--white" onClick={() => (last ? finish() : setPhase({ at: "step", i: i + 1 }))} data-main="">
-            {last ? ts.finish : t.next}
+          <button type="button" className="sg-btn sg-btn--white" onClick={finish}>
+            {ts.finish}
           </button>
         </div>
       </>
@@ -190,10 +200,5 @@ export function ScenarioPlayer({
     );
   }
 
-  return (
-    <div className={styles.screen}>
-      {content}
-      {phase.at !== "intro" && timer && <ScenarioTimer bounds={timer} t={t.timer} />}
-    </div>
-  );
+  return <div className={styles.screen}>{content}</div>;
 }

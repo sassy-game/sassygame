@@ -48,11 +48,6 @@
 .barEnd { width: 48px; }
 .track { height: 3px; margin-inline: 8px; border-radius: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); overflow: hidden; }
 .fill { height: 100%; border-radius: inherit; background: var(--text); }
-/* GAME ROOM steps: one bar per step. */
-.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-inline: 8px; }
-.steps i { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 20%, transparent); }
-.steps i[data-on] { background: var(--text); }
-
 /* ---------------------------------------------------------------- the card */
 
 /* --room: the height the rest of the screen needs (bar, prompts, buttons), so the card leaves it free. */

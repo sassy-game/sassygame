@@ -30,7 +30,7 @@ export async function worldMetadata(params: Promise<{ locale: string }>, world: 
  * up to five, set in Pildid; a phone can swipe them), with the name and what it is (running up under the top bar, which is see-through there:
  * UnderBar), then the same parts on all three (Maria,
  * 20.12): how it works in three steps, the spice filter and the packs as tiles. Challenges also shows its three kinds of
- * card; the Game Room says that every game is voluntary. The store shows a world the same way (Maria, 21.12: the same
+ * card; each says that every game is voluntary (Maria, 26.12; before that only the Game Room did). The store shows a world the same way (Maria, 21.12: the same
  * look whichever way you come in), with the way back and the filter's links staying in the store (`from`).
  */
 export async function WorldPage({ locale, world, search, from = "home" }: { locale: Locale; world: World; search: StoreSearch; from?: "home" | "store" }) {
@@ -60,7 +60,7 @@ export async function WorldPage({ locale, world, search, from = "home" }: { loca
             <span className="sg-kicker">{t.landing.worlds.kicker[world]}</span>
             <h1 className={`sg-title ${styles.worldTitle}`}>{t.common.worlds[world].title}</h1>
             <p className="sg-lead">{t.landing.worlds.more[world]}</p>
-            {world === "room" ? <VoluntaryNote title={w.note.title} text={w.note.text} /> : null}
+            <VoluntaryNote title={world === "room" ? w.note.titleRoom : w.note.title} text={w.note.text} />
           </div>
         </TurnSwipe>
       </PhotoTurns>

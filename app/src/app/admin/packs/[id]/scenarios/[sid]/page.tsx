@@ -14,8 +14,8 @@ import { ScenarioAddress, ScenarioSettings, ScenarioTexts } from "../scenario-fo
 
 export const metadata: Metadata = { title: "Stsenaarium" };
 
-// The scenario editor (docs/design/admin.md 6.5): texts and steps in the middle, the timer, address and cover in the
-// inspector. Everything saves itself; the scenario reaches players with its pack.
+// The scenario editor (docs/design/admin.md 6.5): texts in the middle, how long it takes, the address and the cover
+// in the inspector. Everything saves itself; the scenario reaches players with its pack.
 
 export default async function ScenarioPage({ params }: { params: Promise<{ id: string; sid: string }> }) {
   const { id, sid } = await params;
@@ -25,14 +25,12 @@ export default async function ScenarioPage({ params }: { params: Promise<{ id: s
   const [pack, scenario] = await Promise.all([getPack(db, id), getScenario(db, id, sid)]);
   if (!pack || !scenario) notFound();
   const title = pick(scenario.title, "et") || "Nimetu stsenaarium";
-  const steps = scenario.steps.length;
 
   return (
     <>
       <PageHead title={title} crumb={{ href: `/admin/packs/${pack.id}#stsenaariumid`, label: pick(pack.title, "et") || "Nimetu pakk" }}>
         <span className={ui.headFacts}>
-          {steps ? `${steps} ${steps === 1 ? "samm" : "sammu"}` : "Samme pole"}
-          {scenario.timerMinMinutes !== null ? ` · ${scenario.timerMinMinutes}–${scenario.timerMaxMinutes} min` : ""}
+          {[scenario.steps.length ? null : "Tekst on kirjutamata", scenario.timerMinMinutes !== null ? `${scenario.timerMinMinutes}–${scenario.timerMaxMinutes} min` : null].filter(Boolean).join(" · ")}
         </span>
         <InspectorToggle />
       </PageHead>
@@ -44,7 +42,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
         <Inspector>
-          <InspectorSection title="Taimer ja kaanepilt">
+          <InspectorSection title="Kestus ja kaanepilt">
             <ScenarioSettings packId={pack.id} scenario={scenario} />
           </InspectorSection>
           <InspectorSection title="Link">

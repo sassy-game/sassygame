@@ -18,7 +18,7 @@ const texts = (title: string, over: Record<string, unknown> = {}) => ({
   intro: {},
   setup: {},
   rules: { et: "Üks\n\n Teine " },
-  steps: { et: ["Esimene", ""], en: ["", ""], ru: ["", ""] },
+  body: { et: "Esimene" },
   ...over,
 });
 
@@ -41,7 +41,7 @@ describe("scenario drafts", () => {
     expect((await scenariosOf(db, pack.id)).map((s) => s.id)).toEqual([id]);
   });
 
-  test("the texts part saves the steps and rules; the address follows the title until edited by hand", async () => {
+  test("the texts part saves the scenario and its rules; the address follows the title until edited by hand", async () => {
     const pack = await room();
     const { id } = await createDraftScenario(db, pack.id);
     expect((await updateScenarioPart(db, pack.id, id, "texts", texts("Hiline öö"))).ok).toBe(true);
@@ -77,7 +77,7 @@ describe("scenario drafts", () => {
     expect((await getScenario(db, pack.id, fresh.id))!.slug).toBe("uus-lugu");
   });
 
-  test("the settings part checks the timer", async () => {
+  test("the settings part checks how long it takes", async () => {
     const pack = await room();
     const { id } = await createDraftScenario(db, pack.id);
     expect(await updateScenarioPart(db, pack.id, id, "settings", { timerMin: "30", timerMax: "10", coverKey: "" })).toMatchObject({

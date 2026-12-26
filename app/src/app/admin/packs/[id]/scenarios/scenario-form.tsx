@@ -1,15 +1,14 @@
 import { AdminForm } from "@/components/admin/admin-form";
 import { CoverUpload } from "@/components/admin/cover-upload";
 import { I18nInput, TextInput } from "@/components/admin/fields";
-import { StepsEditor } from "@/components/admin/steps-editor";
 import { ui } from "@/components/admin/ui";
-import { SCENARIO_DRAFT_PREFIX, type Scenario } from "@/domain/admin/scenarios";
+import { SCENARIO_DRAFT_PREFIX, scenarioBody, type Scenario } from "@/domain/admin/scenarios";
 import { saveScenarioPartAction } from "../../../_actions/packs";
 
-// The scenario editor's three forms (docs/design/admin.md 6.5): the texts and steps in the middle, the timer and cover
-// in the inspector, the address. Each saves itself and only its own fields. Publishing belongs to the pack.
+// The scenario editor's three forms (docs/design/admin.md 6.5): the texts in the middle, how long it takes and the
+// cover in the inspector, the address. Each saves itself and only its own fields. Publishing belongs to the pack.
 
-/** Pealkiri, Lühikirjeldus, Sissejuhatus, Mida on vaja, Reeglid, Sammud. */
+/** Pealkiri, Lühikirjeldus, Sissejuhatus, Mida on vaja, Reeglid, Stsenaarium. */
 export function ScenarioTexts({ packId, scenario }: { packId: string; scenario: Scenario }) {
   return (
     <AdminForm autosave action={saveScenarioPartAction.bind(null, packId, scenario.id, "texts")} langSwitch>
@@ -18,12 +17,19 @@ export function ScenarioTexts({ packId, scenario }: { packId: string; scenario: 
       <I18nInput name="intro" label="Sissejuhatus" defaultValue={scenario.intro} multiline rows={4} hint="Lugu, mis paneb proovima." />
       <I18nInput name="setup" label="Mida on vaja" defaultValue={scenario.setup} multiline rows={3} hint="Asjad, koht, meeleolu." />
       <I18nInput name="rules" label="Reeglid" defaultValue={scenario.rules} multiline rows={4} hint="Üks reegel rea kohta." />
-      <StepsEditor defaultValue={scenario.steps} />
+      <I18nInput
+        name="body"
+        label="Stsenaarium"
+        defaultValue={scenarioBody(scenario.steps)}
+        multiline
+        rows={14}
+        hint="Kirjuta tavalise tekstina, nii pikalt kui vaja. Tühi rida alustab uut lõiku. Mängija näeb seda pärast nuppu „Alustame“."
+      />
     </AdminForm>
   );
 }
 
-/** The inspector: the timer and the cover. */
+/** The inspector: how long it takes and the cover. */
 export function ScenarioSettings({ packId, scenario }: { packId: string; scenario: Scenario }) {
   return (
     <AdminForm autosave action={saveScenarioPartAction.bind(null, packId, scenario.id, "settings")}>
@@ -31,7 +37,7 @@ export function ScenarioSettings({ packId, scenario }: { packId: string; scenari
         <TextInput name="timerMin" label="Vähemalt (min)" defaultValue={scenario.timerMinMinutes} inputMode="numeric" />
         <TextInput name="timerMax" label="Kõige rohkem (min)" defaultValue={scenario.timerMaxMinutes} inputMode="numeric" />
       </div>
-      <p className={ui.hint}>Mõlemad tühjad: taimerit pole.</p>
+      <p className={ui.hint}>Kui kaua see aega võtab. Mõlemad tühjad: aega ei näidata.</p>
       <CoverUpload defaultValue={scenario.coverKey} wide />
     </AdminForm>
   );

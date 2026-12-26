@@ -9,8 +9,8 @@ import { ScenarioPlayer } from "@/components/play/scenario-player";
 import { TryBar } from "@/components/play/try-bar";
 import { TryDone } from "@/components/play/try-done";
 import { isPlayable, previewSlice } from "@/domain/play/preview";
-import { lines } from "@/domain/play/text";
-import { timerBounds } from "@/domain/play/timer";
+import { durationOf } from "@/domain/play/duration";
+import { lines, scenarioText } from "@/domain/play/text";
 import { fingerprint } from "@/domain/play/tried";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
@@ -101,8 +101,8 @@ export default async function ScenarioPage({ params }: { params: Params }) {
         intro={pick(scenario.intro, locale)}
         setup={pick(scenario.setup, locale)}
         rules={lines(pick(scenario.rules, locale))}
-        steps={scenario.steps.map((s) => pick(s, locale)).filter((s) => s.trim() !== "")}
-        timer={timerBounds(scenario.timerMinMinutes, scenario.timerMaxMinutes)}
+        text={scenarioText(scenario.steps.map((s) => pick(s, locale)))}
+        duration={durationOf(scenario.timerMinMinutes, scenario.timerMaxMinutes)}
         packHref={packHref}
         collectionHref={collectionHref}
         next={after ? { href: routes.scenario(locale, pack.slug, after.slug), title: pick(after.title, locale) } : null}
