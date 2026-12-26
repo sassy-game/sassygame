@@ -2,16 +2,17 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Q } from "@/db/client";
 import type * as schema from "@/db/schema";
-import { entitlements, giftCards, orderPacks, orders, packs } from "@/db/schema";
+import { entitlements, giftCards, orderPacks, orders, packs, presents } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { creatorForOrder } from "./attribution";
 import { applyDiscount, checkCode, limitProblem, normalizeCode, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
 import { WORLD_OF_KIND, WORLDS } from "./game-kinds";
 import { activateCard, checkGiftCard, createGiftCard, spendCard, type GiftBuyer, type GiftDetails, type GiftProblem } from "./gift-cards";
 import { grantPack, type Pack } from "./packs";
+import { activatePresent, createPresent, type PresentDetails } from "./presents";
 
-// Orders: one purchase attempt of one pack, of the bundle (three packs in order_packs, see bundle.ts) or of a gift card
-// (gift-cards.ts). A gift card can pay for packs, wholly or in part; the provider then takes only the rest. The price always comes from the pack row and the discount from the code row, never from
+// Orders: one purchase attempt of one pack, of the bundle (three packs in order_packs, see bundle.ts), of either as a
+// present for someone else (presents.ts) or of a gift card (gift-cards.ts). A gift card can pay for packs, wholly or in part; the provider then takes only the rest. The price always comes from the pack row and the discount from the code row, never from
 // the browser. A paid order grants the pack in the same transaction, and marking an order paid is idempotent: the first call moves
 // it to paid, every later call (a webhook retry, the return page, a reload) changes nothing.
 
@@ -67,7 +68,7 @@ export async function packIdsOfOrder(db: Q, order: Pick<Order, "id" | "packId">)
   return rows.map((r) => r.packId);
 }
 
-export type OrderPack = { id: string; title: Pack["title"]; slug: string; priceCents: number };
+export type OrderPack = { id: string; title: Pack["title"]; slug: string; kind: Pack["kind"]; priceCents: number };
 
 /** For a list of orders: each bundle order's packs (title, slug, the price it had), in world order. One query. */
 export async function bundlePacksOf(db: Q, orderIds: readonly string[]): Promise<Map<string, OrderPack[]>> {
@@ -80,7 +81,7 @@ export async function bundlePacksOf(db: Q, orderIds: readonly string[]): Promise
     .where(inArray(orderPacks.orderId, [...orderIds]));
   const rank = (k: Pack["kind"]) => WORLDS.indexOf(WORLD_OF_KIND[k]);
   rows.sort((a, b) => rank(a.kind) - rank(b.kind));
-  for (const r of rows) out.set(r.orderId, [...(out.get(r.orderId) ?? []), { id: r.id, title: r.title, slug: r.slug, priceCents: r.priceCents }]);
+  for (const r of rows) out.set(r.orderId, [...(out.get(r.orderId) ?? []), { id: r.id, title: r.title, slug: r.slug, kind: r.kind, priceCents: r.priceCents }]);
   return out;
 }
 
@@ -334,6 +335,51 @@ export async function placeGiftCardOrder(db: Q, input: GiftPlaceInput): Promise<
   });
 }
 
+export type PresentPlaceInput = {
+  user: { id: string; email: string };
+  /** One pack, or the bundle's three (bundle.ts resolvePicks). What the buyer has themselves does not matter. */
+  packs: Pick<Pack, "id" | "priceCents">[];
+  /** What it costs: the pack's price, or what the bundle comes to. */
+  priceCents: number;
+  present: PresentDetails;
+  refSlug?: string | null;
+  provider: string;
+  locale: Locale;
+  prefix: string;
+  now?: Date;
+};
+
+/**
+ * Starts the purchase of a present: a pending order with its packs, and the present, whose link works once the order is
+ * paid. The packs go to whoever opens the link, never to the buyer. No discount code and no gift card pays for it.
+ */
+export async function placePresentOrder(db: Q, input: PresentPlaceInput): Promise<Order> {
+  const now = input.now ?? new Date();
+  const { user, packs: list } = input;
+  if (!list.length || input.priceCents <= 0) throw new RangeError("a present needs a pack and a price");
+  const creatorId = await creatorForOrder(db, { refSlug: input.refSlug });
+  return inTx(db, async (t) => {
+    const order = await insertOrder(t, input.prefix, {
+      kind: "present",
+      userId: user.id,
+      email: user.email,
+      packId: list.length === 1 ? list[0].id : null,
+      priceCents: input.priceCents,
+      discountCents: 0,
+      amountCents: input.priceCents,
+      creatorId,
+      locale: input.locale,
+      provider: input.provider,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (list.length > 1) await t.insert(orderPacks).values(list.map((p) => ({ orderId: order.id, packId: p.id, priceCents: p.priceCents })));
+    await createPresent(t, { ...input.present, locale: input.locale, orderId: order.id }, now);
+    return order;
+  });
+}
+
 export type PaidResult =
   | { kind: "unknown" }
   /** The amount or currency is not the order's: nothing changed (logged by the caller). */
@@ -344,7 +390,7 @@ export type PaidResult =
   | { kind: "already"; order: Order }
   /** The money came, but the gift card that was to pay the rest had been spent or stopped meanwhile: nothing was granted. */
   | { kind: "short"; order: Order }
-  /** This call paid it and granted the pack (a bundle's packs), or made the bought gift card work. */
+  /** This call paid it and granted the pack (a bundle's packs), or made the bought gift card or the present's link work. */
   | { kind: "paid"; order: Order };
 
 /**
@@ -354,7 +400,7 @@ export type PaidResult =
 export const isShortOrder = (o: Pick<Order, "status" | "giftCardId" | "giftCardCents">) => o.status === "paid" && o.giftCardId !== null && o.giftCardCents === 0;
 
 /**
- * Marks an order paid and grants its pack (or makes the gift card it bought work), and takes a gift card's part from the
+ * Marks an order paid and grants its pack (or makes the gift card or the present it bought work), and takes a gift card's part from the
  * card, in one transaction. `amountCents` and `currency` are what the provider says was paid;
  * they must be the stored order's exactly. The card pays first: when it no longer covers its part, nothing is granted
  * (`isShortOrder`). Idempotent: only the first call (status pending, failed or cancelled, never paid
@@ -376,6 +422,7 @@ export async function markPaid(db: Q, reference: string, paid: { amountCents: nu
         return { kind: "short", order: short } as const;
       }
       if (row.kind === "gift_card") await activateCard(t, row, now);
+      else if (row.kind === "present") await activatePresent(t, row, now);
       else if (row.userId) for (const packId of await packIdsOfOrder(t, row)) await grantPack(t, row.userId, packId, "purchase", row.id);
       return { kind: "paid", order: row } as const;
     }
@@ -399,10 +446,10 @@ export async function setProviderOrderId(db: Q, orderId: string, providerOrderId
   await db.update(orders).set({ providerOrderId, updatedAt: new Date() }).where(eq(orders.id, orderId));
 }
 
-/** Is this the bundle's order (no pack of its own, and not a gift card)? */
-export const isBundleOrder = (o: Pick<Order, "kind" | "packId">) => o.kind === "packs" && !o.packId;
+/** Is this the bundle's order, their own or a present (no pack of its own, and not a gift card)? */
+export const isBundleOrder = (o: Pick<Order, "kind" | "packId">) => o.kind !== "gift_card" && !o.packId;
 
-/** A person's paid orders, newest first, with the packs' titles and slugs (purchase history); a bundle lists its three, a gift card who it is for. */
+/** A person's paid orders, newest first, with the packs' titles and slugs (purchase history); a bundle lists its three, a gift card and a present who it is for. */
 export async function paidOrdersOf(db: Q, userId: string) {
   const rows = await db
     .select({
@@ -416,17 +463,20 @@ export async function paidOrdersOf(db: Q, userId: string) {
       paidAt: orders.paidAt,
       packTitle: packs.title,
       packSlug: packs.slug,
-      giftTo: giftCards.recipientEmail,
+      // a present's order can have a card too, made for its receiver: that address is theirs, not the buyer's to see
+      giftTo: sql<string | null>`case ${orders.kind} when 'gift_card' then ${giftCards.recipientEmail} when 'present' then ${presents.recipientEmail} end`,
+      openedAt: presents.openedAt,
     })
     .from(orders)
     .leftJoin(packs, eq(orders.packId, packs.id))
     .leftJoin(giftCards, eq(giftCards.orderId, orders.id))
+    .leftJoin(presents, eq(presents.orderId, orders.id))
     .where(and(eq(orders.userId, userId), eq(orders.status, "paid")))
     .orderBy(desc(orders.paidAt));
-  const bundles = await bundlePacksOf(db, rows.filter((r) => r.kind === "packs" && !r.packSlug).map((r) => r.id));
+  const bundles = await bundlePacksOf(db, rows.filter((r) => r.kind !== "gift_card" && !r.packSlug).map((r) => r.id));
   return rows.map(({ packTitle, packSlug, ...r }) => ({
     ...r,
-    bundle: r.kind === "packs" && !packSlug,
+    bundle: r.kind !== "gift_card" && !packSlug,
     packs: packSlug ? [{ title: packTitle ?? {}, slug: packSlug }] : (bundles.get(r.id) ?? []).map((p) => ({ title: p.title, slug: p.slug })),
   }));
 }

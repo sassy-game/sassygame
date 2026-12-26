@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { entitlements, loginTokens, orders, packs, users } from "@/db/schema";
+import { entitlements, loginTokens, orders, packs, presents, users } from "@/db/schema";
 import { grantPack } from "@/domain/packs";
 import { fail, type FormResult } from "./form";
 import { containsPattern } from "./orders";
@@ -23,7 +23,7 @@ export async function searchUsers(db: Q, q?: string, limit = 50) {
     .limit(limit);
 }
 
-type Owned = { entitlement: typeof entitlements.$inferSelect; packTitle: typeof packs.$inferSelect.title; packSlug: string };
+type Owned = { entitlement: typeof entitlements.$inferSelect; packTitle: typeof packs.$inferSelect.title; packSlug: string; /** The present it came with. */ presentId: string | null };
 /** `packTitle` is null for a bundle and for a gift card. */
 type UserOrder = { order: typeof orders.$inferSelect; packTitle: typeof packs.$inferSelect.title | null };
 
@@ -33,9 +33,10 @@ export async function usersDetails(db: Q, ids: string[]): Promise<Map<string, { 
   if (!ids.length) return out;
   const [owned, userOrders] = await Promise.all([
     db
-      .select({ entitlement: entitlements, packTitle: packs.title, packSlug: packs.slug })
+      .select({ entitlement: entitlements, packTitle: packs.title, packSlug: packs.slug, presentId: presents.id })
       .from(entitlements)
       .innerJoin(packs, eq(entitlements.packId, packs.id))
+      .leftJoin(presents, eq(entitlements.orderId, presents.orderId))
       .where(inArray(entitlements.userId, ids))
       .orderBy(desc(entitlements.createdAt)),
     db

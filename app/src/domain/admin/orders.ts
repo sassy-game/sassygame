@@ -1,18 +1,21 @@
-import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { alias } from "drizzle-orm/pg-core";
-import { creators, entitlements, giftCards, orderStatusEnum, orders, packs, users } from "@/db/schema";
+import { creators, entitlements, giftCards, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
+import { isEmail, normalizeEmail } from "@/domain/email";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
 import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
+import { voidPresentOfOrder } from "@/domain/presents";
 import { formatPrice } from "@/lib/money";
-import { fail, type FormResult } from "./form";
+import { cleanText, fail, type FormResult } from "./form";
 import { pg } from "./db";
 
 // Orders: the list, marking one refunded and granting its pack by hand. A bundle order (no pack of its own) stands for its
 // three packs (order_packs): the list names them, a refund takes them all back, granting gives them all. An order can also
-// buy a gift card (a refund then stops the card) or be paid with one (a refund puts that part back on it).
+// buy a gift card (a refund then stops the card), be paid with one (a refund puts that part back on it) or be a present,
+// whose packs are its receiver's, never the buyer's (a refund stops the link, or takes the packs from the receiver).
 
 export type Order = typeof orders.$inferSelect;
 export type OrderStatus = Order["status"];
@@ -43,9 +46,11 @@ export const containsPattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\
 
 export const ORDERS_PER_PAGE = 50;
 
-/** The gift card an order bought, and the one that paid for it. */
+/** The gift card an order bought (or a present gave its receiver for a game they had), and the one that paid for it. */
 const bought = alias(giftCards, "bought");
 const used = alias(giftCards, "used");
+/** Who opened a present. */
+const opener = alias(users, "opener");
 const selectOrders = (db: Q) =>
   pg(db)
     .select({
@@ -55,18 +60,25 @@ const selectOrders = (db: Q) =>
       creatorName: creators.name,
       bought: { id: bought.id, code: bought.code, recipientEmail: bought.recipientEmail, amountCents: bought.amountCents, balanceCents: bought.balanceCents, activatedAt: bought.activatedAt },
       used: { id: used.id, code: used.code },
+      present: presents,
+      openedBy: { id: opener.id, email: opener.email },
     })
     .from(orders)
     .leftJoin(packs, eq(orders.packId, packs.id))
     .leftJoin(creators, eq(orders.creatorId, creators.id))
     .leftJoin(bought, eq(bought.orderId, orders.id))
-    .leftJoin(used, eq(orders.giftCardId, used.id));
+    .leftJoin(used, eq(orders.giftCardId, used.id))
+    .leftJoin(presents, eq(presents.orderId, orders.id))
+    .leftJoin(opener, eq(presents.openedBy, opener.id));
 
-/** Orders, newest first, by status and by e-mail or reference (contains, any case). One page plus whether there is more. */
+/** Orders, newest first, by status and by e-mail (a present's receiver's too) or reference (contains, any case). One page plus whether there is more. */
 export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
   const where: SQL[] = [];
   if (filter.status) where.push(eq(orders.status, filter.status));
-  if (filter.q) where.push(or(ilike(orders.email, containsPattern(filter.q)), ilike(orders.reference, containsPattern(filter.q)))!);
+  if (filter.q) {
+    const like = containsPattern(filter.q);
+    where.push(or(ilike(orders.email, like), ilike(orders.reference, like), ilike(presents.recipientEmail, like), ilike(opener.email, like))!);
+  }
   const page = filter.page ?? 1;
   const rows = await selectOrders(db)
     .where(where.length ? and(...where) : undefined)
@@ -127,6 +139,9 @@ export async function getOrder(db: Q, id: string) {
   return row;
 }
 
+/** Not a pack that came as somebody's present: refunding a purchase of the same pack leaves that one alone. */
+const notAPresent = sql`not exists (select 1 from ${presents} where ${presents.orderId} = ${entitlements.orderId})`;
+
 /** The account an order belongs to: its user, or (the account was made again) the user with its e-mail. */
 async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
   const where = order.userId ? eq(users.id, order.userId) : eq(users.email, order.email);
@@ -137,6 +152,7 @@ async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
 /**
  * Marks a paid order refunded and takes the pack away again: the entitlement this order (or a purchase) gave. A pack
  * the admin gave by hand stays. What a gift card paid goes back on it, and a gift card the order bought stops working.
+ * A present stops too: its link, and the packs or the gift card it gave whoever opened it.
  * The money itself is refunded in Montonio.
  */
 export async function refundOrder(db: Q, orderId: string, now = new Date()): Promise<FormResult<{ removed: boolean }>> {
@@ -148,7 +164,9 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     let removed = false;
     const owner = await orderOwner(tx, order);
     const packIds = await packIdsOfOrder(tx, order);
-    if (owner && packIds.length) {
+    const present = order.kind === "present" ? await voidPresentOfOrder(tx, order.id, now) : null;
+    // the buyer of a present may well have the same pack: that one is their own purchase
+    if (order.kind !== "present" && owner && packIds.length) {
       const gone = await pg(tx)
         .delete(entitlements)
         .where(
@@ -156,16 +174,25 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
             eq(entitlements.userId, owner.id),
             inArray(entitlements.packId, packIds),
             // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
-            isShortOrder(order) ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
+            isShortOrder(order) ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), and(eq(entitlements.source, "purchase"), notAPresent)),
           ),
         )
         .returning({ packId: entitlements.packId });
       removed = gone.length > 0;
     }
     const back = await returnToCard(tx, order.id, now);
-    const stopped = order.kind === "gift_card" ? await voidCardOfOrder(tx, order.id, now) : null;
+    const what = present
+      ? present.opened
+        ? ", saajalt võeti ära kõik, mis ta kingitusest sai"
+        : ", kingituse link enam ei tööta"
+      : removed
+        ? packIds.length > 1
+          ? ", pakid võeti ära"
+          : ", pakk võeti ära"
+        : "";
+    const stopped = order.kind === "packs" ? null : await voidCardOfOrder(tx, order.id, now);
     const said = [
-      removed ? `Märgitud tagastatuks, ${packIds.length > 1 ? "pakid võeti ära" : "pakk võeti ära"}.` : "Märgitud tagastatuks.",
+      `Märgitud tagastatuks${what}.`,
       back ? `Kinkekaardile läks tagasi ${formatPrice(back, "et")}.` : "",
       stopped ? "Kinkekaart enam ei kehti." : "",
       stopped?.spentCents ? `Sellest oli juba kasutatud ${formatPrice(stopped.spentCents, "et")}.` : "",
@@ -179,6 +206,7 @@ export async function grantOrderPack(db: Q, orderId: string): Promise<FormResult
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
   if (!order) return fail({ _: "Tellimust ei leitud." });
   if (order.kind === "gift_card") return fail({ _: "Kinkekaarti ei saa kontole anda. Ava Kinkekaardid ja saada selle kiri uuesti." });
+  if (order.kind === "present") return fail({ _: "Kingituse saab saaja, mitte ostja. Saada kiri uuesti või anna saajale link." });
   const owner = await orderOwner(db, order);
   if (!owner) return fail({ _: "Selle tellimuse e-postiga kontot ei ole. Pakki saab anda, kui inimene on sisse loginud." });
   const packIds = await packIdsOfOrder(db, order);
@@ -192,4 +220,16 @@ export async function orderStatusCounts(db: Q): Promise<Record<OrderStatus, numb
   const out = { pending: 0, paid: 0, failed: 0, cancelled: 0, refunded: 0 } as Record<OrderStatus, number>;
   for (const r of rows) out[r.status] = r.n;
   return out;
+}
+
+/** What can be put right on a present that nobody has opened: a mistyped address, or one for a present that had none. Its letter can then be sent. */
+export async function savePresentReceiver(db: Q, presentId: string, input: Record<string, unknown>): Promise<FormResult> {
+  const recipientEmail = normalizeEmail(cleanText(input.recipientEmail));
+  if (!isEmail(recipientEmail)) return fail({ recipientEmail: "Kirjuta saaja e-posti aadress, nt nimi@näide.ee." });
+  const [row] = await pg(db)
+    .update(presents)
+    .set({ recipientEmail })
+    .where(and(eq(presents.id, presentId), isNull(presents.openedAt)))
+    .returning({ id: presents.id });
+  return row ? { ok: true, value: undefined } : fail({ _: "Kingitus on juba avatud." });
 }

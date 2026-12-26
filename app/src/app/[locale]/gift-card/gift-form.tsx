@@ -7,6 +7,7 @@ import type { Dict } from "@/i18n/dict";
 import { formatPrice, formatPriceShort } from "@/lib/money";
 import { useGiftDraft } from "./draft";
 import styles from "./gift-card.module.css";
+import { GiftWords } from "./gift-words";
 import type { GiftState } from "./state";
 
 type Store = Dict["store"];
@@ -39,19 +40,8 @@ export function GiftForm({
   const amount = amounts.includes(draft.amount) ? draft.amount : amounts[Math.floor(amounts.length / 2)];
 
   useEffect(() => {
-    if (!state.fields.length) return;
-    const wrong = form.current?.querySelector<HTMLElement>("[aria-invalid='true']");
-    wrong?.focus();
+    if (state.fields.length) form.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
   }, [state]);
-
-  const wrong = (field: GiftState["fields"][number]) => state.fields.includes(field);
-  const problem = (field: GiftState["fields"][number]) =>
-    wrong(field) ? (
-      <p id={`${field}-error`} className={`sg-error ${styles.problem}`}>
-        {t.errors[field]}
-      </p>
-    ) : null;
-  const about = (field: GiftState["fields"][number]) => ({ "aria-invalid": wrong(field) || undefined, "aria-describedby": wrong(field) ? `${field}-error` : undefined });
 
   return (
     <>
@@ -69,78 +59,9 @@ export function GiftForm({
             </label>
           ))}
         </fieldset>
-        {problem("amount")}
+        {state.fields.includes("amount") ? <p className={`sg-error ${styles.problem}`}>{t.errors.amount}</p> : null}
 
-        <div className="sg-field">
-          <label htmlFor="gift-email">{t.email}</label>
-          <input
-            id="gift-email"
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            className="sg-input"
-            maxLength={254}
-            placeholder={t.emailExample}
-            value={draft.email}
-            onChange={(e) => change({ email: e.target.value })}
-            {...about("email")}
-          />
-          {problem("email")}
-        </div>
-        <div className="sg-field">
-          <label htmlFor="gift-sender">{t.sender}</label>
-          <input
-            id="gift-sender"
-            name="sender"
-            autoComplete="given-name"
-            className="sg-input"
-            maxLength={limits.sender}
-            placeholder={t.senderExample}
-            value={draft.sender}
-            onChange={(e) => change({ sender: e.target.value })}
-            {...about("sender")}
-          />
-          {problem("sender")}
-        </div>
-        <div className="sg-field">
-          <label htmlFor="gift-message">{t.message}</label>
-          <textarea
-            id="gift-message"
-            name="message"
-            className="sg-textarea"
-            rows={3}
-            maxLength={limits.message}
-            value={draft.message}
-            onChange={(e) => change({ message: e.target.value })}
-            {...about("message")}
-          />
-          {problem("message")}
-        </div>
-        <div className="sg-field">
-          <label htmlFor="gift-when">{t.when}</label>
-          <select id="gift-when" className={`sg-select ${styles.select}`} value={draft.when} onChange={(e) => change({ when: e.target.value === "day" ? "day" : "now" })}>
-            <option value="now">{t.whenNow}</option>
-            <option value="day">{t.whenDay}</option>
-          </select>
-        </div>
-        {draft.when === "day" && (
-          <div className="sg-field">
-            <label htmlFor="gift-day">{t.day}</label>
-            <input
-              id="gift-day"
-              name="sendOn"
-              type="date"
-              className="sg-input"
-              min={days.min}
-              max={days.max}
-              value={draft.sendOn || days.min}
-              onChange={(e) => change({ sendOn: e.target.value })}
-              {...about("sendOn")}
-            />
-            {problem("sendOn") ?? <p className={styles.hint}>{t.dayHint}</p>}
-          </div>
-        )}
+        <GiftWords draft={draft} change={change} wrong={state.fields} days={days} limits={limits} t={t} />
 
         {state.error && (
           <p className="sg-error" role="alert">

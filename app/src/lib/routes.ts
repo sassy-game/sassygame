@@ -13,8 +13,15 @@ export const routes = {
   checkout: (l: Locale, slug: string, code?: string) => `/${l}/checkout/${slug}${code ? `?code=${encodeURIComponent(code)}` : ""}`,
   /** The bundle "Kolm maailma": the choice (optionally one pack picked already) and its checkout with the three picks. */
   bundle: (l: Locale, pick?: string) => `/${l}/store/bundle${pick ? `?pack=${encodeURIComponent(pick)}` : ""}`,
+  /** The same choice for a present: the packs the giver has themselves can be picked too. */
+  bundleForPresent: (l: Locale, picks?: Readonly<Record<string, string>>) => `/${l}/store/bundle?${new URLSearchParams({ for: "present", ...picks })}`,
   /** Its checkout: one pack per world, as the choice's form sends them (?questions=…&games=…&room=…). */
   bundleCheckout: (l: Locale, picks?: Readonly<Record<string, string>>) => `/${l}/checkout/bundle${picks ? `?${new URLSearchParams(picks)}` : ""}`,
+  /** Giving a pack, or the bundle's three picks, to someone: the form that buys it. */
+  givePack: (l: Locale, slug: string) => `/${l}/packs/${slug}/gift`,
+  giveBundle: (l: Locale, picks?: Readonly<Record<string, string>>) => `/${l}/store/bundle/gift${picks ? `?${new URLSearchParams(picks)}` : ""}`,
+  /** Where a present's link leads. `accept`: they pressed "accept" before signing in, so it opens by itself after it. */
+  present: (l: Locale, token: string, accept = false) => `/${l}/gift/${token}${accept ? "?accept=1" : ""}`,
   /** Buying a gift card. */
   giftCard: (l: Locale) => `/${l}/gift-card`,
   checkoutReturn: (l: Locale) => `/${l}/checkout/return`,

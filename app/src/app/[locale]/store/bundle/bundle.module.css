@@ -47,6 +47,9 @@
 }
 @keyframes land { from { opacity: 0; scale: 1.25; } to { opacity: 1; scale: 1; } }
 .barText { flex: 1; min-width: 0; }
+.barButtons { display: flex; gap: 10px; }
+.barButtons > :first-child { flex: 1; }
+.barButtons > :not(:first-child) { flex: none; padding-inline: 1.25rem; }
 .txt { display: grid; gap: 1px; }
 .txt b { font-size: 17px; font-weight: 600; }
 .txt span { font-size: var(--t-sm); line-height: 1.35; color: var(--text-2); }
@@ -55,6 +58,9 @@
 
 /* ---------------------------------------------------------------- one world */
 .worlds { display: grid; padding-top: 26px; }
+/* for someone who has some of the packs: the same choice as a present */
+.giveHint { margin: 4px 20px 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--surface); color: var(--text-2); font-size: 15px; line-height: 1.45; }
+.giveHint a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--text); font-weight: 600; }
 .world { padding: 30px 20px 0; min-width: 0; scroll-margin-top: 72px; }
 .worldHead { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; margin: 0; font: inherit; }
 .num { font-family: var(--font-title); font-size: 30px; font-weight: 600; line-height: 1; color: var(--red-ink); text-align: center; }
@@ -127,6 +133,7 @@
   .three { justify-content: flex-start; }
   .bar { position: static; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .worlds { padding-top: 0; }
+  .giveHint { margin: 0 0 28px; }
   .world { padding: 0 0 34px; }
   .world:first-child { padding-top: 6px; }
   .row { flex-wrap: wrap; gap: 14px; margin-inline: 0; padding-inline: 0; overflow: visible; }

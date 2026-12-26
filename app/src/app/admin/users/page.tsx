@@ -13,6 +13,7 @@ import { Badge, Empty, euro, OrderBadge, PageHead, ui, type Tone } from "@/compo
 import { pick } from "@/i18n/field";
 import { deleteUserAction, grantUserPackAction, revokeUserPackAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
+import { orderName } from "../_lib/order-name";
 
 export const metadata: Metadata = { title: "Kasutajad" };
 
@@ -154,8 +155,8 @@ function UserDetail({ user, detail, packs, self }: { user: User; detail: Detail;
         <div className={ui.tableWrap}>
           <table className={ui.table}>
             <tbody>
-              {owned.map(({ entitlement, packTitle, packSlug }) => {
-                const [label, tone] = SOURCE[entitlement.source] ?? [entitlement.source, "off"];
+              {owned.map(({ entitlement, packTitle, packSlug, presentId }) => {
+                const [label, tone]: [string, Tone] = presentId ? ["kingitus", "ok"] : (SOURCE[entitlement.source] ?? [entitlement.source, "off"]);
                 const title = pick(packTitle, "et") || packSlug;
                 return (
                   <tr key={entitlement.packId}>
@@ -194,7 +195,7 @@ function UserDetail({ user, detail, packs, self }: { user: User; detail: Detail;
                   <td className={ui.mono} data-main>
                     <Link href={`${withParams("/admin/orders", { q: order.reference })}#tellimus-${order.id}`}>{order.reference}</Link>
                   </td>
-                  <td>{packTitle ? pick(packTitle, "et") : order.kind === "gift_card" ? "Kinkekaart" : "Kolm maailma"}</td>
+                  <td>{orderName(order.kind, packTitle)}</td>
                   <td className={ui.num}>{euro(order.amountCents)}</td>
                   <td>
                     <OrderBadge status={order.status} />

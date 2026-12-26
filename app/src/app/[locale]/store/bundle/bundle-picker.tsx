@@ -31,7 +31,8 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
 /**
  * The choice itself: your hand of three on top, one row per world (tap a pack to pick it; the picks are radio buttons,
  * one per world), and a bar on the bottom edge with your three, the price and "Edasi maksma". From 900px the hand, the
- * price and the button stay on the left. The form sends the three picks to the bundle's checkout (?questions=…&games=…).
+ * price and the button stay on the left. The form sends the three picks to the bundle's checkout (?questions=…&games=…),
+ * or, with "Kingi", to the form that gives them to someone. `present`: the whole choice is for someone else.
  */
 export function BundlePicker({
   locale,
@@ -41,6 +42,9 @@ export function BundlePicker({
   worlds,
   initial,
   action,
+  present,
+  giveAction,
+  giveHref,
   backHref,
   backLabel,
   t,
@@ -52,6 +56,11 @@ export function BundlePicker({
   worlds: PickerWorld[];
   initial: Record<string, string>;
   action: string;
+  present: boolean;
+  /** The present's form. */
+  giveAction: string;
+  /** The same choice for a present, offered to someone who has some of the packs; null when that changes nothing. */
+  giveHref: string | null;
   backHref: string;
   backLabel: string;
   t: Dict["store"]["bundle"];
@@ -161,9 +170,17 @@ export function BundlePicker({
             </span>
           </div>
           {complete ? (
-            <button type="submit" className="sg-btn sg-btn--primary sg-btn--block">
-              {t.pay}
-            </button>
+            <div className={styles.barButtons}>
+              <button type="submit" className="sg-btn sg-btn--primary">
+                {present ? t.giveNext : t.pay}
+              </button>
+              {present ? null : (
+                <button type="submit" formAction={giveAction} className="sg-btn sg-btn--ghost">
+                  <SiteIcon name="gift" size={20} />
+                  {t.give}
+                </button>
+              )}
+            </div>
           ) : (
             <a href={`#maailm-${missing?.world ?? ""}`} className="sg-btn sg-btn--quiet sg-btn--block">
               {t.pickAll}
@@ -173,6 +190,11 @@ export function BundlePicker({
       </aside>
 
       <div className={styles.worlds}>
+        {giveHref ? (
+          <p className={styles.giveHint}>
+            {t.giveHint} <Link href={giveHref}>{t.givePick}</Link>
+          </p>
+        ) : null}
         {worlds.map((w, i) => {
           const open = w.options.filter((o) => !o.owned);
           const hint = open.length === 1 ? t.onlyOne : open.length < w.options.length ? `${t.pickHint} ${t.ownedHint}` : t.pickHint;

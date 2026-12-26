@@ -150,7 +150,7 @@ function partHtml(p: Part, site: string): string {
       return row(`<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid ${C.line}">${p.rows.map(line).join("")}</table>`, "padding:20px 26px 0");
     }
     case "fine":
-      return row(`<p style="${FINE}">${withBreaks(p.text)}${p.link ? `${p.text ? "<br>" : ""}<a href="${esc(p.link.href)}" style="color:${C.text2}">${esc(p.link.label)}</a>` : ""}</p>`, SIDE);
+      return row(`<p style="${FINE}">${withBreaks(p.text)}${p.link ? `${p.text ? "<br>" : ""}<a href="${esc(p.link.href)}" style="color:${C.text2};word-break:break-word">${esc(p.link.label)}</a>` : ""}</p>`, SIDE);
     case "tiles": {
       const pairs: Tile[][] = [];
       for (let i = 0; i < p.tiles.length; i += 2) pairs.push(p.tiles.slice(i, i + 2));
@@ -231,7 +231,7 @@ function partText(p: Part): string {
     case "rows":
       return p.rows.map((r) => `${r.label}: ${r.value}`).join("\n");
     case "fine":
-      return p.text + (p.link ? `\n${p.link.label}: ${p.link.href}` : "");
+      return p.text + (p.link ? `\n${p.link.label === p.link.href ? "" : `${p.link.label}: `}${p.link.href}` : "");
     case "tiles":
       return p.tiles.map((t) => [t.title, t.sub, t.href].filter(Boolean).join(", ")).join("\n");
   }

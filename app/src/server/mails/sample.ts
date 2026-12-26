@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
 import { serverEnv } from "../env";
 import type { Letter } from "./layout";
-import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, reminderLetter, type LetterPack } from "./letters";
+import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, presentBoughtLetter, presentLetter, reminderLetter, type LetterPack } from "./letters";
 
 const SAMPLE_TO: Record<Locale, string> = { et: "saaja@example.com", en: "friend@example.com", ru: "drug@example.com" };
 const SAMPLE_MESSAGE: Record<Locale, string> = {
@@ -54,6 +54,14 @@ export async function sampleLetter(db: Q, kind: MailKind, locale: Locale, typed?
     const amountCents = amounts[Math.floor(amounts.length / 2)];
     const card = { code: "SG-NÄIDIS", amountCents, recipientEmail: SAMPLE_TO[locale], senderName: "Mark", message: SAMPLE_MESSAGE[locale], sendAt: null, expiresAt: giftExpiry(now) };
     return kind === "gift" ? giftLetter(ctx, locale, card) : giftBoughtLetter(ctx, locale, { order: sampleOrder(amountCents, now), card });
+  }
+
+  if ((kind === "present" || kind === "presentBought") && store[0]) {
+    const present = { token: "NAIDIS", recipientEmail: SAMPLE_TO[locale], senderName: "Mark", message: SAMPLE_MESSAGE[locale], sendAt: null, expiresAt: giftExpiry(now) };
+    const given = [store[0]];
+    return kind === "present"
+      ? presentLetter(ctx, locale, { present, packs: given })
+      : presentBoughtLetter(ctx, locale, { order: sampleOrder(store[0].priceCents, now), present, packs: given, bundleTitle: null });
   }
 
   if ((kind === "remind1" || kind === "remind2") && store[0]) {

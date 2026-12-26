@@ -42,6 +42,9 @@
 
 .actions { display: grid; gap: 12px; padding-top: 10px; }
 .actions > :global(.sg-btn) { width: 100%; }
+/* trying and giving, side by side where both fit */
+.second { display: flex; flex-wrap: wrap; gap: 12px; }
+.second > :global(.sg-btn) { flex: 1 1 auto; padding-inline: 1.1rem; }
 .note { margin: -4px 0 0; text-align: center; font-size: var(--t-sm); color: var(--text-3); }
 .description { max-width: 62ch; padding-top: 14px; color: var(--text-2); line-height: 1.6; }
 .description p:last-child { margin-bottom: 0; }
@@ -114,6 +117,8 @@
   .title[data-long] { font-size: 3.5rem; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; }
   .actions > :global(.sg-btn) { width: auto; }
+  .second { display: contents; }
+  .second > :global(.sg-btn) { flex: none; padding-inline: 1.6rem; }
   .actions > :global(.sg-btn--primary) { min-width: 220px; }
   .note { text-align: left; }
   .side { padding-top: 96px; }
