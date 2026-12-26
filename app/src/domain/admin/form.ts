@@ -22,6 +22,7 @@ export function formObject(fd: FormData): Record<string, unknown> {
     if (typeof value !== "string" || rawKey.startsWith("$ACTION")) continue;
     const multi = rawKey.endsWith("[]");
     const parts = (multi ? rawKey.slice(0, -2) : rawKey).split(".");
+    if (parts.includes("__proto__")) continue;
     let node = out;
     for (const part of parts.slice(0, -1)) {
       const next = node[part];

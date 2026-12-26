@@ -17,6 +17,8 @@ const MAX_EDGE = 2400;
 /** Files above this are made smaller even when they are not too wide. */
 const SHRINK_ABOVE = 1.5 * 1024 * 1024;
 const MAX_BYTES = 5 * 1024 * 1024;
+/** A letter's picture is shown at most 390 px wide: this is sharp on every screen, and light. */
+const LETTER_EDGE = 1200;
 
 const ERRORS: Record<string, string> = {
   type: "Ainult JPEG, PNG või WebP.",
@@ -37,12 +39,12 @@ async function decode(file: File): Promise<ImageBitmap | null> {
   }
 }
 
-/** The file as it is when small enough, else re-encoded at most 2400 px wide or tall. */
-async function shrink(file: File): Promise<File> {
+/** The file as it is when small enough, else re-encoded at most 2400 px wide or tall. For a letter: a smaller JPEG. */
+async function shrink(file: File, forLetter: boolean): Promise<File> {
   const bitmap = await decode(file);
   if (!bitmap) return file;
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  if (scale === 1 && file.size <= SHRINK_ABOVE) {
+  const scale = Math.min(1, (forLetter ? LETTER_EDGE : MAX_EDGE) / Math.max(bitmap.width, bitmap.height));
+  if (!forLetter && scale === 1 && file.size <= SHRINK_ABOVE) {
     bitmap.close();
     return file;
   }
@@ -51,20 +53,20 @@ async function shrink(file: File): Promise<File> {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
+  const blob = forLetter ? null : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
   const out = blob && blob.type === "image/webp" ? blob : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
-  if (!out || out.size >= file.size) return file;
+  if (!out || (out.size >= file.size && (!forLetter || file.type === "image/jpeg"))) return file;
   return new File([out], out.type === "image/webp" ? "cover.webp" : "cover.jpg", { type: out.type });
 }
 
 /**
  * Uploads one picked image (made smaller first when big). The stored key, or the error to show, in Estonian.
- * Also used by the photo places (Pildid).
+ * Also used by the photo picker (Pildid, letters). `forLetter`: stored as a JPEG, which every mail program can show.
  */
-export async function uploadImage(picked: File): Promise<{ key: string } | { error: string }> {
+export async function uploadImage(picked: File, { forLetter = false } = {}): Promise<{ key: string } | { error: string }> {
   if (!ACCEPT.includes(picked.type)) return { error: ERRORS.type };
   try {
-    const file = await shrink(picked);
+    const file = await shrink(picked, forLetter);
     if (file.size > MAX_BYTES) return { error: ERRORS.size };
     const body = new FormData();
     body.set("file", file);

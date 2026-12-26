@@ -206,15 +206,15 @@ describe("the day's limit", () => {
     resetServerEnv();
   });
 
-  test("90 a day: offers leave 30 of it alone, sign-ins 9; a small and a large limit keep the same order", () => {
-    expect(mailBudget({ MAIL_DAILY_CAP: undefined })).toEqual({ cap: 90, reserve: 30, purchases: 9 });
-    expect(mailBudget({ MAIL_DAILY_CAP: "30" })).toEqual({ cap: 30, reserve: 10, purchases: 3 });
-    expect(mailBudget({ MAIL_DAILY_CAP: "1000" })).toEqual({ cap: 1000, reserve: 200, purchases: 100 });
+  test("90 a day: offers leave 30 of it alone, a campaign 9 more, sign-ins 9; a small and a large limit keep the same order", () => {
+    expect(mailBudget({ MAIL_DAILY_CAP: undefined })).toEqual({ cap: 90, reserve: 30, purchases: 9, reminders: 9 });
+    expect(mailBudget({ MAIL_DAILY_CAP: "30" })).toEqual({ cap: 30, reserve: 10, purchases: 3, reminders: 3 });
+    expect(mailBudget({ MAIL_DAILY_CAP: "1000" })).toEqual({ cap: 1000, reserve: 200, purchases: 100, reminders: 100 });
     expect(mailBudget({ MAIL_DAILY_CAP: "x" }).cap).toBe(90);
     for (const cap of ["1", "5", "30", "90", "200", "5000"]) {
       const b = mailBudget({ MAIL_DAILY_CAP: cap });
-      const [offer, login, purchase] = [mailLimit("offer", b), mailLimit("login", b), mailLimit(undefined, b)];
-      expect(offer <= login && login <= purchase && login > 0, cap).toBe(true);
+      const [campaign, offer, login, purchase] = [mailLimit("campaign", b), mailLimit("offer", b), mailLimit("login", b), mailLimit(undefined, b)];
+      expect(campaign <= offer && offer <= login && login <= purchase && login > 0, cap).toBe(true);
     }
   });
 

@@ -7,7 +7,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 - **Project:** `sassygame`, region `fra1`, Node 22.x.
 - **Root Directory:** `app`. The build runs `npm run vercel-build`, which applies the database migrations and then runs `next build`.
 - **Domains:** `sassygame.diipsolutions.eu` is the staging domain (CNAME and TXT records in Cloudflare DNS). The production domain will be added at launch.
-- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log and gift cards nobody paid for within 14 days, and reminder codes that ended 90 days ago. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, and the gift cards whose day it is. `/api/cron/mail/evening` runs daily between 16:00 and 17:00 UTC (18:00 to 20:00 in Tallinn) and sends the reminders of unfinished purchases. The Hobby plan allows each cron once a day.
+- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log and gift cards nobody paid for within 14 days, and reminder codes that ended 90 days ago. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, the gift cards whose day it is, and then the owner's own letters that are on their way. `/api/cron/mail/evening` runs daily between 16:00 and 17:00 UTC (18:00 to 20:00 in Tallinn) and sends the reminders of unfinished purchases. The Hobby plan allows each cron once a day.
 
 ### Environment variables
 
@@ -18,7 +18,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 | `ADMIN_EMAILS` | Production, Preview | Comma-separated addresses that may open `/admin`. |
 | `MAIL_FROM` | Production, Preview | `SASSYGAME <hello@sassygame.diipsolutions.eu>` |
 | `RESEND_API_KEY` | Production, Preview | Resend → API keys → "Sending access" for the domain. Secret. |
-| `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it and sign-in letters 9 before it, so that neither a campaign nor a flood of sign-in requests uses up the purchase letters' share. A purchase letter over the limit goes out the next morning. |
+| `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it (the owner's own letters 9 earlier still, so the evening's reminders have room) and sign-in letters 9 before it, so that neither a campaign nor a flood of sign-in requests uses up the purchase letters' share. A purchase letter over the limit goes out the next morning. |
 | `PAYMENT_PROVIDER` | Production, Preview | `mock` until Montonio is live, then `montonio`. A production build refuses `mock` unless `SITE_GATE` is set. |
 | `MONTONIO_ENV`, `MONTONIO_ACCESS_KEY`, `MONTONIO_SECRET_KEY` | Production | From the Montonio partner system. Keys are secrets. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Production, Preview | R2 bucket `sassygame-media` and an API token scoped to it. Keys are secrets. |
@@ -60,6 +60,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - The look is `app/src/server/mails/layout.ts`; the words are `app/src/domain/mails.ts`, changed by the owner in the admin (Kirjad).
 - Pictures and fonts of the letters are in `app/public/mail` and load without the staging passphrase, as do the packs' uploaded covers (`/media/covers/`): a mail program has no passphrase. After changing a photo in `app/public/photos`, run `node scripts/mail-pictures.mjs` in `app/`.
 - Every purchase letter goes out once: `mail_log` has a row per order. No address and no text is kept there.
+- The owner's own letters (Kirjad, "Sinu kirjutatud") go to everyone who asked for offers before she pressed "Saada", each person once, those who asked first going first: 51 a day on the free plan. The first ones go right after the button, the rest with the next mornings' runs. Whether the person still wants offers is asked again before each letter. With more than some 2000 readers, `sendCampaigns` should use Resend's batch call.
 - Reminders go only to people who asked for offers (`users.offers_consent_at`), at most one series in 14 days, and never past the day's share for offers. Each has a link and a mail program button that stops the offers without signing in (`/{language}/offers`, `/api/mail/stop`). The button works without the staging passphrase; the page asks for it while `SITE_GATE` is set.
 
 ## Git deploys

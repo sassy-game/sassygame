@@ -1173,7 +1173,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .previewEmpty { margin: 0; color: var(--text-3); }
 /* a letter's picture: its subject as the inbox shows it, and the letter in a frame as wide as a phone */
 .mailWords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 6px; font-size: 13px; color: var(--ink-3); }
-.mailWords button { cursor: pointer; }
+.mailWords button { font-family: var(--font-sans); cursor: pointer; }
 .mailButtons { display: flex; flex-wrap: wrap; gap: 8px; }
 .previewBody.mailFrame { width: 100%; max-width: 392px; padding: 0; overflow: hidden; border: 1px solid var(--rule); }
 .mailFrame > p { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
@@ -1186,6 +1186,9 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 }
 @media (max-width: 767px) {
   .mailWords button { min-height: 44px; padding-inline: 16px; }
+  /* an own letter: looking and trying side by side, sending to everyone under them */
+  .mailButtons:has(> :nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .mailButtons:has(> :nth-child(3)) > :nth-child(n + 3) { grid-column: 1 / -1; }
   /* a form with its one switch: the fields have no tabs of their own */
   form:has(.formLangPhone) .tabs { display: none; }
   /* ...so the label's line has room for the tool's name, and the text under the bar does not move */

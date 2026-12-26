@@ -14,9 +14,12 @@ import { errorSummary, logNote } from "./log";
 
 export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; headers?: Record<string, string> };
 export type MailResult = { ok: true } | { ok: false; reason: "not_configured" | "daily_cap" | "failed" };
-export type MailShare = "offer" | "login";
+export type MailShare = "offer" | "campaign" | "login";
 export type MailOptions = {
-  /** Whose share of the day it takes: an offer's or a sign-in's; without one, the whole limit (a purchase letter). */
+  /**
+   * Whose share of the day it takes: an offer's, a campaign's (an offer to everyone, which leaves the evening's reminders
+   * their room) or a sign-in's; without one, the whole limit (a purchase letter).
+   */
   share?: MailShare;
   /** The same key within a day is delivered once, however often it is sent. */
   key?: string;
@@ -28,16 +31,18 @@ export const mailConfigured = () => !!serverEnv().RESEND_API_KEY;
 
 /**
  * The day's limit (MAIL_DAILY_CAP, 90: Resend Free sends 100), how much of it offers leave alone (30, a third of a small
- * limit, a fifth of a large one) and how much of that is for purchase letters only (a tenth).
+ * limit, a fifth of a large one), how much of that is for purchase letters only (a tenth), and how much of the offers'
+ * own share a campaign leaves for the reminders (a tenth).
  */
-export function mailBudget(env: Pick<ServerEnv, "MAIL_DAILY_CAP"> = serverEnv()): { cap: number; reserve: number; purchases: number } {
+export function mailBudget(env: Pick<ServerEnv, "MAIL_DAILY_CAP"> = serverEnv()): { cap: number; reserve: number; purchases: number; reminders: number } {
   const typed = Number(env.MAIL_DAILY_CAP);
   const cap = Number.isInteger(typed) && typed > 0 ? typed : 90;
-  return { cap, reserve: Math.max(Math.min(30, Math.floor(cap / 3)), Math.floor(cap / 5)), purchases: Math.floor(cap / 10) };
+  return { cap, reserve: Math.max(Math.min(30, Math.floor(cap / 3)), Math.floor(cap / 5)), purchases: Math.floor(cap / 10), reminders: Math.floor(cap / 10) };
 }
 
 /** How many letters may have gone out today for one of this share still to go. */
-export function mailLimit(share: MailShare | undefined, { cap, reserve, purchases } = mailBudget()): number {
+export function mailLimit(share: MailShare | undefined, { cap, reserve, purchases, reminders } = mailBudget()): number {
+  if (share === "campaign") return cap - reserve - reminders;
   return share === "offer" ? cap - reserve : share === "login" ? cap - purchases : cap;
 }
 

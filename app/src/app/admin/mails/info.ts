@@ -1,5 +1,9 @@
+import type { Tone } from "@/components/admin/ui";
+import { fmtDate, tallinnDateString } from "@/domain/admin/form";
+import type { Campaign } from "@/domain/campaigns";
 import type { MailKind, TextField } from "@/domain/mails";
 import type { ReminderSettings } from "@/domain/reminders";
+import { pick } from "@/i18n/field";
 
 /** What the owner reads about each letter. A reminder's `when` follows its settings (`reminderWhen`). */
 export const MAIL_INFO: Record<MailKind, { title: string; when: string; who: string; lead: string }> = {
@@ -68,3 +72,34 @@ export const WORDS_AT: Record<MailKind, Partial<Record<TextField, string[]>>> = 
 
 /** The words the shop fills in, as the buttons name them. */
 export const WORD_LABEL: Record<string, string> = { kood: "kood", pakk: "paki nimi", komplekt: "komplekti nimi", kinkija: "kinkija nimi", summa: "kaardi summa", saaja: "saaja aadress", hind: "hind", soodustus: "soodustus", kuupäev: "viimane päev" };
+
+/** The state of a letter the owner wrote: the tag's colour and its word. */
+export const CAMPAIGN_STATE: Record<Campaign["status"], [Tone, string]> = {
+  sending: ["warn", "Saatmisel"],
+  draft: ["off", "Mustand"],
+  sent: ["ok", "Saadetud"],
+  stopped: ["off", "Peatatud"],
+};
+
+/** Such a letter is known by its subject. */
+export const campaignTitle = (c: Pick<Campaign, "subject">) => pick(c.subject, "et") || "Nimetu kiri";
+
+const people = (n: number) => (n === 1 ? "1 inimene" : `${n} inimest`);
+
+/** The first letters are going out right now: they start at once and take a few minutes at most. */
+export const justSent = (c: Campaign, now: Date) => c.status === "sending" && !!c.startedAt && now.getTime() - c.startedAt.getTime() < 4 * 60_000;
+
+/** What the list says about it: when, and how far it is. */
+export function campaignLines(c: Campaign, now: Date): { when: string; how: string } {
+  const today = tallinnDateString(c.updatedAt) === tallinnDateString(now);
+  switch (c.status) {
+    case "draft":
+      return { when: today ? "Muudetud täna" : `Muudetud ${fmtDate(c.updatedAt)}`, how: "" };
+    case "sending":
+      return { when: people(c.recipients), how: `${c.sentCount} / ${c.recipients}, ${justSent(c, now) ? "saadan praegu" : "jätkub hommikul"}` };
+    case "stopped":
+      return { when: `Peatatud ${fmtDate(c.finishedAt)}`, how: `${c.sentCount} / ${c.recipients}` };
+    case "sent":
+      return { when: `Saadetud ${fmtDate(c.startedAt)}`, how: people(c.sentCount) };
+  }
+}

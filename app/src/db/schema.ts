@@ -17,6 +17,7 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import type { CampaignBlock } from "@/domain/campaign-blocks";
 import type { I18n } from "@/i18n/field";
 
 const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -489,6 +490,34 @@ export const mailLog = pgTable(
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("mail_log_key").on(t.key), index("mail_log_kind_idx").on(t.kind, t.sentAt)],
+);
+
+export const campaignStatusEnum = pgEnum("campaign_status", ["draft", "sending", "sent", "stopped"]);
+
+/**
+ * A letter the owner writes herself (admin, Kirjad): an offer or a new game, to everyone who asked for offers. A draft
+ * until she sends it; then it cannot be changed, and goes out over as many mornings as the day's limit needs. Who got it
+ * is in mail_log ("campaign:<id>:<user id>").
+ */
+export const campaigns = pgTable(
+  "campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    subject: i18n("subject"),
+    /** The line under the subject in the inbox. */
+    preheader: i18n("preheader"),
+    blocks: jsonb("blocks").$type<CampaignBlock[]>().notNull().default([]),
+    status: campaignStatusEnum("status").notNull().default("draft"),
+    /** When she sent it. Only people who had asked for offers by then get it. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    /** How many people it was for when it was sent, and how many letters have gone. */
+    recipients: integer("recipients").notNull().default(0),
+    sentCount: integer("sent_count").notNull().default(0),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index("campaigns_status_idx").on(t.status, t.startedAt)],
 );
 
 // ---------------------------------------------------------------- journal and pages

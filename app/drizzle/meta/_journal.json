@@ -85,6 +85,13 @@
       "when": 1798289884112,
       "tag": "0011_mail_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798290860167,
+      "tag": "0012_campaigns",
+      "breakpoints": true
     }
   ]
 }

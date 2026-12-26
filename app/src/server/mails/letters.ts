@@ -153,7 +153,7 @@ function footer({ settings }: LetterContext, locale: Locale, why: string): Foote
 }
 
 /** The foot of a letter that is an offer: why it came, and the way out of the next ones. */
-const offerFooter = (ctx: LetterContext, locale: Locale, stopHref: string): Footer => ({
+export const offerFooter = (ctx: LetterContext, locale: Locale, stopHref: string): Footer => ({
   ...footer(ctx, locale, FIXED[locale].whyOffer),
   stop: { label: FIXED[locale].stop, href: stopHref },
 });

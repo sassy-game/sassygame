@@ -345,11 +345,15 @@ The one editor with a draft.
 - **Three figures** (wide screens): who asked for offers, by language; letters sent today of the day's limit; where answers go.
 - **"Pood saadab ise":** a row per letter with when it goes, to whom, whether it is on and how many in 30 days. A tap opens its editor. The shop's own letters are "alati"; the two reminders have a switch in the row.
 - **A reminder's settings** (`MailSettingsForm`, above the texts): "Saada seda kirja" (`SwitchRow`) and the days, the discount and how long its code works, each with − and + (`StepperRow`, nothing is typed). Saved on their own, and the letter beside them is drawn again. The second reminder says so when it cannot go because the first one is off.
+- **"Sinu kirjutatud":** the letters she writes herself, for everyone who asked for offers: on their way first, then drafts, then the ones that went. "+ Uus kiri" (a round + in the bar on a phone) makes a draft and opens it; one never touched goes away after an hour.
 - **"Sinu ettevõte":** the name, registry code and answer address under every letter. A made-up example until the name is filled in.
 - **A letter's editor** (`AdminForm autosave`): subject, heading, text and button in three languages, and beside them the letter as it will look, drawn by the server from what is typed (on a phone behind "Vaata kirja"). An emptied field goes back to the original text.
 - **Words the shop fills in** ("{kood}") have a button each; one the letter does not know is refused under its field.
 - **Reminders go only to people who asked for offers.** The discount code in the second one belongs to one person and one pack, works once, and is not listed under Sooduskoodid.
 - **"Saada proov mulle"** sends exactly what is shown, only ever to the signed-in admin's own address.
+- **Her own letter's editor** (`LetterBlocks` in `AdminForm autosave`): the subject, the line under it, and the letter's parts (Pilt, Pealkiri, Tekst, Mängud, Sooduskood, Nupp), each a row that says what it holds. A tap opens its fields under it, one at a time; the grip moves it (`block-drag.ts`, as in the card table); ✕ takes it out, with 7 s to take it back. An unfinished part is kept and left out of the letter. A picture is chosen in the same picker as on Pildid (`PhotoPicker`).
+- **"Saada kõigile…"** (`CampaignSend`) saves the letter, then says how many people get it, in which languages, how many letters go today and when the last ones do. What would go wrong (no subject, a code that does not work) stands there in place of the button; what she should only know (a translation missing, a code that ends too early) is a note. "Tagasi" has the focus, never the sending.
+- **A letter that has gone** cannot be changed or deleted: its page shows how many got it and what they got. "Tee koopia" makes a new draft of it; "Peata saatmine" stops the letters that have not gone yet.
 - What is not hers to change is said by the letter itself: the order's facts, the 14-day sentence, how long a code works.
 
 ### 6.13 Kinkekaardid
