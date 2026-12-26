@@ -3,7 +3,7 @@
   margin-block: 2.5rem 0;
   padding: 1.5rem 1.25rem;
   border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, var(--red-ink) 28%, var(--line));
+  border: 1px solid var(--line); /* the red frame belongs to the packs only (Maria, 25.12); the heart stays red */
   background: linear-gradient(180deg, color-mix(in srgb, var(--red-ink) 7%, var(--surface)), var(--surface));
 }
 .icon { width: 40px; height: 40px; fill: none; stroke: var(--red-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

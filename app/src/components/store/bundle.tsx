@@ -21,8 +21,8 @@ import styles from "./bundle.module.css";
 export type FanCard = { world: string; photo?: PhotoSource };
 
 /**
- * Three cards held as a hand, the middle one on top. "md" (the choice): each card has a white edge and a black gap around
- * it, so the dark photos do not run together (canvas page b7, Maria's pick B, 23.12).
+ * Three cards held as a hand, the middle one on top. "md" (the choice): each card has a white edge, so the dark
+ * photos do not run together (canvas page b7, Maria's pick B, 23.12; on red without the black gap, b9, 25.12).
  */
 export function BundleFan({ cards, size = "md" }: { cards: FanCard[]; size?: "sm" | "md" }) {
   return (
@@ -70,7 +70,7 @@ export function offerHand(offer: BundleOffer, first?: Pick<Pack, "id">): Pack[] 
 
 const worldName = (t: Dict, w: World) => t.common.worlds[w].title;
 
-// the embers rising in the offer (canvas page b6, motion 5 "Sädemed", Dim's pick): where each starts across the card,
+// the embers rising in the red (canvas page b6, motion 5 "Sädemed", Dim's pick): where each starts across the card,
 // how far it drifts sideways, its delay and how long it takes; the ones marked `wide` show only on a wide card
 const EMBERS = [
   { x: 4, dx: 10, delay: -0.3, dur: 6 },
@@ -87,6 +87,19 @@ const EMBERS = [
   { x: 95, dx: -10, delay: -0.6, dur: 6.5 },
 ];
 
+/** The embers themselves: in the store's offer and in the red box on top of the choice. `--rise` on the box says how far they go. */
+export function Embers() {
+  return EMBERS.map((e, i) => (
+    <span
+      key={i}
+      className={styles.ember}
+      data-wide={e.wide ? "" : undefined}
+      style={{ left: `${e.x}%`, "--dx": `${e.dx}px`, animationDelay: `${e.delay}s`, animationDuration: `${e.dur}s` } as CSSProperties}
+      aria-hidden="true"
+    />
+  ));
+}
+
 /**
  * The store's offer, at the end of its front page (Maria, 21.12): red like a deed card, with small embers rising from
  * its foot (none on a device that asks for less motion). Its big line is the slogan the owner sets in the admin, the
@@ -98,15 +111,7 @@ export function BundleBanner({ offer, locale, t }: { offer: BundleOffer; locale:
   const big = pick(offer.settings.slogan, locale) || pick(offer.settings.title, locale);
   return (
     <section className={styles.banner} aria-labelledby="bundle-title">
-      {EMBERS.map((e, i) => (
-        <span
-          key={i}
-          className={styles.ember}
-          data-wide={e.wide ? "" : undefined}
-          style={{ left: `${e.x}%`, "--dx": `${e.dx}px`, animationDelay: `${e.delay}s`, animationDuration: `${e.dur}s` } as CSSProperties}
-          aria-hidden="true"
-        />
-      ))}
+      <Embers />
       <BundleFan size="sm" cards={hand.map((p, i) => ({ world: worldName(t, offer.worlds[i].world), photo: packPhoto(p) }))} />
       <div className={styles.bannerText}>
         <span className={styles.bannerKick}>

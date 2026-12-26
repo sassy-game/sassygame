@@ -2,27 +2,32 @@
    hand, the price and the button stay on the left while the worlds scroll on the right. */
 
 .page { position: relative; isolation: isolate; padding: 8px 0 calc(176px + env(safe-area-inset-bottom)); }
-/* the red is only behind the hand and its words, and ends where they end; the worlds stand on black (Maria, 25.12) */
+/* the store's red (Maria, 25.12), from the top of the screen, under the see-through bar, down to the words, then a soft
+   fade into the black; the worlds stand on black. The embers rise in it, behind the hand. */
 .side::before {
-  content: ""; position: absolute; z-index: -1; inset: -120px -12% -32px; pointer-events: none; background: var(--glow-strong);
+  content: ""; position: absolute; z-index: -1; inset: -72px 0 -72px; pointer-events: none; background: var(--red-lit);
+  --fall: linear-gradient(180deg, #000 50%, rgb(0 0 0 / 62%) 72%, rgb(0 0 0 / 18%) 90%, transparent);
+  -webkit-mask-image: var(--fall); mask-image: var(--fall);
 }
+.embers { position: absolute; z-index: -1; inset: -72px 0 40px; overflow: hidden; pointer-events: none; --rise: -420px; }
 
 /* ---------------------------------------------------------------- the hand and the title */
 .side { position: relative; display: grid; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; }
 .back { display: none; }
-.hand { display: grid; justify-items: center; padding-top: 10px; }
+.hand { display: grid; justify-items: center; padding-top: 18px; }
 .title { margin: 6px 0 0; font-size: 46px; text-wrap: balance; }
-.lead { margin: 0; max-width: 32ch; color: var(--text-2); font-size: var(--t-md); line-height: 1.5; text-wrap: pretty; }
+.lead { margin: 0; max-width: 32ch; color: rgb(255 255 255 / 88%); font-size: var(--t-md); line-height: 1.5; text-wrap: pretty; }
 
-/* the three picked packs, each in its own red frame (Maria, 23.12); a world still to pick is a dashed one that leads to it */
+/* the three picked packs, each in its own frame (Maria, 23.12), white and see-through on the red; a world still to pick
+   is a dashed one that leads to it */
 .three { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .three > li { display: flex; min-width: 0; }
 .chosen, .toChoose {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--frame); border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--red) 14%, transparent); font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid rgb(255 255 255 / 46%); border-radius: var(--r-sm);
+  background: rgb(0 0 0 / 26%); font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere;
 }
-.toChoose { border: 1.5px dashed var(--line-2); background: none; color: var(--text-2); text-decoration: none; }
-.toChoose:hover { color: var(--text); border-color: var(--text-2); }
+.toChoose { border: 1.5px dashed rgb(255 255 255 / 60%); color: var(--text); text-decoration: none; }
+.toChoose:hover { border-color: var(--text); }
 
 /* ---------------------------------------------------------------- the bar: your three, the price, the button */
 .bar {
@@ -49,7 +54,7 @@
 .txt .big { font-family: var(--font-title); font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- one world */
-.worlds { display: grid; }
+.worlds { display: grid; padding-top: 26px; }
 .world { padding: 30px 20px 0; min-width: 0; scroll-margin-top: 72px; }
 .worldHead { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; margin: 0; font: inherit; }
 .num { font-family: var(--font-title); font-size: 30px; font-weight: 600; line-height: 1; color: var(--red-ink); text-align: center; }
@@ -105,21 +110,36 @@
 
 @media (min-width: 900px) {
   .page {
-    display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); gap: 64px; align-items: start;
+    display: grid; grid-template-columns: clamp(400px, 35vw, 500px) minmax(0, 1fr); gap: 64px; align-items: start;
     width: var(--page); margin-inline: auto; padding: 48px 0 80px;
   }
-  .side { position: sticky; top: calc(var(--header-h) + 24px); justify-items: stretch; gap: 20px; padding: 0; text-align: left; }
-  .back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; color: var(--text-2); text-decoration: none; }
-  .back:hover { color: var(--text); }
-  .title { margin: 0; font-size: 64px; }
+  .side { position: sticky; top: calc(var(--header-h) + 24px); justify-items: stretch; gap: 20px; padding: 28px; text-align: left; }
+  /* a card of its own here: round on top, faded out behind the price */
+  .side::before {
+    inset: 0 0 -10px; border-radius: var(--r-card) var(--r-card) 0 0;
+    --fall: linear-gradient(180deg, #000 54%, rgb(0 0 0 / 45%) 76%, transparent);
+  }
+  .embers { inset: 0 0 200px; border-radius: var(--r-card) var(--r-card) 0 0; }
+  .back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; color: var(--text); text-decoration: none; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .title { margin: 0; font-size: 58px; }
   .lead { max-width: 40ch; }
   .three { justify-content: flex-start; }
   .bar { position: static; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .worlds { padding-top: 0; }
   .world { padding: 0 0 34px; }
   .world:first-child { padding-top: 6px; }
   .row { flex-wrap: wrap; gap: 14px; margin-inline: 0; padding-inline: 0; overflow: visible; }
   .tile { width: 184px; }
   .photo { height: 240px; }
+}
+
+/* a low screen (a small laptop, an iPad on its side): a smaller hand, so the pay button stays on the screen */
+@media (min-width: 900px) and (max-height: 780px) {
+  .page { padding-top: 24px; }
+  .side { --fan-w: 92px; top: calc(var(--header-h) + 8px); gap: 12px; padding: 16px 24px 20px; }
+  .hand { padding-top: 0; }
+  .title { font-size: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

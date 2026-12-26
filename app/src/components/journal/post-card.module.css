@@ -30,6 +30,9 @@
   .fill { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .fill:has(> li:only-child) { grid-template-columns: minmax(0, 640px); }
 }
+/* on Home the red frame belongs to the packs only (Maria, 25.12): here the photo has no line */
+.fill .cover { border-color: transparent; background-clip: padding-box; }
+.fill .link:hover .cover { border-color: var(--line-2); }
 @media (min-width: 1200px) {
   /* wider tiles, flatter covers: the journal stays a quiet row under the games */
   .fill .cover { aspect-ratio: 2 / 1; }

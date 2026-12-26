@@ -119,7 +119,7 @@
 /* A deed card (CHALLENGES, Maria 20.12): the red we have, lit from inside. Plain white type on it. */
 .card[data-variant="deed"] {
   border-color: color-mix(in srgb, var(--red-ink) 45%, transparent);
-  background: radial-gradient(120% 80% at 50% 0%, var(--red-hi), var(--red) 38%, color-mix(in srgb, var(--red) 52%, var(--wine)) 78%, var(--wine));
+  background: var(--red-lit);
   -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 30%), 0 0 90px -10px color-mix(in srgb, var(--red-hi) 70%, transparent), 0 30px 70px -30px var(--black);
 }

@@ -62,6 +62,7 @@ The token names say what they are in F. The admin maps the same names onto its o
 | `--font-display` (Yeseva One) | `--font-title` (Oswald 600) | | Only for pack and world titles set in capitals on photos. Every heading is Onest 500. Yeseva One is no longer loaded. |
 | `--r-sm` / `--r-md` / `--r-card` / `--r-lg` | same names | 14 / 20 / 26 / 30 px | Inputs / grouped lists and tiles / photo cards / sheets and the card in play. |
 | none | `--glow` | red 17 % into wine 34 % into nothing | A soft red light behind a section on the black pages (19.12, Maria's note: "kumad"). Put `sg-glow` on the section, `data-glow="right"` to move it to the right; it sits behind the content and never makes the page wider (`.sg-main` clips sideways). Alternate left and right down a page. |
+| none | `--red-lit` | the red lit from inside, from the top, into wine | A deed card, the bundle's offer in the store and the top of the bundle's choice (25.12). |
 
 - **Type:** h1 40/1.08 Onest 500 at -0.028em (`clamp` down to 34 px on a 320 px phone), h2 28/500, h3 20/600, lead 17, body 16, small 13. Pack titles on photos: Oswald 600 in capitals, 40 to 62 px. Kickers in spaced capitals stay at 12 px: A's rule "no text under 12 px" is kept, so F's 10 and 11 px labels become 12.
 - **Buttons (`.sg-btn`):** pill, 54 px high by default, 17 px semibold; `--sm` stays 44 px for rows. `--primary` is the red fill. New `--white` (white fill, black text: the main action on a photo or in play) and `--glass` (13 % white with blur, beside a white or red one). `--ghost` keeps a `--line-2` border, `--quiet` is `--surface-2`, `--text` loses the underline.
@@ -100,7 +101,9 @@ The token names say what they are in F. The admin maps the same names onto its o
 
 **My games (23.12):** every game in progress comes first, the latest one big, each with how much is played, how much is left and a red line; from a tablet up they are photo cards side by side. The list under them says the same for every pack: in progress, played through (a tick) or not started. A card counts as played once the next one is on the table (`domain/play/progress.ts`).
 
-**Kolm maailma (23.12):** the three cards overlap, each with a thin white edge and a black gap around it; the picked packs' names stand under the title in small red frames, a world still to pick in a dashed one.
+**Kolm maailma (23.12, 25.12):** the three cards overlap, each with a thin white edge. They stand on the store offer's red (`--red-lit`) with its embers; the red runs up under the phone's top bar (`SubBar clear`, see-through until the page scrolls) and fades softly into black where the worlds begin. On a computer it is a card with a round top that fades behind the price; on a low screen the hand and the title are smaller, so the pay button stays in sight. The picked packs' names stand under the title in small white frames, a world still to pick in a dashed one.
+
+**The red frame on Home (25.12):** only the packs have it. The photo of "Kellele mäng sobib?" and the note "Iga mäng on vabatahtlik" have a quiet white hairline (`--line`), the blog's photos no line, so the last blocks do not all look the same.
 
 Not on this list, so they only get the new tokens, buttons and fields: sign-in, checkout, My games, account, journal, install guide, legal pages, 404.
 
