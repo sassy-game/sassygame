@@ -14,6 +14,7 @@ const ICONS = {
   image: svg("%3Cpath d='M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17'/%3E%3Ccircle cx='15.5' cy='9' r='1.5'/%3E"),
   page: svg("%3Cpath d='M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'/%3E"),
   tag: svg("%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E"),
+  gift: svg("%3Cpath d='M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7.5 6.5 7.5 5S9.5 3 12 7.5C14.5 3 16.5 3.5 16.5 5S15 7.5 12 7.5z'/%3E"),
   mail: svg("%3Cpath d='M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5'/%3E"),
   link: svg("%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E"),
   receipt: svg("%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'/%3E"),

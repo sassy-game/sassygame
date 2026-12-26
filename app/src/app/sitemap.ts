@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: routes.home },
     ...WORLDS.map((w) => ({ path: (l: Locale) => routes.world(l, w) })),
     { path: routes.store },
+    { path: routes.giftCard },
     { path: routes.journal },
     { path: routes.install },
   ];

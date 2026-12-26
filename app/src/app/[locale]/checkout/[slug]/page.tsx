@@ -13,8 +13,8 @@ import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../checkout.module.css";
 import { checkoutAction } from "./actions";
-import { CheckoutForm } from "./checkout-form";
-import type { CheckoutState } from "./state";
+import { CheckoutForm } from "../checkout-form";
+import { plainCheckout } from "../state";
 import { SubBar } from "@/components/site/sub-bar";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto } from "@/components/photo/photos";
@@ -39,7 +39,6 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const c = t.store.checkout;
   const world = WORLD_OF_KIND[pack.kind];
   const unavailable = pack.priceCents > 0 && !paymentProvider();
-  const initial: CheckoutState = { code: "", applied: null, priceCents: pack.priceCents, discountCents: 0, totalCents: pack.priceCents, error: null };
 
   return (
     <>
@@ -59,7 +58,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
       </Link>
 
       {unavailable && <p className="sg-note">{c.errors.notAvailable}</p>}
-      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={initial} locale={locale} t={c} />
+      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={plainCheckout(pack.priceCents)} locale={locale} t={c} />
 
       <p className={styles.fine}>
         {fill(c.buyingAs, { email: user.email })}{" "}

@@ -1,14 +1,18 @@
 import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
-import { creators, entitlements, orderStatusEnum, orders, packs, users } from "@/db/schema";
-import { bundlePacksOf, packIdsOfOrder } from "@/domain/orders";
+import { alias } from "drizzle-orm/pg-core";
+import { creators, entitlements, giftCards, orderStatusEnum, orders, packs, users } from "@/db/schema";
+import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
+import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
+import { formatPrice } from "@/lib/money";
 import { fail, type FormResult } from "./form";
 import { pg } from "./db";
 
 // Orders: the list, marking one refunded and granting its pack by hand. A bundle order (no pack of its own) stands for its
-// three packs (order_packs): the list names them, a refund takes them all back, granting gives them all.
+// three packs (order_packs): the list names them, a refund takes them all back, granting gives them all. An order can also
+// buy a gift card (a refund then stops the card) or be paid with one (a refund puts that part back on it).
 
 export type Order = typeof orders.$inferSelect;
 export type OrderStatus = Order["status"];
@@ -39,17 +43,32 @@ export const containsPattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\
 
 export const ORDERS_PER_PAGE = 50;
 
+/** The gift card an order bought, and the one that paid for it. */
+const bought = alias(giftCards, "bought");
+const used = alias(giftCards, "used");
+const selectOrders = (db: Q) =>
+  pg(db)
+    .select({
+      order: orders,
+      packTitle: packs.title,
+      packSlug: packs.slug,
+      creatorName: creators.name,
+      bought: { id: bought.id, code: bought.code, recipientEmail: bought.recipientEmail, amountCents: bought.amountCents, balanceCents: bought.balanceCents, activatedAt: bought.activatedAt },
+      used: { id: used.id, code: used.code },
+    })
+    .from(orders)
+    .leftJoin(packs, eq(orders.packId, packs.id))
+    .leftJoin(creators, eq(orders.creatorId, creators.id))
+    .leftJoin(bought, eq(bought.orderId, orders.id))
+    .leftJoin(used, eq(orders.giftCardId, used.id));
+
 /** Orders, newest first, by status and by e-mail or reference (contains, any case). One page plus whether there is more. */
 export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
   const where: SQL[] = [];
   if (filter.status) where.push(eq(orders.status, filter.status));
   if (filter.q) where.push(or(ilike(orders.email, containsPattern(filter.q)), ilike(orders.reference, containsPattern(filter.q)))!);
   const page = filter.page ?? 1;
-  const rows = await db
-    .select({ order: orders, packTitle: packs.title, packSlug: packs.slug, creatorName: creators.name })
-    .from(orders)
-    .leftJoin(packs, eq(orders.packId, packs.id))
-    .leftJoin(creators, eq(orders.creatorId, creators.id))
+  const rows = await selectOrders(db)
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(orders.createdAt), desc(orders.id))
     .limit(ORDERS_PER_PAGE + 1)
@@ -62,10 +81,10 @@ export type ListedPack = { id: string; title: (typeof packs.$inferSelect)["title
 
 /** Each order's packs: its own, or a bundle's three. */
 async function withPacks<T extends { order: Order; packTitle: ListedPack["title"] | null; packSlug: string | null }>(db: Q, rows: T[]) {
-  const bundles = await bundlePacksOf(db, rows.filter((r) => !r.order.packId).map((r) => r.order.id));
+  const bundles = await bundlePacksOf(db, rows.filter((r) => isBundleOrder(r.order)).map((r) => r.order.id));
   return rows.map(({ packTitle, packSlug, ...r }) => ({
     ...r,
-    bundle: !r.order.packId,
+    bundle: isBundleOrder(r.order),
     packs: r.order.packId ? [{ id: r.order.packId, title: packTitle ?? {}, slug: packSlug ?? "" }] : (bundles.get(r.order.id) ?? []).map(({ id, title, slug }) => ({ id, title, slug })),
   }));
 }
@@ -83,11 +102,12 @@ async function withAccounts<T extends { order: Order; packs: ListedPack[] }>(db:
   const byEmail = new Map(found.map((u) => [u.email, u]));
   const ownerOf = (o: Order) => (o.userId ? byId.get(o.userId) : byEmail.get(o.email)) ?? null;
   const owners = [...new Set(rows.flatMap((r) => ownerOf(r.order)?.id ?? []))];
-  const held = owners.length
+  const packIds = [...new Set(rows.flatMap((r) => r.packs.map((p) => p.id)))];
+  const held = owners.length && packIds.length
     ? await db
         .select({ userId: entitlements.userId, packId: entitlements.packId, source: entitlements.source })
         .from(entitlements)
-        .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, [...new Set(rows.flatMap((r) => r.packs.map((p) => p.id)))])))
+        .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, packIds)))
     : [];
   const holds = new Map(held.map((e) => [`${e.userId}:${e.packId}`, e.source]));
   return rows.map((r) => {
@@ -99,11 +119,7 @@ async function withAccounts<T extends { order: Order; packs: ListedPack[] }>(db:
 }
 
 export async function getOrder(db: Q, id: string) {
-  const rows = await db
-    .select({ order: orders, packTitle: packs.title, packSlug: packs.slug, creatorName: creators.name })
-    .from(orders)
-    .leftJoin(packs, eq(orders.packId, packs.id))
-    .leftJoin(creators, eq(orders.creatorId, creators.id))
+  const rows = await selectOrders(db)
     .where(eq(orders.id, id))
     .limit(1);
   if (!rows.length) return null;
@@ -120,7 +136,8 @@ async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
 
 /**
  * Marks a paid order refunded and takes the pack away again: the entitlement this order (or a purchase) gave. A pack
- * the admin gave by hand stays. The money itself is refunded in Montonio.
+ * the admin gave by hand stays. What a gift card paid goes back on it, and a gift card the order bought stops working.
+ * The money itself is refunded in Montonio.
  */
 export async function refundOrder(db: Q, orderId: string, now = new Date()): Promise<FormResult<{ removed: boolean }>> {
   return db.transaction(async (tx) => {
@@ -138,14 +155,22 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
           and(
             eq(entitlements.userId, owner.id),
             inArray(entitlements.packId, packIds),
-            or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
+            // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
+            isShortOrder(order) ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
           ),
         )
         .returning({ packId: entitlements.packId });
       removed = gone.length > 0;
     }
-    const taken = packIds.length > 1 ? "pakid võeti ära" : "pakk võeti ära";
-    return { ok: true as const, value: { removed }, message: removed ? `Märgitud tagastatuks, ${taken}.` : "Märgitud tagastatuks." };
+    const back = await returnToCard(tx, order.id, now);
+    const stopped = order.kind === "gift_card" ? await voidCardOfOrder(tx, order.id, now) : null;
+    const said = [
+      removed ? `Märgitud tagastatuks, ${packIds.length > 1 ? "pakid võeti ära" : "pakk võeti ära"}.` : "Märgitud tagastatuks.",
+      back ? `Kinkekaardile läks tagasi ${formatPrice(back, "et")}.` : "",
+      stopped ? "Kinkekaart enam ei kehti." : "",
+      stopped?.spentCents ? `Sellest oli juba kasutatud ${formatPrice(stopped.spentCents, "et")}.` : "",
+    ];
+    return { ok: true as const, value: { removed }, message: said.filter(Boolean).join(" ") };
   });
 }
 
@@ -153,6 +178,7 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
 export async function grantOrderPack(db: Q, orderId: string): Promise<FormResult> {
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
   if (!order) return fail({ _: "Tellimust ei leitud." });
+  if (order.kind === "gift_card") return fail({ _: "Kinkekaarti ei saa kontole anda. Ava Kinkekaardid ja saada selle kiri uuesti." });
   const owner = await orderOwner(db, order);
   if (!owner) return fail({ _: "Selle tellimuse e-postiga kontot ei ole. Pakki saab anda, kui inimene on sisse loginud." });
   const packIds = await packIdsOfOrder(db, order);

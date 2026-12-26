@@ -12,7 +12,7 @@ import { pick, type I18n } from "@/i18n/field";
 // company's details at the foot of every letter. Only what she changed is stored, over the defaults here, so a text she
 // never touched can still be improved in the code. How a letter looks is server/mails/layout.ts.
 
-export const MAIL_KINDS = ["login", "order", "bundle"] as const;
+export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought"] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 export const isMailKind = (v: unknown): v is MailKind => typeof v === "string" && (MAIL_KINDS as readonly string[]).includes(v);
 
@@ -25,6 +25,8 @@ export const MAIL_WORDS: Record<MailKind, string[]> = {
   login: ["kood"],
   order: ["pakk"],
   bundle: ["komplekt"],
+  gift: ["kinkija", "summa"],
+  giftBought: ["saaja", "summa"],
 };
 
 const t = (et: string, en: string, ru: string): I18n => ({ et, en, ru });
@@ -47,6 +49,18 @@ export const MAIL_DEFAULTS: Record<MailKind, MailTexts> = {
     heading: t("{komplekt}", "{komplekt}", "{komplekt}"),
     text: t("Kõik kolm pakki on nüüd sinu.", "All three packs are yours now.", "Все три набора теперь ваши."),
     button: t("Ava Minu mängud", "Open My games", "Открыть «Мои игры»"),
+  },
+  gift: {
+    subject: t("Sulle on kingitus", "There is a gift for you", "Вам подарок"),
+    heading: t("Kingitus sulle", "A gift for you", "Подарок для вас"),
+    text: t("{kinkija} kinkis sulle {summa} SASSYGAME'i mängude jaoks.", "{kinkija} gave you {summa} to spend on SASSYGAME games.", "{kinkija} дарит вам {summa} на игры SASSYGAME."),
+    button: t("Vali mäng", "Choose a game", "Выбрать игру"),
+  },
+  giftBought: {
+    subject: t("Sinu ost on kinnitatud", "Your purchase is confirmed", "Ваша покупка подтверждена"),
+    heading: t("Kinkekaart on olemas", "Your gift card is ready", "Подарочная карта готова"),
+    text: t("{summa} kinkekaardi saab {saaja}.", "The {summa} gift card goes to {saaja}.", "Карту на {summa} получит {saaja}."),
+    button: t("Vaata mänge", "See the games", "Посмотреть игры"),
   },
 };
 

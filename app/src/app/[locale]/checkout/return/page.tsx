@@ -5,16 +5,20 @@ import { getDb } from "@/db/client";
 import { packs } from "@/db/schema";
 import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND } from "@/domain/game-kinds";
-import { bundlePacksOf } from "@/domain/orders";
+import { giftCardOfOrder } from "@/domain/gift-cards";
+import { bundlePacksOf, isBundleOrder } from "@/domain/orders";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
+import { formatDate } from "@/components/content/format";
 import { pick } from "@/i18n/field";
+import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider } from "@/server/payments";
 import { returnView } from "@/server/payments/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
+import { ForgetGiftDraft } from "@/app/[locale]/gift-card/forget-draft";
 import styles from "../checkout.module.css";
 
 // The provider's token is in this address: never sent on as a Referer, never indexed.
@@ -42,8 +46,11 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
   const view = await returnView(db, paymentProvider(), query, user?.id ?? null, new Date(), letterAfterPaid);
   const [pack] = view.order?.packId ? await db.select().from(packs).where(eq(packs.id, view.order.packId)).limit(1) : [];
   // a bundle order: its three packs, under the bundle's own name
-  const bundle = view.order && !view.order.packId ? (await bundlePacksOf(db, [view.order.id])).get(view.order.id) ?? [] : null;
+  const bundle = view.order && isBundleOrder(view.order) ? (await bundlePacksOf(db, [view.order.id])).get(view.order.id) ?? [] : null;
   const bundleTitle = bundle ? pick((await loadBundleSettings(db)).title, locale) : "";
+
+  const gift = view.order?.kind === "gift_card";
+  const card = gift && view.order ? await giftCardOfOrder(db, view.order.id) : null;
 
   const t = getDict(locale);
   const r = t.store.result;
@@ -54,7 +61,24 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
   );
 
   let body: React.ReactNode;
-  if (view.status === "paid") {
+  if (view.status === "paid" && card) {
+    const later = card.sendAt && card.sendAt > new Date();
+    body = (
+      <>
+        <ForgetGiftDraft />
+        <h1>{r.paidTitle}</h1>
+        <p className="sg-lead">{fill(later ? r.giftPaidLater : r.giftPaid, { email: card.recipientEmail, date: later ? formatDate(card.sendAt!, locale) : "" })}</p>
+        <div className={styles.buttons}>
+          <Link href={routes.store(locale)} className="sg-btn sg-btn--primary">
+            {t.common.nav.store}
+          </Link>
+          <Link href={routes.giftCard(locale)} className="sg-btn sg-btn--ghost">
+            {r.giftMore}
+          </Link>
+        </div>
+      </>
+    );
+  } else if (view.status === "paid") {
     body = (
       <>
         <h1>{r.paidTitle}</h1>
@@ -81,18 +105,30 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
         </div>
       </>
     );
+  } else if (view.status === "short") {
+    body = (
+      <>
+        <h1>{r.shortTitle}</h1>
+        {view.order ? <p className="sg-lead">{fill(r.shortLead, { sum: formatPrice(view.order.amountCents, locale), ref: view.order.reference })}</p> : null}
+        <div className={styles.buttons}>
+          <Link href={routes.store(locale)} className="sg-btn sg-btn--primary">
+            {t.common.nav.store}
+          </Link>
+        </div>
+      </>
+    );
   } else if (view.status === "pending") {
     body = (
       <>
         <h1>{r.pendingTitle}</h1>
         <p className="sg-lead">
-          {r.pendingLead}
+          {gift ? r.giftPending : r.pendingLead}
         </p>
         <div className={styles.buttons}>
           <Link href={`${routes.checkoutReturn(locale)}?${query.toString()}`} className="sg-btn sg-btn--primary" prefetch={false}>
             {r.refresh}
           </Link>
-          {myGames}
+          {gift ? null : myGames}
         </div>
       </>
     );
@@ -104,7 +140,7 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
           {r.failedLead}
         </p>
         <div className={styles.buttons}>
-          <Link href={pack ? routes.checkout(locale, pack.slug) : bundle ? routes.bundle(locale) : routes.store(locale)} className="sg-btn sg-btn--primary">
+          <Link href={pack ? routes.checkout(locale, pack.slug) : bundle ? routes.bundle(locale) : gift ? routes.giftCard(locale) : routes.store(locale)} className="sg-btn sg-btn--primary">
             {t.common.actions.retry}
           </Link>
           <Link href={routes.store(locale)} className="sg-btn sg-btn--ghost">

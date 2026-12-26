@@ -18,7 +18,8 @@ import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../checkout.module.css";
 import { bundlePayAction } from "./actions";
-import { BundlePayForm } from "./pay-form";
+import { CheckoutForm } from "../checkout-form";
+import { plainCheckout } from "../state";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -87,11 +88,7 @@ export default async function BundleCheckoutPage({ params, searchParams }: { par
         </section>
 
         {!paymentProvider() && <p className="sg-note">{c.errors.notAvailable}</p>}
-        <BundlePayForm
-          action={bundlePayAction.bind(null, locale, packs.map((p) => p.slug))}
-          label={fill(c.pay, { amount: formatPrice(totals.priceCents, locale) })}
-          t={c}
-        />
+        <CheckoutForm action={bundlePayAction.bind(null, locale, packs.map((p) => p.slug))} initial={plainCheckout(totals.priceCents)} locale={locale} t={c} bundle />
 
         <p className={styles.fine}>
           {fill(c.buyingAs, { email: user.email })}{" "}

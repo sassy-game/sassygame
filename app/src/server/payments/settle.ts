@@ -4,11 +4,12 @@ import { logNote } from "../log";
 import type { PaymentEvent, PaymentProvider } from "./provider";
 
 // Applies a verified PaymentEvent to its order: the one door of the webhook and the return page. Paid: markPaid (the amount and
-// currency must be the stored order's exactly; idempotent, grants the pack in the same transaction). Failed: a pending order fails.
+// currency must be the stored order's exactly; idempotent, grants the pack in the same transaction, unless the gift card that
+// was to pay a part no longer can). Failed: a pending order fails.
 // Pending: nothing. An event for a reference of another environment, an unknown order, an order of another provider, or another
 // provider order id than the one recorded changes nothing. Logs carry the order id only: no address, no token.
 
-export type Outcome = "paid" | "already" | "mismatch" | "refused" | "failed" | "pending" | "ignored";
+export type Outcome = "paid" | "short" | "already" | "mismatch" | "refused" | "failed" | "pending" | "ignored";
 export type SettleResult = { kind: "unknown" } | { kind: "done"; order: Order; outcome: Outcome };
 
 export async function settle(db: Q, provider: PaymentProvider, event: PaymentEvent, now = new Date()): Promise<SettleResult> {
@@ -29,6 +30,7 @@ export async function settle(db: Q, provider: PaymentProvider, event: PaymentEve
     const result = await markPaid(db, order.reference, { amountCents: event.amountCents, currency: event.currency }, now);
     if (result.kind === "unknown") return { kind: "unknown" };
     if (result.kind === "mismatch") logNote(`[payments] order ${order.id}: paid with another amount or currency; NOT granted, check it by hand`);
+    if (result.kind === "short") logNote(`[payments] order ${order.id}: paid, but its gift card was spent meanwhile; NOT granted, check it by hand`);
     if (result.kind === "refused") logNote(`[payments] order ${order.id}: a payment for a ${result.order.status} order; nothing changes`);
     return { kind: "done", order: result.order, outcome: result.kind };
   }

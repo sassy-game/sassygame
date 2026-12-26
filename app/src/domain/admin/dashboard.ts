@@ -1,13 +1,14 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { cards, orders, packs, pages, posts, users } from "@/db/schema";
+import { cards, entitlements, orders, packs, pages, posts, users } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
 import { LOCALES } from "@/i18n/config";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
 import { tallinnDateString, tallinnMonth, tallinnMonthRange, tallinnTime } from "./form";
 
 // Ülevaade (docs/design/admin.md 6.1): four figures, what needs attention, the latest orders, what was edited last and
-// the sales of the last 14 days. Days and months are Tallinn's.
+// the sales of the last 14 days. Days and months are Tallinn's. Sales are money that came in: a gift card counts when it is
+// bought, and what it later pays for does not count again.
 
 const DAY_MS = 86_400_000;
 const paidTime = sql`coalesce(${orders.paidAt}, ${orders.createdAt})`;
@@ -155,7 +156,13 @@ export async function navCounts(db: Q, now = new Date()) {
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(orders)
-      .where(and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`)),
+      .where(
+        or(
+          and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`),
+          // paid, but the gift card did not cover its part (isShortOrder), and nothing has been given by hand yet
+          and(eq(orders.status, "paid"), isNotNull(orders.giftCardId), eq(orders.giftCardCents, 0), sql`not exists (select 1 from ${entitlements} where ${entitlements.orderId} = ${orders.id})`),
+        ),
+      ),
   ]);
   return { packs: p.n, posts: a.n, stuckOrders: o.n };
 }

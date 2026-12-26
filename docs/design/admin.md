@@ -328,7 +328,7 @@ The one editor with a draft.
 
 - **Status chips with counts:** Kõik, Ootel, Makstud, Ebaõnnestunud, Katkestatud, Tagastatud.
 - **Search** by e-mail or reference.
-- **Columns:** Aeg, Viide, E-post, Pakk, Summa (the discount beside it), "Kood · looja", Olek.
+- **Columns:** Aeg, Viide, E-post, Pakk (or "Kinkekaart"), Summa (the discount and the gift card's part beside it), "Kood · looja", Olek.
 - **A row opens in place** with Konto (a link to the user), Hind, Soodustus, Makstud summa, Looja, Makseviis, Makstud, "Pakk kontol", and two buttons: "Märgi tagastatuks" and "Anna pakk käsitsi".
 - A button that does not apply is disabled, with the reason beside it.
 - The line beside the buttons: "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt."
@@ -349,6 +349,16 @@ The one editor with a draft.
 - **Words the shop fills in** ("{kood}") have a button each; one the letter does not know is refused under its field.
 - **"Saada proov mulle"** sends exactly what is shown, only ever to the signed-in admin's own address.
 - What is not hers to change is said by the letter itself: the order's facts, the 14-day sentence, how long a code works.
+
+### 6.13 Kinkekaardid
+
+- **A row per card**, sold or given: the code with "Mark ostis" or "Kingitud haldusest" under it, Summa, Alles, Olek (Kehtib, Kasutatud, Aegunud, Tühistatud), Kehtib kuni. A card whose payment never came is not listed. Search by code, name, e-mail or order; the newest 100 are shown.
+- **A row opens in place** with who gave it and the message, where its letter is, the order it came from, and what it paid for.
+- **"Paranda":** the receiver's address (saved when the field is left) and a note. **"Saada kiri uuesti"** asks first.
+- **"Tühista kaart"** only for a card given from here. A bought card stops when its order is marked refunded.
+- **"+ Kingi kaart"** opens a short form: amount, receiver, from whom, language, message, day, note. The letter goes when the button is pressed, so it is an explicit action.
+- **"Summad poes":** up to six amounts (1 € to 500 €), each saved when its field is left, and a tick that takes gift cards off sale.
+- Sales figures count a gift card when it is bought; what it later pays for is not counted again.
 
 ## 7. Phone
 

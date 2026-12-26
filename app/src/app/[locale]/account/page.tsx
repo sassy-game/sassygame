@@ -8,7 +8,7 @@ import { paidOrdersOf } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
-import { formatPrice } from "@/lib/money";
+import { formatPrice, formatPriceShort } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
@@ -61,22 +61,24 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           <ul className={`${styles.group} ${styles.purchases}`}>
             {purchases.map((o) => (
               <li key={o.id}>
-                <Link href={o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
+                <Link href={o.kind === "gift_card" ? routes.giftCard(locale) : o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
                   <span className={styles.purchaseBody}>
                     <span className={styles.purchaseTitle}>
-                      <EmojiText text={o.bundle ? pick(bundle.title, locale) : pick(o.packs[0]?.title, locale)} />
+                      <EmojiText text={o.kind === "gift_card" ? fill(p.giftCard, { amount: formatPriceShort(o.amountCents, locale) }) : o.bundle ? pick(bundle.title, locale) : pick(o.packs[0]?.title, locale)} />
                     </span>
                     {o.bundle ? (
                       <span className={styles.meta}>
                         <EmojiText text={o.packs.map((p) => pick(p.title, locale)).join(", ")} />
                       </span>
                     ) : null}
+                    {o.giftTo ? <span className={`${styles.meta} ${styles.email}`}>{fill(p.giftTo, { email: o.giftTo })}</span> : null}
                     <span className={styles.meta}>
                       {o.paidAt ? date.format(o.paidAt) : ""}, {p.reference} {o.reference}
                       {o.discountCode ? `, ${fill(p.withCode, { code: o.discountCode })}` : ""}
+                      {o.giftCardCents > 0 ? `, ${fill(p.withCard, { amount: formatPrice(o.giftCardCents, locale) })}` : ""}
                     </span>
                   </span>
-                  <span className={styles.amount}>{formatPrice(o.amountCents, locale)}</span>
+                  <span className={styles.amount}>{formatPrice(o.amountCents + o.giftCardCents, locale)}</span>
                   <SiteIcon name="right" size={18} className={styles.chev} />
                 </Link>
               </li>

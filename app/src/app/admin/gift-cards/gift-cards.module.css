@@ -1,0 +1,7 @@
+/* Kinkekaardid: the store's amounts, a small field each. */
+
+.amounts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.amounts li:not(.add) { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; border: 1px solid var(--rule); border-radius: 999px; }
+.amounts li :global(.sg-input) { width: 5.5rem; border-radius: 999px; text-align: right; }
+.shop { margin-top: 28px; }
+.shop p { margin: 0 0 12px; }

@@ -1,0 +1,27 @@
+/* Buying a gift card (canvas "E-mails", 23.12, board 13). */
+
+.page { padding-block: 1.75rem 3rem; --glow: var(--glow-strong); }
+/* the glow behind the card, in the middle */
+.page::before { left: 50%; translate: -50% 0; }
+.title { margin: 1.5rem 0 0.35rem; }
+
+.amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; margin: 1.25rem 0; padding: 0; border: 0; min-width: 0; }
+.amount { position: relative; }
+.amount input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.amount span {
+  display: grid; place-items: center; min-height: 56px; border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.amount:hover span { border-color: var(--text-2); }
+.amount input:checked + span { border-color: transparent; background: var(--red); }
+.amount input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* the site's own arrow instead of the browser's */
+.select {
+  appearance: none; padding-right: 3rem; background-repeat: no-repeat; background-position: right 1rem center; background-size: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+}
+.problem { margin: 0; }
+.hint { margin: 0; color: var(--text-3); font-size: var(--t-sm); }
+.fine { margin-top: 1.25rem; color: var(--text-2); font-size: var(--t-sm); }
+.off { display: grid; justify-items: center; gap: 1.5rem; margin-top: 1.5rem; text-align: center; }

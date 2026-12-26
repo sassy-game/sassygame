@@ -24,7 +24,8 @@ export async function searchUsers(db: Q, q?: string, limit = 50) {
 }
 
 type Owned = { entitlement: typeof entitlements.$inferSelect; packTitle: typeof packs.$inferSelect.title; packSlug: string };
-type UserOrder = { order: typeof orders.$inferSelect; packTitle: typeof packs.$inferSelect.title };
+/** `packTitle` is null for a bundle and for a gift card. */
+type UserOrder = { order: typeof orders.$inferSelect; packTitle: typeof packs.$inferSelect.title | null };
 
 /** For a page of users at once (the rows that open in place): each one's packs and orders, newest first. Two queries. */
 export async function usersDetails(db: Q, ids: string[]): Promise<Map<string, { owned: Owned[]; orders: UserOrder[] }>> {
@@ -40,7 +41,7 @@ export async function usersDetails(db: Q, ids: string[]): Promise<Map<string, { 
     db
       .select({ order: orders, packTitle: packs.title })
       .from(orders)
-      .innerJoin(packs, eq(orders.packId, packs.id))
+      .leftJoin(packs, eq(orders.packId, packs.id))
       .where(inArray(orders.userId, ids))
       .orderBy(desc(orders.createdAt), desc(orders.id)),
   ]);

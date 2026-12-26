@@ -194,7 +194,7 @@ function UserDetail({ user, detail, packs, self }: { user: User; detail: Detail;
                   <td className={ui.mono} data-main>
                     <Link href={`${withParams("/admin/orders", { q: order.reference })}#tellimus-${order.id}`}>{order.reference}</Link>
                   </td>
-                  <td>{pick(packTitle, "et")}</td>
+                  <td>{packTitle ? pick(packTitle, "et") : order.kind === "gift_card" ? "Kinkekaart" : "Kolm maailma"}</td>
                   <td className={ui.num}>{euro(order.amountCents)}</td>
                   <td>
                     <OrderBadge status={order.status} />
