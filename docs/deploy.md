@@ -72,6 +72,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - [ ] Resend domain for the production domain verified. `MAIL_FROM` updated.
 - [ ] Company name, registry code and answer address filled in (admin → Kirjad): they stand under every letter.
 - [ ] Resend plan checked against the expected number of letters. `MAIL_DAILY_CAP` updated with it.
+- [ ] Decided whether the sign-in form needs a bot check: one address can ask for 30 sign-in letters a day, but many addresses together could still use up the day's share.
 - [ ] Montonio live keys in place, `PAYMENT_PROVIDER=montonio`, and one real test purchase refunded.
 - [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed).
 - [ ] Demo packs archived. Real content published.

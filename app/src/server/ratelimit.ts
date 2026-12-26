@@ -44,6 +44,8 @@ export function clientIp(headers: Pick<Headers, "get">): string {
 /** Limits per action: [slots, window in seconds]. */
 export const LIMITS = {
   loginStartIp: [10, 10 * 60],
+  /** Sign-in letters per address per day: the day's letters are few, and one visitor must not use them up for everyone. */
+  loginStartIpDay: [30, 24 * 60 * 60],
   loginStartEmail: [4, 10 * 60],
   loginCodeIp: [20, 10 * 60],
   loginCodeEmail: [10, 10 * 60],

@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
   const env = serverEnv();
   try {
     const db = getDb();
-    if (!(await allow(db, "loginStartIp", clientIp(request.headers))) || !(await allow(db, "loginStartEmail", email, { hash: true }))) {
+    const ip = clientIp(request.headers);
+    if (!(await allow(db, "loginStartIp", ip)) || !(await allow(db, "loginStartIpDay", ip)) || !(await allow(db, "loginStartEmail", email, { hash: true }))) {
       return NextResponse.json({ error: "rate" }, { status: 429 });
     }
     const devMode = !env.production && !mailConfigured();
