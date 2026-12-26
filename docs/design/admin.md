@@ -332,7 +332,7 @@ The one editor with a draft.
 - **A row opens in place** with Konto (a link to the user), Hind, Soodustus, Makstud summa, Looja, Makseviis, Makstud, "Pakk kontol", and two buttons: "Märgi tagastatuks" and "Anna pakk käsitsi".
 - A button that does not apply is disabled, with the reason beside it.
 - The line beside the buttons: "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt."
-- **A present's row** also has the part "Kingitus": from whom and the message, whether it has been opened and by whom, where its letter is, and the gift card given in place of a game the receiver already had. While it waits: the receiver's address (saved when the field is left), "Kopeeri kingituse link" and "Saada kiri uuesti", which asks first. Marking it refunded stops the link, or takes back what the receiver got from it.
+- **A present's row** also has the part "Kingitus": from whom and the message, whether it has been opened and by whom, where its letter is, and the gift card given in place of a game the receiver already had. While it waits: the receiver's address (saved when the field is left; once a letter has gone, a new address also means a new link, and the old one stops), "Kopeeri kingituse link" and "Saada kiri uuesti", which asks first. Marking it refunded stops the link, or takes back what the receiver got from it.
 - 50 rows per page, "Uuemad" and "Vanemad".
 
 ### 6.11 Kasutajad

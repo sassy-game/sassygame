@@ -29,6 +29,9 @@ export function normalizePresentToken(input: unknown): string | null {
   return v.length === 20 && [...v].every((c) => GIFT_ALPHABET.includes(c)) ? v : null;
 }
 
+/** The receiver's letter in the log of letters (mail_log); one the owner sent again has a tail of its own after it. */
+export const presentMailKey = (id: string) => `present:${id}`;
+
 // ---------------------------------------------------------------- buying
 
 export type PresentDetails = {
@@ -142,6 +145,8 @@ export async function openPresent(db: Q, input: unknown, user: { id: string; ema
     // the order first, as paying and refunding do: the other way round this and a refund could wait for each other
     const [order] = await t.select().from(orders).where(eq(orders.id, found.orderId)).for("share");
     const [present] = await t.select().from(presents).where(eq(presents.id, found.id)).for("update");
+    // the link was replaced at this very moment (savePresentReceiver): the old one opens nothing
+    if (present.token !== token) return { kind: "unknown" } as const;
     const state = presentState(present, now);
     if (state === "opened" && present.openedBy === user.id) return { kind: "mine" } as const;
     if (state !== "ready") return { kind: state } as const;

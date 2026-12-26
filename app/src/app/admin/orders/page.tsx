@@ -359,7 +359,13 @@ function PresentPart({ present, openedBy, card, paid }: { present: Present; open
               label="Saaja e-post"
               maxLength={254}
               defaultValue={present.recipientEmail}
-              hint={present.recipientEmail ? "Kui aadressis oli viga: paranda see ja saada kiri uuesti." : "Ostja lubas lingi ise edasi anda. Kui kirjutad siia aadressi, saad saajale kirja saata."}
+              hint={
+                present.sentAt
+                  ? "Kui aadressis oli viga: paranda see ja saada kiri uuesti. Kingitus saab siis uue lingi ja vana enam ei tööta, ka ostja käes olev. Ostja leiab uue oma kontolt, selle ostu alt."
+                  : present.recipientEmail
+                    ? "Kui aadressis oli viga: paranda see enne, kui kiri läheb."
+                    : "Ostja lubas lingi ise edasi anda. Kui kirjutad siia aadressi, saad saajale kirja saata."
+              }
             />
           </AdminForm>
           <div className={ui.rowActions}>

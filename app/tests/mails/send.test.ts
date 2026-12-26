@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
 import { giftCards, kvEntries, mailLog, orders } from "@/db/schema";
+import { savePresentReceiver } from "@/domain/admin/orders";
 import { createGiftCard, giftCardOfOrder } from "@/domain/gift-cards";
 import { markPaid, placeBundleOrder, placeGiftCardOrder, placeOrder, placePresentOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
@@ -404,6 +405,50 @@ describe("a present", () => {
     expect(await sendPresentMail(db, present.id, p.send, new Date(), true)).toBe("sent");
     await openPresent(db, present.token, await makeUser(db), "et");
     expect(await sendPresentMail(db, present.id, p.send, new Date(), true)).toBe("skipped");
+  });
+
+  test("a letter that went to a wrong address stops being a key: the right one gets a new link", async () => {
+    const { order, present } = await buyPresent();
+    const first = post();
+    await sendPaidMails(db, order.id, first.send);
+    // the same address again changes nothing
+    expect(await savePresentReceiver(db, present.id, { recipientEmail: "Friend@example.com" })).toMatchObject({ ok: true });
+    expect((await presentOfOrder(db, order.id))!.token).toBe(present.token);
+
+    expect(await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" })).toMatchObject({ ok: true });
+    const fixed = (await presentOfOrder(db, order.id))!;
+    expect(fixed).toMatchObject({ recipientEmail: "right@example.com", sentAt: null });
+    expect(fixed.token).not.toBe(present.token);
+    expect(await openPresent(db, present.token, await makeUser(db), "et")).toEqual({ kind: "unknown" });
+
+    // the right address gets its own letter, once, under another delivery key than the first
+    const p = post();
+    expect(await sendDuePresentMails(db, p.send)).toBe(1);
+    expect(await sendDuePresentMails(db, p.send)).toBe(0);
+    expect(p.sent.map((s) => s.mail.to)).toEqual(["right@example.com"]);
+    expect(p.sent[0].mail.text).toContain(fixed.token);
+    expect(p.sent[0].opts?.key).not.toBe(first.sent.at(-1)!.opts?.key);
+    expect(await openPresent(db, fixed.token, await makeUser(db), "et")).toMatchObject({ kind: "done" });
+  });
+
+  test("an address put right before any letter keeps the link", async () => {
+    const { order, present } = await buyPresent({ sendAt: new Date(Date.now() + 5 * 86_400_000) });
+    await sendPaidMails(db, order.id, post().send);
+    await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" });
+    expect(await presentOfOrder(db, order.id)).toMatchObject({ recipientEmail: "right@example.com", token: present.token });
+  });
+
+  test("an address put right while the letter is on its way: that letter's link stops, and it does not count as sent", async () => {
+    const { order, present } = await buyPresent();
+    const slow = post();
+    const r = await sendPresentMail(db, present.id, async (...a) => {
+      await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" });
+      return slow.send(...a);
+    });
+    expect(r).toBe("sent");
+    const fixed = (await presentOfOrder(db, order.id))!;
+    expect(fixed).toMatchObject({ recipientEmail: "right@example.com", sentAt: null });
+    expect(fixed.token).not.toBe(present.token);
   });
 
   test("the gift card given for a game they had has its own letter, to the account that opened it", async () => {

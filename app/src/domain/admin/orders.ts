@@ -1,13 +1,13 @@
-import { and, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, like, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { alias } from "drizzle-orm/pg-core";
-import { creators, entitlements, giftCards, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
+import { creators, entitlements, giftCards, mailLog, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
 import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
-import { voidPresentOfOrder } from "@/domain/presents";
+import { newPresentToken, presentMailKey, voidPresentOfOrder } from "@/domain/presents";
 import { formatPrice } from "@/lib/money";
 import { cleanText, fail, type FormResult } from "./form";
 import { pg } from "./db";
@@ -222,14 +222,28 @@ export async function orderStatusCounts(db: Q): Promise<Record<OrderStatus, numb
   return out;
 }
 
-/** What can be put right on a present that nobody has opened: a mistyped address, or one for a present that had none. Its letter can then be sent. */
+/**
+ * What can be put right on a present that nobody has opened: a mistyped address, or one for a present that had none. Its
+ * letter can then be sent. If one may have gone to the old address, the present gets a new link: whoever has that letter
+ * must not be able to open it. The buyer finds the new link on their order's page.
+ */
 export async function savePresentReceiver(db: Q, presentId: string, input: Record<string, unknown>): Promise<FormResult> {
   const recipientEmail = normalizeEmail(cleanText(input.recipientEmail));
   if (!isEmail(recipientEmail)) return fail({ recipientEmail: "Kirjuta saaja e-posti aadress, nt nimi@näide.ee." });
-  const [row] = await pg(db)
-    .update(presents)
-    .set({ recipientEmail })
-    .where(and(eq(presents.id, presentId), isNull(presents.openedAt)))
-    .returning({ id: presents.id });
-  return row ? { ok: true, value: undefined } : fail({ _: "Kingitus on juba avatud." });
+  return pg(db).transaction(async (tx): Promise<FormResult> => {
+    // locked before the log is read: a letter on its way right now is either in the log already, or waits and reads the new address
+    const [present] = await tx.select().from(presents).where(eq(presents.id, presentId)).for("update");
+    if (!present || present.openedAt) return fail({ _: "Kingitus on juba avatud." });
+    if (present.recipientEmail === recipientEmail) return { ok: true, value: undefined };
+    const key = presentMailKey(present.id);
+    const tried = await tx.select({ id: mailLog.id }).from(mailLog).where(or(eq(mailLog.key, key), like(mailLog.key, `${key}:%`))).limit(1);
+    const gone = !!present.recipientEmail && (!!present.sentAt || tried.length > 0);
+    // the old letter keeps its place in the log under another name, so the new address gets one of its own
+    if (gone) await tx.update(mailLog).set({ key: `${key}:${crypto.randomUUID()}` }).where(eq(mailLog.key, key));
+    await tx
+      .update(presents)
+      .set({ recipientEmail, ...(gone ? { token: newPresentToken(), sentAt: null } : {}) })
+      .where(eq(presents.id, present.id));
+    return { ok: true, value: undefined };
+  });
 }

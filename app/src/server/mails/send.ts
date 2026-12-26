@@ -7,7 +7,7 @@ import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
 import { giftCardOfOrder, type GiftCard } from "@/domain/gift-cards";
 import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
 import { isBundleOrder, isShortOrder, type Order } from "@/domain/orders";
-import { presentOfOrder, presentState, type Present } from "@/domain/presents";
+import { presentMailKey, presentOfOrder, presentState, type Present } from "@/domain/presents";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
@@ -47,7 +47,8 @@ async function claim(db: Q, key: string, kind: string, now: Date): Promise<strin
  */
 export async function sendOnce(
   db: Q,
-  opts: { key: string; kind: string; share?: MailShare; send?: Send; now?: Date },
+  // perRow: once per row of the log, not per key for the mail service too (the same key can later stand for another letter)
+  opts: { key: string; kind: string; share?: MailShare; send?: Send; now?: Date; perRow?: boolean },
   build: () => Promise<Mail | null>,
 ): Promise<Sent> {
   const now = opts.now ?? new Date();
@@ -61,7 +62,7 @@ export async function sendOnce(
       await finish("skipped");
       return "skipped";
     }
-    const r = await (opts.send ?? sendMail)(db, mail, { key: opts.key, share: opts.share });
+    const r = await (opts.send ?? sendMail)(db, mail, { key: opts.perRow ? `${opts.key}:${id}` : opts.key, share: opts.share });
     if (r.ok) {
       await finish("sent");
       return "sent";
@@ -172,12 +173,18 @@ export async function sendPresentMail(db: Q, presentId: string, send?: Send, now
   const [present] = await db.select().from(presents).where(eq(presents.id, presentId)).limit(1);
   if (!present || !presentSendable(present, now)) return "skipped";
   if (!again && (present.sentAt || (present.sendAt && present.sendAt > now))) return "skipped";
-  const to = present.recipientEmail!;
-  const sent = await sendOnce(db, { key: again ? `present:${present.id}:${crypto.randomUUID()}` : `present:${present.id}`, kind: "present", send, now }, async () => {
-    const [settings, [order]] = await Promise.all([loadMailSettings(db), db.select().from(orders).where(eq(orders.id, present.orderId)).limit(1)]);
-    return addressed(to, presentLetter(context(settings), localeOf(present.locale), { present, packs: await letterPacks(db, order) }), settings);
+  const key = presentMailKey(present.id);
+  let token = present.token;
+  const sent = await sendOnce(db, { key: again ? `${key}:${crypto.randomUUID()}` : key, kind: "present", send, now, perRow: true }, async () => {
+    // read again now that the log has this letter: the address may just have been put right (savePresentReceiver)
+    const [fresh] = await db.select().from(presents).where(eq(presents.id, present.id)).for("share");
+    if (!fresh || !presentSendable(fresh, now)) return null;
+    token = fresh.token;
+    const [settings, [order]] = await Promise.all([loadMailSettings(db), db.select().from(orders).where(eq(orders.id, fresh.orderId)).limit(1)]);
+    return addressed(fresh.recipientEmail!, presentLetter(context(settings), localeOf(fresh.locale), { present: fresh, packs: await letterPacks(db, order) }), settings);
   });
-  if (sent === "sent") await db.update(presents).set({ sentAt: now }).where(eq(presents.id, present.id));
+  // only while that letter's link is still the present's
+  if (sent === "sent") await db.update(presents).set({ sentAt: now }).where(and(eq(presents.id, present.id), eq(presents.token, token)));
   return sent;
 }
 
