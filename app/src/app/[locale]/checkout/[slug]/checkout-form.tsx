@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import { formatPrice } from "@/lib/money";
 import styles from "../checkout.module.css";
+import { NowTick } from "../now-tick";
 import type { CheckoutState } from "./state";
 
 type T = Dict["store"]["checkout"];
@@ -29,6 +30,7 @@ export function CheckoutForm({
   const [state, formAction, pending] = useActionState(action, initial);
   const [code, setCode] = useState(initial.code);
   const [intent, setIntent] = useState<"check" | "pay">("check");
+  const [now, setNow] = useState(false);
   const total = formatPrice(state.totalCents, locale);
 
   return (
@@ -75,7 +77,10 @@ export function CheckoutForm({
         </div>
       </dl>
 
-      {state.error && (
+      {state.priceCents > 0 && (
+        <NowTick checked={now} onChange={setNow} missing={state.error === "consent" && !now} text={t.nowOne} error={t.errors.consent} />
+      )}
+      {state.error && state.error !== "consent" && (
         <p className="sg-error" role="alert">
           {t.errors[state.error]}
         </p>

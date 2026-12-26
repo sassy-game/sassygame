@@ -340,6 +340,16 @@ The one editor with a draft.
 - **Columns:** E-post, Konto loodud, Viimati nähtud, Keel, Pakke.
 - **A row opens in place** with the account's details, "Pakid (N)" (each with "Võta ära"), a pack select with "Anna pakk", links to the account's orders, and "Kustuta konto".
 
+### 6.12 Kirjad
+
+- **Three figures** (wide screens): who asked for offers, by language; letters sent today of the day's limit; where answers go.
+- **"Pood saadab ise":** a row per letter with when it goes, to whom and how many in 30 days. A tap opens its editor.
+- **"Sinu ettevõte":** the name, registry code and answer address under every letter. A made-up example until the name is filled in.
+- **A letter's editor** (`AdminForm autosave`): subject, heading, text and button in three languages, and beside them the letter as it will look, drawn by the server from what is typed (on a phone behind "Vaata kirja"). An emptied field goes back to the original text.
+- **Words the shop fills in** ("{kood}") have a button each; one the letter does not know is refused under its field.
+- **"Saada proov mulle"** sends exactly what is shown, only ever to the signed-in admin's own address.
+- What is not hers to change is said by the letter itself: the order's facts, the 14-day sentence, how long a code works.
+
 ## 7. Phone
 
 The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's phone breakpoint (under 768px), like the rest of the phone layout. Everything here is hidden from 768px up (`.phoneOnly`); what the phone replaces is hidden below it (`.wideOnly`). The wide layout is unchanged.

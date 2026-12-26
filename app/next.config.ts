@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // The service worker must never be cached by the browser's HTTP cache, or an update would wait for days.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
+      // The letters' fonts are asked for by mail programs, from no site at all.
+      { source: "/mail/fonts/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Signed-in pages and admin are private.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // The design review overview shows each option in a frame of its own: same-site frames only, never indexed.

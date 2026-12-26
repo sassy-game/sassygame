@@ -6,25 +6,6 @@
 .form :global(.sg-field) { margin: 0; }
 .newHere { margin: 1rem 0 0; text-align: center; color: var(--text-3); font-size: var(--t-sm); }
 
-/* Consent: the whole row is the control, at least 48px tall. A drawn box over a real, visually hidden checkbox. */
-.agree {
-  position: relative; display: flex; align-items: flex-start; gap: 0.75rem; min-height: 48px;
-  margin: 0 -0.6rem; padding: 0.6rem; border-radius: var(--r-sm);
-  color: var(--text-2); font-size: var(--t-sm); line-height: 1.45; cursor: pointer;
-}
-.agree:hover { background: var(--surface); }
-.agree a { color: var(--text); }
-.agree input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.box {
-  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -1px;
-  border: 1.5px solid var(--line-2); border-radius: 7px; color: var(--on-accent);
-}
-.box svg { opacity: 0; }
-.agree input:checked + .box { background: var(--accent); border-color: var(--accent); }
-.agree input:checked + .box svg { opacity: 1; }
-.agree input:focus-visible + .box { outline: 2px solid var(--focus); outline-offset: 2px; }
-.optional { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--t-xs); }
-
 /* A hand of three card backs rising from the bottom edge. Decoration only; gone when the screen is short (keyboard open). */
 .hand { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; overflow: hidden; pointer-events: none; }
 .hand > :global(.sg-card) {

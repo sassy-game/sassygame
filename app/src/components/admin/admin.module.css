@@ -1031,9 +1031,9 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
     .details[open]::details-content { block-size: auto; }
   }
 }
-.preview { max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 14px; margin-bottom: 12px; background: var(--paper); }
-.preview ol { margin: 0; padding: 8px 10px 8px 2.4rem; font-size: 13.5px; display: grid; gap: 3px; }
-.preview li::marker { color: var(--ink-3); }
+.pastePreview { max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 14px; margin-bottom: 12px; background: var(--paper); }
+.pastePreview ol { margin: 0; padding: 8px 10px 8px 2.4rem; font-size: 13.5px; display: grid; gap: 3px; }
+.pastePreview li::marker { color: var(--ink-3); }
 .code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.85rem; background: var(--sunk); border-radius: 5px; padding: 1px 5px; }
 
 .copy { display: flex; gap: 6px; align-items: center; min-width: 0; }
@@ -1154,6 +1154,13 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .preview[data-open] .previewBody { display: block; }
 .previewText { max-width: 64ch; margin-top: 1.5rem; }
 .previewEmpty { margin: 0; color: var(--text-3); }
+/* a letter's picture: its subject as the inbox shows it, and the letter in a frame as wide as a phone */
+.mailWords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 6px; font-size: 13px; color: var(--ink-3); }
+.mailWords button { cursor: pointer; }
+.mailButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.previewBody.mailFrame { width: 100%; max-width: 392px; padding: 0; overflow: hidden; border: 1px solid var(--rule); }
+.mailFrame > p { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.mailFrame iframe { display: block; width: 100%; height: min(680px, 74svh); border: 0; background: var(--black); }
 @container (min-width: 1000px) {
   .writeSplit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   .preview { position: sticky; top: 72px; }
@@ -1161,6 +1168,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
   .previewToggle { display: none; }
 }
 @media (max-width: 767px) {
+  .mailWords button { min-height: 44px; padding-inline: 16px; }
   /* a form with its one switch: the fields have no tabs of their own */
   form:has(.formLangPhone) .tabs { display: none; }
   /* ...so the label's line has room for the tool's name, and the text under the bar does not move */

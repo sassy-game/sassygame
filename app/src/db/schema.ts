@@ -365,6 +365,11 @@ export const orders = pgTable(
     provider: text("provider").notNull(),
     providerOrderId: text("provider_order_id"),
     locale: text("locale").notNull().default("et"),
+    /**
+     * When the buyer ticked "open it right away, I then have no 14-day right to return it" (the checkout asks it for
+     * everything that costs money). The purchase letter repeats it: the law wants both. Null on orders from before 26.12.
+     */
+    immediateAccessAt: timestamp("immediate_access_at", { withTimezone: true }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
@@ -390,6 +395,30 @@ export const orderPacks = pgTable(
     priceCents: integer("price_cents").notNull(),
   },
   (t) => [primaryKey({ columns: [t.orderId, t.packId] }), index("order_packs_pack_idx").on(t.packId)],
+);
+
+// ---------------------------------------------------------------- e-mails
+
+export const mailStatusEnum = pgEnum("mail_status", ["sending", "sent", "failed", "skipped"]);
+
+/**
+ * One row per letter the shop sends by itself: so that none goes out twice (`key`), one that failed is tried again, and
+ * the owner sees how many went out. No address and no text is kept.
+ */
+export const mailLog = pgTable(
+  "mail_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** What this letter is about, once: "order:<id>". */
+    key: text("key").notNull(),
+    kind: text("kind").notNull(),
+    status: mailStatusEnum("status").notNull().default("sending"),
+    attempts: integer("attempts").notNull().default(1),
+    createdAt: created(),
+    updatedAt: updated(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("mail_log_key").on(t.key), index("mail_log_kind_idx").on(t.kind, t.sentAt)],
 );
 
 // ---------------------------------------------------------------- journal and pages

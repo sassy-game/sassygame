@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
+import { TickRow } from "@/components/site/tick-row";
 import styles from "./login.module.css";
 
 type T = Dict["account"]["login"];
@@ -112,33 +113,16 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
           required
         />
       </div>
-      <label className={styles.agree}>
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span className={styles.box} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16">
-            <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <span>
-          {before}
-          <Link href={termsHref} target="_blank">
-            {t.termsLink}
-          </Link>
-          {after}
-        </span>
-      </label>
-      <label className={styles.agree}>
-        <input type="checkbox" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
-        <span className={styles.box} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16">
-            <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <span>
-          {t.offers}
-          <small className={styles.optional}>{t.offersHint}</small>
-        </span>
-      </label>
+      <TickRow checked={consent} onChange={setConsent}>
+        {before}
+        <Link href={termsHref} target="_blank">
+          {t.termsLink}
+        </Link>
+        {after}
+      </TickRow>
+      <TickRow checked={offers} onChange={setOffers} small={t.offersHint}>
+        {t.offers}
+      </TickRow>
       {error && <p className="sg-error" role="alert">{t.errors[error]}</p>}
       <button className="sg-btn sg-btn--primary sg-btn--lg sg-btn--block" disabled={busy}>
         {busy ? t.sending : t.send}

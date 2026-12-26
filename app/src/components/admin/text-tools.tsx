@@ -15,9 +15,10 @@ import styles from "./admin.module.css";
 const LINE_MARKS = ["## ", "- ", "• ", "> "];
 
 type Area = HTMLTextAreaElement;
+type Field = HTMLTextAreaElement | HTMLInputElement;
 
 /** Replaces value[start, end) with `text`, selects [selStart, selEnd), and lets the field and the form hear of it. */
-function replace(ta: Area, start: number, end: number, text: string, selStart: number, selEnd: number) {
+export function replace(ta: Field, start: number, end: number, text: string, selStart: number, selEnd: number) {
   ta.focus();
   ta.setSelectionRange(start, end);
   // insertText keeps the browser's undo; where it is missing, set the text by hand (no undo, same result)

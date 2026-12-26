@@ -122,6 +122,9 @@ export const store = area(
       pay: "Maksa {amount}",
       getFree: "Võta tasuta",
       working: "Hetk…",
+      // \u2060: no line break after the hyphen of "14-päevast"
+      nowOne: "Ava pakk kohe. Saan aru, et siis ei ole mul 14-\u2060päevast tagastusõigust.",
+      nowAll: "Ava pakid kohe. Saan aru, et siis ei ole mul 14-\u2060päevast tagastusõigust.",
       errors: {
         unknown: "Sellist koodi pole.",
         inactive: "See kood ei kehti.",
@@ -129,6 +132,7 @@ export const store = area(
         expired: "Selle koodi aeg on läbi.",
         usedUp: "See kood on juba ära kasutatud.",
         held: "Selle koodi viimased kasutused on pooleli olevates ostudes. Proovi poole tunni pärast uuesti.",
+        consent: "Märgi see kast, siis saad maksta.",
         rate: "Liiga palju katseid. Oota mõni minut ja proovi uuesti.",
         notAvailable: "Makseid ei saa praegu vastu võtta. Proovi hiljem uuesti.",
         provider: "Makset ei õnnestunud alustada. Proovi uuesti.",
@@ -279,6 +283,8 @@ export const store = area(
       pay: "Pay {amount}",
       getFree: "Get it free",
       working: "One moment…",
+      nowOne: "Open the pack right away. I understand that I then have no 14-\u2060day right to return it.",
+      nowAll: "Open the packs right away. I understand that I then have no 14-\u2060day right to return them.",
       errors: {
         unknown: "That code does not exist.",
         inactive: "This code is not valid.",
@@ -286,6 +292,7 @@ export const store = area(
         expired: "This code has expired.",
         usedUp: "This code has been used up.",
         held: "The last uses of this code are held by checkouts in progress. Try again in half an hour.",
+        consent: "Tick this box and you can pay.",
         rate: "Too many tries. Wait a few minutes and try again.",
         notAvailable: "Payments are not available right now. Please try again later.",
         provider: "The payment could not be started. Please try again.",
@@ -436,6 +443,8 @@ export const store = area(
       pay: "Оплатить {amount}",
       getFree: "Получить бесплатно",
       working: "Секунду…",
+      nowOne: "Откройте набор сразу. Я понимаю, что тогда у меня нет 14-\u2060дневного права на возврат.",
+      nowAll: "Откройте наборы сразу. Я понимаю, что тогда у меня нет 14-\u2060дневного права на возврат.",
       errors: {
         unknown: "Такого промокода нет.",
         inactive: "Этот промокод недействителен.",
@@ -443,6 +452,7 @@ export const store = area(
         expired: "Срок действия промокода истёк.",
         usedUp: "Этот промокод уже израсходован.",
         held: "Последние использования этого промокода заняты незавершёнными покупками. Попробуйте через полчаса.",
+        consent: "Отметьте этот пункт, и можно будет оплатить.",
         rate: "Слишком много попыток. Подождите несколько минут.",
         notAvailable: "Оплата сейчас недоступна. Попробуйте позже.",
         provider: "Не удалось начать оплату. Попробуйте снова.",

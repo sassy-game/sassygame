@@ -6,6 +6,7 @@ export const LOCAL_DATABASE_URL = "postgres://postgres:postgres@localhost:5436/s
 
 const OPTIONAL = [
   "RESEND_API_KEY",
+  "MAIL_DAILY_CAP",
   "R2_ACCOUNT_ID",
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",

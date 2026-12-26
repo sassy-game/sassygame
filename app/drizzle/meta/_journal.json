@@ -64,6 +64,13 @@
       "when": 1798208309038,
       "tag": "0008_free_scenario",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798286680696,
+      "tag": "0009_mails",
+      "breakpoints": true
     }
   ]
 }

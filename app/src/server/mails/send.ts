@@ -1,0 +1,151 @@
+import { and, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import type { Q } from "@/db/client";
+import { mailLog, orderPacks, orders, packs } from "@/db/schema";
+import { pg } from "@/domain/admin/db";
+import { loadBundleSettings } from "@/domain/bundle";
+import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
+import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
+import type { Order } from "@/domain/orders";
+import { isLocale, type Locale } from "@/i18n/config";
+import { serverEnv } from "../env";
+import { logFailure } from "../log";
+import { sendMail, type Mail, type MailOptions, type MailResult } from "../mail";
+import type { Letter } from "./layout";
+import { loginLetter, orderLetter, replyTo, type LetterPack } from "./letters";
+
+// Sending the shop's own letters. A letter must never break a purchase: everything here answers with a result and logs
+// its failures; a purchase letter that did not go out is tried again by the daily mail run (api/cron/mail).
+
+export type Send = (db: Q, mail: Mail, opts?: MailOptions) => Promise<MailResult>;
+export type Sent = "sent" | "already" | "failed" | "skipped" | "held";
+
+/** A letter is tried this many times in all. */
+export const MAX_ATTEMPTS = 5;
+/** A "sending" row older than this belongs to a request that died: another may take it over. */
+const STUCK_MS = 10 * 60_000;
+
+/** Takes the letter `key` for this call, or null when it went out already, is on its way, or was tried too often. */
+async function claim(db: Q, key: string, kind: string, now: Date): Promise<string | null> {
+  const stuck = new Date(now.getTime() - STUCK_MS);
+  const rows = await pg(db)
+    .insert(mailLog)
+    .values({ key, kind, createdAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: mailLog.key,
+      set: { status: "sending", attempts: sql`${mailLog.attempts} + 1`, updatedAt: now },
+      setWhere: and(lt(mailLog.attempts, MAX_ATTEMPTS), or(eq(mailLog.status, "failed"), and(eq(mailLog.status, "sending"), lt(mailLog.updatedAt, stuck)))),
+    })
+    .returning({ id: mailLog.id });
+  return rows[0]?.id ?? null;
+}
+
+/**
+ * Sends the letter `key` at most once. `build` makes it only when it is this call's to send; null = there is nothing to
+ * send after all. An offer held back by the day's share is forgotten again, so the next run finds it.
+ */
+export async function sendOnce(
+  db: Q,
+  opts: { key: string; kind: string; marketing?: boolean; send?: Send; now?: Date },
+  build: () => Promise<Mail | null>,
+): Promise<Sent> {
+  const now = opts.now ?? new Date();
+  const id = await claim(db, opts.key, opts.kind, now);
+  if (!id) return "already";
+  const finish = (status: "sent" | "failed" | "skipped") =>
+    db.update(mailLog).set({ status, updatedAt: now, ...(status === "sent" ? { sentAt: now } : {}) }).where(eq(mailLog.id, id));
+  try {
+    const mail = await build();
+    if (!mail) {
+      await finish("skipped");
+      return "skipped";
+    }
+    const r = await (opts.send ?? sendMail)(db, mail, { key: opts.key, marketing: opts.marketing });
+    if (r.ok) {
+      await finish("sent");
+      return "sent";
+    }
+    if (r.reason === "daily_cap") {
+      await db.delete(mailLog).where(eq(mailLog.id, id));
+      return "held";
+    }
+    // no mail key (local development): not a failure to try again later
+    await finish(r.reason === "not_configured" ? "skipped" : "failed");
+    return r.reason === "not_configured" ? "skipped" : "failed";
+  } catch (e) {
+    logFailure(`[mails] ${opts.kind}`, e);
+    await finish("failed").catch(() => {});
+    return "failed";
+  }
+}
+
+const context = (settings: MailSettings) => ({ settings, site: serverEnv().SITE_URL });
+const addressed = (to: string, letter: Letter, settings: MailSettings): Mail => ({ to, ...letter, replyTo: replyTo(settings) });
+
+/** The sign-in letter. Its words come from the admin; if they cannot be read, the default ones go out: a code cannot wait. */
+export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link: string; code: string }, send: Send = sendMail): Promise<MailResult> {
+  let settings = parseMailSettings(null, null);
+  try {
+    settings = await loadMailSettings(db);
+  } catch (e) {
+    logFailure("[mails] the letters' words could not be read", e);
+  }
+  const r = await send(db, addressed(d.to, loginLetter(context(settings), d.locale, d), settings));
+  // only for the owner's count of letters; no address with it
+  if (r.ok) {
+    try {
+      await db.insert(mailLog).values({ key: `login:${crypto.randomUUID()}`, kind: "login", status: "sent", sentAt: new Date() });
+    } catch (e) {
+      logFailure("[mails] a sign-in letter was not counted", e);
+    }
+  }
+  return r;
+}
+
+const packColumns = { slug: packs.slug, kind: packs.kind, title: packs.title, coverKey: packs.coverKey };
+
+/** The order's packs as a letter shows them; a bundle's three in world order. */
+export async function letterPacks(db: Q, order: Pick<Order, "id" | "packId">): Promise<LetterPack[]> {
+  if (order.packId) return db.select(packColumns).from(packs).where(eq(packs.id, order.packId)).limit(1);
+  const rows = await db.select(packColumns).from(orderPacks).innerJoin(packs, eq(orderPacks.packId, packs.id)).where(eq(orderPacks.orderId, order.id));
+  const rank = (p: LetterPack) => WORLDS.indexOf(WORLD_OF_KIND[p.kind]);
+  return rows.sort((a, b) => rank(a) - rank(b));
+}
+
+/** The purchase letter of a paid order, once. Safe to call from every door a payment comes in by. */
+export async function sendOrderMail(db: Q, orderId: string, send?: Send, now = new Date()): Promise<Sent> {
+  const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  if (!order || order.status !== "paid") return "skipped";
+  return sendOnce(db, { key: `order:${order.id}`, kind: order.packId ? "order" : "bundle", send, now }, async () => {
+    const [settings, list] = await Promise.all([loadMailSettings(db), letterPacks(db, order)]);
+    const bundleTitle = order.packId ? null : (await loadBundleSettings(db)).title;
+    const locale = isLocale(order.locale) ? order.locale : "et";
+    return addressed(order.email, orderLetter(context(settings), locale, { order, packs: list, bundleTitle }), settings);
+  });
+}
+
+const RETRY_DAYS = 3;
+
+/**
+ * The daily run's safety net: paid orders of the last three days whose letter never went out (the request died, or
+ * Resend did not answer). Only orders with the checkout's tick: older ones are from before the letters.
+ */
+export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date()): Promise<number> {
+  const since = new Date(now.getTime() - RETRY_DAYS * 86_400_000);
+  const missed = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .leftJoin(mailLog, eq(mailLog.key, sql`'order:' || ${orders.id}::text`))
+    .where(and(eq(orders.status, "paid"), gte(orders.paidAt, since), isNotNull(orders.immediateAccessAt), or(isNull(mailLog.id), inArray(mailLog.status, ["failed", "sending"]))))
+    .limit(50);
+  let n = 0;
+  for (const o of missed) if ((await sendOrderMail(db, o.id, send, now)) === "sent") n += 1;
+  return n;
+}
+
+const LOG_DAYS = 400;
+
+/** Old rows of the send log: nothing is sent again after so long, and the admin counts 30 days. */
+export async function sweepMailLog(db: Q, now = new Date()): Promise<number> {
+  const old = new Date(now.getTime() - LOG_DAYS * 86_400_000);
+  return (await pg(db).delete(mailLog).where(lt(mailLog.createdAt, old)).returning({ id: mailLog.id })).length;
+}

@@ -8,8 +8,8 @@ import { issueLogin } from "@/server/auth";
 import { serverEnv } from "@/server/env";
 import { logFailure } from "@/server/log";
 import { sameOrigin } from "@/server/origin";
-import { loginMail } from "@/server/login-mail";
-import { mailConfigured, sendMail } from "@/server/mail";
+import { mailConfigured } from "@/server/mail";
+import { sendLoginMail } from "@/server/mails/send";
 import { allow, clientIp } from "@/server/ratelimit";
 import { OFFERS_COOKIE, offersCookieOptions } from "@/server/session";
 
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     const next = safeNext(parsed.data.next, `/${locale}/account`);
     const link = `${env.SITE_URL}/${locale}/login/confirm?t=${encodeURIComponent(login.token)}&n=${encodeURIComponent(next)}`;
     if (!devMode) {
-      const sent = await sendMail(db, loginMail(email, locale, link, login.code));
+      const sent = await sendLoginMail(db, { to: email, locale, link, code: login.code });
       if (!sent.ok) return NextResponse.json({ error: "mail" }, { status: 503 });
     }
     const res = NextResponse.json(devMode ? { ok: true, devCode: login.code, devLink: link } : { ok: true });

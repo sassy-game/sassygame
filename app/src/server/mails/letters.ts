@@ -1,0 +1,163 @@
+import { photoNameFor } from "@/components/photo/photos";
+import { formatDate } from "@/components/content/format";
+import { WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
+import { wordsOf, type MailSettings } from "@/domain/mails";
+import type { Order } from "@/domain/orders";
+import type { Locale } from "@/i18n/config";
+import { getDict } from "@/i18n/dict";
+import { pick, type I18n } from "@/i18n/field";
+import { formatPrice } from "@/lib/money";
+import { routes } from "@/lib/routes";
+import { mediaUrl } from "../media-url";
+import { makeLetter, type Footer, type Letter, type Part, type Row } from "./layout";
+
+// The shop's own letters, each made from the owner's words (domain/mails.ts) and what the letter is about. Pure: the
+// admin's picture of a letter, the tests and the real thing all come from here.
+
+/** The lines that are not the owner's to change: what the law wants, how long a code works, the foot. */
+const FIXED = {
+  et: {
+    codeNote: "Kehtib 30 minutit, töötab ühe korra",
+    orButton: "Või vajuta nuppu:",
+    whyLogin: "Kui sa ei palunud sisselogimist, kustuta see kiri.",
+    whyOrder: "See kiri kinnitab sinu ostu. Hoia see alles.",
+    inboxLogin: "Kehtib 30 minutit.",
+    inboxOrder: "Pakk ootab sind Minu mängude all.",
+    inboxBundle: "Pakid ootavad sind Minu mängude all.",
+    order: "Tellimus",
+    date: "Kuupäev",
+    discount: "Soodustus",
+    paid: "Makstud",
+    nowOne: "Maksmisel palusid paki kohe avada ja kinnitasid, et 14-päevast tagastusõigust sel juhul ei ole.",
+    nowAll: "Maksmisel palusid pakid kohe avada ja kinnitasid, et 14-päevast tagastusõigust sel juhul ei ole.",
+    terms: "Ostu- ja tagastustingimused",
+    reg: "reg",
+    questions: "Küsimused:",
+    adults: "Ainult 18+",
+  },
+  en: {
+    codeNote: "Works once, for 30 minutes",
+    orButton: "Or tap the button:",
+    whyLogin: "If you did not ask to sign in, delete this e-mail.",
+    whyOrder: "This e-mail confirms your purchase. Keep it.",
+    inboxLogin: "Works for 30 minutes.",
+    inboxOrder: "The pack is waiting in My games.",
+    inboxBundle: "The packs are waiting in My games.",
+    order: "Order",
+    date: "Date",
+    discount: "Discount",
+    paid: "Paid",
+    nowOne: "At checkout you asked us to open the pack right away and confirmed that the 14-day right of withdrawal then no longer applies.",
+    nowAll: "At checkout you asked us to open the packs right away and confirmed that the 14-day right of withdrawal then no longer applies.",
+    terms: "Purchase and refund terms",
+    reg: "reg",
+    questions: "Questions:",
+    adults: "18+ only",
+  },
+  ru: {
+    codeNote: "Действует 30 минут, срабатывает один раз",
+    orButton: "Или нажмите на кнопку:",
+    whyLogin: "Если вы не запрашивали вход, удалите это письмо.",
+    whyOrder: "Это письмо подтверждает вашу покупку. Сохраните его.",
+    inboxLogin: "Действует 30 минут.",
+    inboxOrder: "Набор ждёт вас в «Моих играх».",
+    inboxBundle: "Наборы ждут вас в «Моих играх».",
+    order: "Заказ",
+    date: "Дата",
+    discount: "Скидка",
+    paid: "Оплачено",
+    nowOne: "При оплате вы попросили сразу открыть набор и подтвердили, что в этом случае 14-дневного права на отказ от покупки нет.",
+    nowAll: "При оплате вы попросили сразу открыть наборы и подтвердили, что в этом случае 14-дневного права на отказ от покупки нет.",
+    terms: "Условия покупки и возврата",
+    reg: "рег. №",
+    questions: "Вопросы:",
+    adults: "Только 18+",
+  },
+} satisfies Record<Locale, Record<string, string>>;
+
+export type LetterContext = { settings: MailSettings; site: string };
+
+function footer({ settings }: LetterContext, locale: Locale, why: string): Footer {
+  const f = FIXED[locale];
+  const c = settings.company;
+  return {
+    why,
+    company: [c.name, c.regCode && `${f.reg} ${c.regCode}`].filter(Boolean).join(", "),
+    ...(c.email ? { questions: { label: f.questions, email: c.email } } : {}),
+    adults: f.adults,
+  };
+}
+
+/** Where an answer to a letter goes: the owner's address, once it is filled in. */
+export const replyTo = (s: MailSettings) => s.company.email || undefined;
+
+export type LetterPack = { slug: string; kind: PackKind; title: I18n; coverKey: string | null };
+
+/** A pack's picture in a letter: its own cover, or our photo in the shape the letter needs (public/mail). */
+export function packPicture(site: string, pack: Pick<LetterPack, "slug" | "kind" | "coverKey">, shape: "top" | "card"): string {
+  if (pack.coverKey) return site + mediaUrl(pack.coverKey);
+  return `${site}/mail/${shape}/${photoNameFor(pack.slug, WORLD_OF_KIND[pack.kind])}.jpg`;
+}
+
+/** The sign-in letter: the code, large, and a button that does the same. */
+export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: string; link: string }): Letter {
+  const f = FIXED[locale];
+  const w = wordsOf(ctx.settings.texts.login, locale, { kood: d.code });
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: f.inboxLogin,
+    parts: [
+      { is: "heading", text: w.heading },
+      { is: "text", text: w.text },
+      { is: "code", code: d.code, note: f.codeNote, large: true },
+      { is: "text", text: f.orButton },
+      { is: "button", label: w.button, href: d.link },
+    ],
+    footer: footer(ctx, locale, f.whyLogin),
+  });
+}
+
+export type OrderForLetter = Pick<Order, "reference" | "priceCents" | "discountCents" | "discountCode" | "amountCents" | "paidAt" | "createdAt" | "immediateAccessAt">;
+
+/** The purchase letter, for one pack or for the bundle's three. */
+export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: OrderForLetter; packs: LetterPack[]; bundleTitle: I18n | null }): Letter {
+  const f = FIXED[locale];
+  const { order, packs } = d;
+  const bundle = d.bundleTitle !== null;
+  const title = (p: LetterPack) => pick(p.title, locale);
+  const bundleName = pick(d.bundleTitle, locale);
+  const w = wordsOf(ctx.settings.texts[bundle ? "bundle" : "order"], locale, { pakk: packs[0] ? title(packs[0]) : "", komplekt: bundleName });
+  const worlds = getDict(locale).common.worlds;
+  const money = (cents: number) => formatPrice(cents, locale);
+
+  const rows: Row[] = [
+    { label: f.order, value: order.reference },
+    { label: f.date, value: formatDate(order.paidAt ?? order.createdAt, locale).replace(/ /g, "\u00a0") },
+    ...(bundle
+      ? packs.map((p) => ({ label: title(p), value: worlds[WORLD_OF_KIND[p.kind]].title }))
+      : [{ label: packs[0] ? title(packs[0]) : "SASSYGAME", value: money(order.priceCents) }]),
+    ...(order.discountCents > 0 ? [{ label: order.discountCode ? `${f.discount} ${order.discountCode}` : f.discount, value: `−${money(order.discountCents)}` }] : []),
+    { label: f.paid, value: money(order.amountCents), strong: true },
+  ];
+  const href = ctx.site + (bundle || !packs[0] ? routes.my(locale) : routes.play(locale, packs[0].slug));
+  const parts: Part[] = [
+    ...(bundle
+      ? [{ is: "hand", photos: packs.map((p) => packPicture(ctx.site, p, "card")) } as const]
+      : packs[0]
+        ? // our own photos fade into the black by themselves; an uploaded cover does not, so it stands as a card
+          [packs[0].coverKey ? ({ is: "card", photo: packPicture(ctx.site, packs[0], "card"), title: "" } as const) : ({ is: "picture", photo: packPicture(ctx.site, packs[0], "top"), href } as const)]
+        : []),
+    { is: "heading", text: w.heading },
+    { is: "text", text: w.text, strong: bundle || !packs[0] ? undefined : title(packs[0]) },
+    { is: "button", label: w.button, href },
+    { is: "rows", rows },
+    {
+      is: "fine",
+      text: order.immediateAccessAt ? (bundle ? f.nowAll : f.nowOne) : "",
+      link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") },
+    },
+  ];
+  return makeLetter({ locale, site: ctx.site, subject: w.subject, preheader: bundle ? f.inboxBundle : f.inboxOrder, parts, footer: footer(ctx, locale, f.whyOrder) });
+}

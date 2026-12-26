@@ -114,7 +114,7 @@ export function BulkPasteFields({ types, existing }: { types: Option[]; existing
         <FieldError name="text" />
       </div>
       {preview ? (
-        <div className={styles.preview} aria-live="polite">
+        <div className={styles.pastePreview} aria-live="polite">
           <ol>
             {preview.ok.map((line, i) => (
               <li key={i}>{line}</li>

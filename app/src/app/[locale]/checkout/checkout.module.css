@@ -20,6 +20,10 @@
 .total { padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: var(--t-lg); font-weight: 600; }
 .total dt { color: var(--text); }
 
+/* the 14-day tick, above the pay button */
+.now { margin: 0 0 1.25rem; }
+.nowError { margin: 0.5rem 0 0; color: var(--red-ink); font-size: var(--t-sm); font-weight: 600; }
+
 .fine { margin-top: 1.25rem; color: var(--text-2); font-size: var(--t-sm); }
 
 .test { border: 2px dashed var(--warn); }

@@ -1,6 +1,6 @@
 import type { CodeProblem } from "@/domain/discounts";
 
-export type CheckoutError = CodeProblem | "rate" | "notAvailable" | "provider" | "server";
+export type CheckoutError = CodeProblem | "consent" | "rate" | "notAvailable" | "provider" | "server";
 
 /** What the checkout form shows. The amounts always come from the server (the pack row and the code row). */
 export type CheckoutState = {
