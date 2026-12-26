@@ -40,6 +40,8 @@ export type Part =
   /** The red gift card: the logo, the amount, what it is. */
   | { is: "gift"; amount: string; label: string }
   | { is: "heading"; text: string }
+  /** The old price struck through and the new one. */
+  | { is: "price"; old: string; now: string }
   /** Paragraphs split by an empty line. `strong`: a first line in white. */
   | { is: "text"; text: string; strong?: string; big?: boolean }
   | { is: "code"; label?: string; code: string; note?: string; large?: boolean }
@@ -119,6 +121,8 @@ function partHtml(p: Part, site: string): string {
         `<h1 style="margin:0;font-family:${TITLE};font-weight:600;font-size:42px;line-height:1.05;letter-spacing:0.01em;text-transform:uppercase;color:${C.text};word-break:break-word">${withBreaks(p.text)}</h1>`,
         "padding:20px 26px 0",
       );
+    case "price":
+      return row(`<p style="${P.replace("17px", "22px")}"><s style="color:${C.text3}">${esc(p.old)}</s>&nbsp; <b style="color:${C.text};font-weight:600">${esc(p.now)}</b></p>`, SIDE);
     case "text": {
       const style = p.big ? P.replace("17px", "19px").replace(C.text2, C.text) : P;
       const first = p.strong ? `<b style="color:${C.text};font-weight:600">${esc(p.strong)}</b><br>` : "";
@@ -216,6 +220,8 @@ function partText(p: Part): string {
       return `${p.label}: ${p.amount}`;
     case "heading":
       return p.text.toUpperCase();
+    case "price":
+      return `${p.old} → ${p.now}`;
     case "text":
       return [p.strong, ...paragraphs(p.text)].filter(Boolean).join("\n\n");
     case "code":

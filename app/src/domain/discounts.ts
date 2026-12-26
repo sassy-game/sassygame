@@ -11,7 +11,7 @@ import { discountCodes, orders } from "@/db/schema";
 export type DiscountCode = typeof discountCodes.$inferSelect;
 
 /** Why a code does not work. `unknown` also covers input that cannot be a code at all. */
-export type CodeProblem = "unknown" | "inactive" | "notStarted" | "expired" | "usedUp" | "held";
+export type CodeProblem = "unknown" | "otherPack" | "inactive" | "notStarted" | "expired" | "usedUp" | "held";
 
 export type CodeCheck = { ok: true; code: DiscountCode } | { ok: false; problem: CodeProblem };
 
@@ -90,12 +90,20 @@ export function codeProblem(code: DiscountCode, uses: number, now: Date): CodePr
   return null;
 }
 
-/** Looks a typed code up and checks it. */
-export async function checkCode(db: Q, input: unknown, now = new Date()): Promise<CodeCheck> {
+/** Whose checkout asks, and for which packs. */
+export type CodeBuyer = { userId: string; packIds: readonly string[] };
+
+/**
+ * Looks a typed code up and checks it. A personal code (a reminder's) works for its own person and pack only: for anyone
+ * else, or when `buyer` is left out, it does not exist.
+ */
+export async function checkCode(db: Q, input: unknown, now = new Date(), buyer?: CodeBuyer): Promise<CodeCheck> {
   const value = normalizeCode(input);
   if (!isCodeShape(value)) return { ok: false, problem: "unknown" };
   const [code] = await db.select().from(discountCodes).where(eq(discountCodes.code, value)).limit(1);
   if (!code) return { ok: false, problem: "unknown" };
+  if (code.userId && code.userId !== buyer?.userId) return { ok: false, problem: "unknown" };
+  if (code.packId && buyer?.packIds.join() !== code.packId) return { ok: false, problem: buyer ? "otherPack" : "unknown" };
   const uses = code.maxUses != null ? await paidUses(db, code.id) : 0;
   const problem = codeProblem(code, uses, now);
   return problem ? { ok: false, problem } : { ok: true, code };

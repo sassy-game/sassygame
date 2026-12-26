@@ -198,6 +198,12 @@ export function tallinnDateString(at: Date | null | undefined): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 
+/** The start of the day in Tallinn that is `days` days after (or before) the day of `at`. */
+export function tallinnDayStart(at: Date, days = 0): Date {
+  const [y, m, d] = tallinnDateString(at).split("-").map(Number);
+  return tallinnTime(y, m, d + days);
+}
+
 export const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 /** "2026-11" of an instant in Tallinn. */

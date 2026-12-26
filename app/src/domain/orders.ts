@@ -127,7 +127,7 @@ export async function quote(
   now = new Date(),
 ): Promise<({ ok: true } & Quote) | { ok: false; problem: CheckoutProblem }> {
   const wanted = normalizeCode(typed.code);
-  const check = wanted ? await checkCode(db, wanted, now) : null;
+  const check = wanted ? await checkCode(db, wanted, now, item) : null;
   if (check && !check.ok) return check;
   const totals = applyDiscount(item.priceCents, check?.code ?? null);
   const paid = await withCard(db, totals.totalCents, typed.card, item, now);
@@ -182,7 +182,7 @@ export async function placeOrder(db: Q, input: PlaceInput): Promise<PlaceResult>
   let code: DiscountCode | null = null;
   const typed = normalizeCode(input.codeInput);
   if (typed) {
-    const check = await checkCode(db, typed, now);
+    const check = await checkCode(db, typed, now, { userId: user.id, packIds: [pack.id] });
     if (!check.ok) return { kind: "code", problem: check.problem };
     code = check.code;
   }

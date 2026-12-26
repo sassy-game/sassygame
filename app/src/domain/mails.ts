@@ -12,7 +12,7 @@ import { pick, type I18n } from "@/i18n/field";
 // company's details at the foot of every letter. Only what she changed is stored, over the defaults here, so a text she
 // never touched can still be improved in the code. How a letter looks is server/mails/layout.ts.
 
-export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought"] as const;
+export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought", "remind1", "remind2"] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 export const isMailKind = (v: unknown): v is MailKind => typeof v === "string" && (MAIL_KINDS as readonly string[]).includes(v);
 
@@ -27,6 +27,8 @@ export const MAIL_WORDS: Record<MailKind, string[]> = {
   bundle: ["komplekt"],
   gift: ["kinkija", "summa"],
   giftBought: ["saaja", "summa"],
+  remind1: ["pakk", "hind"],
+  remind2: ["pakk", "hind", "soodustus", "kuupäev"],
 };
 
 const t = (et: string, en: string, ru: string): I18n => ({ et, en, ru });
@@ -61,6 +63,19 @@ export const MAIL_DEFAULTS: Record<MailKind, MailTexts> = {
     heading: t("Kinkekaart on olemas", "Your gift card is ready", "Подарочная карта готова"),
     text: t("{summa} kinkekaardi saab {saaja}.", "The {summa} gift card goes to {saaja}.", "Карту на {summa} получит {saaja}."),
     button: t("Vaata mänge", "See the games", "Посмотреть игры"),
+  },
+  // also about a bundle, so not a word of "the pack"
+  remind1: {
+    subject: t("Midagi jäi pooleli", "Something was left unfinished", "Кое-что осталось незавершённым"),
+    heading: t("See ootab sind", "It is waiting for you", "Ваш выбор ждёт"),
+    text: t("Tegid valiku, aga ost jäi pooleli. Jätka sealt, kus lõpetasid.", "You made your choice, but the purchase was not finished. Pick up where you left off.", "Вы сделали выбор, но покупка не завершена. Продолжите с того же места."),
+    button: t("Lõpeta ost, {hind}", "Finish for {hind}", "Завершить за {hind}"),
+  },
+  remind2: {
+    subject: t("Sinu valik, {soodustus} soodsam", "Your choice, {soodustus} off", "Ваш выбор на {soodustus} дешевле"),
+    heading: t("{soodustus} soodsam", "{soodustus} off", "Скидка {soodustus}"),
+    text: t("Lõpeta ost hiljemalt {kuupäev}.", "Finish by {kuupäev}.", "Завершите покупку до {kuupäev} включительно."),
+    button: t("Lõpeta ost, {hind}", "Finish for {hind}", "Завершить за {hind}"),
   },
 };
 

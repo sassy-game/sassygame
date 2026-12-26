@@ -1,0 +1,6 @@
+/* Stopping the offers from a letter: one question, one button. */
+.page { padding-block: 3.5rem; text-align: center; }
+.page h1 { text-wrap: balance; }
+.page p { margin-inline: auto; }
+.page form, .page > a { margin-top: 1.5rem; }
+@media (max-width: 519px) { .page button, .page > a { width: 100%; } }

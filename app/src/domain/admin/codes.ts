@@ -1,4 +1,4 @@
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { creators, discountCodes } from "@/db/schema";
@@ -58,12 +58,13 @@ export const parseCode = (input: unknown): FormResult<CodeInput> => parseWith(co
 // subquery would be the order's)
 const usesSql = sql<number>`(select count(*)::int from "orders" o where o."discount_code_id" = "discount_codes"."id" and o."status" = 'paid')`;
 
-/** Every code with its creator's name and its uses (paid orders). */
+/** Every code the owner made, with its creator's name and its uses (paid orders). The reminders' personal codes stay out. */
 export async function listCodes(db: Q) {
   return db
     .select({ code: discountCodes, creatorName: creators.name, uses: usesSql })
     .from(discountCodes)
     .leftJoin(creators, eq(discountCodes.creatorId, creators.id))
+    .where(isNull(discountCodes.userId))
     .orderBy(desc(discountCodes.createdAt));
 }
 

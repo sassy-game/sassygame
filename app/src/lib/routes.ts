@@ -9,7 +9,8 @@ export const routes = {
   pack: (l: Locale, slug: string) => `/${l}/packs/${slug}`,
   play: (l: Locale, slug: string) => `/${l}/play/${slug}`,
   scenario: (l: Locale, slug: string, scenario: string) => `/${l}/play/${slug}/${scenario}`,
-  checkout: (l: Locale, slug: string) => `/${l}/checkout/${slug}`,
+  /** `code`: a discount code to fill in (a letter's button); never a gift card's, which is money. */
+  checkout: (l: Locale, slug: string, code?: string) => `/${l}/checkout/${slug}${code ? `?code=${encodeURIComponent(code)}` : ""}`,
   /** The bundle "Kolm maailma": the choice (optionally one pack picked already) and its checkout with the three picks. */
   bundle: (l: Locale, pick?: string) => `/${l}/store/bundle${pick ? `?pack=${encodeURIComponent(pick)}` : ""}`,
   /** Its checkout: one pack per world, as the choice's form sends them (?questions=…&games=…&room=…). */
@@ -21,6 +22,8 @@ export const routes = {
   checkoutMock: (l: Locale, reference: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}`,
   my: (l: Locale) => `/${l}/my`,
   account: (l: Locale) => `/${l}/account`,
+  /** Stops the offers without signing in (the link at the foot of an offer letter). */
+  offers: (l: Locale, token?: string) => `/${l}/offers${token ? `?t=${encodeURIComponent(token)}` : ""}`,
   login: (l: Locale, next?: string) => `/${l}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   journal: (l: Locale) => `/${l}/journal`,
   post: (l: Locale, slug: string) => `/${l}/journal/${slug}`,

@@ -12,7 +12,7 @@ import { errorSummary, logNote } from "./log";
 // anyone can ask for, stop a little before it, so a flood of them never costs a buyer their purchase letter. A purchase
 // letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts).
 
-export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
+export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; headers?: Record<string, string> };
 export type MailResult = { ok: true } | { ok: false; reason: "not_configured" | "daily_cap" | "failed" };
 export type MailShare = "offer" | "login";
 export type MailOptions = {
@@ -66,6 +66,7 @@ export async function sendMail(db: Q, mail: Mail, opts: MailOptions = {}): Promi
         text: mail.text,
         ...(mail.html ? { html: mail.html } : {}),
         ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+        ...(mail.headers ? { headers: mail.headers } : {}),
       },
       opts.key ? { idempotencyKey: opts.key } : undefined,
     );

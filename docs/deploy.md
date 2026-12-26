@@ -7,7 +7,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 - **Project:** `sassygame`, region `fra1`, Node 22.x.
 - **Root Directory:** `app`. The build runs `npm run vercel-build`, which applies the database migrations and then runs `next build`.
 - **Domains:** `sassygame.diipsolutions.eu` is the staging domain (CNAME and TXT records in Cloudflare DNS). The production domain will be added at launch.
-- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log and gift cards nobody paid for within 14 days. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, and the gift cards whose day it is. The Hobby plan allows each cron once a day.
+- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log and gift cards nobody paid for within 14 days, and reminder codes that ended 90 days ago. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, and the gift cards whose day it is. `/api/cron/mail/evening` runs daily between 16:00 and 17:00 UTC (18:00 to 20:00 in Tallinn) and sends the reminders of unfinished purchases. The Hobby plan allows each cron once a day.
 
 ### Environment variables
 
@@ -60,6 +60,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - The look is `app/src/server/mails/layout.ts`; the words are `app/src/domain/mails.ts`, changed by the owner in the admin (Kirjad).
 - Pictures and fonts of the letters are in `app/public/mail` and load without the staging passphrase, as do the packs' uploaded covers (`/media/covers/`): a mail program has no passphrase. After changing a photo in `app/public/photos`, run `node scripts/mail-pictures.mjs` in `app/`.
 - Every purchase letter goes out once: `mail_log` has a row per order. No address and no text is kept there.
+- Reminders go only to people who asked for offers (`users.offers_consent_at`), at most one series in 14 days, and never past the day's share for offers. Each has a link and a mail program button that stops the offers without signing in (`/{language}/offers`, `/api/mail/stop`). The button works without the staging passphrase; the page asks for it while `SITE_GATE` is set.
 
 ## Git deploys
 

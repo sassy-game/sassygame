@@ -5,10 +5,13 @@ import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
 import { giftExpiry, loadGiftSettings } from "@/domain/gift-cards";
 import { loadMailSettings, textsForLetter, type MailKind, type MailTexts } from "@/domain/mails";
+import { discountCents } from "@/domain/discounts";
+import { codeEnd, loadReminderSettings } from "@/domain/reminders";
 import type { Locale } from "@/i18n/config";
+import { routes } from "@/lib/routes";
 import { serverEnv } from "../env";
 import type { Letter } from "./layout";
-import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, type LetterPack } from "./letters";
+import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, reminderLetter, type LetterPack } from "./letters";
 
 const SAMPLE_TO: Record<Locale, string> = { et: "saaja@example.com", en: "friend@example.com", ru: "drug@example.com" };
 const SAMPLE_MESSAGE: Record<Locale, string> = {
@@ -51,6 +54,19 @@ export async function sampleLetter(db: Q, kind: MailKind, locale: Locale, typed?
     const amountCents = amounts[Math.floor(amounts.length / 2)];
     const card = { code: "SG-NÄIDIS", amountCents, recipientEmail: SAMPLE_TO[locale], senderName: "Mark", message: SAMPLE_MESSAGE[locale], sendAt: null, expiresAt: giftExpiry(now) };
     return kind === "gift" ? giftLetter(ctx, locale, card) : giftBoughtLetter(ctx, locale, { order: sampleOrder(amountCents, now), card });
+  }
+
+  if ((kind === "remind1" || kind === "remind2") && store[0]) {
+    const pack = store[0];
+    const { remind2 } = await loadReminderSettings(db);
+    const off = kind === "remind2" ? discountCents(pack.priceCents, { percentOff: remind2.percent, amountOffCents: null }) : 0;
+    return reminderLetter(ctx, locale, {
+      packs: [pack],
+      path: routes.pack(locale, pack.slug),
+      cents: pack.priceCents - off,
+      stopHref: ctx.site + routes.offers(locale),
+      ...(kind === "remind2" ? { offer: { code: "TULE-NÄIDIS", percent: remind2.percent, fullCents: pack.priceCents, endsAt: codeEnd(now, remind2.validDays) } } : {}),
+    });
   }
 
   const three = WORLDS.flatMap((w) => store.find((p) => WORLD_OF_KIND[p.kind] === w) ?? []);

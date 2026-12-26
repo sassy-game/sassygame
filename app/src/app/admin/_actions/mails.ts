@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import type { ActionResult } from "@/components/admin/action-result";
 import { formObject } from "@/domain/admin/form";
 import { isMailKind, loadMailSettings, parseMailTexts, saveCompany, saveMailTexts } from "@/domain/mails";
+import { isReminderKind, saveReminderForm, switchReminder } from "@/domain/reminders";
 import { isLocale } from "@/i18n/config";
 import { logFailure } from "@/server/log";
 import { sendMail } from "@/server/mail";
@@ -18,6 +19,21 @@ import { requireAdmin } from "../_lib/guard";
 export async function saveMailTextsAction(kind: string, fd: FormData): Promise<ActionResult> {
   if (!isMailKind(kind)) return invalid({ _: "Tundmatu kiri." });
   return adminAction("save letter", async (db) => toResult(await saveMailTexts(db, kind, formObject(fd))), fd);
+}
+
+/** A reminder's own settings: on or off, its days, its discount. */
+export async function saveReminderAction(kind: string, fd: FormData): Promise<ActionResult> {
+  if (!isReminderKind(kind)) return invalid({ _: "Tundmatu kiri." });
+  return adminAction("save reminder", async (db) => toResult(await saveReminderForm(db, kind, formObject(fd))), fd);
+}
+
+/** The switch in the list of letters. */
+export async function switchReminderAction(kind: string, on: boolean): Promise<ActionResult> {
+  if (!isReminderKind(kind) || typeof on !== "boolean") return invalid({ _: "Tundmatu kiri." });
+  return adminAction("switch reminder", async (db) => {
+    await switchReminder(db, kind, on);
+    return { ok: true };
+  });
 }
 
 export async function saveCompanyAction(fd: FormData): Promise<ActionResult> {

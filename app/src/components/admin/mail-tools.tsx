@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ActionResult } from "./action-result";
 import { useAdminForm } from "./form-context";
+import { MAIL_SETTINGS_SAVED } from "./mail-settings-form";
 import { replace } from "./text-tools";
 import styles from "./admin.module.css";
 
@@ -77,11 +78,14 @@ export function MailPreview({
     else draw(0);
     form.addEventListener("input", onChange);
     form.addEventListener("sg:changed", onChange);
+    const onSettings = () => draw(0);
+    window.addEventListener(MAIL_SETTINGS_SAVED, onSettings);
     return () => {
       asked = -1;
       clearTimeout(timer);
       form.removeEventListener("input", onChange);
       form.removeEventListener("sg:changed", onChange);
+      window.removeEventListener(MAIL_SETTINGS_SAVED, onSettings);
     };
   }, [lang, preview]);
 
