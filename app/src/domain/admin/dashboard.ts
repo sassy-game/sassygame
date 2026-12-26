@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { cards, orders, packs, pages, posts, users } from "@/db/schema";
+import { cards, entitlements, orders, packs, pages, posts, users } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
 import { LOCALES } from "@/i18n/config";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
@@ -156,7 +156,13 @@ export async function navCounts(db: Q, now = new Date()) {
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(orders)
-      .where(and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`)),
+      .where(
+        or(
+          and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`),
+          // paid, but the gift card did not cover its part (isShortOrder), and nothing has been given by hand yet
+          and(eq(orders.status, "paid"), isNotNull(orders.giftCardId), eq(orders.giftCardCents, 0), sql`not exists (select 1 from ${entitlements} where ${entitlements.orderId} = ${orders.id})`),
+        ),
+      ),
   ]);
   return { packs: p.n, posts: a.n, stuckOrders: o.n };
 }

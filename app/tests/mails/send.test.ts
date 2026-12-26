@@ -316,6 +316,18 @@ describe("gift cards", () => {
     expect(p.sent).toHaveLength(2);
   });
 
+  test("an order its gift card no longer covered gets no \"the pack is yours\"", async () => {
+    const user = await makeUser(db);
+    const card = await given();
+    const r = await placeOrder(db, { user, pack: await makePack(db, { priceCents: 9900 }), cardInput: card.code, provider: "mock", locale: "et", prefix: "SG-", immediateAccess: true });
+    if (r.kind !== "pending") throw new Error(r.kind);
+    await db.update(giftCards).set({ voidedAt: new Date() }).where(eq(giftCards.id, card.id));
+    await markPaid(db, r.order.reference, { amountCents: r.order.amountCents, currency: "EUR" });
+    const p = post();
+    expect(await sendOrderMail(db, r.order.id, p.send)).toBe("skipped");
+    expect(p.sent).toHaveLength(0);
+  });
+
   test("one that did not go out is sent by the morning run", async () => {
     const card = await given();
     expect(await sendGiftMail(db, card.id, post({ ok: false, reason: "failed" }).send)).toBe("failed");

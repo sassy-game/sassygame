@@ -1,5 +1,5 @@
 import type { Q } from "@/db/client";
-import { orderByReference, type Order } from "@/domain/orders";
+import { isShortOrder, orderByReference, type Order } from "@/domain/orders";
 import { logFailure } from "../log";
 import type { PaymentProvider } from "./provider";
 import { settle, type SettleResult } from "./settle";
@@ -69,10 +69,11 @@ export async function handleNotify(request: Request, deps: { db: Q; provider: Pa
 /** Looks like an order reference of any prefix (only the owner's own order is ever shown, so the shape is all that is checked). */
 const isReferenceShape = (ref: string | null): ref is string => typeof ref === "string" && /^[A-Z][A-Z0-9-]{1,15}\d{6,12}$/.test(ref);
 
-export type ReturnView = { status: "paid" | "pending" | "failed" | "unknown"; order: Order | null };
+/** "short": the money came, but the gift card no longer covered its part, so nothing was opened. */
+export type ReturnView = { status: "paid" | "short" | "pending" | "failed" | "unknown"; order: Order | null };
 
 const viewOf = (order: Order): ReturnView => ({
-  status: order.status === "paid" ? "paid" : order.status === "pending" ? "pending" : "failed",
+  status: isShortOrder(order) ? "short" : order.status === "paid" ? "paid" : order.status === "pending" ? "pending" : "failed",
   order,
 });
 

@@ -2,7 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { entitlements, giftCards, giftCardUses, orders } from "@/db/schema";
-import { refundOrder } from "@/domain/admin/orders";
+import { navCounts } from "@/domain/admin/dashboard";
+import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
 import { salesSince } from "@/domain/best-sellers";
 import {
   checkGiftCard,
@@ -18,7 +19,7 @@ import {
   sweepUnpaidCards,
   type GiftCard,
 } from "@/domain/gift-cards";
-import { GIFT_PROVIDER, markPaid, markUnpaid, paidOrdersOf, placeBundleOrder, placeGiftCardOrder, placeOrder, quote } from "@/domain/orders";
+import { GIFT_PROVIDER, isShortOrder, markPaid, markUnpaid, paidOrdersOf, placeBundleOrder, placeGiftCardOrder, placeOrder, quote } from "@/domain/orders";
 import type { Pack } from "@/domain/packs";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
 import { makeCode } from "./fixtures";
@@ -126,15 +127,55 @@ describe("paying with a card", () => {
     expect(await placeOrder(db, { ...base, user, pack: cheap, cardInput: c.code })).toEqual({ kind: "code", problem: "giftHeld" });
   });
 
-  test("a payment that comes after its hold ran out still counts, and the card never goes below nothing", async () => {
-    const [a, b, dear, cheap, c] = [await makeUser(db), await makeUser(db), await makePack(db, { priceCents: 1490 }), await makePack(db, { priceCents: 700 }), await card(1000)];
-    const late = await buyPack(a, dear, c);
-    const later = new Date(Date.now() + 40 * 60_000);
-    await buyPack(b, cheap, c, later);
-    expect((await read(c)).balanceCents).toBe(300);
-    expect((await pay(late, later)).kind).toBe("paid");
-    expect(await owns(a, dear)).toBe(true);
+  test("a payment that comes after its hold ran out counts while the card still covers its part", async () => {
+    const [user, pack, c] = [await makeUser(db), await makePack(db, { priceCents: 1490 }), await card(1000)];
+    const late = await buyPack(user, pack, c);
+    expect((await pay(late, new Date(Date.now() + 3 * 3_600_000))).kind).toBe("paid");
+    expect(await owns(user, pack)).toBe(true);
     expect((await read(c)).balanceCents).toBe(0);
+  });
+
+  test("one card cannot pay for several old checkouts: the ones it no longer covers open nothing and wait for the owner", async () => {
+    const [user, other] = [await makeUser(db), await makeUser(db)];
+    const [a, b, d] = [await makePack(db, { priceCents: 1010 }), await makePack(db, { priceCents: 1010 }), await makePack(db, { priceCents: 700 })];
+    const c = await card(1000);
+    // each checkout is started once the one before it no longer holds the card's money
+    const at = (n: number) => new Date(Date.now() + n * 40 * 60_000);
+    const [first, second] = [await buyPack(user, a, c, at(0)), await buyPack(user, b, c, at(1))];
+    await buyPack(other, d, c, at(2));
+    expect((await read(c)).balanceCents).toBe(300);
+
+    for (const [order, pack] of [[first, a], [second, b]] as const) {
+      const r = await pay(order, at(2));
+      expect(r.kind).toBe("short");
+      expect(isShortOrder((r as { order: typeof first }).order)).toBe(true);
+      expect(await owns(user, pack)).toBe(false);
+      // the provider tells it again: still nothing
+      expect((await pay(order, at(2))).kind).toBe("already");
+      expect(await owns(user, pack)).toBe(false);
+    }
+    expect((await read(c)).balanceCents).toBe(300);
+
+    // the owner sees both, until the money is given back or the pack given by hand
+    const waiting = async () => (await navCounts(db, new Date(0))).stuckOrders;
+    const before = await waiting();
+    expect(await refundOrder(db, first.id)).toMatchObject({ ok: true, message: "Märgitud tagastatuks." });
+    expect(await grantOrderPack(db, second.id)).toMatchObject({ ok: true });
+    expect(before - (await waiting())).toBe(2);
+    expect(await owns(user, b)).toBe(true);
+    expect((await read(c)).balanceCents).toBe(300);
+  });
+
+  test("a card stopped while a payment was on its way pays nothing; the same pack bought again stays when the first money goes back", async () => {
+    const [user, pack, c] = [await makeUser(db), await makePack(db, { priceCents: 1490 }), await card(1000)];
+    const order = await buyPack(user, pack, c);
+    await db.update(giftCards).set({ voidedAt: new Date() }).where(eq(giftCards.id, c.id));
+    expect((await pay(order)).kind).toBe("short");
+    const again = await placeOrder(db, { ...base, user, pack });
+    if (again.kind !== "pending") throw new Error(again.kind);
+    await pay(again.order);
+    await refundOrder(db, order.id);
+    expect(await owns(user, pack)).toBe(true);
   });
 
   test("a card that is unknown, stopped, too old or not paid for does not work", async () => {

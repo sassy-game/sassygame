@@ -4,7 +4,7 @@ import type { Q } from "@/db/client";
 import { alias } from "drizzle-orm/pg-core";
 import { creators, entitlements, giftCards, orderStatusEnum, orders, packs, users } from "@/db/schema";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
-import { bundlePacksOf, isBundleOrder, packIdsOfOrder } from "@/domain/orders";
+import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
 import { formatPrice } from "@/lib/money";
 import { fail, type FormResult } from "./form";
@@ -155,7 +155,8 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
           and(
             eq(entitlements.userId, owner.id),
             inArray(entitlements.packId, packIds),
-            or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
+            // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
+            isShortOrder(order) ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), eq(entitlements.source, "purchase")),
           ),
         )
         .returning({ packId: entitlements.packId });

@@ -87,19 +87,25 @@ export async function checkGiftCard(db: Q, input: unknown, buyer: GiftBuyer, now
   return availableCents > 0 ? { ok: true, card, availableCents } : { ok: false, problem: "giftHeld" };
 }
 
-/** Takes a paid order's part from its card, once. Run it in the transaction that marks the order paid. */
-export async function spendCard(t: Q, order: { id: string; giftCardId: string | null; giftCardCents: number }, now = new Date()): Promise<void> {
-  if (!order.giftCardId || order.giftCardCents <= 0) return;
+/**
+ * Takes a paid order's part from its card, once. Run it in the transaction that marks the order paid, before anything is
+ * granted: false means the card does not cover the part any more (the order was paid after its hold ran out and the card
+ * had been spent or stopped meanwhile). Then nothing is taken, and nothing may be granted either: otherwise one card
+ * could pay for any number of old checkouts.
+ */
+export async function spendCard(t: Q, order: { id: string; giftCardId: string | null; giftCardCents: number }, now = new Date()): Promise<boolean> {
+  if (order.giftCardCents <= 0) return true;
+  if (!order.giftCardId) return false;
   const [card] = await t.select().from(giftCards).where(eq(giftCards.id, order.giftCardId)).for("update");
-  if (!card) return;
-  // less than the order counted on only when it was paid after its hold ran out
-  const cents = Math.min(card.balanceCents, order.giftCardCents);
+  if (!card || card.voidedAt || card.balanceCents < order.giftCardCents) return false;
+  const cents = order.giftCardCents;
   const taken = await pg(t)
     .insert(giftCardUses)
     .values({ cardId: card.id, orderId: order.id, amountCents: cents, createdAt: now })
     .onConflictDoNothing({ target: giftCardUses.orderId })
     .returning({ id: giftCardUses.id });
   if (taken.length) await t.update(giftCards).set({ balanceCents: card.balanceCents - cents }).where(eq(giftCards.id, card.id));
+  return true;
 }
 
 /** Puts back what a refunded order took from a card, once; answers how much. */

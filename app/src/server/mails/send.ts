@@ -6,7 +6,7 @@ import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
 import { giftCardOfOrder, type GiftCard } from "@/domain/gift-cards";
 import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
-import { isBundleOrder, type Order } from "@/domain/orders";
+import { isBundleOrder, isShortOrder, type Order } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
@@ -117,7 +117,8 @@ const localeOf = (v: string): Locale => (isLocale(v) ? v : "et");
 /** The purchase letter of a paid order, once. Safe to call from every door a payment comes in by. */
 export async function sendOrderMail(db: Q, orderId: string, send?: Send, now = new Date()): Promise<Sent> {
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
-  if (!order || order.status !== "paid") return "skipped";
+  // a short order opened nothing: its letter would say the pack is theirs
+  if (!order || order.status !== "paid" || isShortOrder(order)) return "skipped";
   const locale = localeOf(order.locale);
   const key = `order:${order.id}`;
   if (order.kind === "gift_card") {

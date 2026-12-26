@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { fmtDateTime } from "@/domain/admin/form";
 import { loadBundleSettings } from "@/domain/bundle";
+import { isShortOrder } from "@/domain/orders";
 import { listOrders, ORDER_STATUS_LABEL, orderFilterSchema, orderStatusCounts, type Order, type OrderStatus } from "@/domain/admin/orders";
 import { ActionButton } from "@/components/admin/admin-form";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
@@ -120,6 +121,7 @@ const boughtLabel = ({ order, packs }: Pick<Row, "order" | "packs">, bundleName:
 function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned, bought, used }: Row & { bundleName: string }) {
   const refundBlocked = noRefund(order.status);
   const gift = order.kind === "gift_card";
+  const short = isShortOrder(order) && !owned;
   const grantBlocked = owned ? (bundle ? "Pakid on juba kontol." : "Pakk on juba kontol.") : owner ? null : "Selle e-postiga kontot pole.";
   return (
     <RowDetail
@@ -150,10 +152,16 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           </span>
           <span data-tag>
             <OrderBadge status={order.status} />
+            {short ? <span className={ui.rowSub}>pakk andmata</span> : null}
           </span>
         </>
       }
     >
+      {short ? (
+        <p className="sg-note">
+          Kinkekaardi raha oli makse saabumise ajaks kulunud, seepärast pakki ei avatud. Tagasta {euro(order.amountCents)} või anna pakk käsitsi.
+        </p>
+      ) : null}
       <div className={ui.rowFacts}>
         <dl className={ui.dl}>
           <dt>Viide</dt>
@@ -266,6 +274,7 @@ function refundBody(order: Order, bundle: boolean, bought: Row["bought"]) {
     const spent = bought ? bought.amountCents - bought.balanceCents : 0;
     return `Kinkekaart lakkab kehtimast.${spent ? ` Sellest on juba kasutatud ${euro(spent)}.` : ""}${money}`;
   }
+  if (isShortOrder(order)) return `Selle ostuga pakki ei avatud.${money}`;
   const card = order.giftCardCents ? ` ${euro(order.giftCardCents)} läheb kinkekaardile tagasi.` : "";
   return `${bundle ? "Kõik kolm ostuga saadud pakki võetakse" : "Ostuga saadud pakk võetakse"} kontolt ära.${card}${money}`;
 }

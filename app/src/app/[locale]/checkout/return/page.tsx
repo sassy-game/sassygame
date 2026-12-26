@@ -11,6 +11,7 @@ import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { formatDate } from "@/components/content/format";
 import { pick } from "@/i18n/field";
+import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider } from "@/server/payments";
@@ -101,6 +102,18 @@ export default async function CheckoutReturn({ params, searchParams }: { params:
           ) : (
             myGames
           )}
+        </div>
+      </>
+    );
+  } else if (view.status === "short") {
+    body = (
+      <>
+        <h1>{r.shortTitle}</h1>
+        {view.order ? <p className="sg-lead">{fill(r.shortLead, { sum: formatPrice(view.order.amountCents, locale), ref: view.order.reference })}</p> : null}
+        <div className={styles.buttons}>
+          <Link href={routes.store(locale)} className="sg-btn sg-btn--primary">
+            {t.common.nav.store}
+          </Link>
         </div>
       </>
     );

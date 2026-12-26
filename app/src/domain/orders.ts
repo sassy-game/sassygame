@@ -232,7 +232,8 @@ async function insertWithCard(t: Q, prefix: string, values: NewOrder, paid: { ca
     giftCardCents: paid.giftCardCents,
     ...(granted ? { provider: paid.cardId ? GIFT_PROVIDER : FREE_PROVIDER, status: "paid" as const, paidAt: now } : {}),
   });
-  if (granted) await spendCard(t, order, now);
+  // the card's row is locked and its money was counted in this same transaction
+  if (granted && !(await spendCard(t, order, now))) throw new Error("the gift card changed under its own lock");
   return { order, granted };
 }
 
@@ -341,13 +342,22 @@ export type PaidResult =
   | { kind: "refused"; order: Order }
   /** Paid before: nothing changed. */
   | { kind: "already"; order: Order }
+  /** The money came, but the gift card that was to pay the rest had been spent or stopped meanwhile: nothing was granted. */
+  | { kind: "short"; order: Order }
   /** This call paid it and granted the pack (a bundle's packs), or made the bought gift card work. */
   | { kind: "paid"; order: Order };
 
 /**
+ * Was this order paid without its gift card's part (`markPaid` "short")? Its packs were not granted; the owner gives the
+ * money back or the packs by hand. Such an order keeps the card it counted on, with nothing taken from it.
+ */
+export const isShortOrder = (o: Pick<Order, "status" | "giftCardId" | "giftCardCents">) => o.status === "paid" && o.giftCardId !== null && o.giftCardCents === 0;
+
+/**
  * Marks an order paid and grants its pack (or makes the gift card it bought work), and takes a gift card's part from the
  * card, in one transaction. `amountCents` and `currency` are what the provider says was paid;
- * they must be the stored order's exactly. Idempotent: only the first call (status pending, failed or cancelled, never paid
+ * they must be the stored order's exactly. The card pays first: when it no longer covers its part, nothing is granted
+ * (`isShortOrder`). Idempotent: only the first call (status pending, failed or cancelled, never paid
  * before) changes anything. A payment that arrives after a cancel still counts: the money is in.
  */
 export async function markPaid(db: Q, reference: string, paid: { amountCents: number | null; currency: string | null }, now = new Date()): Promise<PaidResult> {
@@ -361,9 +371,12 @@ export async function markPaid(db: Q, reference: string, paid: { amountCents: nu
       .where(and(eq(orders.id, order.id), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"])))
       .returning();
     if (row) {
+      if (!(await spendCard(t, row, now))) {
+        const [short] = await pg(t).update(orders).set({ giftCardCents: 0 }).where(eq(orders.id, row.id)).returning();
+        return { kind: "short", order: short } as const;
+      }
       if (row.kind === "gift_card") await activateCard(t, row, now);
       else if (row.userId) for (const packId of await packIdsOfOrder(t, row)) await grantPack(t, row.userId, packId, "purchase", row.id);
-      await spendCard(t, row, now);
       return { kind: "paid", order: row } as const;
     }
     const [current] = await t.select().from(orders).where(eq(orders.id, order.id)).limit(1);
