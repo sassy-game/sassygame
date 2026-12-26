@@ -1,0 +1,86 @@
+/* Presents (canvas page b9, 25.12): the form that buys one, the page after paying, and the page its link opens. */
+
+.page { padding-block: 1.75rem 3rem; }
+.page h1 { margin-bottom: 1rem; }
+
+/* ---------------------------------------------------------------- what is given: one row */
+.pack { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.25rem; padding: 1rem; text-align: left; }
+.thumb { flex: none; width: 56px; aspect-ratio: 3 / 4; border-radius: 12px; object-fit: cover; background: var(--wine); }
+/* a bundle's three, one over the other */
+.thumbs { flex: none; display: flex; }
+.thumbs .thumb { width: 40px; border-radius: 10px; box-shadow: 0 0 0 2px var(--surface); }
+.thumbs .thumb + .thumb { margin-left: -18px; }
+.packText { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.packTitle { font-size: var(--t-lg); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.packSub { color: var(--text-2); font-size: var(--t-sm); line-height: 1.45; }
+.packPrice { flex: none; font-size: var(--t-lg); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- how they get it */
+.how { display: grid; gap: 0.4rem; margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
+.how legend { padding: 0; margin-bottom: 0.4rem; font-size: var(--t-sm); color: var(--text-2); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--surface-2); }
+.seg label { position: relative; display: grid; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 8px; border-radius: 12px;
+  color: var(--text-2); font-size: 0.9375rem; font-weight: 500; line-height: 1.25; text-align: center;
+}
+.seg svg { flex: none; }
+.seg label:hover span { color: var(--text); }
+.seg input:checked + span { background: var(--surface-3); color: var(--text); }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hint { margin: 0; color: var(--text-3); font-size: var(--t-sm); }
+.fine { margin-top: 1.25rem; color: var(--text-2); font-size: var(--t-sm); }
+
+/* ---------------------------------------------------------------- the bundle: the same red as its choice */
+.red { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 14px; margin-bottom: 1.5rem; text-align: center; }
+.red::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--header-h) - 2rem) calc(50% - 50vw) -56px; pointer-events: none; background: var(--red-lit);
+  --fall: linear-gradient(180deg, #000 46%, rgb(0 0 0 / 62%) 68%, rgb(0 0 0 / 18%) 88%, transparent);
+  -webkit-mask-image: var(--fall); mask-image: var(--fall);
+}
+.red h1 { margin: 6px 0 0; }
+.red p { margin: 0; color: rgb(255 255 255 / 88%); }
+@media (min-width: 900px) {
+  /* a card of its own here, as in the choice */
+  .red { padding-top: 28px; }
+  .red::before { inset: 0 0 -40px; border-radius: var(--r-card) var(--r-card) 0 0; }
+}
+
+/* ---------------------------------------------------------------- after paying: where it goes, and its link */
+.sent { margin: 0 0 1.5rem; overflow-wrap: anywhere; }
+.link { display: grid; gap: 0.5rem; margin: 0 0 1.25rem; }
+.linkLabel { font-size: var(--t-sm); color: var(--text-2); }
+.copyRow { display: flex; gap: 0.6rem; }
+.copyRow > :first-child { flex: 1; min-width: 0; text-overflow: ellipsis; }
+.copyRow > button { flex: none; min-height: 52px; padding-inline: 1.3rem; }
+
+/* ---------------------------------------------------------------- what the link opens */
+.open { --photo-h: 470px; position: relative; }
+.hero { position: relative; isolation: isolate; height: calc(var(--photo-h) + var(--header-h)); margin-top: calc(-1 * var(--header-h)); }
+.heroPhoto, .hero::after { -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 96%); mask-image: linear-gradient(180deg, #000 40%, transparent 96%); }
+.heroPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; background: var(--wine); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 58%) 72%); }
+/* the words start over the photo's foot */
+.words { position: relative; display: grid; justify-items: center; gap: 16px; margin-top: -150px; padding-bottom: 3rem; text-align: center; }
+.words > * { margin: 0; }
+/* the bundle has no photo of its own: its hand of three stands there */
+.threeWords { margin-top: 0; padding-top: 2.5rem; }
+.from { color: var(--text-2); }
+.title { font-size: clamp(2.75rem, 15vw, 3.75rem); text-wrap: balance; overflow-wrap: anywhere; }
+.title[data-long] { font-size: clamp(2.125rem, 10vw, 2.75rem); line-height: 1.05; }
+.quote { font-size: 1.25rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.small { max-width: 36ch; color: var(--text-2); font-size: var(--t-sm); text-wrap: balance; overflow-wrap: anywhere; }
+.accept { width: 100%; max-width: 400px; }
+.buttons { display: grid; gap: 0.75rem; width: 100%; max-width: 400px; }
+.card { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 400px; margin-top: 8px; }
+.card > * { margin: 0; }
+.gone { display: grid; justify-items: center; gap: 1rem; padding-block: 3.5rem; text-align: center; }
+.gone > * { margin: 0; }
+@media (min-width: 900px) {
+  .open { --photo-h: 560px; }
+  .words { margin-top: -190px; }
+  .threeWords { margin-top: 0; }
+  .title { font-size: 4.75rem; }
+  .title[data-long] { font-size: 3.5rem; }
+}

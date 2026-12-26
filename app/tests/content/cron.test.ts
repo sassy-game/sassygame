@@ -90,7 +90,7 @@ describe("GET /api/cron/sweep", () => {
 
     const res = await call(`Bearer ${SECRET}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1, mails: 0, giftCards: 1, codes: 0 });
+    expect(await res.json()).toEqual({ ok: true, kv: 2, logins: 1, sessions: 1, mails: 0, giftCards: 1, presents: 0, codes: 0 });
     expect(await giftCardOfOrder(db, stale.id)).toBeNull();
     expect(await giftCardOfOrder(db, fresh.id)).not.toBeNull();
 

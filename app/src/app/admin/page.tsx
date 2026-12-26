@@ -10,6 +10,7 @@ import { Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { createDraftPostAction } from "./_actions/content";
 import { adminPage } from "./_lib/guard";
+import { orderName } from "./_lib/order-name";
 
 // the layout's title template reaches only the pages below it, not this one next to it
 export const metadata: Metadata = { title: { absolute: "Ülevaade · Haldus · SASSYGAME" } };
@@ -142,7 +143,7 @@ export default async function AdminHome() {
                             {order.email}
                           </Link>
                           <span className={ui.rowSub}>
-                            {fmtDateTime(order.createdAt)} · {packTitle ? pick(packTitle, "et") : order.kind === "gift_card" ? "Kinkekaart" : "Kolm maailma"}
+                            {fmtDateTime(order.createdAt)} · {orderName(order.kind, packTitle)}
                           </span>
                         </td>
                         <td className={ui.num}>{euro(order.amountCents)}</td>

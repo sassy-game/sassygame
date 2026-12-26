@@ -34,6 +34,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const t = getDict(locale);
   const p = t.account.profile;
   const date = new Intl.DateTimeFormat(DATE_TAG[locale], { dateStyle: "medium" });
+  const packName = (o: (typeof purchases)[number]) => pick(o.bundle ? bundle.title : o.packs[0]?.title, locale);
   const preferred = isLocale(user.locale) ? user.locale : locale;
 
   return (
@@ -61,16 +62,17 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           <ul className={`${styles.group} ${styles.purchases}`}>
             {purchases.map((o) => (
               <li key={o.id}>
-                <Link href={o.kind === "gift_card" ? routes.giftCard(locale) : o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
+                <Link href={o.kind === "gift_card" ? routes.giftCard(locale) : o.kind === "present" ? `${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(o.reference)}` : o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
                   <span className={styles.purchaseBody}>
                     <span className={styles.purchaseTitle}>
-                      <EmojiText text={o.kind === "gift_card" ? fill(p.giftCard, { amount: formatPriceShort(o.amountCents, locale) }) : o.bundle ? pick(bundle.title, locale) : pick(o.packs[0]?.title, locale)} />
+                      <EmojiText text={o.kind === "gift_card" ? fill(p.giftCard, { amount: formatPriceShort(o.amountCents, locale) }) : o.kind === "present" ? fill(p.present, { title: packName(o) }) : packName(o)} />
                     </span>
                     {o.bundle ? (
                       <span className={styles.meta}>
                         <EmojiText text={o.packs.map((p) => pick(p.title, locale)).join(", ")} />
                       </span>
                     ) : null}
+                    {o.kind === "present" ? <span className={styles.meta}>{o.openedAt ? p.presentOpened : p.presentWaits}</span> : null}
                     {o.giftTo ? <span className={`${styles.meta} ${styles.email}`}>{fill(p.giftTo, { email: o.giftTo })}</span> : null}
                     <span className={styles.meta}>
                       {o.paidAt ? date.format(o.paidAt) : ""}, {p.reference} {o.reference}

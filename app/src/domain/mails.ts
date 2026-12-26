@@ -12,7 +12,7 @@ import { pick, type I18n } from "@/i18n/field";
 // company's details at the foot of every letter. Only what she changed is stored, over the defaults here, so a text she
 // never touched can still be improved in the code. How a letter looks is server/mails/layout.ts.
 
-export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought", "remind1", "remind2"] as const;
+export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought", "present", "presentBought", "remind1", "remind2"] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 export const isMailKind = (v: unknown): v is MailKind => typeof v === "string" && (MAIL_KINDS as readonly string[]).includes(v);
 
@@ -27,6 +27,8 @@ export const MAIL_WORDS: Record<MailKind, string[]> = {
   bundle: ["komplekt"],
   gift: ["kinkija", "summa"],
   giftBought: ["saaja", "summa"],
+  present: ["kinkija", "kingitus"],
+  presentBought: ["pakk"],
   remind1: ["pakk", "hind"],
   remind2: ["pakk", "hind", "soodustus", "kuupäev"],
 };
@@ -62,6 +64,19 @@ export const MAIL_DEFAULTS: Record<MailKind, MailTexts> = {
     subject: t("Sinu ost on kinnitatud", "Your purchase is confirmed", "Ваша покупка подтверждена"),
     heading: t("Kinkekaart on olemas", "Your gift card is ready", "Подарочная карта готова"),
     text: t("{summa} kinkekaardi saab {saaja}.", "The {summa} gift card goes to {saaja}.", "Карту на {summa} получит {saaja}."),
+    button: t("Vaata mänge", "See the games", "Посмотреть игры"),
+  },
+  // a pack or the bundle for someone else. The subject never names a game: others may see it on a phone's screen
+  present: {
+    subject: t("Sulle on kingitus", "There is a gift for you", "Вам подарок"),
+    heading: t("Kingitus sulle", "A gift for you", "Подарок для вас"),
+    text: t("{kinkija} kinkis sulle {kingitus}.", "{kinkija} gave you {kingitus}.", "{kinkija} дарит вам {kingitus}."),
+    button: t("Ava kingitus", "Open the gift", "Открыть подарок"),
+  },
+  presentBought: {
+    subject: t("Sinu ost on kinnitatud", "Your purchase is confirmed", "Ваша покупка подтверждена"),
+    heading: t("Kingitus on valmis", "The gift is ready", "Подарок готов"),
+    text: t("Aitäh! Kingitus ootab nüüd avajat.", "Thank you! The gift is now waiting to be opened.", "Спасибо! Подарок ждёт, когда его откроют."),
     button: t("Vaata mänge", "See the games", "Посмотреть игры"),
   },
   // also about a bundle, so not a word of "the pack"

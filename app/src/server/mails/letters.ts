@@ -4,6 +4,7 @@ import { WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
 import type { GiftCard } from "@/domain/gift-cards";
 import { wordsOf, type MailSettings } from "@/domain/mails";
 import type { Order } from "@/domain/orders";
+import type { Present } from "@/domain/presents";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { pick, type I18n } from "@/i18n/field";
@@ -45,6 +46,17 @@ const FIXED = {
     giftWhen: "Saadame",
     giftNow: "Kohe",
     giftSpare: "Kui kiri saajani ei jõua, anna talle kood ise edasi.",
+    presentOne: "mängu kahele",
+    presentThree: "kolm mängu kahele",
+    presentKeep: "Mäng jääb sinu kontole.",
+    presentKeepAll: "Mängud jäävad sinu kontole.",
+    presentWaits: "Kingitus ootab sind {until}.",
+    whyPresent: "Said selle kirja, sest keegi ostis sulle kingituse. Mäng on täiskasvanutele.",
+    inboxPresent: "Kinkija on {name}.",
+    inboxPresentBought: "Kingituse link on kirjas.",
+    presentLink: "Kingituse link. Seda saab avada ühe korra, anna see ainult saajale:",
+    presentSpare: "Kui kiri saajani ei jõua, saad lingi ise edasi anda. Seda saab avada ühe korra:",
+    presentByLink: "Annad lingi ise",
     whyOffer: "Said selle kirja, sest soovisid SASSYGAME'i pakkumisi ja uudiseid.",
     stop: "Ei soovi enam pakkumisi",
     inboxRemind1: "Sinu valik on alles.",
@@ -85,6 +97,17 @@ const FIXED = {
     giftWhen: "We send it",
     giftNow: "Right away",
     giftSpare: "If the e-mail does not reach them, pass the code on yourself.",
+    presentOne: "a game for two",
+    presentThree: "three games for two",
+    presentKeep: "The game stays in your account.",
+    presentKeepAll: "The games stay in your account.",
+    presentWaits: "The gift waits for you {until}.",
+    whyPresent: "You got this e-mail because someone bought you a gift. The game is for adults.",
+    inboxPresent: "It is from {name}.",
+    inboxPresentBought: "The gift's link is inside.",
+    presentLink: "The gift's link. It can be opened once, so give it only to the person it is for:",
+    presentSpare: "If the e-mail does not reach them, pass the link on yourself. It can be opened once:",
+    presentByLink: "You pass the link on",
     whyOffer: "You got this e-mail because you asked for SASSYGAME offers and news.",
     stop: "No more offers, please",
     inboxRemind1: "Your choice is still here.",
@@ -125,6 +148,17 @@ const FIXED = {
     giftWhen: "Отправим",
     giftNow: "Сразу",
     giftSpare: "Если письмо не дойдёт, передайте код сами.",
+    presentOne: "игру для двоих",
+    presentThree: "три игры для двоих",
+    presentKeep: "Игра останется в вашем аккаунте.",
+    presentKeepAll: "Игры останутся в вашем аккаунте.",
+    presentWaits: "Подарок ждёт вас {until}.",
+    whyPresent: "Вы получили это письмо, потому что вам купили подарок. Игра для взрослых.",
+    inboxPresent: "Подарок от {name}.",
+    inboxPresentBought: "Ссылка на подарок внутри.",
+    presentLink: "Ссылка на подарок. Она открывается один раз, дайте её только тому, кому он предназначен:",
+    presentSpare: "Если письмо не дойдёт, передайте ссылку сами. Она открывается один раз:",
+    presentByLink: "Ссылку передаёте вы",
     whyOffer: "Вы получили это письмо, потому что просили присылать предложения и новости SASSYGAME.",
     stop: "Больше не присылать предложения",
     inboxRemind1: "Ваш выбор сохранён.",
@@ -289,6 +323,79 @@ export function giftBoughtLetter(ctx: LetterContext, locale: Locale, d: { order:
           { label: f.giftFrom, value: card.senderName },
           { label: f.giftTo, value: card.recipientEmail },
           { label: f.giftWhen, value: card.sendAt ? nbsp(formatDate(card.sendAt, locale)) : f.giftNow },
+          { label: f.paid, value: formatPrice(order.amountCents, locale), strong: true },
+        ],
+      },
+      { is: "button", label: w.button, href: ctx.site + routes.store(locale) },
+      { is: "fine", text: "", link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") } },
+    ],
+    footer: footer(ctx, locale, f.whyOrder),
+  });
+}
+
+export type PresentForLetter = Pick<Present, "token" | "recipientEmail" | "senderName" | "message" | "sendAt" | "expiresAt">;
+
+/** What is given: one pack as a card with its name, the bundle's three as a hand. */
+const presentPicture = (ctx: LetterContext, locale: Locale, list: LetterPack[]): Part =>
+  list.length === 1
+    ? { is: "card", photo: packPicture(ctx.site, list[0], "card"), title: pick(list[0].title, locale) }
+    : { is: "hand", photos: list.map((p) => packPicture(ctx.site, p, "card")) };
+
+/** A present's letter, to the person it is for: who gave it, their words, and the button that opens it. */
+export function presentLetter(ctx: LetterContext, locale: Locale, d: { present: PresentForLetter; packs: LetterPack[] }): Letter {
+  const f = FIXED[locale];
+  const { present, packs } = d;
+  const one = packs.length === 1;
+  const w = wordsOf(ctx.settings.texts.present, locale, { kinkija: present.senderName, kingitus: one ? f.presentOne : f.presentThree });
+  // a Russian date ends in "г.", which is the sentence's full stop too
+  const waits = f.presentWaits.replace("{until}", () => nbsp(formatUntil(present.expiresAt, locale))).replace(/\.\.$/, ".");
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: f.inboxPresent.replace("{name}", () => present.senderName),
+    parts: [
+      presentPicture(ctx, locale, packs),
+      { is: "heading", text: w.heading },
+      { is: "text", text: w.text },
+      ...(present.message ? [{ is: "text", text: f.quote.replace("{text}", () => present.message!), big: true } as const] : []),
+      { is: "button", label: w.button, href: ctx.site + routes.present(locale, present.token) },
+      { is: "fine", text: `${one ? f.presentKeep : f.presentKeepAll}\n${waits}` },
+    ],
+    footer: footer(ctx, locale, f.whyPresent),
+  });
+}
+
+/** The buyer's own letter about a present: what was paid, who gets it and when, and its link, to pass on by themselves. */
+export function presentBoughtLetter(ctx: LetterContext, locale: Locale, d: { order: OrderForLetter; present: PresentForLetter; packs: LetterPack[]; bundleTitle: I18n | null }): Letter {
+  const f = FIXED[locale];
+  const { order, present, packs } = d;
+  const names = packs.map((p) => pick(p.title, locale));
+  const what = d.bundleTitle ? pick(d.bundleTitle, locale) : (names[0] ?? "SASSYGAME");
+  const w = wordsOf(ctx.settings.texts.presentBought, locale, { pakk: what });
+  const worlds = getDict(locale).common.worlds;
+  const link = ctx.site + routes.present(locale, present.token);
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: w.subject,
+    preheader: f.inboxPresentBought,
+    parts: [
+      presentPicture(ctx, locale, packs),
+      { is: "heading", text: w.heading },
+      { is: "text", text: w.text },
+      { is: "fine", text: present.recipientEmail ? f.presentSpare : f.presentLink, link: { label: link, href: link } },
+      {
+        is: "rows",
+        rows: [
+          { label: f.order, value: order.reference },
+          { label: f.date, value: nbsp(formatDate(order.paidAt ?? order.createdAt, locale)) },
+          ...(d.bundleTitle
+            ? packs.map((p, i) => ({ label: names[i], value: worlds[WORLD_OF_KIND[p.kind]].title }))
+            : [{ label: what, value: formatPrice(order.priceCents, locale) }]),
+          { label: f.giftFrom, value: present.senderName },
+          { label: f.giftTo, value: present.recipientEmail ?? f.presentByLink },
+          ...(present.recipientEmail ? [{ label: f.giftWhen, value: present.sendAt ? nbsp(formatDate(present.sendAt, locale)) : f.giftNow }] : []),
           { label: f.paid, value: formatPrice(order.amountCents, locale), strong: true },
         ],
       },

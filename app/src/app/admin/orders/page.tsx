@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { fmtDateTime } from "@/domain/admin/form";
+import { fmtDate, fmtDateTime } from "@/domain/admin/form";
 import { loadBundleSettings } from "@/domain/bundle";
 import { isShortOrder } from "@/domain/orders";
+import { presentState, type Present } from "@/domain/presents";
 import { listOrders, ORDER_STATUS_LABEL, orderFilterSchema, orderStatusCounts, type Order, type OrderStatus } from "@/domain/admin/orders";
-import { ActionButton } from "@/components/admin/admin-form";
+import { ActionButton, AdminForm } from "@/components/admin/admin-form";
+import { CopyButton } from "@/components/admin/copy-text";
+import { TextInput } from "@/components/admin/fields";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
 import { ServerSearch } from "@/components/admin/server-search";
 import { Badge, Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
+import { routes } from "@/lib/routes";
+import { serverEnv } from "@/server/env";
+import { localeOf } from "@/server/mails/send";
+import { resendPresentAction, savePresentReceiverAction } from "../_actions/gift-cards";
 import { grantOrderAction, refundOrderAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
 
@@ -114,13 +121,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
 type Row = Awaited<ReturnType<typeof listOrders>>["rows"][number];
 
-/** What was bought: the order's pack, a bundle's three ("Kolm maailma: A, B, C"), or a gift card. */
+/** What was bought: the order's pack, a bundle's three ("Kolm maailma: A, B, C"), either as a present, or a gift card. */
 const boughtLabel = ({ order, packs }: Pick<Row, "order" | "packs">, bundleName: string | null) =>
-  order.kind === "gift_card" ? "Kinkekaart" : bundleName ? `${bundleName}: ${packs.map((p) => pick(p.title, "et")).join(", ")}` : pick(packs[0]?.title, "et");
+  order.kind === "gift_card"
+    ? "Kinkekaart"
+    : `${order.kind === "present" ? "Kingitus: " : ""}${bundleName ? `${bundleName}: ${packs.map((p) => pick(p.title, "et")).join(", ")}` : pick(packs[0]?.title, "et")}`;
 
-function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned, bought, used }: Row & { bundleName: string }) {
+function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned, bought, used, present, openedBy }: Row & { bundleName: string }) {
   const refundBlocked = noRefund(order.status);
   const gift = order.kind === "gift_card";
+  // the packs are the receiver's, so nothing here is about the buyer's account
+  const isPresent = order.kind === "present";
   const short = isShortOrder(order) && !owned;
   const grantBlocked = owned ? (bundle ? "Pakid on juba kontol." : "Pakk on juba kontol.") : owner ? null : "Selle e-postiga kontot pole.";
   return (
@@ -170,7 +181,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           <dd>{owner ? <Link href={`${withParams("/admin/users", { q: owner.email })}#konto-${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
           <dt>{gift ? "Kinkekaart" : bundle ? bundleName : "Pakk"}</dt>
           <dd>
-            {bought ? (
+            {bought && !isPresent ? (
               <>
                 {bought.activatedAt ? <CardLink {...bought} /> : <span className={ui.muted}>kaart ootab makset</span>}, saaja {bought.recipientEmail}
               </>
@@ -222,7 +233,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           <dd>{fmtDateTime(order.paidAt)}</dd>
           <dt>Keel</dt>
           <dd>{order.locale.toUpperCase()}</dd>
-          {gift ? null : (
+          {gift || isPresent ? null : (
             <>
               <dt>{bundle ? "Pakid kontol" : "Pakk kontol"}</dt>
               <dd>{owner ? owned ? <Badge tone="ok">Jah, {SOURCE[owned] ?? owned}</Badge> : <Badge tone="off">Ei</Badge> : "–"}</dd>
@@ -230,6 +241,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           )}
         </dl>
       </div>
+      {present ? <PresentPart present={present} openedBy={openedBy} card={bought} paid={order.status === "paid"} /> : null}
       <div className={ui.rowActions}>
         <div className={ui.actionGroup}>
           <ActionButton
@@ -237,13 +249,13 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
             variant="danger"
             disabled={!!refundBlocked}
             confirm={`Märkida ${order.reference} tagastatuks?`}
-            confirmBody={refundBody(order, bundle, bought)}
+            confirmBody={refundBody(order, bundle, bought, !!present?.openedAt)}
           >
             Märgi tagastatuks
           </ActionButton>
           {refundBlocked ? <span className={ui.rowNote}>{refundBlocked}</span> : null}
         </div>
-        {gift ? null : (
+        {gift || isPresent ? null : (
           <div className={ui.actionGroup}>
             <ActionButton action={grantOrderAction.bind(null, order.id)} variant="ghost" disabled={!!grantBlocked}>
               {bundle ? "Anna pakid käsitsi" : "Anna pakk käsitsi"}
@@ -254,10 +266,124 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
         <p className={`${ui.hint} ${ui.rowActionsHint}`}>
           {gift
             ? "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja kinkekaart lakkab kehtimast."
-            : "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt. „Anna pakk käsitsi“ ei muuda tellimuse olekut."}
+            : isPresent
+              ? "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja kingitus lakkab kehtimast."
+              : "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt. „Anna pakk käsitsi“ ei muuda tellimuse olekut."}
         </p>
       </div>
     </RowDetail>
+  );
+}
+
+/** Where the present's letter is. */
+function presentLetterLine(p: Present, now: Date) {
+  if (p.sentAt) return `saadetud ${fmtDateTime(p.sentAt)}`;
+  if (!p.recipientEmail) return "kirja ei saadeta, ostja annab lingi ise edasi";
+  if (p.openedAt) return "ei saadetud, kingitus avati enne lingiga";
+  if (p.voidedAt) return "ei saadetud";
+  if (p.sendAt && p.sendAt > now) return `läheb teele ${fmtDate(p.sendAt)} hommikul`;
+  return "pole veel teele läinud, proovime hommikul uuesti";
+}
+
+/** A present in its order: from whom, whether it has been opened, its letter and its link. */
+function PresentPart({ present, openedBy, card, paid }: { present: Present; openedBy: Row["openedBy"]; card: Row["bought"]; paid: boolean }) {
+  const now = new Date();
+  const state = presentState(present, now);
+  const waits = paid && state === "ready";
+  return (
+    <>
+      <h3 className={ui.rowHeading}>Kingitus</h3>
+      <div className={ui.rowFacts}>
+        <dl className={ui.dl}>
+          <dt>Kellelt</dt>
+          <dd>{present.senderName}</dd>
+          <dt>Sõnum</dt>
+          <dd style={{ whiteSpace: "pre-line" }}>{present.message ?? "–"}</dd>
+          {waits ? null : (
+            <>
+              <dt>Saaja e-post</dt>
+              <dd>{present.recipientEmail ?? "–"}</dd>
+            </>
+          )}
+        </dl>
+        <dl className={ui.dl}>
+          <dt>Olek</dt>
+          <dd>
+            {present.openedAt ? (
+              <>
+                avatud {fmtDateTime(present.openedAt)}
+                {openedBy ? (
+                  <>
+                    , <Link href={`${withParams("/admin/users", { q: openedBy.email })}#konto-${openedBy.id}`}>{openedBy.email}</Link>
+                  </>
+                ) : (
+                  ", konto on kustutatud"
+                )}
+              </>
+            ) : state === "voided" ? (
+              "tühistatud"
+            ) : !present.activatedAt ? (
+              "ootab makset"
+            ) : state === "expired" ? (
+              "aeg sai läbi, keegi ei avanud"
+            ) : (
+              `ootab avamist kuni ${fmtDate(present.expiresAt)}`
+            )}
+          </dd>
+          {card ? (
+            <>
+              <dt>Kinkekaart asemele</dt>
+              <dd>
+                <CardLink {...card} />, {euro(card.amountCents)}
+                <span className={ui.rowNote}>Selle eest, mis saajal juba olemas oli.</span>
+              </dd>
+            </>
+          ) : null}
+          {present.activatedAt ? (
+            <>
+              <dt>Kiri saajale</dt>
+              <dd>{presentLetterLine(present, now)}</dd>
+            </>
+          ) : null}
+        </dl>
+      </div>
+      {waits ? (
+        <>
+          <h3 className={ui.rowHeading}>{present.recipientEmail ? "Paranda" : "Saada kirjaga"}</h3>
+          <AdminForm autosave action={savePresentReceiverAction.bind(null, present.id)}>
+            <TextInput
+              saveOnBlur
+              name="recipientEmail"
+              type="email"
+              inputMode="email"
+              label="Saaja e-post"
+              maxLength={254}
+              defaultValue={present.recipientEmail}
+              hint={
+                present.sentAt
+                  ? "Kui aadressis oli viga: paranda see ja saada kiri uuesti. Kingitus saab siis uue lingi ja vana enam ei tööta, ka ostja käes olev. Ostja leiab uue oma kontolt, selle ostu alt."
+                  : present.recipientEmail
+                    ? "Kui aadressis oli viga: paranda see enne, kui kiri läheb."
+                    : "Ostja lubas lingi ise edasi anda. Kui kirjutad siia aadressi, saad saajale kirja saata."
+              }
+            />
+          </AdminForm>
+          <div className={ui.rowActions}>
+            <CopyButton value={serverEnv().SITE_URL + routes.present(localeOf(present.locale), present.token)} label="Kopeeri kingituse link" />
+            <ActionButton
+              action={resendPresentAction.bind(null, present.id)}
+              variant="ghost"
+              disabled={!present.recipientEmail}
+              confirm="Saata kiri saajale?"
+              confirmBody={`Kiri koos lingiga läheb kohe aadressile ${present.recipientEmail}.`}
+              confirmLabel="Saada"
+            >
+              {present.sentAt ? "Saada kiri uuesti" : "Saada kiri kohe"}
+            </ActionButton>
+          </div>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -268,10 +394,14 @@ const CardLink = ({ id, code }: { id: string; code: string }) => (
 );
 
 /** What marking the order refunded does, said before it is done. */
-function refundBody(order: Order, bundle: boolean, bought: Row["bought"]) {
+function refundBody(order: Order, bundle: boolean, bought: Row["bought"], opened: boolean) {
   const money = order.amountCents ? ` ${euro(order.amountCents)} tagastad käsitsi Montonios.` : "";
+  const spent = bought ? bought.amountCents - bought.balanceCents : 0;
+  if (order.kind === "present") {
+    if (!opened) return `Kingituse link lakkab töötamast.${money}`;
+    return `Saajalt võetakse ära kõik, mis ta kingitusest sai.${spent ? ` Kinkekaardist, mille ta sai, on juba kasutatud ${euro(spent)}.` : ""}${money}`;
+  }
   if (order.kind === "gift_card") {
-    const spent = bought ? bought.amountCents - bought.balanceCents : 0;
     return `Kinkekaart lakkab kehtimast.${spent ? ` Sellest on juba kasutatud ${euro(spent)}.` : ""}${money}`;
   }
   if (isShortOrder(order)) return `Selle ostuga pakki ei avatud.${money}`;

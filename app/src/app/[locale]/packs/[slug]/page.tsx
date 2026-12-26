@@ -68,7 +68,7 @@ const SHOWN_WHEN_OPEN = 3;
 /**
  * A pack (direction F, in the order of design option B since 19.12, the owner's note): its photo full-bleed, fading
  * into the page, and over its foot the world, the title in capitals (once), the tagline and one line of facts; right
- * under them the main action ("Buy for €6.90", or Play when it is theirs) and "Try N cards for free", then the
+ * under them the main action ("Buy for €6.90", or Play when it is theirs), "Try N cards for free" and "Give", then the
  * description and the deck (the free preview). On a phone a bar with the price and the main action comes up from the
  * bottom once those buttons have scrolled away (BuyBar).
  */
@@ -147,6 +147,9 @@ export default async function PackPage({ params }: { params: Params }) {
   const trying = !!user?.isAdmin && pack.status !== "published";
   const playable = canPlay || trying;
   const href = playable ? routes.play(locale, pack.slug) : routes.checkout(locale, pack.slug);
+  const tryable = !playable && pack.previewCount > 0;
+  // for sale to someone else too, whether or not this person has it
+  const giveable = !free && pack.status === "published";
   const tryLabel =
     !scenarioPack && pack.previewCount > 1 ? fill(s.tryN, { n: pack.previewCount }) : t.common.actions.tryFree;
   const countWords = scenarioPack ? s.scenariosN : s.cardsN;
@@ -217,10 +220,20 @@ export default async function PackPage({ params }: { params: Params }) {
                 <Link href={href} className="sg-btn sg-btn--primary">
                   {playable ? t.common.actions.play : fill(s.buyFor, { price: priceText })}
                 </Link>
-                {!playable && pack.previewCount > 0 && (
-                  <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--ghost">
-                    {tryLabel}
-                  </Link>
+                {(tryable || giveable) && (
+                  <div className={styles.second}>
+                    {tryable && (
+                      <Link href={routes.play(locale, pack.slug)} className="sg-btn sg-btn--ghost">
+                        {tryLabel}
+                      </Link>
+                    )}
+                    {giveable && (
+                      <Link href={routes.givePack(locale, pack.slug)} className="sg-btn sg-btn--ghost">
+                        <SiteIcon name="gift" size={20} />
+                        {s.give}
+                      </Link>
+                    )}
+                  </div>
                 )}
                 {favForm(styles.fav, false)}
               </div>

@@ -361,8 +361,11 @@ export const orders = pgTable(
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     /** Kept when the account is deleted: the books need it. */
     email: text("email").notNull(),
-    /** What was bought: "packs" (one pack, or the bundle's three) or "gift_card" (the card itself is in gift_cards). */
-    kind: text("kind").$type<"packs" | "gift_card">().notNull().default("packs"),
+    /**
+     * What was bought: "packs" (one pack, or the bundle's three), "present" (the same for someone else: see presents) or
+     * "gift_card" (the card itself is in gift_cards).
+     */
+    kind: text("kind").$type<"packs" | "present" | "gift_card">().notNull().default("packs"),
     /** Null for a bundle order (drizzle 0007), whose packs are in order_packs, and for a gift card. */
     packId: uuid("pack_id").references(() => packs.id, { onDelete: "restrict" }),
     priceCents: integer("price_cents").notNull(),
@@ -427,7 +430,10 @@ export const giftCards = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     /** "SG-7KQ4-M9XP": whoever has it can spend it. Never in a log or an address. */
     code: text("code").notNull(),
-    /** The order it was bought with; null when the owner gave it. */
+    /**
+     * The order it was bought with (or the present's, when the card stands in for a game its receiver already had);
+     * null when the owner gave it.
+     */
     orderId: uuid("order_id").references((): AnyPgColumn => orders.id, { onDelete: "restrict" }),
     amountCents: integer("amount_cents").notNull(),
     /** What is left on it. */
@@ -452,6 +458,40 @@ export const giftCards = pgTable(
     uniqueIndex("gift_cards_order_key").on(t.orderId),
     check("gift_cards_amount", sql`${t.amountCents} > 0 and ${t.balanceCents} between 0 and ${t.amountCents}`),
   ],
+);
+
+/**
+ * Presents: a pack or the bundle bought for someone else (what it holds is the order's packs). Written down with its
+ * pending order; its link works from the moment that is paid (`activatedAt`), once, for a year. Never paid, it is
+ * deleted after two weeks (the daily sweep).
+ */
+export const presents = pgTable(
+  "presents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The secret in its link: whoever opens it first gets the packs. Never in a log. */
+    token: text("token").notNull(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "restrict" }),
+    /** Who the letter goes to; null: the buyer passes the link on. */
+    recipientEmail: text("recipient_email"),
+    senderName: text("sender_name").notNull(),
+    message: text("message"),
+    locale: text("locale").notNull().default("et"),
+    /** The day its letter goes out; null: at once. */
+    sendAt: timestamp("send_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    openedAt: timestamp("opened_at", { withTimezone: true }),
+    /** Null with `openedAt` set: that account was deleted later. */
+    openedBy: uuid("opened_by").references(() => users.id, { onDelete: "set null" }),
+    /** Its order was refunded. */
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("presents_token_key").on(t.token), uniqueIndex("presents_order_key").on(t.orderId), index("presents_opened_by_idx").on(t.openedBy)],
 );
 
 /** What each paid order took from a gift card, and when a refund put it back. */

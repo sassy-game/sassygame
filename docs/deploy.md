@@ -7,7 +7,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 - **Project:** `sassygame`, region `fra1`, Node 22.x.
 - **Root Directory:** `app`. The build runs `npm run vercel-build`, which applies the database migrations and then runs `next build`.
 - **Domains:** `sassygame.diipsolutions.eu` is the staging domain (CNAME and TXT records in Cloudflare DNS). The production domain will be added at launch.
-- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log and gift cards nobody paid for within 14 days, and reminder codes that ended 90 days ago. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, the gift cards whose day it is, and then the owner's own letters that are on their way. `/api/cron/mail/evening` runs daily between 16:00 and 17:00 UTC (18:00 to 20:00 in Tallinn) and sends the reminders of unfinished purchases. The Hobby plan allows each cron once a day.
+- **Cron:** `/api/cron/sweep` runs daily at 03:00 UTC (`app/vercel.json`) and deletes expired sign-ins, sessions, rate-limit rows, old rows of the letter log, gift cards and presents nobody paid for within 14 days, and reminder codes that ended 90 days ago. `/api/cron/mail/morning` runs daily between 06:00 and 07:00 UTC and sends the purchase letters that did not go out when the money came, the gift cards and presents whose day it is, and then the owner's own letters that are on their way. `/api/cron/mail/evening` runs daily between 16:00 and 17:00 UTC (18:00 to 20:00 in Tallinn) and sends the reminders of unfinished purchases. The Hobby plan allows each cron once a day.
 
 ### Environment variables
 
@@ -76,7 +76,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - [ ] Resend plan checked against the expected number of letters. `MAIL_DAILY_CAP` updated with it.
 - [ ] Decided whether the sign-in form needs a bot check: one address can ask for 30 sign-in letters a day, but many addresses together could still use up the day's share.
 - [ ] Montonio live keys in place, `PAYMENT_PROVIDER=montonio`, and one real test purchase refunded.
-- [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed). They cover gift cards: valid one year, what a refund does, the 14 days in which an unused card can be returned.
+- [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed). They cover gift cards: valid one year, what a refund does, the 14 days in which an unused card can be returned. They cover games bought as a present: the link waits one year, what a refund does, the 14 days in which one nobody has opened can be returned, and the gift card the receiver gets for a game they already have.
 - [ ] Demo packs archived. Real content published.
 - [ ] `SITE_GATE` removed, `SITE_INDEX=1`.
 - [ ] Repository made private.

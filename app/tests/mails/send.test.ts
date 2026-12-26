@@ -2,13 +2,16 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
 import { giftCards, kvEntries, mailLog, orders } from "@/db/schema";
+import { savePresentReceiver } from "@/domain/admin/orders";
 import { createGiftCard, giftCardOfOrder } from "@/domain/gift-cards";
-import { markPaid, placeBundleOrder, placeGiftCardOrder, placeOrder } from "@/domain/orders";
+import { markPaid, placeBundleOrder, placeGiftCardOrder, placeOrder, placePresentOrder } from "@/domain/orders";
+import { grantPack } from "@/domain/packs";
+import { openPresent, presentOfOrder } from "@/domain/presents";
 import { saveCompany, saveMailTexts } from "@/domain/mails";
 import type { Mail, MailOptions, MailResult } from "@/server/mail";
 import { mailBudget, mailLimit, sendMail } from "@/server/mail";
 import { resetServerEnv } from "@/server/env";
-import { MAX_ATTEMPTS, sendDueGiftMails, sendGiftMail, sendLoginMail, sendMissedOrderMails, sendOnce, sendOrderMail, sendPaidMails, sweepMailLog } from "@/server/mails/send";
+import { MAX_ATTEMPTS, sendDueGiftMails, sendDuePresentMails, sendGiftMail, sendLoginMail, sendMissedOrderMails, sendOnce, sendOrderMail, sendPaidMails, sendPresentMail, sweepMailLog } from "@/server/mails/send";
 import type { PaymentProvider } from "@/server/payments/provider";
 import { mockProvider } from "@/server/payments/mock";
 import { handleNotify, returnView } from "@/server/payments/routes";
@@ -335,5 +338,129 @@ describe("gift cards", () => {
     const p = post();
     expect(await sendDueGiftMails(db, p.send)).toBe(2);
     expect((await read(card.id)).sentAt).not.toBeNull();
+  });
+});
+
+describe("a present", () => {
+  const details = { recipientEmail: "friend@example.com", senderName: "Mark", message: "Reedel?", sendAt: null };
+  async function buyPresent(over: Partial<{ recipientEmail: string | null; sendAt: Date | null }> = {}, now = new Date()) {
+    const user = await makeUser(db);
+    const pack = await makePack(db, { title: tx("Starter"), priceCents: 990 });
+    const order = await placePresentOrder(db, { user, packs: [pack], priceCents: 990, present: { ...details, ...over }, provider: "mock", locale: "et", prefix: "SG-", now });
+    await markPaid(db, order.reference, { amountCents: 990, currency: "EUR" }, now);
+    return { user, order, present: (await presentOfOrder(db, order.id))! };
+  }
+
+  test("a paid one brings two letters, once: the confirmation with the link, and the receiver's, whose subject names no game", async () => {
+    const { user, order, present } = await buyPresent();
+    const p = post();
+    await sendPaidMails(db, order.id, p.send);
+    await sendPaidMails(db, order.id, p.send);
+    expect(p.sent.map((s) => s.mail.to)).toEqual([user.email, "friend@example.com"]);
+    const [bought, gift] = p.sent.map((s) => s.mail);
+    for (const m of [bought, gift]) expect(m.text).toContain(`/et/gift/${present.token}`);
+    expect(bought.text).toContain("Makstud: 9,90");
+    expect(gift.subject).toBe("Sulle on kingitus");
+    expect(gift.subject).not.toContain("Starter");
+    expect(gift.text).toContain("Mark kinkis sulle mängu kahele.");
+    expect(gift.text).toContain("„Reedel?”");
+    expect(gift.text).not.toContain(user.email);
+    expect(gift.text).not.toContain("9,90");
+    expect((await presentOfOrder(db, order.id))!.sentAt).not.toBeNull();
+    // the secret is in no key of the log
+    expect(JSON.stringify(await db.select().from(mailLog))).not.toContain(present.token);
+  });
+
+  test("passed on as a link: only the buyer's letter", async () => {
+    const { user, order } = await buyPresent({ recipientEmail: null });
+    const p = post();
+    await sendPaidMails(db, order.id, p.send);
+    expect(p.sent.map((s) => s.mail.to)).toEqual([user.email]);
+    expect(p.sent[0].mail.text).toContain("Annad lingi ise");
+    expect(await sendDuePresentMails(db, p.send)).toBe(0);
+  });
+
+  test("one with a day waits for it, and is not sent at all when the link was opened before", async () => {
+    const day = new Date(Date.now() + 5 * 86_400_000);
+    const [waits, early] = [await buyPresent({ sendAt: day }), await buyPresent({ sendAt: day })];
+    const p = post();
+    for (const x of [waits, early]) await sendPaidMails(db, x.order.id, p.send);
+    expect(p.sent.map((s) => s.mail.to)).toEqual([waits.user.email, early.user.email]);
+    await openPresent(db, early.present.token, await makeUser(db), "et");
+    const later = post();
+    expect(await sendDuePresentMails(db, later.send)).toBe(0);
+    expect(await sendDuePresentMails(db, later.send, new Date(day.getTime() + 3_600_000))).toBe(1);
+    expect(await sendDuePresentMails(db, later.send, new Date(day.getTime() + 7_200_000))).toBe(0);
+    expect(later.sent).toHaveLength(1);
+  });
+
+  test("the owner can send it again until it is opened; a lost letter and a lost confirmation go out in the morning", async () => {
+    const { order, present } = await buyPresent();
+    const bad = post({ ok: false, reason: "failed" });
+    await sendPaidMails(db, order.id, bad.send);
+    const p = post();
+    expect(await sendMissedOrderMails(db, p.send)).toBeGreaterThanOrEqual(1);
+    expect(await sendDuePresentMails(db, p.send)).toBe(1);
+    expect(await sendPresentMail(db, present.id, p.send)).toBe("skipped");
+    expect(await sendPresentMail(db, present.id, p.send, new Date(), true)).toBe("sent");
+    await openPresent(db, present.token, await makeUser(db), "et");
+    expect(await sendPresentMail(db, present.id, p.send, new Date(), true)).toBe("skipped");
+  });
+
+  test("a letter that went to a wrong address stops being a key: the right one gets a new link", async () => {
+    const { order, present } = await buyPresent();
+    const first = post();
+    await sendPaidMails(db, order.id, first.send);
+    // the same address again changes nothing
+    expect(await savePresentReceiver(db, present.id, { recipientEmail: "Friend@example.com" })).toMatchObject({ ok: true });
+    expect((await presentOfOrder(db, order.id))!.token).toBe(present.token);
+
+    expect(await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" })).toMatchObject({ ok: true });
+    const fixed = (await presentOfOrder(db, order.id))!;
+    expect(fixed).toMatchObject({ recipientEmail: "right@example.com", sentAt: null });
+    expect(fixed.token).not.toBe(present.token);
+    expect(await openPresent(db, present.token, await makeUser(db), "et")).toEqual({ kind: "unknown" });
+
+    // the right address gets its own letter, once, under another delivery key than the first
+    const p = post();
+    expect(await sendDuePresentMails(db, p.send)).toBe(1);
+    expect(await sendDuePresentMails(db, p.send)).toBe(0);
+    expect(p.sent.map((s) => s.mail.to)).toEqual(["right@example.com"]);
+    expect(p.sent[0].mail.text).toContain(fixed.token);
+    expect(p.sent[0].opts?.key).not.toBe(first.sent.at(-1)!.opts?.key);
+    expect(await openPresent(db, fixed.token, await makeUser(db), "et")).toMatchObject({ kind: "done" });
+  });
+
+  test("an address put right before any letter keeps the link", async () => {
+    const { order, present } = await buyPresent({ sendAt: new Date(Date.now() + 5 * 86_400_000) });
+    await sendPaidMails(db, order.id, post().send);
+    await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" });
+    expect(await presentOfOrder(db, order.id)).toMatchObject({ recipientEmail: "right@example.com", token: present.token });
+  });
+
+  test("an address put right while the letter is on its way: that letter's link stops, and it does not count as sent", async () => {
+    const { order, present } = await buyPresent();
+    const slow = post();
+    const r = await sendPresentMail(db, present.id, async (...a) => {
+      await savePresentReceiver(db, present.id, { recipientEmail: "right@example.com" });
+      return slow.send(...a);
+    });
+    expect(r).toBe("sent");
+    const fixed = (await presentOfOrder(db, order.id))!;
+    expect(fixed).toMatchObject({ recipientEmail: "right@example.com", sentAt: null });
+    expect(fixed.token).not.toBe(present.token);
+  });
+
+  test("the gift card given for a game they had has its own letter, to the account that opened it", async () => {
+    const { order, present } = await buyPresent();
+    await sendPaidMails(db, order.id, post().send);
+    const friend = await makeUser(db);
+    await grantPack(db, friend.id, order.packId!, "purchase");
+    const r = await openPresent(db, present.token, friend, "en");
+    if (r.kind !== "done" || !r.card) throw new Error("no card");
+    const p = post();
+    expect(await sendGiftMail(db, r.card.id, p.send)).toBe("sent");
+    expect(p.sent[0].mail).toMatchObject({ to: friend.email });
+    expect(p.sent[0].mail.text).toContain(r.card.code);
   });
 });

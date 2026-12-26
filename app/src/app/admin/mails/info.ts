@@ -37,6 +37,18 @@ export const MAIL_INFO: Record<MailKind, { title: string; when: string; who: str
     who: "Kinkekaardi ostja",
     lead: "Läheb inimesele, kes kinkekaardi ostis. Tellimuse andmed ja kaardi koodi paneb pood kirja ise. Muuda teksti, kõik salvestub ise.",
   },
+  present: {
+    title: "Kingitud mäng",
+    when: "Kohe või ostja valitud päeval",
+    who: "Kingituse saaja",
+    lead: "Läheb inimesele, kellele mäng või komplekt kingiti. Kinkija sõnumi ja kingituse lingi paneb pood kirja ise. Ära kirjuta teemasse mängu nime: teised võivad seda telefonis näha.",
+  },
+  presentBought: {
+    title: "Ostukinnitus, kingitud mäng",
+    when: "Kohe pärast kingituse maksmist",
+    who: "Kingituse ostja",
+    lead: "Läheb inimesele, kes mängu või komplekti kinkis. Tellimuse andmed ja kingituse lingi paneb pood kirja ise. Muuda teksti, kõik salvestub ise.",
+  },
   remind1: {
     title: "Meeldetuletus",
     when: "Pärast pooleli jäänud ostu",
@@ -66,12 +78,14 @@ export const WORDS_AT: Record<MailKind, Partial<Record<TextField, string[]>>> = 
   bundle: { heading: ["komplekt"], text: ["komplekt"] },
   gift: { text: ["kinkija", "summa"] },
   giftBought: { text: ["saaja", "summa"] },
+  present: { text: ["kinkija", "kingitus"] },
+  presentBought: { text: ["pakk"] },
   remind1: { text: ["pakk", "hind"], button: ["hind"] },
   remind2: { subject: ["soodustus"], heading: ["soodustus"], text: ["kuupäev", "soodustus", "hind", "pakk"], button: ["hind"] },
 };
 
 /** The words the shop fills in, as the buttons name them. */
-export const WORD_LABEL: Record<string, string> = { kood: "kood", pakk: "paki nimi", komplekt: "komplekti nimi", kinkija: "kinkija nimi", summa: "kaardi summa", saaja: "saaja aadress", hind: "hind", soodustus: "soodustus", kuupäev: "viimane päev" };
+export const WORD_LABEL: Record<string, string> = { kood: "kood", pakk: "paki nimi", komplekt: "komplekti nimi", kinkija: "kinkija nimi", kingitus: "mis kingiti", summa: "kaardi summa", saaja: "saaja aadress", hind: "hind", soodustus: "soodustus", kuupäev: "viimane päev" };
 
 /** The state of a letter the owner wrote: the tag's colour and its word. */
 export const CAMPAIGN_STATE: Record<Campaign["status"], [Tone, string]> = {

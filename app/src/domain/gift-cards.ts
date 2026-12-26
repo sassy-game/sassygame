@@ -134,10 +134,14 @@ export type GiftDetails = {
   sendAt: Date | null;
 };
 
-const startOf = (sendAt: Date | null, now: Date) => (sendAt && sendAt > now ? sendAt : now);
+export const startOf = (sendAt: Date | null, now: Date) => (sendAt && sendAt > now ? sendAt : now);
 
-/** Writes a card down: waiting for its order's payment, or (`orderId` null: the owner gives it) working at once. */
-export async function createGiftCard(t: Q, d: GiftDetails & { locale: Locale; orderId: string | null; note?: string | null }, now = new Date()): Promise<GiftCard> {
+/** Writes a card down: waiting for its order's payment, or working at once (`orderId` null: the owner gives it; `active`: paid for already). */
+export async function createGiftCard(
+  t: Q,
+  d: GiftDetails & { locale: Locale; orderId: string | null; note?: string | null; active?: boolean },
+  now = new Date(),
+): Promise<GiftCard> {
   for (let i = 0; i < 5; i++) {
     const [row] = await pg(t)
       .insert(giftCards)
@@ -152,7 +156,7 @@ export async function createGiftCard(t: Q, d: GiftDetails & { locale: Locale; or
         sendAt: d.sendAt,
         locale: d.locale,
         note: d.note ?? null,
-        activatedAt: d.orderId ? null : now,
+        activatedAt: d.orderId && !d.active ? null : now,
         expiresAt: giftExpiry(startOf(d.sendAt, now)),
         createdAt: now,
       })
@@ -236,11 +240,9 @@ export function giftSendDays(now = new Date()): { min: string; max: string } {
   return { min: day(1), max: day(GIFT_AHEAD_DAYS) };
 }
 
-/** The buying form as typed: the card's details, or the fields that are wrong. A day that is today means at once. */
-export function parseGiftForm(input: Record<string, unknown>, amounts: readonly number[], now = new Date()): { ok: true; gift: GiftDetails } | { ok: false; fields: GiftField[] } {
-  const fields: GiftField[] = [];
-  const amountCents = Number(input.amount);
-  if (!amounts.includes(amountCents)) fields.push("amount");
+/** The part of the form that a gift card and a present share: who gets it, from whom, a few words and the day. */
+export function readGiftWords(input: Record<string, unknown>, now = new Date()): { fields: Exclude<GiftField, "amount">[]; words: Omit<GiftDetails, "amountCents"> } {
+  const fields: Exclude<GiftField, "amount">[] = [];
   const recipientEmail = normalizeEmail(cleanText(input.email));
   if (!isEmail(recipientEmail)) fields.push("email");
   const senderName = cleanText(input.sender).replace(/\s+/g, " ");
@@ -252,5 +254,13 @@ export function parseGiftForm(input: Record<string, unknown>, amounts: readonly 
   const today = tallinnDateString(now);
   const sendAt = sendOn && sendOn !== today ? parseTallinnDate(sendOn) : null;
   if (sendOn && sendOn !== today && (!sendAt || sendOn < today || sendOn > max)) fields.push("sendOn");
-  return fields.length ? { ok: false, fields } : { ok: true, gift: { amountCents, recipientEmail, senderName, message: message || null, sendAt } };
+  return { fields, words: { recipientEmail, senderName, message: message || null, sendAt } };
+}
+
+/** The buying form as typed: the card's details, or the fields that are wrong. A day that is today means at once. */
+export function parseGiftForm(input: Record<string, unknown>, amounts: readonly number[], now = new Date()): { ok: true; gift: GiftDetails } | { ok: false; fields: GiftField[] } {
+  const amountCents = Number(input.amount);
+  const { fields, words } = readGiftWords(input, now);
+  const wrong: GiftField[] = [...(amounts.includes(amountCents) ? [] : (["amount"] as const)), ...fields];
+  return wrong.length ? { ok: false, fields: wrong } : { ok: true, gift: { amountCents, ...words } };
 }
