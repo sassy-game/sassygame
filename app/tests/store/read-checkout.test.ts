@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from "vitest";
-import { readCheckout } from "@/app/[locale]/checkout/read-form";
+import { linkedCheckout, readCheckout } from "@/app/[locale]/checkout/read-form";
 import type { Db } from "@/db/client";
 import { createGiftCard } from "@/domain/gift-cards";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
@@ -42,4 +42,20 @@ test("the bundle takes gift cards and no discount codes, not even one sent along
   expect(await read({ intent: "check", typed: "KYMME" }, false)).toMatchObject({ code: null, toPayCents: 1000, error: "giftOnly" });
   expect(await read({ intent: "pay", code: "KYMME" }, false)).toMatchObject({ code: null, toPayCents: 1000, error: null });
   expect(await read({ intent: "check", typed: card }, false)).toMatchObject({ card: { code: card }, toPayCents: 400, error: null });
+});
+
+test("a letter's link brings a discount code, within the same limit as the form, and never a gift card", async () => {
+  let asked = 0;
+  const open = (code: unknown, ok = true) => linkedCheckout(db, item, code, async () => (asked++, ok));
+  expect(await open("kymme")).toMatchObject({ code: "KYMME", toPayCents: 900, error: null });
+  expect(await open("EIOLE")).toMatchObject({ code: null, typed: "EIOLE", error: "unknown", toPayCents: 1000 });
+  expect(asked).toBe(2);
+  // the limit is reached: a code that works looks the same as one that does not
+  expect(await open("KYMME", false)).toMatchObject({ code: null, error: "rate", toPayCents: 1000 });
+  expect(await open("EIOLE", false)).toMatchObject({ code: null, error: "rate", toPayCents: 1000 });
+  asked = 0;
+  for (const nothing of [undefined, "", ["KYMME"], card, card.toLowerCase().replaceAll("-", "")]) {
+    expect(await open(nothing)).toMatchObject({ card: null, code: null, typed: "", error: null, toPayCents: 1000 });
+  }
+  expect(asked).toBe(0);
 });

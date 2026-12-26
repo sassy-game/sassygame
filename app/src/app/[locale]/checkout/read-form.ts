@@ -40,6 +40,21 @@ export async function readCheckout(db: Q, item: Item, form: FormData, { codes }:
   return { ...plain, typed, error };
 }
 
+/**
+ * The checkout as a letter's button opens it, with its discount code in the address. Opening a page is as good a way to
+ * try codes as the form is, so it counts against the same limit (`allowed`). A gift card is money and is never read from
+ * an address.
+ */
+export async function linkedCheckout(db: Q, item: Item, given: unknown, allowed: () => Promise<boolean>, now = new Date()): Promise<CheckoutState> {
+  const plain = plainCheckout(item.priceCents);
+  const code = typeof given === "string" ? given.trim().slice(0, 60) : "";
+  if (!code || normalizeGiftCode(code) !== null) return plain;
+  if (!(await allowed())) return { ...plain, typed: code, error: "rate" };
+  const form = new FormData();
+  form.set("typed", code);
+  return readCheckout(db, item, form, { codes: true }, now);
+}
+
 /** Is it a gift card or a discount code? The two look different; a discount code that looks like a gift card stays one. */
 async function kindOf(db: Q, typed: string, codes: boolean, now: Date): Promise<"code" | "card" | "none"> {
   const cardLike = normalizeGiftCode(typed) !== null;

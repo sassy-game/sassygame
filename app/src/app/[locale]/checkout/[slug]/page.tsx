@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
@@ -9,13 +10,13 @@ import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { paymentProvider } from "@/server/payments";
+import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../checkout.module.css";
 import { checkoutAction } from "./actions";
 import { CheckoutForm } from "../checkout-form";
-import { readCheckout } from "../read-form";
-import { plainCheckout } from "../state";
+import { linkedCheckout } from "../read-form";
 import { SubBar } from "@/components/site/sub-bar";
 import { Photo } from "@/components/photo/photo";
 import { packPhoto } from "@/components/photo/photos";
@@ -30,7 +31,7 @@ type Search = Record<string, string | string[] | undefined>;
 
 export default async function CheckoutPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Search> }) {
   const { slug } = await params;
-  // a letter's button brings its discount code along: filled in here, and checked like a typed one
+  // a letter's button brings its discount code along: filled in here, checked and counted like a typed one
   const { code: given } = await searchParams;
   const code = typeof given === "string" ? given : undefined;
   const locale = await pageLocale(params);
@@ -44,9 +45,8 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const t = getDict(locale);
   const c = t.store.checkout;
   const world = WORLD_OF_KIND[pack.kind];
-  const form = new FormData();
-  if (code) form.set("typed", code);
-  const initial = code ? await readCheckout(db, { priceCents: pack.priceCents, packIds: [pack.id], userId: user.id }, form, { codes: true }) : plainCheckout(pack.priceCents);
+  const item = { priceCents: pack.priceCents, packIds: [pack.id], userId: user.id };
+  const initial = await linkedCheckout(db, item, code, async () => allow(db, "codeCheckIp", clientIp(await headers())));
   const unavailable = pack.priceCents > 0 && !paymentProvider();
 
   return (
