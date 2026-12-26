@@ -9,7 +9,7 @@ import type { Order } from "@/domain/orders";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
-import { sendMail, type Mail, type MailOptions, type MailResult } from "../mail";
+import { sendMail, type Mail, type MailOptions, type MailResult, type MailShare } from "../mail";
 import type { Letter } from "./layout";
 import { loginLetter, orderLetter, replyTo, type LetterPack } from "./letters";
 
@@ -41,11 +41,11 @@ async function claim(db: Q, key: string, kind: string, now: Date): Promise<strin
 
 /**
  * Sends the letter `key` at most once. `build` makes it only when it is this call's to send; null = there is nothing to
- * send after all. An offer held back by the day's share is forgotten again, so the next run finds it.
+ * send after all. A letter held back by the day's limit is forgotten again, so the next run finds it.
  */
 export async function sendOnce(
   db: Q,
-  opts: { key: string; kind: string; marketing?: boolean; send?: Send; now?: Date },
+  opts: { key: string; kind: string; share?: MailShare; send?: Send; now?: Date },
   build: () => Promise<Mail | null>,
 ): Promise<Sent> {
   const now = opts.now ?? new Date();
@@ -59,7 +59,7 @@ export async function sendOnce(
       await finish("skipped");
       return "skipped";
     }
-    const r = await (opts.send ?? sendMail)(db, mail, { key: opts.key, marketing: opts.marketing });
+    const r = await (opts.send ?? sendMail)(db, mail, { key: opts.key, share: opts.share });
     if (r.ok) {
       await finish("sent");
       return "sent";
@@ -89,7 +89,7 @@ export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link
   } catch (e) {
     logFailure("[mails] the letters' words could not be read", e);
   }
-  const r = await send(db, addressed(d.to, loginLetter(context(settings), d.locale, d), settings));
+  const r = await send(db, addressed(d.to, loginLetter(context(settings), d.locale, d), settings), { share: "login" });
   // only for the owner's count of letters; no address with it
   if (r.ok) {
     try {

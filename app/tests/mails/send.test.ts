@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
-import { mailLog, orders } from "@/db/schema";
+import { kvEntries, mailLog, orders } from "@/db/schema";
 import { markPaid, placeBundleOrder, placeOrder } from "@/domain/orders";
 import { saveCompany, saveMailTexts } from "@/domain/mails";
 import type { Mail, MailOptions, MailResult } from "@/server/mail";
-import { mailBudget } from "@/server/mail";
+import { mailBudget, mailLimit, sendMail } from "@/server/mail";
+import { resetServerEnv } from "@/server/env";
 import { MAX_ATTEMPTS, sendLoginMail, sendMissedOrderMails, sendOnce, sendOrderMail, sweepMailLog } from "@/server/mails/send";
 import type { PaymentProvider } from "@/server/payments/provider";
 import { mockProvider } from "@/server/payments/mock";
@@ -85,8 +86,8 @@ describe("one letter, once", () => {
 
   test("an offer held back by the day's share leaves no trace, so the next run sends it", async () => {
     const held = post({ ok: false, reason: "daily_cap" });
-    expect(await sendOnce(db, { key: "k6", kind: "remind", marketing: true, send: held.send }, async () => mail)).toBe("held");
-    expect(held.sent[0].opts?.marketing).toBe(true);
+    expect(await sendOnce(db, { key: "k6", kind: "remind", share: "offer", send: held.send }, async () => mail)).toBe("held");
+    expect(held.sent[0].opts?.share).toBe("offer");
     expect(await rowOf("k6")).toBeUndefined();
   });
 });
@@ -198,11 +199,51 @@ describe("the sign-in letter", () => {
   });
 });
 
-test("the day's budget: 90 and 30 aside, or a third of a small limit", () => {
-  expect(mailBudget({ MAIL_DAILY_CAP: undefined })).toEqual({ cap: 90, reserve: 30 });
-  expect(mailBudget({ MAIL_DAILY_CAP: "30" })).toEqual({ cap: 30, reserve: 10 });
-  expect(mailBudget({ MAIL_DAILY_CAP: "1000" })).toEqual({ cap: 1000, reserve: 30 });
-  expect(mailBudget({ MAIL_DAILY_CAP: "x" })).toEqual({ cap: 90, reserve: 30 });
+describe("the day's limit", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetServerEnv();
+  });
+
+  test("90 a day: offers leave 30 of it alone, sign-ins 9; a small and a large limit keep the same order", () => {
+    expect(mailBudget({ MAIL_DAILY_CAP: undefined })).toEqual({ cap: 90, reserve: 30, purchases: 9 });
+    expect(mailBudget({ MAIL_DAILY_CAP: "30" })).toEqual({ cap: 30, reserve: 10, purchases: 3 });
+    expect(mailBudget({ MAIL_DAILY_CAP: "1000" })).toEqual({ cap: 1000, reserve: 200, purchases: 100 });
+    expect(mailBudget({ MAIL_DAILY_CAP: "x" }).cap).toBe(90);
+    for (const cap of ["1", "5", "30", "90", "200", "5000"]) {
+      const b = mailBudget({ MAIL_DAILY_CAP: cap });
+      const [offer, login, purchase] = [mailLimit("offer", b), mailLimit("login", b), mailLimit(undefined, b)];
+      expect(offer <= login && login <= purchase && login > 0, cap).toBe(true);
+    }
+  });
+
+  test("a flood of sign-in requests stops before the purchase letters' share, and nothing passes the limit", async () => {
+    vi.stubEnv("RESEND_API_KEY", "test-only");
+    resetServerEnv();
+    const fetched = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ id: "x" }));
+    const key = `mail:${new Date().toISOString().slice(0, 10)}`;
+    const at = async (n: number) => {
+      await db.delete(kvEntries).where(eq(kvEntries.key, key));
+      await db.insert(kvEntries).values({ key, value: String(n), expiresAt: new Date(Date.now() + 86_400_000) });
+    };
+    await at(81);
+    expect(await sendMail(db, mail, { share: "login" })).toEqual({ ok: false, reason: "daily_cap" });
+    expect(await sendMail(db, mail, { share: "offer" })).toEqual({ ok: false, reason: "daily_cap" });
+    expect(fetched).not.toHaveBeenCalled();
+    expect(await sendMail(db, mail)).toEqual({ ok: true });
+    await at(90);
+    expect(await sendMail(db, mail)).toEqual({ ok: false, reason: "daily_cap" });
+    expect(fetched).toHaveBeenCalledTimes(1);
+    fetched.mockRestore();
+  });
+});
+
+test("a purchase letter that met the day's limit goes out with the morning's run", async () => {
+  const { order } = await paidOrder();
+  expect(await sendOrderMail(db, order.id, post({ ok: false, reason: "daily_cap" }).send)).toBe("held");
+  const p = post();
+  await sendMissedOrderMails(db, p.send);
+  expect((await rowOf(`order:${order.id}`)).status).toBe("sent");
 });
 
 test("the log is emptied after 400 days", async () => {

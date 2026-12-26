@@ -18,7 +18,7 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 | `ADMIN_EMAILS` | Production, Preview | Comma-separated addresses that may open `/admin`. |
 | `MAIL_FROM` | Production, Preview | `SASSYGAME <hello@sassygame.diipsolutions.eu>` |
 | `RESEND_API_KEY` | Production, Preview | Resend → API keys → "Sending access" for the domain. Secret. |
-| `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it, so sign-in codes and purchase letters always go out. |
+| `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it and sign-in letters 9 before it, so that neither a campaign nor a flood of sign-in requests uses up the purchase letters' share. A purchase letter over the limit goes out the next morning. |
 | `PAYMENT_PROVIDER` | Production, Preview | `mock` until Montonio is live, then `montonio`. A production build refuses `mock` unless `SITE_GATE` is set. |
 | `MONTONIO_ENV`, `MONTONIO_ACCESS_KEY`, `MONTONIO_SECRET_KEY` | Production | From the Montonio partner system. Keys are secrets. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Production, Preview | R2 bucket `sassygame-media` and an API token scoped to it. Keys are secrets. |

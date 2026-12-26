@@ -7,28 +7,38 @@ import { errorSummary, logNote } from "./log";
 // Outgoing e-mail through Resend. Without RESEND_API_KEY nothing is sent (local dev) and the caller decides what to show.
 // Logs never contain addresses, texts, tokens or provider messages.
 //
-// The day's count: every letter is counted, but only offers and campaigns are ever held back by it. They stop a reserve
-// before the day's limit, so a campaign in the morning can never cost someone their sign-in code in the evening.
+// The day's count: every letter is counted against one limit, and what can be done without stops first. Offers stop well
+// before it, so a campaign in the morning never costs someone their sign-in code in the evening. Sign-in letters, which
+// anyone can ask for, stop a little before it, so a flood of them never costs a buyer their purchase letter. A purchase
+// letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts).
 
 export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
 export type MailResult = { ok: true } | { ok: false; reason: "not_configured" | "daily_cap" | "failed" };
+export type MailShare = "offer" | "login";
 export type MailOptions = {
-  /** An offer or a campaign: stops at the reserve. */
-  marketing?: boolean;
+  /** Whose share of the day it takes: an offer's or a sign-in's; without one, the whole limit (a purchase letter). */
+  share?: MailShare;
   /** The same key within a day is delivered once, however often it is sent. */
   key?: string;
 };
 
 const TIMEOUT_MS = 8000;
-const NO_LIMIT = 1_000_000;
 
 export const mailConfigured = () => !!serverEnv().RESEND_API_KEY;
 
-/** The day's limit (MAIL_DAILY_CAP, 90: Resend Free sends 100) and how much of it offers leave alone. */
-export function mailBudget(env: Pick<ServerEnv, "MAIL_DAILY_CAP"> = serverEnv()): { cap: number; reserve: number } {
+/**
+ * The day's limit (MAIL_DAILY_CAP, 90: Resend Free sends 100), how much of it offers leave alone (30, a third of a small
+ * limit, a fifth of a large one) and how much of that is for purchase letters only (a tenth).
+ */
+export function mailBudget(env: Pick<ServerEnv, "MAIL_DAILY_CAP"> = serverEnv()): { cap: number; reserve: number; purchases: number } {
   const typed = Number(env.MAIL_DAILY_CAP);
   const cap = Number.isInteger(typed) && typed > 0 ? typed : 90;
-  return { cap, reserve: Math.min(30, Math.floor(cap / 3)) };
+  return { cap, reserve: Math.max(Math.min(30, Math.floor(cap / 3)), Math.floor(cap / 5)), purchases: Math.floor(cap / 10) };
+}
+
+/** How many letters may have gone out today for one of this share still to go. */
+export function mailLimit(share: MailShare | undefined, { cap, reserve, purchases } = mailBudget()): number {
+  return share === "offer" ? cap - reserve : share === "login" ? cap - purchases : cap;
 }
 
 /** Resend's day is the UTC day. */
@@ -42,9 +52,8 @@ export async function sendMail(db: Q, mail: Mail, opts: MailOptions = {}): Promi
     logNote("[mail] RESEND_API_KEY is not set: e-mail skipped");
     return { ok: false, reason: "not_configured" };
   }
-  const { cap, reserve } = mailBudget(env);
-  if (!(await takeSlot(db, dayKey(new Date()), opts.marketing ? cap - reserve : NO_LIMIT, 2 * 86_400))) {
-    logNote("[mail] the day's share for offers is used: e-mail held back");
+  if (!(await takeSlot(db, dayKey(new Date()), mailLimit(opts.share, mailBudget(env)), 2 * 86_400))) {
+    logNote(`[mail] the day's limit is reached (${opts.share ?? "purchase"}): e-mail held back`);
     return { ok: false, reason: "daily_cap" };
   }
   try {

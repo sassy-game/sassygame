@@ -47,7 +47,7 @@ export async function sendProofAction(kind: string, lang: string, fd: FormData):
     const db = getDb();
     if (!(await allow(db, "mailProof", admin.id))) return invalid({ _: "Liiga palju proove järjest. Proovi tunni aja pärast uuesti." });
     const [letter, settings] = await Promise.all([sampleLetter(db, kind, lang, typed.value), loadMailSettings(db)]);
-    const r = await sendMail(db, { ...letter, to: admin.email, subject: `[Proov] ${letter.subject}`, replyTo: replyTo(settings) }, { marketing: true });
+    const r = await sendMail(db, { ...letter, to: admin.email, subject: `[Proov] ${letter.subject}`, replyTo: replyTo(settings) }, { share: "offer" });
     if (r.ok) return { ok: true, message: `Proov on teel: ${admin.email}` };
     const why = {
       not_configured: "Siin arvutis kirju ei saadeta: saatmine töötab ainult veebis.",
