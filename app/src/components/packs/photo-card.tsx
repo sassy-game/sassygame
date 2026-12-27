@@ -29,7 +29,7 @@ export function PhotoCard({
   sub?: string;
   chips?: string[];
   tag?: string;
-  /** "xl": tall (the worlds on Home, 16.12); "l": 236 px; "m": 210 px (packs). */
+  /** "xl": the worlds on Home, tall, wide bands on a phone; "l": 236 px; "m": 210 px (packs). */
   size?: "m" | "l" | "xl";
   priority?: boolean;
 }) {

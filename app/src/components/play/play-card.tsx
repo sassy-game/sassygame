@@ -1,13 +1,14 @@
 import { S_PATH } from "@/components/brand/logo";
 import { deckMode, type PlayCard as Card } from "@/domain/play/cards";
 import { fitStyle, glue, textSize } from "@/domain/play/text";
+import { EdgeLight } from "./edge-light";
 import styles from "./play.module.css";
 import type { GameTexts } from "./texts";
 import { EmojiText } from "@/components/content/emoji-text";
 
 /**
  * The playing card in play: the hero of every player. Mounted with a new `key` for each card, so the deal (the one
- * motion moment of a player) runs once per card. Glass over the pack's photo; `variant` "deed" for a red deed card
+ * motion moment of a player) runs once per card. Glass over the pack's photo, a small light on its edge; `variant` "deed" for a red deed card
  * (CHALLENGES), which comes face down and turns over (`motion` "turn") when Next brings it.
  */
 export function PlayCard({
@@ -32,7 +33,8 @@ export function PlayCard({
 }) {
   const motionClass = motion === "deal" ? styles.deal : motion === "turn" ? styles.turnOver : "";
   return (
-    <article className={`${styles.card} ${motionClass}`} data-variant={variant} aria-label={label}>
+    <article className={`${styles.card} ${motionClass}`} data-variant={variant} data-lit={variant ? undefined : ""} aria-label={label}>
+      {!variant && <EdgeLight />}
       {motion === "turn" && (
         <span className={styles.cardBack} aria-hidden="true">
           <Flame />

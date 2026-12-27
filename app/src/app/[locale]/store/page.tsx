@@ -5,7 +5,7 @@ import { SiteIcon } from "@/components/site/icons";
 import { SubBar } from "@/components/site/sub-bar";
 import { Rail } from "@/components/store/rail";
 import { BundleBanner } from "@/components/store/bundle";
-import { GiftCardRow } from "@/components/store/gift-card";
+import { GiftCardButton } from "@/components/store/gift-card";
 import { BestCard, WorldLink } from "@/components/store/store-cards";
 import { getDb, type Q } from "@/db/client";
 import { bestSellers, rankBestSellers } from "@/domain/best-sellers";
@@ -37,7 +37,8 @@ type Search = Record<string, string | string[] | undefined>;
 
 /**
  * The store (19.12, the owner's note: it felt muddled). The front: the best sellers as a row that moves on by itself,
- * then the three worlds, and at its end the red offer "Kolm maailma" (Maria, 21.12) and the gift card. The "every pack" tile left the front
+ * then the three worlds, and at its end the red offer "Kolm maailma" (Maria, 21.12); the gift
+ * card is a button beside the title (Maria, 27.12). The "every pack" tile left the front
  * (Maria, 21.12: the three worlds already hold every pack); its shelf still opens from its address. A world shows as on
  * its own page (Maria, 21.12: the same look both ways), every pack as a shelf; both with the spice filter (one step at a
  * time) and free only. All live at /store, the choice in the address (lib/store-filters.ts).
@@ -79,7 +80,7 @@ async function offerOrNone(db: Q, userId: string | undefined): Promise<BundleOff
   }
 }
 
-/** Are gift cards on sale? If that cannot be read, no row (logged). */
+/** Are gift cards on sale? If that cannot be read, no button (logged). */
 async function giftsSold(db: Q): Promise<boolean> {
   try {
     return (await loadGiftSettings(db)).enabled;
@@ -99,7 +100,10 @@ function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & 
   return (
     <div className={`sg-page sg-glows ${styles.front}`}>
       <header className={styles.frontHead}>
-        <h1>{t.store.title}</h1>
+        <div className={styles.frontTop}>
+          <h1>{t.store.title}</h1>
+          {gifts && <GiftCardButton locale={locale} t={t.store.gift} />}
+        </div>
         <p className="sg-lead">{c.lead}</p>
         <p className={styles.frontMore}>{c.more}</p>
       </header>
@@ -137,7 +141,6 @@ function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & 
       </section>
 
       {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
-      {gifts && <GiftCardRow locale={locale} t={t.store.gift} />}
     </div>
   );
 }

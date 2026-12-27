@@ -7,8 +7,7 @@
   container-type: inline-size;
 }
 .card[data-size="l"] { height: 236px; }
-/* the worlds on Home: tall, a photo you can feel (16.12) */
-.card[data-size="xl"] { height: clamp(420px, 118vw, 480px); }
+/* the worlds on Home: tall, a photo you can feel (16.12); on a phone wide bands (below) */
 .card[data-size="xl"] .title { font-size: min(64px, 13cqi); }
 @media (min-width: 720px) {
   .card[data-size="xl"] { height: clamp(400px, 40vw, 720px); }
@@ -43,6 +42,23 @@
   position: absolute; right: 14px; bottom: 14px;
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
   background: var(--text); color: var(--red);
+}
+
+/* The worlds on a phone (Maria, 27.12): three wide bands that show together on one screen. The words stand at the foot
+   on the left, on a shade that comes from their side; the number of packs waits on the world's page. */
+@media (max-width: 719px) {
+  .card[data-size="xl"] { height: 196px; }
+  .card[data-size="xl"] .body { align-items: flex-start; justify-content: flex-end; padding: 18px 76px 18px 18px; text-align: left; }
+  .card[data-size="xl"] .title { margin: 6px 0; font-size: min(44px, 13cqi); }
+  .card[data-size="xl"] .title[data-long] { font-size: min(36px, 9.6cqi); }
+  .card[data-size="xl"] :is(.kicker, .sub) { padding-left: 0; }
+  .card[data-size="xl"] .sub { letter-spacing: 0.12em; }
+  .card[data-size="xl"] .chips { display: none; }
+  .card[data-size="xl"]::after {
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 62%), rgb(0 0 0 / 8%) 78%),
+      linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 45%));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

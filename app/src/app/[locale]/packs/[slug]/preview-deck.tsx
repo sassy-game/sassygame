@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Mark } from "@/components/brand/logo";
+import { EdgeLight } from "@/components/play/edge-light";
 import { SiteIcon } from "@/components/site/icons";
 import styles from "./pack.module.css";
 import { EmojiText } from "@/components/content/emoji-text";
@@ -13,7 +14,7 @@ const fillIn = (s: string, v: Record<string, string | number>) => s.replace(/\{(
 /**
  * The pack as a deck, and the deck is the preview: the top card shows the first free card; a tap shows the next one.
  * After the last free card comes a card back with the number of cards left (and a lock while the pack is not theirs).
- * Two cards behind it fan out once when the page opens.
+ * Two cards behind it fan out once when the page opens. A small light runs along the top card's edge, as in play.
  */
 export function PreviewDeck({ cards, left, locked, title, t }: { cards: string[]; left: number; locked: boolean; title: string; t: Texts }) {
   const [i, setI] = useState(0);
@@ -26,6 +27,7 @@ export function PreviewDeck({ cards, left, locked, title, t }: { cards: string[]
         <span className="sg-card sg-card--back" />
         <span className="sg-card sg-card--back" />
         <span className={`sg-card ${styles.top} ${styles.cover}`}>
+          <EdgeLight />
           <span className={styles.cardText}>{title}</span>
         </span>
       </div>
@@ -43,6 +45,7 @@ export function PreviewDeck({ cards, left, locked, title, t }: { cards: string[]
         aria-label={atBack ? `${fillIn(t.more, { n: left })}. ${locked ? t.locked : ""}` : fillIn(t.previewHint, { i: i + 1, n: cards.length })}
         onClick={() => setI((n) => (steps > 1 ? (n + 1) % steps : n))}
       >
+        <EdgeLight />
         {atBack ? (
           <span className={styles.backFace}>
             {locked ? <SiteIcon name="lock" size={28} /> : <Mark size={40} />}

@@ -19,18 +19,12 @@ export function GiftCardPicture({ amount, label }: { amount: string; label: stri
   );
 }
 
-/** The store's way to the gift card: one quiet row under the bundle. */
-export function GiftCardRow({ locale, t }: { locale: Locale; t: Dict["store"]["gift"] }) {
+/** The store's way to the gift card: a red button beside the title (Maria, 27.12). */
+export function GiftCardButton({ locale, t }: { locale: Locale; t: Dict["store"]["gift"] }) {
   return (
-    <Link href={routes.giftCard(locale)} className={styles.row}>
-      <span className={styles.mini} aria-hidden="true">
-        <SiteIcon name="gift" size={26} />
-      </span>
-      <span className={styles.rowText}>
-        <span className={styles.rowTitle}>{t.card}</span>
-        <span className={styles.rowLead}>{t.row}</span>
-      </span>
-      <SiteIcon name="right" size={20} className={styles.chev} />
+    <Link href={routes.giftCard(locale)} className={`sg-btn sg-btn--primary sg-btn--sm ${styles.button}`} data-long={t.card.length > 12 ? "" : undefined}>
+      <SiteIcon name="gift" size={20} />
+      {t.card}
     </Link>
   );
 }

@@ -64,11 +64,13 @@
 .top {
   display: grid; grid-template-rows: 1fr auto; padding: 1.5rem 1.3rem 1.2rem; font: inherit;
   color: var(--text); text-align: left; cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent) !important;
   background: linear-gradient(160deg, color-mix(in srgb, var(--text) 17%, var(--surface)), var(--surface)) !important;
   box-shadow: 0 30px 70px -30px var(--black);
   animation: rise 300ms var(--ease) both, float 6s ease-in-out 1s infinite;
 }
+/* not cut at the border: the light runs on it (edge-light.tsx) */
+.deck > .top { overflow: visible; }
 .top:disabled { cursor: default; }
 .cardText {
   position: relative; z-index: 1; align-self: center;
