@@ -24,7 +24,7 @@ export const store = area(
         ],
         room: [
           { title: "Vali stsenaarium", text: "Iga stsenaariumi juures on kirjas, mida vaja läheb ja kui kaua see kestab." },
-          { title: "Loe samm-sammult", text: "Kaarte siin pole: kogu mäng on lahti kirjutatud ja iga samm avaneb eraldi." },
+          { title: "Loe ja mängi", text: "Kaarte siin pole: kogu mäng on ühel lehel lahti kirjutatud. Lugege koos läbi ja alustage." },
           { title: "Peatu, kui soovid", text: "Iga stsenaarium on vabatahtlik ja selle võib igal hetkel lõpetada." },
         ],
       },
@@ -34,7 +34,7 @@ export const store = area(
         choice: { name: "Valik", title: "A või B", text: "Kumb ja miks." },
         deed: { name: "Teokaart", title: "Tee", text: "Tuleb ootamatult." },
       },
-      note: { title: "Iga mäng ja stsenaarium on vabatahtlik", text: "Võid igal hetkel lõpetada, ilma midagi selgitamata." },
+      note: { title: "Iga mäng on vabatahtlik", titleRoom: "Iga mäng ja stsenaarium on vabatahtlik", text: "Võid igal hetkel lõpetada, ilma midagi selgitamata." },
     },
     catalogue: {
       lead: "Vali endale sobiv mängumaailm ja avasta erinevad viisid, kuidas mängida.",
@@ -301,7 +301,7 @@ export const store = area(
         ],
         room: [
           { title: "Pick a scenario", text: "Each scenario says what you need and how long it takes." },
-          { title: "Read it step by step", text: "No cards here: the whole game is written out and each step opens on its own." },
+          { title: "Read and play", text: "No cards here: the whole game is written out on one page. Read it together and begin." },
           { title: "Stop when you like", text: "Every scenario is voluntary and you can end it at any moment." },
         ],
       },
@@ -311,7 +311,7 @@ export const store = area(
         choice: { name: "Choice", title: "A or B", text: "Which one and why." },
         deed: { name: "Dare", title: "Do it", text: "Comes out of nowhere." },
       },
-      note: { title: "Every game and scenario is voluntary", text: "You can stop at any moment, without explaining anything." },
+      note: { title: "Every game is voluntary", titleRoom: "Every game and scenario is voluntary", text: "You can stop at any moment, without explaining anything." },
     },
     catalogue: {
       lead: "Choose the world that suits you and discover different ways to play.",
@@ -577,7 +577,7 @@ export const store = area(
         ],
         room: [
           { title: "Выберите сценарий", text: "У каждого сценария написано, что понадобится и сколько он длится." },
-          { title: "Читайте шаг за шагом", text: "Карт здесь нет: вся игра расписана, и каждый шаг открывается отдельно." },
+          { title: "Читайте и играйте", text: "Карт здесь нет: вся игра расписана на одной странице. Прочитайте вместе и начинайте." },
           { title: "Остановитесь, когда захотите", text: "Каждый сценарий добровольный, и его можно закончить в любой момент." },
         ],
       },
@@ -587,7 +587,7 @@ export const store = area(
         choice: { name: "Выбор", title: "А или Б", text: "Что и почему." },
         deed: { name: "Задание", title: "Сделайте", text: "Приходит неожиданно." },
       },
-      note: { title: "Каждая игра и сценарий — по желанию", text: "Можно остановиться в любой момент, ничего не объясняя." },
+      note: { title: "Каждая игра — по желанию", titleRoom: "Каждая игра и сценарий — по желанию", text: "Можно остановиться в любой момент, ничего не объясняя." },
     },
     catalogue: {
       lead: "Выберите подходящий мир и откройте для себя разные способы играть.",

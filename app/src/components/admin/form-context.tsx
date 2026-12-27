@@ -17,14 +17,14 @@ const NO_GAPS: Record<Locale, boolean> = { et: false, en: false, ru: false };
 /** Which languages miss a text that Estonian has, in the translatable fields of `form` (the inputs I18nInput names). */
 function gapsIn(form: HTMLFormElement): Record<Locale, boolean> {
   const gaps = { ...NO_GAPS };
-  const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[lang="et"][name$=".et"], [lang="et"][name$=".et[]"]');
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[lang="et"][name$=".et"]');
   const seen = new Set<string>();
   for (const et of fields) {
     if (seen.has(et.name)) continue;
     seen.add(et.name);
     const own = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${CSS.escape(et.name)}"]`)];
     for (const l of ["en", "ru"] as const) {
-      const other = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${CSS.escape(et.name.replace(/\.et(\[\])?$/, `.${l}$1`))}"]`)];
+      const other = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${CSS.escape(et.name.replace(/\.et$/, `.${l}`))}"]`)];
       if (own.some((e, i) => e.value.trim() && !other[i]?.value.trim())) gaps[l] = true;
     }
   }

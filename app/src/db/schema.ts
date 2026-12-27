@@ -198,9 +198,9 @@ export const scenarios = pgTable(
     setup: i18n("setup"),
     /** The rules, one per line. */
     rules: i18n("rules"),
-    /** Ordered steps: each step is an I18n text. */
+    /** The scenario's text: one I18n text since 26.12; an older one has a part for each of its steps (scenarioText). */
     steps: jsonb("steps").$type<I18n[]>().notNull().default([]),
-    /** A timer the players set, in minutes (STARTER: 10–30). Null = no timer. */
+    /** How long it takes, in minutes (STARTER: 10–30). Null = it does not say. (A timer until 26.12, hence the name.) */
     timerMinMinutes: integer("timer_min_minutes"),
     timerMaxMinutes: integer("timer_max_minutes"),
     coverKey: text("cover_key"),

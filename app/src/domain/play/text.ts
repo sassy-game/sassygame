@@ -10,6 +10,23 @@ export function lines(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * A scenario's text in one language: the parts it was written in, one after another with an empty line between. The
+ * admin writes one text (Maria, 26.12); an older scenario still has a part for each of its steps.
+ */
+export const scenarioText = (parts: string[]) =>
+  parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join("\n\n");
+
+/** A text's paragraphs: an empty line starts a new one, a single line break stays inside. */
+export const paragraphs = (text: string) =>
+  text
+    .split(/\r?\n[^\S\n]*\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
 /** Letters in the text's longest word. */
 export function longestWord(text: string): number {
   let n = 0;

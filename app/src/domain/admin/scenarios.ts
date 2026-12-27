@@ -2,8 +2,10 @@ import { and, asc, eq, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { packs, scenarios } from "@/db/schema";
+import { scenarioText } from "@/domain/play/text";
+import { LOCALES } from "@/i18n/config";
 import type { I18n } from "@/i18n/field";
-import { cleanText, fail, type FormResult, i18nField, isUniqueViolation, optionalIntField, parseWith, slugField } from "./form";
+import { fail, type FormResult, i18nField, isUniqueViolation, optionalIntField, parseWith, slugField } from "./form";
 import { pg } from "./db";
 import { moveInOrder } from "./order";
 import { coverField, followsTitle, slugFromTitle } from "./packs";
@@ -14,7 +16,7 @@ export type Scenario = typeof scenarios.$inferSelect;
 
 export const TIMER_MAX_MINUTES = 600;
 
-/** A scenario's timer: both empty (no timer), or 1 ≤ min ≤ max. The message is for the field it belongs to. */
+/** How long a scenario takes: both empty (it does not say), or 1 ≤ min ≤ max. The message is for the field it belongs to. */
 export function timerProblem(min: number | null, max: number | null): { field: "timerMin" | "timerMax"; message: string } | null {
   if (min === null && max === null) return null;
   if (min === null) return { field: "timerMin", message: "Anna ka miinimum või jäta mõlemad tühjaks." };
@@ -25,18 +27,8 @@ export function timerProblem(min: number | null, max: number | null): { field: "
   return null;
 }
 
-/** The step editor sends steps.et[], steps.en[], steps.ru[] in step order: zipped into I18n[], fully empty steps dropped. */
-function zipSteps(v: unknown): Array<{ et: string; en: string; ru: string }> {
-  const o = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
-  const list = (x: unknown) => (Array.isArray(x) ? x.map(cleanText) : typeof x === "string" ? [cleanText(x)] : []);
-  const et = list(o.et);
-  const en = list(o.en);
-  const ru = list(o.ru);
-  const n = Math.max(et.length, en.length, ru.length);
-  return Array.from({ length: n }, (_, i) => ({ et: et[i] ?? "", en: en[i] ?? "", ru: ru[i] ?? "" })).filter((s) => s.et || s.en || s.ru);
-}
-
-const STEP_MAX = 2000;
+/** Longest scenario text per language: about ten pages. */
+export const BODY_MAX = 20_000;
 
 const scenarioFields = z.object({
   slug: slugField,
@@ -45,18 +37,7 @@ const scenarioFields = z.object({
   intro: i18nField({ max: 4000 }),
   setup: i18nField({ max: 2000 }),
   rules: i18nField({ max: 4000 }),
-  steps: z.preprocess(
-    zipSteps,
-    z
-      .array(
-        z.object({
-          et: z.string().min(1, "Eestikeelne tekst on kohustuslik.").max(STEP_MAX, `Kuni ${STEP_MAX} märki.`),
-          en: z.string().max(STEP_MAX, `Kuni ${STEP_MAX} märki.`),
-          ru: z.string().max(STEP_MAX, `Kuni ${STEP_MAX} märki.`),
-        }),
-      )
-      .max(50, "Kuni 50 sammu."),
-  ),
+  body: i18nField({ max: BODY_MAX }),
   timerMin: optionalIntField(0, 10_000),
   timerMax: optionalIntField(0, 10_000),
   coverKey: coverField,
@@ -70,12 +51,15 @@ const checkTimer = (v: Timer, ctx: z.RefinementCtx) => {
 // one rule per line: blank lines between them are dropped
 const rulesOut = (rules: Record<string, string>) =>
   Object.fromEntries(Object.entries(rules).map(([l, text]) => [l, text.split("\n").map((r) => r.trim()).filter(Boolean).join("\n")])) as I18n;
-const stepsOut = (steps: Array<Record<string, string>>) => steps.map((s): I18n => Object.fromEntries(Object.entries(s).filter(([, t]) => t)));
+/** The scenario's one text as it is stored (the column still holds a list: see scenarioText in domain/play/text.ts). */
+const stepsOut = (body: I18n) => (Object.keys(body).length ? [body] : []);
+/** The text the editor shows: every part, per language (an older scenario has one for each of its steps). */
+export const scenarioBody = (steps: I18n[]): I18n => Object.fromEntries(LOCALES.map((l) => [l, scenarioText(steps.map((s) => s[l] ?? ""))]).filter(([, t]) => t));
 
-export const scenarioSchema = scenarioFields.superRefine(checkTimer).transform(({ timerMin, timerMax, steps, rules, ...v }) => ({
+export const scenarioSchema = scenarioFields.superRefine(checkTimer).transform(({ timerMin, timerMax, body, rules, ...v }) => ({
   ...v,
   rules: rulesOut(rules),
-  steps: stepsOut(steps),
+  steps: stepsOut(body),
   timerMinMinutes: timerMin,
   timerMaxMinutes: timerMax,
 }));
@@ -89,8 +73,8 @@ export const SCENARIO_DRAFT_PREFIX = "uus-stsenaarium-";
 
 const scenarioPartSchemas = {
   texts: scenarioFields
-    .pick({ title: true, tagline: true, intro: true, setup: true, rules: true, steps: true })
-    .transform(({ rules, steps, ...v }) => ({ ...v, rules: rulesOut(rules), steps: stepsOut(steps) })),
+    .pick({ title: true, tagline: true, intro: true, setup: true, rules: true, body: true })
+    .transform(({ rules, body, ...v }) => ({ ...v, rules: rulesOut(rules), steps: stepsOut(body) })),
   settings: scenarioFields
     .pick({ timerMin: true, timerMax: true, coverKey: true })
     .superRefine(checkTimer)
@@ -257,7 +241,7 @@ export async function updateScenarioPart(
   }
 }
 
-/** New scenarios left with no title, story, steps or cover for over an hour go. */
+/** New scenarios left with no title, story, text or cover for over an hour go. */
 export async function deleteEmptyDraftScenarios(db: Q, packId: string, now = new Date()): Promise<number> {
   const cutoff = new Date(now.getTime() - 60 * 60 * 1000);
   const gone = await pg(db)

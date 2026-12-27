@@ -1,18 +1,14 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo/photo";
 import type { PhotoSource } from "@/components/photo/photos";
-import type { TimerBounds } from "@/domain/play/timer";
+import type { Duration } from "@/domain/play/duration";
 import { LockIcon } from "./end-screen";
 import { PlayBar } from "./play-bar";
 import styles from "./play.module.css";
-import { fill, type GameTexts } from "./texts";
+import { fill, minutesLabel, type GameTexts } from "./texts";
 import { EmojiText } from "@/components/content/emoji-text";
 
-export type ScenarioTile = { href: string; title: string; tagline: string; timer: TimerBounds | null; photo: PhotoSource };
-
-export function minutesLabel(t: GameTexts["scenarios"], timer: TimerBounds) {
-  return timer.min === timer.max ? fill(t.minutesFixed, { n: timer.min }) : fill(t.minutes, { min: timer.min, max: timer.max });
-}
+export type ScenarioTile = { href: string; title: string; tagline: string; duration: Duration | null; photo: PhotoSource };
 
 const Chevron = () => (
   <svg className={styles.chevron} viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -73,7 +69,7 @@ export function ScenarioCollection({
                 <span className={styles.rowText}>
                   <b className={styles.rowTitle}><EmojiText text={s.title} /></b>
                   <span className={styles.rowSub}>
-                    <EmojiText text={[s.tagline, s.timer && minutesLabel(ts, s.timer)].filter(Boolean).join(", ")} />
+                    <EmojiText text={[s.tagline, s.duration && minutesLabel(ts, s.duration)].filter(Boolean).join(", ")} />
                   </span>
                   {continueAt === i && <span className={styles.rowCta}>{ts.continueHere}</span>}
                 </span>

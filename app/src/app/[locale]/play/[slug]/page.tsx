@@ -9,7 +9,7 @@ import { getDb } from "@/db/client";
 import { cardsOf } from "@/domain/packs";
 import { toPlayCard } from "@/domain/play/cards";
 import { previewSlice } from "@/domain/play/preview";
-import { timerBounds } from "@/domain/play/timer";
+import { durationOf } from "@/domain/play/duration";
 import { fingerprint } from "@/domain/play/tried";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
@@ -56,7 +56,7 @@ export default async function PlayPage({ params }: { params: Params }) {
             href: routes.scenario(locale, pack.slug, s.slug),
             title: pick(s.title, locale),
             tagline: pick(s.tagline, locale),
-            timer: timerBounds(s.timerMinMinutes, s.timerMaxMinutes),
+            duration: durationOf(s.timerMinMinutes, s.timerMaxMinutes),
             photo: scenarioPhoto(s),
           }))}
           lockedCount={lockedCount}

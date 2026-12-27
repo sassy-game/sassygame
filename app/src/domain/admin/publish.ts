@@ -47,6 +47,8 @@ export async function packChecks(db: Q, packId: string): Promise<PublishChecks |
     must.push({ ok: rows.length > 0, text: rows.length ? count(rows.length, "stsenaarium", "stsenaariumi") : "Ühtegi stsenaariumi pole" });
     const noEt = rows.filter((s) => !has(s.title, "et")).length;
     if (rows.length) must.push({ ok: noEt === 0, text: noEt ? `${count(noEt, "stsenaariumil", "stsenaariumil")} puudub eestikeelne pealkiri` : "Igal stsenaariumil on eestikeelne pealkiri" });
+    const noText = rows.filter((s) => s.steps.length === 0).length;
+    if (noText) warn.push(`${count(noText, "stsenaariumil", "stsenaariumil")} on tekst kirjutamata: pärast nuppu „Alustame“ pole midagi lugeda.`);
     for (const s of rows) for (const l of ["en", "ru"] as const) if (![s.title, ...s.steps].every((t) => has(t, l))) missing[l] += 1;
   } else {
     const rows = await db.select({ type: cards.type, body: cards.body, optionA: cards.optionA, optionB: cards.optionB }).from(cards).where(eq(cards.packId, pack.id));

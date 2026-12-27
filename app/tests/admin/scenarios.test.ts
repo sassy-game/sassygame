@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
-import { createScenario, listScenarios, moveScenario, parseScenario, timerProblem, updateScenario } from "@/domain/admin/scenarios";
+import { BODY_MAX, createScenario, listScenarios, moveScenario, parseScenario, scenarioBody, timerProblem, updateScenario } from "@/domain/admin/scenarios";
 import { makePack, makeTestDb } from "../helpers/db";
 
 let db: Db;
@@ -15,14 +15,14 @@ const form = (over: Record<string, unknown> = {}) => ({
   intro: {},
   setup: {},
   rules: { et: "Üks reegel\n\n  Teine reegel  \n" },
-  steps: { et: ["Esimene", "", "Kolmas"], en: ["First", "", ""], ru: ["", "", ""] },
+  body: { et: "Esimene lõik.\n\nTeine lõik.", en: "First." },
   timerMin: "",
   timerMax: "",
   coverKey: "",
   ...over,
 });
 
-describe("scenario timer", () => {
+describe("how long a scenario takes", () => {
   test("both empty, or 1 ≤ min ≤ max", () => {
     expect(timerProblem(null, null)).toBeNull();
     expect(timerProblem(10, 30)).toBeNull();
@@ -44,16 +44,22 @@ describe("scenario timer", () => {
 });
 
 describe("scenario texts", () => {
-  test("steps are zipped per language, empty steps dropped; rules one per line", () => {
+  test("the scenario is one text, its empty lines kept; rules one per line", () => {
     const r = parseScenario(form());
-    expect(r.ok && r.value.steps).toEqual([{ et: "Esimene", en: "First" }, { et: "Kolmas" }]);
+    expect(r.ok && r.value.steps).toEqual([{ et: "Esimene lõik.\n\nTeine lõik.", en: "First." }]);
+    const empty = parseScenario(form({ body: { et: "  " } }));
+    expect(empty.ok && empty.value.steps).toEqual([]);
     expect(r.ok && r.value.rules).toEqual({ et: "Üks reegel\nTeine reegel" });
   });
 
-  test("a step needs its Estonian text", () => {
-    const r = parseScenario(form({ steps: { et: ["", "Teine"], en: ["Only English", ""], ru: ["", ""] } }));
-    expect(r.ok).toBe(false);
-    expect(Object.keys(r.ok ? {} : r.errors).some((k) => k.startsWith("steps"))).toBe(true);
+  test("a scenario written in steps opens in the editor as one text per language", () => {
+    expect(scenarioBody([{ et: "Üks", en: "One" }, { et: "Kaks" }, { et: "Kolm", en: "Three" }])).toEqual({ et: "Üks\n\nKaks\n\nKolm", en: "One\n\nThree" });
+    expect(scenarioBody([])).toEqual({});
+  });
+
+  test("too long a text is refused, with the language it is in", () => {
+    const r = parseScenario(form({ body: { et: "a".repeat(BODY_MAX + 1) } }));
+    expect(r).toMatchObject({ ok: false, errors: { "body.et": expect.any(String) } });
   });
 });
 

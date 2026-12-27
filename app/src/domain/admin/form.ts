@@ -14,7 +14,7 @@ export const formError = (message: string) => fail({ _: message });
 
 /**
  * A FormData as a nested plain object: "title.et" becomes { title: { et } }, a name ending in "[]" collects every value
- * in order ("steps.et[]" → { steps: { et: [...] } }). Files and Next's own "$ACTION_" fields are left out.
+ * in order ("amounts[]" → { amounts: [...] }). Files and Next's own "$ACTION_" fields are left out.
  */
 export function formObject(fd: FormData): Record<string, unknown> {
   const out: Record<string, unknown> = {};
