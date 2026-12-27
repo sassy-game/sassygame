@@ -1,0 +1,22 @@
+/* The light on a black card's edge (edge-light.tsx). A square with one bright ray turns behind a mask that leaves only
+   the edge open. Only the turn is animated (transform), so a phone moves it without painting the card again. */
+
+/* span: stronger than the card's own rule for its children (.card > * is position: relative) */
+span.edge {
+  position: absolute; inset: -1px; z-index: 0; overflow: hidden; pointer-events: none;
+  padding: 1.5px; border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* wide enough to reach the corners of a card nearly twice as tall as it is wide (a long text) */
+.edge::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; margin: -110% 0 0 -110%;
+  background: conic-gradient(transparent 62%, color-mix(in srgb, var(--text) 25%, transparent) 78%, var(--text) 92%, transparent 97%);
+  animation: lap 7s linear infinite;
+}
+@keyframes lap { to { transform: rotate(360deg); } }
+
+/* less motion: the light rests at the top left corner */
+@media (prefers-reduced-motion: reduce) {
+  .edge::before { animation: none; }
+}

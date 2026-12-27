@@ -6,7 +6,10 @@ import { fill, type Dict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
 import styles from "./worlds.module.css";
 
-/** The three worlds as tall photo cards (direction F): kicker, name, tagline, the number of packs. Photos: admin, Pildid. */
+/**
+ * The three worlds as photo cards (direction F): kicker, name, tagline, the number of packs. Side by side and tall; on a
+ * phone three wide bands, all in view together (Maria, 27.12). Photos: admin, Pildid.
+ */
 export function Worlds({
   locale,
   title,

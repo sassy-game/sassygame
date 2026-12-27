@@ -8,6 +8,7 @@
   --glow: var(--glow-strong);
 }
 .frontHead { display: grid; gap: 8px; padding: 24px 8px 0; }
+.frontTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .frontHead h1 { margin: 0; }
 .frontHead :global(.sg-lead) { margin: 0; max-width: 40ch; }
 .frontMore { margin: 0; max-width: 46ch; color: var(--text-3); font-size: var(--t-sm); line-height: 1.5; }

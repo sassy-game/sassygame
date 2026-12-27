@@ -14,8 +14,8 @@ export const metadata: Metadata = { title: "Pildid" };
 type PlaceInfo = { place: Place; label: string; hint: string; views: PlaceView[]; hideable?: boolean };
 
 const WORLD_VIEWS: PlaceView[] = [
-  { shape: "card", label: "Avalehel" },
-  { shape: "wide", label: "Maailma lehe ülaosa" },
+  { shape: "card", label: "Arvutis" },
+  { shape: "wide", label: "Telefonis ja maailma lehel" },
 ];
 
 /** Every place, in the spot and shape it has on the site (a map of it), grouped as the visitor meets them. */

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : "et";
   const t = getDict(locale).store.gift;
-  return pageMetadata({ locale, path: routes.giftCard, title: t.card, description: t.row });
+  return pageMetadata({ locale, path: routes.giftCard, title: t.card, description: t.description });
 }
 
 /** Buying a gift card. Anyone sees the form; signing in comes only before paying. */
