@@ -133,6 +133,10 @@ export function BundleBanner({ offer, locale, t }: { offer: BundleOffer; locale:
         <Link href={routes.bundle(locale)} className="sg-btn sg-btn--white">
           {b.choose}
         </Link>
+        <Link href={routes.bundleForPresent(locale)} className="sg-btn sg-btn--ghost">
+          <SiteIcon name="gift" size={20} />
+          {b.give}
+        </Link>
       </div>
     </section>
   );

@@ -171,6 +171,14 @@ export function packPhoto(pack: { slug: string; kind: PackKind; coverKey: string
   return photo(photoNameFor(pack.slug, WORLD_OF_KIND[pack.kind]));
 }
 
+const WORLDS: readonly World[] = ["questions", "games", "room"];
+
+/** A steady world per article: the tint behind its photo and the photos it can get, so the list is not one colour. */
+export const postWorld = (slug: string): World => WORLDS[hash(slug) % WORLDS.length];
+
+/** An article's photo until it has its own cover. */
+export const postPhoto = (slug: string): PhotoSource => photo(photoNameFor(slug, postWorld(slug)));
+
 /** A GAME ROOM scenario's photo, the same way. */
 export function scenarioPhoto(scenario: { slug: string; coverKey: string | null }): PhotoSource {
   if (scenario.coverKey) return { src: mediaUrl(scenario.coverKey) };

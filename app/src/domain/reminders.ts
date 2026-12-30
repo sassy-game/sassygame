@@ -10,7 +10,7 @@ import { GIFT_ALPHABET } from "./gift-cards";
 
 // The two letters about a purchase that was started and not finished (canvas "E-mails", boards 4, 5 and 17). They are
 // offers in the eyes of the law, so only people who asked for offers get them. The first comes a day after; the second,
-// with a personal discount code, some days after the first and only when the owner switches it on. Buying anything, or a
+// with a personal discount code, some days after the first; the owner can switch either off (Maria, 29.12: both on). Buying anything, or a
 // newer unfinished purchase, ends the series, and one person gets at most one series in two weeks.
 // Days are Tallinn's days: "after 1 day" is the evening of the next day, however late the purchase was started.
 
@@ -27,7 +27,7 @@ export type ReminderSettings = {
 
 export const REMINDER_DEFAULTS: ReminderSettings = {
   remind1: { on: true, days: 1 },
-  remind2: { on: false, days: 3, percent: 10, validDays: 3 },
+  remind2: { on: true, days: 3, percent: 10, validDays: 3 },
 };
 
 /** What the owner can choose, in steps. */

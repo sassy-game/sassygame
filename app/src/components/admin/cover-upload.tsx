@@ -90,6 +90,7 @@ export function CoverUpload({
   defaultValue,
   wide = false,
   store,
+  ready,
 }: {
   name?: string;
   label?: string;
@@ -97,6 +98,8 @@ export function CoverUpload({
   wide?: boolean;
   /** A pack: the preview is the store's photo card ("Nii näeb poes") in place of the bare picture. */
   store?: StoreLook;
+  /** What the site shows until a picture is uploaded, for a place that never stays empty (an article), and where it stands there. */
+  ready?: { photo: PhotoSource; hint: string };
 }) {
   const id = useId();
   const [key, setKey] = useState(defaultValue ?? "");
@@ -135,10 +138,11 @@ export function CoverUpload({
         ) : (
           <div className={styles.coverPreview} data-wide={wide || undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded image of any size, shown as it is */}
-            {url ? <img src={url} alt="" /> : <span>Pilti pole</span>}
+            {url ? <img src={url} alt="" /> : ready ? <img src={ready.photo.src} alt="" style={{ objectPosition: ready.photo.position }} /> : <span>Pilti pole</span>}
           </div>
         )}
         <div className={styles.stack} style={{ gap: "0.4rem" }}>
+          {ready ? <span className={styles.hint}>{url ? ready.hint : `${ready.hint} Praegu näitab leht siin valmis fotot, kuni lisad oma pildi.`}</span> : null}
           <input ref={hidden} type="hidden" name={name} value={key} />
           <input
             id={id}

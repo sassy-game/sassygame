@@ -278,7 +278,7 @@ describe("refunds", () => {
 
 describe("the buying form", () => {
   const now = new Date("2026-12-26T10:00:00Z");
-  const amounts = [1000, 2500, 5000];
+  const amounts = [1500, 2500, 5000];
   const typed = { amount: "2500", email: " Friend@Example.com ", sender: " Mark ", message: "Reedel\r\non lapsed ära.", sendOn: "" };
 
   test("reads what was typed", () => {
@@ -303,9 +303,9 @@ describe("the buying form", () => {
     expect(giftSendDays(now)).toEqual({ min: "2026-12-27", max: "2027-06-24" });
   });
 
-  test("broken settings fall back to 10, 25 and 50 €", () => {
+  test("broken settings fall back to 15, 25 and 50 €", () => {
     expect(parseGiftSettings(null)).toEqual({ enabled: true, amounts });
     expect(parseGiftSettings({ enabled: false, amounts: [] })).toEqual({ enabled: false, amounts });
-    expect(parseGiftSettings({ amounts: [1500] })).toEqual({ enabled: true, amounts: [1500] });
+    expect(parseGiftSettings({ amounts: [2000] })).toEqual({ enabled: true, amounts: [2000] });
   });
 });

@@ -4,6 +4,7 @@ import { CoverUpload } from "@/components/admin/cover-upload";
 import { I18nInput, LockedField, MultiCheck, TextInput } from "@/components/admin/fields";
 import { TextPreview } from "@/components/admin/text-preview";
 import { TextTools } from "@/components/admin/text-tools";
+import { postPhoto } from "@/components/photo/photos";
 import { tallinnDateString } from "@/domain/admin/form";
 import { POST_DRAFT_PREFIX, type Post } from "@/domain/admin/posts";
 import { pick, type I18n } from "@/i18n/field";
@@ -46,7 +47,7 @@ export function PostMeta({ post, packs }: { post: Post; packs: { id: string; slu
         hint="Tühi: esimesel avaldamisel tänane. Tulevane kuupäev: ilmub sel päeval."
       />
       <TextInput name="authorName" label="Autor" defaultValue={post.authorName} maxLength={80} />
-      <CoverUpload defaultValue={post.coverKey} wide />
+      <CoverUpload defaultValue={post.coverKey} wide ready={{ photo: postPhoto(post.slug), hint: "See pilt on artikli alguses, enne pealkirja." }} />
       <MultiCheck
         name="relatedPackIds"
         label="Seotud pakid (artikli lõpus, kuni 12)"

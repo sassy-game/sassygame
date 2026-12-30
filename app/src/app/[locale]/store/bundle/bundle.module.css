@@ -58,9 +58,14 @@
 
 /* ---------------------------------------------------------------- one world */
 .worlds { display: grid; padding-top: 26px; }
-/* for someone who has some of the packs: the same choice as a present */
-.giveHint { margin: 4px 20px 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--surface); color: var(--text-2); font-size: 15px; line-height: 1.45; }
-.giveHint a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--text); font-weight: 600; }
+/* the same choice as a present, always on top of the worlds */
+.giveHint {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px;
+  margin: 4px 20px 0; padding: 6px 16px; border-radius: var(--r-sm); background: var(--surface); color: var(--text-2); font-size: 15px; line-height: 1.45;
+}
+.giveHint span { flex: 1 1 auto; max-width: 100%; }
+.giveHint a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); font-weight: 600; white-space: nowrap; }
+.giveHint svg { color: var(--red-ink); }
 .world { padding: 30px 20px 0; min-width: 0; scroll-margin-top: 72px; }
 .worldHead { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; margin: 0; font: inherit; }
 .num { font-family: var(--font-title); font-size: 30px; font-weight: 600; line-height: 1; color: var(--red-ink); text-align: center; }

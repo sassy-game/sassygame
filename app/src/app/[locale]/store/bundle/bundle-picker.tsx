@@ -59,7 +59,7 @@ export function BundlePicker({
   present: boolean;
   /** The present's form. */
   giveAction: string;
-  /** The same choice for a present, offered to someone who has some of the packs; null when that changes nothing. */
+  /** The same choice for a present, always offered on top (Maria could not find it, 29.12); null when it is one already. */
   giveHref: string | null;
   backHref: string;
   backLabel: string;
@@ -192,7 +192,11 @@ export function BundlePicker({
       <div className={styles.worlds}>
         {giveHref ? (
           <p className={styles.giveHint}>
-            {t.giveHint} <Link href={giveHref}>{t.givePick}</Link>
+            <span>{worlds.some((w) => w.options.some((o) => o.owned)) ? t.giveHint : t.giveAsk}</span>
+            <Link href={giveHref}>
+              <SiteIcon name="gift" size={20} />
+              {t.givePick}
+            </Link>
           </p>
         ) : null}
         {worlds.map((w, i) => {

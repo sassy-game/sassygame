@@ -97,7 +97,7 @@ export default async function BundlePage({ params, searchParams }: { params: Pro
         action={present ? routes.giveBundle(locale) : routes.bundleCheckout(locale)}
         present={present}
         giveAction={routes.giveBundle(locale)}
-        giveHref={!present && offer.worlds.some((w) => w.options.some((o) => o.owned)) ? routes.bundleForPresent(locale) : null}
+        giveHref={present ? null : routes.bundleForPresent(locale)}
         backHref={routes.store(locale)}
         backLabel={t.store.title}
         t={b}

@@ -295,7 +295,7 @@ Rows by card type:
 ### 6.6 Article editor
 
 - **A writing column** 760px wide: Pealkiri (large), Lühitutvustus, Tekst. The same language switch and "Eesti tekst kõrval" as the scenario editor.
-- **Inspector:** Avaldamine (status tag, "Avaldamise kuupäev", Autor), Keeled, Aadress, Kaanepilt, "Seotud pakid" (checkboxes with search, 12 at most), "Kustuta artikkel".
+- **Inspector:** Avaldamine (status tag, "Avaldamise kuupäev", Autor), Keeled, Aadress, Kaanepilt (the photo above the article's title; until she adds one, the ready photo the site shows there), "Seotud pakid" (checkboxes with search, 12 at most), "Kustuta artikkel".
 - **Head:** word count and reading time, the status tag, "Vaata", and "Avalda" or "Peida".
 - A future "Avaldamise kuupäev" shows the tag "Ajastatud" with the date.
 
