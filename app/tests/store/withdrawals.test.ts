@@ -147,6 +147,13 @@ describe("the form", () => {
     expect(parseStatement({ ...typed, contract: "", pick: "other" })).toEqual({ ok: false, fields: ["contract"] });
   });
 
+  test("only a bare address: nothing a mail service would read as a name or as two people", () => {
+    for (const email of ["Look here <mari@example.com>", "look.example<mari@example.com>", "mari@example.com,jaan@example.com", "mari@example.com;x@y.ee", '"mari"@example.com']) {
+      expect(parseStatement({ ...typed, email }), email).toEqual({ ok: false, fields: ["email"] });
+    }
+    expect(parseStatement({ ...typed, email: "mari.näide+pood@näide.ee" }).ok).toBe(true);
+  });
+
   test("every wrong field is named, too long counts as wrong", () => {
     expect(parseStatement({})).toEqual({ ok: false, fields: ["name", "contract", "email"] });
     expect(parseStatement({ name: "a".repeat(WITHDRAW_NAME_MAX + 1), contract: "b".repeat(WITHDRAW_CONTRACT_MAX + 1), email: "mari" })).toEqual({ ok: false, fields: ["name", "contract", "email"] });

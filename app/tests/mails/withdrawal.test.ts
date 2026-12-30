@@ -7,7 +7,7 @@ import { markPaid, placeGiftCardOrder } from "@/domain/orders";
 import { recordWithdrawal } from "@/domain/withdrawals";
 import { LOCALES } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
-import type { Mail, MailOptions, MailResult } from "@/server/mail";
+import { mailLimit, type Mail, type MailOptions, type MailResult } from "@/server/mail";
 import { giftBoughtLetter, orderLetter, presentBoughtLetter, withdrawalLetter, withdrawalNext } from "@/server/mails/letters";
 import { sendMissedWithdrawalMails, sendWithdrawalMail } from "@/server/mails/send";
 import { makeTestDb, makeUser, tx } from "../helpers/db";
@@ -111,8 +111,25 @@ describe("sending it", () => {
     const p = post();
     await sendWithdrawalMail(db, (await record(order.reference, user.email)).id, p.send);
     await sendWithdrawalMail(db, (await record(order.reference, "other@example.com")).id, p.send);
-    expect(p.sent.map((s) => s.opts?.share)).toEqual([undefined, "login"]);
+    expect(p.sent.map((s) => s.opts?.share)).toEqual([undefined, "withdrawal"]);
+    // which stops well before the sign-in letters do
+    expect(mailLimit("withdrawal")).toBeLessThan(mailLimit("login"));
     expect((await db.select().from(orders).where(eq(orders.id, order.id)))[0].status).toBe("paid");
+  });
+
+  test("a stranger's address gets a few a day, in the morning run too; the order's own address always its letter", async () => {
+    const user = await makeUser(db);
+    const order = await placeGiftCardOrder(db, { user, gift: { amountCents: 2500, recipientEmail: "f@example.com", senderName: "M", message: null, sendAt: null }, provider: "mock", locale: "et", prefix: "SG-" });
+    const p = post();
+    const ids: string[] = [];
+    for (let i = 0; i < 7; i++) ids.push((await record(`ost ${i}`, "stranger@example.com")).id);
+    const got: string[] = [];
+    for (const id of ids) got.push(await sendWithdrawalMail(db, id, p.send));
+    expect(got).toEqual(["sent", "sent", "sent", "sent", "sent", "held", "held"]);
+    for (let i = 0; i < 6; i++) await record(`${order.reference} ${"x".repeat(i)}`, user.email);
+    p.sent.length = 0;
+    expect(await sendMissedWithdrawalMails(db, p.send)).toBe(6);
+    expect(new Set(p.sent.map((s) => s.mail.to))).toEqual(new Set([user.email]));
   });
 
   test("one that did not go out goes with the morning run, and then no more", async () => {

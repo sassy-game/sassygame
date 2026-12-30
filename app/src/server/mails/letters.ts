@@ -452,7 +452,7 @@ export function withdrawalLetter(ctx: LetterContext, locale: Locale, w: Withdraw
     parts: [
       { is: "heading", text: l.heading },
       { is: "text", text: l.text },
-      { is: "rows", rows: withdrawalRows(locale, { ...w, name: notALink(w.name), contract: notALink(w.contract) }) },
+      { is: "rows", rows: withdrawalRows(locale, { ...w, name: notALink(w.name), contract: notALink(w.contract), email: notALink(w.email) }) },
       { is: "text", text: withdrawalNext(locale, w) },
       { is: "text", text: l.pack },
     ],

@@ -17,8 +17,9 @@ type Texts = { title: string; text: string; confirm: string; leave: string };
 export function AgeGate({ t, photo }: { t: Texts; /** The owner's choice (admin, Pildid). */ photo: PhotoSource }) {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
-  // stopping the offers from a letter shows nothing for adults only, and nothing may stand in its way
-  const free = /^\/[a-z]{2}\/offers$/.test(usePathname());
+  // stopping the offers from a letter and withdrawing from a purchase show nothing for adults only, and nothing may
+  // stand in their way
+  const free = /^\/[a-z]{2}\/(offers|withdraw)$/.test(usePathname());
 
   useEffect(() => {
     if (free) return;

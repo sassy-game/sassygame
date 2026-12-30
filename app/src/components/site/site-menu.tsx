@@ -55,6 +55,10 @@ export function SiteMenu({ locale, t, className }: { locale: Locale; t: Dict["co
             {link(routes.legal(locale, "privacy"), t.footer.privacy)}
             {link(routes.legal(locale, "refunds"), t.footer.refunds)}
           </div>
+          {/* the law wants this one to stand out from the rest (VÕS § 56⁴) */}
+          <Link href={routes.withdraw(locale)} className="sg-btn sg-btn--ghost sg-btn--block" onClick={close}>
+            {t.footer.withdraw}
+          </Link>
         </nav>
         <p className={styles.fine}>
           {t.footer.rights}

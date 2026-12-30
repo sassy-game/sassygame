@@ -66,9 +66,11 @@ export const LIMITS = {
   /** "Taganen lepingust" sent from one address of the network: the page is open to anyone, and each one is a letter. */
   withdrawIp: [10, 10 * 60],
   /**
-   * Its confirmations to one e-mail address in a day. The statement is written down all the same: the letters over the
-   * limit wait for the morning, so nobody fills a stranger's inbox.
+   * Its confirmations in a day, asked for from one address of the network, and sent to one e-mail address, when that is not
+   * the one the order was bought with. The statement is written down all the same and its letter waits for a later
+   * morning, so nobody fills a stranger's inbox or uses up the day's letters.
    */
+  withdrawIpDay: [20, 24 * 60 * 60],
   withdrawEmail: [5, 24 * 60 * 60],
   /** "Saada proov mulle" in the admin, per admin per hour: each one is a letter of the day's count. */
   mailProof: [20, 60 * 60],

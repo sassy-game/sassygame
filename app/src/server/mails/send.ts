@@ -12,6 +12,7 @@ import { isBuyers } from "@/domain/withdrawals";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
+import { allow } from "../ratelimit";
 import { sendMail, type Mail, type MailOptions, type MailResult, type MailShare } from "../mail";
 import type { Letter } from "./layout";
 import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, presentBoughtLetter, presentLetter, replyTo, withdrawalLetter, type LetterPack } from "./letters";
@@ -264,13 +265,16 @@ export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date())
 
 /**
  * The confirmation of a withdrawal, once, to the address the buyer gave. Anyone can write any address there, so only one
- * that bought the order named takes a purchase letter's share of the day; the rest stop where sign-in letters do.
+ * that bought the order named takes a purchase letter's share of the day; any other has a smaller share, and gets a few a
+ * day at most ("held": the rest wait for a later morning).
  */
 export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Send, now = new Date()): Promise<Sent> {
   const [w] = await db.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).limit(1);
   if (!w) return "skipped";
   if (w.confirmedAt) return "already";
-  const share = (await isBuyers(db, w)) ? undefined : "login";
+  const buyers = await isBuyers(db, w);
+  if (!buyers && !(await allow(db, "withdrawEmail", w.email, { hash: true }))) return "held";
+  const share = buyers ? undefined : "withdrawal";
   const sent = await sendOnce(db, { key: `withdrawal:${w.id}`, kind: "withdrawal", share, send, now }, async () => {
     const settings = await loadMailSettings(db);
     return addressed(w.email, withdrawalLetter(context(settings), localeOf(w.locale), w), settings);
@@ -281,19 +285,28 @@ export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Sen
 
 /** Long enough for any row of letters over the day's limit, and well inside the time the log of letters is kept. */
 const CONFIRM_DAYS = 30;
+/** So many go in one morning, of so many looked at: a flood to one address holds up nobody else's. */
+const CONFIRM_RUN = { sent: 50, read: 500 };
 
-/** The morning run: confirmations that did not go out when the statement came. The law wants every one of them to go. */
+/**
+ * The morning run: confirmations that did not go out when the statement came, those to the order's own address first. The
+ * law wants every one of them to go.
+ */
 export async function sendMissedWithdrawalMails(db: Q, send?: Send, now = new Date()): Promise<number> {
   const since = new Date(now.getTime() - CONFIRM_DAYS * 86_400_000);
   const missed = await db
     .select({ id: withdrawals.id })
     .from(withdrawals)
     .leftJoin(mailLog, eq(mailLog.key, sql`'withdrawal:' || ${withdrawals.id}::text`))
+    .leftJoin(orders, and(eq(orders.id, withdrawals.orderId), eq(orders.email, withdrawals.email)))
     .where(and(isNull(withdrawals.confirmedAt), gte(withdrawals.createdAt, since), or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS)))))
-    .orderBy(asc(withdrawals.createdAt))
-    .limit(50);
+    .orderBy(sql`${orders.id} is null`, asc(withdrawals.createdAt))
+    .limit(CONFIRM_RUN.read);
   let n = 0;
-  for (const w of missed) if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
+  for (const w of missed) {
+    if (n >= CONFIRM_RUN.sent) break;
+    if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
+  }
   return n;
 }
 

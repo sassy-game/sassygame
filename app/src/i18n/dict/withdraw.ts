@@ -20,6 +20,7 @@ export const withdraw = area(
     which: "Millisest ostust?",
     bought: "{date}, tellimus {reference}",
     until: "Saad taganeda kuni {until}",
+    untilShort: "kuni {until}",
     opened: "Taganemisõigust ei ole: palusid paki kohe avada",
     openedAll: "Taganemisõigust ei ole: palusid pakid kohe avada",
     late: "Taganemise aeg lõppes {day}",
@@ -34,6 +35,7 @@ export const withdraw = area(
     working: "Saadan…",
     fine: "Kui sul on taganemisõigus, saad raha tagasi hiljemalt 14 päeva jooksul samal viisil, nagu maksid.",
     errors: {
+      which: "Vali, millisest ostust taganed.",
       name: "Kirjuta oma nimi, kuni 100 märki.",
       contract: "Kirjuta tellimuse number või mida ja millal ostsid, kuni 300 märki.",
       email: "Kontrolli e-posti aadressi.",
@@ -73,6 +75,7 @@ export const withdraw = area(
     which: "Which purchase?",
     bought: "{date}, order {reference}",
     until: "You can withdraw {until}",
+    untilShort: "{until}",
     opened: "No right of withdrawal: you asked us to open the pack right away",
     openedAll: "No right of withdrawal: you asked us to open the packs right away",
     late: "The time to withdraw ended on {day}",
@@ -87,6 +90,7 @@ export const withdraw = area(
     working: "Sending…",
     fine: "If you have the right to withdraw, you get your money back within 14 days, the same way you paid.",
     errors: {
+      which: "Choose the purchase you withdraw from.",
       name: "Write your name, up to 100 characters.",
       contract: "Write the order number, or what you bought and when, up to 300 characters.",
       email: "Check the e-mail address.",
@@ -125,6 +129,7 @@ export const withdraw = area(
     which: "От какой покупки?",
     bought: "{date}, заказ {reference}",
     until: "Можно отказаться {until} включительно",
+    untilShort: "{until} включительно",
     opened: "Права на отказ нет: вы попросили сразу открыть набор",
     openedAll: "Права на отказ нет: вы попросили сразу открыть наборы",
     late: "Срок для отказа закончился {day}",
@@ -139,6 +144,7 @@ export const withdraw = area(
     working: "Отправляем…",
     fine: "Если право на отказ есть, мы вернём деньги в течение 14 дней тем же способом, каким вы платили.",
     errors: {
+      which: "Выберите, от какой покупки вы отказываетесь.",
       name: "Напишите своё имя, до 100 знаков.",
       contract: "Напишите номер заказа или что и когда вы купили, до 300 знаков.",
       email: "Проверьте адрес эл. почты.",

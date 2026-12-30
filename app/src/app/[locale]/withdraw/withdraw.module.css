@@ -1,0 +1,44 @@
+/* "Taganen lepingust" (docs/design/README.md): who has the right, the form, and what came. */
+
+.page { padding-block: 1.75rem 3rem; }
+.page h1 { margin-bottom: 0.6rem; }
+
+/* Who has the fourteen days: two rows on a panel. */
+.rights { display: grid; margin: 1.25rem 0 0.75rem; padding: 0 1rem; list-style: none; border-radius: var(--r-md); background: var(--surface); }
+.rights li { display: grid; gap: 3px; padding-block: 0.85rem; }
+.rights li + li { border-top: 1px solid var(--line); }
+.rights b { font-weight: 600; line-height: 1.35; }
+.rights span { color: var(--text-2); font-size: var(--t-sm); line-height: 1.45; }
+.unsure { margin: 0; color: var(--text-3); font-size: var(--t-sm); line-height: 1.45; }
+
+.form { margin-top: 1.5rem; }
+.hint { margin: 0; color: var(--text-3); font-size: var(--t-sm); }
+.hint:global(.sg-error) { color: var(--error); }
+.fine { margin: 1.25rem 0 0; color: var(--text-2); font-size: var(--t-sm); }
+
+/* Which purchase: a signed-in buyer's own, one row each; the whole row is the control. */
+.which { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.which legend { padding: 0; margin-bottom: 0.4rem; color: var(--text-2); font-size: var(--t-sm); }
+.which > .hint { margin-top: 0.4rem; }
+.options { padding: 0 1rem; border-radius: var(--r-md); background: var(--surface); }
+.option { position: relative; display: flex; align-items: flex-start; gap: 0.85rem; min-height: 56px; padding-block: 0.85rem; cursor: pointer; }
+.option + .option { border-top: 1px solid var(--line); }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.radio { flex: none; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--line-2); border-radius: 50%; }
+.option input:checked + .radio { border: 7px solid var(--red); background: var(--text); }
+.option input:focus-visible + .radio { outline: 2px solid var(--focus); outline-offset: 2px; }
+.optionText { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.optionText b { font-weight: 600; line-height: 1.35; }
+.optionText small { color: var(--text-2); font-size: var(--t-xs); line-height: 1.45; }
+.optionText small[data-open] { color: var(--ok); }
+/* the number is asked only for a purchase that is not in the list */
+.form[data-list]:not(:has(input[value="other"]:checked)) .number { display: none; }
+
+/* What came, as the letter repeats it. */
+.done:focus { outline: none; }
+.long { overflow-wrap: anywhere; }
+.rows { margin: 1.25rem 0; border-top: 1px solid var(--line); }
+.rows > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+.rows dt { flex: none; color: var(--text-2); }
+.rows dd { margin: 0; min-width: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.back { margin-top: 1.5rem; }

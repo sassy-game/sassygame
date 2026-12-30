@@ -54,6 +54,9 @@
 .meta { color: var(--text-3); font-size: var(--t-xs); }
 .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chev { flex: none; color: var(--text-3); }
+/* a purchase that can still be withdrawn from: the way out, under it */
+.withdraw { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin: 0; padding: 0 1rem 0.35rem; color: var(--text-3); font-size: var(--t-xs); }
+.withdraw a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); font-size: var(--t-sm); text-decoration: underline; }
 .none { margin: 0; }
 
 /* Delete account: at the very end, under a divider. */
