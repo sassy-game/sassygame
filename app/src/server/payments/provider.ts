@@ -25,7 +25,7 @@ export type PaymentEvent = {
 };
 
 /** invalid: the message cannot be trusted (a 400 for a webhook); unconfirmed: in doubt and the provider did not answer (a 503: retry). */
-export type Verified = { ok: true; event: PaymentEvent } | { ok: false; reason: "invalid" | "unconfirmed" };
+export type Verified = { ok: true; event: PaymentEvent; /** Not paid, and the payer turned back on the provider's page. */ cancelled?: boolean } | { ok: false; reason: "invalid" | "unconfirmed" };
 
 export type PaymentStart = {
   /** Where to send the payer: a path of ours (mock) or the provider's page (https). */

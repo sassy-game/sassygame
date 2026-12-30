@@ -20,7 +20,8 @@ The app (`app/`) runs on Vercel. The database is Postgres on Railway, e-mail goe
 | `RESEND_API_KEY` | Production, Preview | Resend → API keys → "Sending access" for the domain. Secret. |
 | `MAIL_DAILY_CAP` | Optional | Letters a day the Resend plan allows, a little under it. Unset = 90 (Resend Free sends 100). Offers stop 30 before it (the owner's own letters 9 earlier still, so the evening's reminders have room) and sign-in letters 9 before it, so that neither a campaign nor a flood of sign-in requests uses up the purchase letters' share. A purchase letter over the limit goes out the next morning. |
 | `PAYMENT_PROVIDER` | Production, Preview | `mock` until Montonio is live, then `montonio`. A production build refuses `mock` unless `SITE_GATE` is set. |
-| `MONTONIO_ENV`, `MONTONIO_ACCESS_KEY`, `MONTONIO_SECRET_KEY` | Production | From the Montonio partner system. Keys are secrets. |
+| `MONTONIO_ENV`, `MONTONIO_ACCESS_KEY`, `MONTONIO_SECRET_KEY` | Production | From the Montonio partner system. Keys are secrets. `MONTONIO_ENV=sandbox` takes the test store's keys, `live` the real store's; the two cannot be mixed. A test card for the sandbox is in Montonio's help centre; its bank page pays at once when a bank is picked. |
+| `MONTONIO_REFERENCE_PREFIX` | Optional | What order numbers start with (`SG-`). A computer that uses the same test store needs its own, for example `SGL-`. On `localhost` Montonio cannot reach the site, so there the payer's return settles the order. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Production, Preview | R2 bucket `sassygame-media` and an API token scoped to it. Keys are secrets. |
 | `SITE_GATE` | Production, Preview | Staging passphrase. Remove at launch. Secret. |
 | `CRON_SECRET` | Production | A long random string. Vercel sends it to the cron route. Secret. |

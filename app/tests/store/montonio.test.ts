@@ -6,7 +6,7 @@ import { placeOrder, type Order } from "@/domain/orders";
 import { paymentProvider } from "@/server/payments";
 import { JwtError, signHs256, verifyHs256 } from "@/server/payments/jwt";
 import { mockProvider } from "@/server/payments/mock";
-import { montonioClient, montonioConfig, montonioProvider, SANDBOX_BASE, LIVE_BASE, toCents, type MontonioConfig } from "@/server/payments/montonio";
+import { montonioClient, montonioConfig, montonioProvider, notificationUrl, refusalText, SANDBOX_BASE, LIVE_BASE, toCents, type MontonioConfig } from "@/server/payments/montonio";
 import { readMethod } from "@/server/payments/provider";
 import { handleNotify, returnView } from "@/server/payments/routes";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
@@ -166,6 +166,25 @@ describe("Montonio return and order creation", () => {
     expect((await returnView(db, provider(), new URLSearchParams({ "order-token": "garbage" }), user.id)).status).toBe("unknown");
   });
 
+  test("a payer who turned back is told so, and one whose bank takes its time is not", async () => {
+    const back = async (intents: string[] | null, paymentStatus = "PENDING") => {
+      const { user, pack, order } = await montonioOrder();
+      const fake = fakeFetch(() =>
+        intents ? Response.json({ uuid: "mt-uuid-1", merchantReference: order.reference, paymentStatus, grandTotal: "6.90", currency: "EUR", paymentIntents: intents.map((status) => ({ status })) }) : new Response("", { status: 500 }),
+      );
+      const params = new URLSearchParams({ "order-token": orderToken(order, { paymentStatus: "PENDING" }) });
+      const view = await returnView(db, provider(fake.impl), params, user.id);
+      return { shown: view.status, own: view.order?.id === order.id, stored: await statusOf(order.id), packs: (await grants(user.id, pack.id)).length };
+    };
+    // the order stays open: Montonio still takes the money for it until it expires
+    expect(await back(["CANCELED"])).toEqual({ shown: "failed", own: true, stored: "pending", packs: 0 });
+    expect(await back(["CANCELED", "PENDING"])).toMatchObject({ shown: "pending", stored: "pending" });
+    expect(await back([])).toMatchObject({ shown: "pending", stored: "pending" });
+    expect(await back(null)).toMatchObject({ shown: "pending", stored: "pending" });
+    // paid after the token was made: the pack opens without waiting for the notice
+    expect(await back(["CANCELED", "PAID"], "PAID")).toEqual({ shown: "paid", own: true, stored: "paid", packs: 1 });
+  });
+
   test("createPayment posts a signed order for the stored amount and returns Montonio's page", async () => {
     const { order } = await montonioOrder(621);
     const fake = fakeFetch(() => Response.json({ uuid: "mt-new", paymentUrl: "https://sandbox-stargate.montonio.com/pay/mt-new" }));
@@ -203,6 +222,19 @@ describe("Montonio return and order creation", () => {
     expect((await notify({ orderToken: orderToken(order, { paymentMethod: "cardPayments" }) })).status).toBe(200);
     expect(await statusOf(order.id)).toBe("paid");
     expect(await grants(user.id, pack.id)).toHaveLength(1);
+  });
+
+  test("a site on this machine names a notice address that leads nowhere: Montonio refuses a local one", () => {
+    expect(notificationUrl("https://sassygame.example")).toBe("https://sassygame.example/api/payments/notify");
+    for (const local of ["http://localhost:3100", "http://127.0.0.1:3100", "http://[::1]:3100", "http://sg.localhost"]) expect(notificationUrl(local)).toBe("https://sassygame-local.invalid/api/payments/notify");
+  });
+
+  test("a refusal is logged with Montonio's own words, on one line and without a token", () => {
+    expect(refusalText(400, JSON.stringify({ message: ["notificationUrl must be a valid non-local URL"], error: "Bad Request" }))).toBe("HTTP 400: notificationUrl must be a valid non-local URL");
+    expect(refusalText(401, JSON.stringify({ message: "STORE_NOT_FOUND" }))).toBe("HTTP 401: STORE_NOT_FOUND");
+    expect(refusalText(400, `bad\n token ${signHs256({ a: 1 }, SECRET, { expiresInSeconds: 60 })}`)).toBe("HTTP 400: bad token [jwt]");
+    expect(refusalText(502, "null")).toBe("HTTP 502");
+    expect(refusalText(502, "x".repeat(900))).toHaveLength(210);
   });
 
   test("a payment page that is not https is refused", async () => {

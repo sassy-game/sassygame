@@ -5,7 +5,7 @@ import { logFailure, logNote } from "../log";
 import { JwtError, signHs256, verifyHs256 } from "./jwt";
 import { PAYMENT_METHODS, type PaymentEvent, type PaymentMethod, type PaymentProvider, type PaymentStatus, type Verified } from "./provider";
 
-// Montonio's Stargate API, the parts a single-item order needs (adapted from MS Lab's integration):
+// Montonio's Stargate API, the parts a single-item order needs:
 // - every request is a JWT, HS256 with the store's secret key, carrying `accessKey`, `iat` and `exp` (10 minutes for a POST, an
 //   hour for a GET); a POST body is { "data": "<jwt>" }, a GET carries "Authorization: Bearer <jwt>";
 // - POST /orders creates the order: merchantReference (ours, SG-<number>, a new one for every attempt), returnUrl,
@@ -18,7 +18,7 @@ import { PAYMENT_METHODS, type PaymentEvent, type PaymentMethod, type PaymentPro
 //   in any order; GET /orders/:uuid answers what Montonio itself believes (used when a token is in doubt: another accessKey, or
 //   expired beyond a minute's tolerance).
 // MONTONIO_ENV "live" or "production" is the live store; anything else (or unset) the sandbox. Without both keys there is no
-// Montonio. Logs carry no key, no token, no address.
+// Montonio. Logs carry no key, no token, no address; a refused order is logged with Montonio's own reason.
 
 export const LIVE_BASE = "https://stargate.montonio.com/api";
 export const SANDBOX_BASE = "https://sandbox-stargate.montonio.com/api";
@@ -60,6 +60,32 @@ export function toCents(euros: unknown): number | null {
 
 /** Cents as the euros Montonio takes (690 → 6.9). */
 export const toEuros = (cents: number): number => Math.round(cents) / 100;
+
+/** Three base64url parts joined by dots: a JSON Web Token. */
+const JWT_SHAPE = /eyJ[\w-]+\.[\w-]+\.[\w-]*/g;
+
+/** Why Montonio refused, on one short line: "HTTP 400: notificationUrl must be a valid non-local URL". A token echoed back is taken out. */
+export function refusalText(status: number, body: string): string {
+  let said: unknown = body;
+  try {
+    const parsed = JSON.parse(body) as { message?: unknown; error?: unknown } | null;
+    said = parsed?.message ?? parsed?.error ?? "";
+  } catch {
+    // not JSON: the text itself
+  }
+  const line = (Array.isArray(said) ? said.join("; ") : typeof said === "string" ? said : "").replace(JWT_SHAPE, "[jwt]").replace(/\s+/g, " ").trim().slice(0, 200);
+  return line ? `HTTP ${status}: ${line}` : `HTTP ${status}`;
+}
+
+/**
+ * Where Montonio sends its notices. It refuses an order whose address is on this machine, so a local site names one that leads
+ * nowhere (".invalid" never resolves): there the payer's return settles the order.
+ */
+export function notificationUrl(siteUrl: string): string {
+  const { hostname } = new URL(siteUrl);
+  const local = hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1" || hostname === "[::1]";
+  return `${local ? "https://sassygame-local.invalid" : siteUrl}/api/payments/notify`;
+}
 
 export type MontonioConfig = { accessKey: string; secretKey: string; baseUrl: string; live: boolean };
 
@@ -104,10 +130,22 @@ export type OrderToken = {
   expired: boolean;
 };
 
-export type OrderSnapshot = { uuid: string; reference: string; status: PaymentStatus; amountCents: number | null; currency: string | null };
+export type OrderSnapshot = {
+  uuid: string;
+  reference: string;
+  status: PaymentStatus;
+  amountCents: number | null;
+  currency: string | null;
+  /** Every try to pay this order was cancelled by the payer (the order itself stays PENDING until it expires). */
+  cancelled: boolean;
+};
 
 const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const UUID = /^[A-Za-z0-9-]{1,100}$/;
+
+/** An order's tries to pay (paymentIntents): were there any, and are they all CANCELED? */
+const allCancelled = (intents: unknown): boolean =>
+  Array.isArray(intents) && intents.length > 0 && intents.every((i) => /^CANCELL?ED$/i.test(text((i as { status?: unknown } | null)?.status)));
 
 /** The client of one store. `fetchImpl` and `clock` are for the tests. Every call has a 15 s limit and refuses redirects. */
 export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch = (input, init) => fetch(input, init), clock: () => number = () => Date.now()) {
@@ -175,7 +213,10 @@ export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch =
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ data }),
       });
-      if (res.status < 200 || res.status >= 300) throw new MontonioError("create", "rejected", res.status);
+      if (res.status < 200 || res.status >= 300) {
+        logNote(`[payments] Montonio refused an order: ${refusalText(res.status, res.body)}`);
+        throw new MontonioError("create", "rejected", res.status);
+      }
       let body: Record<string, unknown>;
       try {
         const parsed: unknown = JSON.parse(res.body);
@@ -202,6 +243,7 @@ export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch =
         status: mapMontonioStatus(body.paymentStatus),
         amountCents: toCents(body.grandTotal),
         currency: text(body.currency) || null,
+        cancelled: allCancelled(body.paymentIntents),
       };
     },
 
@@ -284,7 +326,7 @@ export function montonioProvider(opts: { client: MontonioClient; referencePrefix
         method,
         locale,
         returnUrl: `${siteUrl}${routes.checkoutReturn(locale)}`,
-        notificationUrl: `${siteUrl}/api/payments/notify`,
+        notificationUrl: notificationUrl(siteUrl),
       });
       return { redirectUrl: created.paymentUrl, providerOrderId: created.uuid };
     },
@@ -294,8 +336,15 @@ export function montonioProvider(opts: { client: MontonioClient; referencePrefix
       return verifyToken(typeof raw === "string" ? raw : "");
     },
 
+    // A payer who turned back returns with PENDING, the same word as one whose bank takes its time (seen in the sandbox,
+    // 30.12.2026): the order itself tells them apart, and whether it was paid since the token was made. No answer: still pending.
     async verifyReturn(params: URLSearchParams) {
-      return verifyToken(params.get("order-token") ?? params.get("order_token") ?? "");
+      const verified = await verifyToken(params.get("order-token") ?? params.get("order_token") ?? "");
+      if (!verified.ok || verified.event.status !== "pending" || !verified.event.providerOrderId) return verified;
+      const order = await client.fetchOrder(verified.event.providerOrderId);
+      if (!order || order.reference !== verified.event.reference) return verified;
+      const event = { ...verified.event, status: order.status, amountCents: order.amountCents, currency: order.currency };
+      return { ok: true, event, cancelled: order.status === "pending" && order.cancelled };
     },
   };
 }
