@@ -1,6 +1,6 @@
-import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { giftCards, mailLog, orderPacks, orders, packs, presents } from "@/db/schema";
+import { giftCards, mailLog, orderPacks, orders, packs, presents, withdrawals } from "@/db/schema";
 import { pg } from "@/domain/admin/db";
 import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
@@ -8,12 +8,13 @@ import { giftCardOfOrder, type GiftCard } from "@/domain/gift-cards";
 import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
 import { isBundleOrder, isShortOrder, type Order } from "@/domain/orders";
 import { presentMailKey, presentOfOrder, presentState, type Present } from "@/domain/presents";
+import { isBuyers } from "@/domain/withdrawals";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
 import { sendMail, type Mail, type MailOptions, type MailResult, type MailShare } from "../mail";
 import type { Letter } from "./layout";
-import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, presentBoughtLetter, presentLetter, replyTo, type LetterPack } from "./letters";
+import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, presentBoughtLetter, presentLetter, replyTo, withdrawalLetter, type LetterPack } from "./letters";
 
 // Sending the shop's own letters. A letter must never break a purchase: everything here answers with a result and logs
 // its failures; a purchase letter that did not go out is tried again by the daily mail run (api/cron/mail).
@@ -258,6 +259,41 @@ export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date())
     .limit(50);
   let n = 0;
   for (const o of missed) if ((await sendOrderMail(db, o.id, send, now)) === "sent") n += 1;
+  return n;
+}
+
+/**
+ * The confirmation of a withdrawal, once, to the address the buyer gave. Anyone can write any address there, so only one
+ * that bought the order named takes a purchase letter's share of the day; the rest stop where sign-in letters do.
+ */
+export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Send, now = new Date()): Promise<Sent> {
+  const [w] = await db.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).limit(1);
+  if (!w) return "skipped";
+  if (w.confirmedAt) return "already";
+  const share = (await isBuyers(db, w)) ? undefined : "login";
+  const sent = await sendOnce(db, { key: `withdrawal:${w.id}`, kind: "withdrawal", share, send, now }, async () => {
+    const settings = await loadMailSettings(db);
+    return addressed(w.email, withdrawalLetter(context(settings), localeOf(w.locale), w), settings);
+  });
+  if (sent === "sent") await db.update(withdrawals).set({ confirmedAt: now }).where(eq(withdrawals.id, w.id));
+  return sent;
+}
+
+/** Long enough for any row of letters over the day's limit, and well inside the time the log of letters is kept. */
+const CONFIRM_DAYS = 30;
+
+/** The morning run: confirmations that did not go out when the statement came. The law wants every one of them to go. */
+export async function sendMissedWithdrawalMails(db: Q, send?: Send, now = new Date()): Promise<number> {
+  const since = new Date(now.getTime() - CONFIRM_DAYS * 86_400_000);
+  const missed = await db
+    .select({ id: withdrawals.id })
+    .from(withdrawals)
+    .leftJoin(mailLog, eq(mailLog.key, sql`'withdrawal:' || ${withdrawals.id}::text`))
+    .where(and(isNull(withdrawals.confirmedAt), gte(withdrawals.createdAt, since), or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS)))))
+    .orderBy(asc(withdrawals.createdAt))
+    .limit(50);
+  let n = 0;
+  for (const w of missed) if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
   return n;
 }
 

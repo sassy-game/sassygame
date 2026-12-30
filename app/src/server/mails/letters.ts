@@ -1,17 +1,18 @@
 import { photoNameFor } from "@/components/photo/photos";
-import { formatDate, formatOnDay, formatUntil } from "@/components/content/format";
+import { formatDate, formatMoment, formatOnDay, formatUntil } from "@/components/content/format";
 import { WORLD_OF_KIND, type PackKind } from "@/domain/game-kinds";
 import type { GiftCard } from "@/domain/gift-cards";
 import { wordsOf, type MailSettings } from "@/domain/mails";
 import type { Order } from "@/domain/orders";
 import type { Present } from "@/domain/presents";
+import { refundBy, withdrawUntil, type Withdrawal } from "@/domain/withdrawals";
 import type { Locale } from "@/i18n/config";
-import { getDict } from "@/i18n/dict";
+import { fill, getDict } from "@/i18n/dict";
 import { pick, type I18n } from "@/i18n/field";
 import { formatPrice, formatPriceShort } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { mediaUrl } from "../media-url";
-import { makeLetter, type Footer, type Letter, type Part, type Row } from "./layout";
+import { makeLetter, type Footer, type Letter, type Link, type Part, type Row } from "./layout";
 
 // The shop's own letters, each made from the owner's words (domain/mails.ts) and what the letter is about. Pure: the
 // admin's picture of a letter, the tests and the real thing all come from here.
@@ -225,6 +226,18 @@ export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: strin
 
 export type OrderForLetter = Pick<Order, "reference" | "priceCents" | "discountCents" | "discountCode" | "giftCardCents" | "amountCents" | "paidAt" | "createdAt" | "immediateAccessAt">;
 
+const nbsp = (s: string) => s.replace(/ /g, "\u00a0");
+
+/** The two links at the end of every purchase letter: the way out of the purchase, with its number, and the terms. */
+const afterLinks = (ctx: LetterContext, locale: Locale, order: Pick<OrderForLetter, "reference">): Link[] => [
+  { label: getDict(locale).withdraw.title, href: ctx.site + routes.withdraw(locale, order.reference) },
+  { label: FIXED[locale].terms, href: ctx.site + routes.legal(locale, "refunds") },
+];
+
+/** Until when a gift card or a present can be withdrawn from; a pack opened at once says that it cannot. */
+const withdrawLine = (locale: Locale, order: Pick<OrderForLetter, "paidAt" | "createdAt">) =>
+  fill(getDict(locale).withdraw.letter.bought, { until: nbsp(formatUntil(withdrawUntil(order.paidAt ?? order.createdAt), locale)) });
+
 /** The purchase letter, for one pack or for the bundle's three. */
 export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: OrderForLetter; packs: LetterPack[]; bundleTitle: I18n | null }): Letter {
   const f = FIXED[locale];
@@ -258,18 +271,13 @@ export function orderLetter(ctx: LetterContext, locale: Locale, d: { order: Orde
     { is: "text", text: w.text, strong: bundle || !packs[0] ? undefined : title(packs[0]) },
     { is: "button", label: w.button, href },
     { is: "rows", rows },
-    {
-      is: "fine",
-      text: order.immediateAccessAt ? (bundle ? f.nowAll : f.nowOne) : "",
-      link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") },
-    },
+    { is: "fine", text: order.immediateAccessAt ? (bundle ? f.nowAll : f.nowOne) : "", link: afterLinks(ctx, locale, order) },
   ];
   return makeLetter({ locale, site: ctx.site, subject: w.subject, preheader: bundle ? f.inboxBundle : f.inboxOrder, parts, footer: footer(ctx, locale, f.whyOrder) });
 }
 
 export type GiftForLetter = Pick<GiftCard, "code" | "amountCents" | "recipientEmail" | "senderName" | "message" | "sendAt" | "expiresAt">;
 
-const nbsp = (s: string) => s.replace(/ /g, "\u00a0");
 const giftCode = (locale: Locale, card: GiftForLetter): Part => {
   const f = FIXED[locale];
   return { is: "code", label: f.giftCode, code: card.code, note: f.valid.replace("{until}", nbsp(formatUntil(card.expiresAt, locale))) };
@@ -327,7 +335,7 @@ export function giftBoughtLetter(ctx: LetterContext, locale: Locale, d: { order:
         ],
       },
       { is: "button", label: w.button, href: ctx.site + routes.store(locale) },
-      { is: "fine", text: "", link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") } },
+      { is: "fine", text: withdrawLine(locale, order), link: afterLinks(ctx, locale, order) },
     ],
     footer: footer(ctx, locale, f.whyOrder),
   });
@@ -400,9 +408,55 @@ export function presentBoughtLetter(ctx: LetterContext, locale: Locale, d: { ord
         ],
       },
       { is: "button", label: w.button, href: ctx.site + routes.store(locale) },
-      { is: "fine", text: "", link: { label: f.terms, href: ctx.site + routes.legal(locale, "refunds") } },
+      { is: "fine", text: withdrawLine(locale, order), link: afterLinks(ctx, locale, order) },
     ],
     footer: footer(ctx, locale, f.whyOrder),
+  });
+}
+
+export type WithdrawalForLetter = Pick<Withdrawal, "name" | "contract" | "email" | "createdAt">;
+
+/** The statement as the page and the letter repeat it: what was sent and when. */
+export function withdrawalRows(locale: Locale, w: WithdrawalForLetter): Row[] {
+  const r = getDict(locale).withdraw.rows;
+  return [
+    { label: r.statement, value: r.withdraw },
+    { label: r.name, value: w.name },
+    { label: r.order, value: w.contract },
+    { label: r.email, value: w.email },
+    { label: r.sent, value: formatMoment(w.createdAt, locale) },
+  ];
+}
+
+/** What happens next, with the day the money must be back by. */
+export const withdrawalNext = (locale: Locale, w: Pick<Withdrawal, "createdAt">) =>
+  fill(getDict(locale).withdraw.done.next, { day: nbsp(formatOnDay(refundBy(w.createdAt), locale, true)) });
+
+/**
+ * Anyone can write any address on the page, so what they typed must not become a link in somebody else's letter: a mail
+ * program makes one of "example.com" by itself. An invisible space after each dot, colon and slash stops that.
+ */
+const notALink = (s: string) => s.replace(/[.:/@](?=\S)/g, "$&\u200b");
+
+/**
+ * The confirmation of a withdrawal (VÕS § 56⁴ lg 4): what was sent, and the date and time. The same words whatever the
+ * shop knows of the order, so the letter tells nobody whether it exists. Not the owner's to change: the law wants it.
+ */
+export function withdrawalLetter(ctx: LetterContext, locale: Locale, w: WithdrawalForLetter): Letter {
+  const l = getDict(locale).withdraw.letter;
+  return makeLetter({
+    locale,
+    site: ctx.site,
+    subject: l.subject,
+    preheader: l.text,
+    parts: [
+      { is: "heading", text: l.heading },
+      { is: "text", text: l.text },
+      { is: "rows", rows: withdrawalRows(locale, { ...w, name: notALink(w.name), contract: notALink(w.contract) }) },
+      { is: "text", text: withdrawalNext(locale, w) },
+      { is: "text", text: l.pack },
+    ],
+    footer: footer(ctx, locale, l.keep),
   });
 }
 

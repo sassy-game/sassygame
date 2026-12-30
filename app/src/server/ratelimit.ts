@@ -63,6 +63,13 @@ export const LIMITS = {
   rateIp: [30, 24 * 60 * 60],
   /** Saved comments after the stars, per address per day (each one a write, signed in or not); the field asks for few. */
   commentIp: [40, 24 * 60 * 60],
+  /** "Taganen lepingust" sent from one address of the network: the page is open to anyone, and each one is a letter. */
+  withdrawIp: [10, 10 * 60],
+  /**
+   * Its confirmations to one e-mail address in a day. The statement is written down all the same: the letters over the
+   * limit wait for the morning, so nobody fills a stranger's inbox.
+   */
+  withdrawEmail: [5, 24 * 60 * 60],
   /** "Saada proov mulle" in the admin, per admin per hour: each one is a letter of the day's count. */
   mailProof: [20, 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;

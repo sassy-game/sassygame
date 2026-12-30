@@ -10,7 +10,8 @@ import { errorSummary, logNote } from "./log";
 // The day's count: every letter is counted against one limit, and what can be done without stops first. Offers stop well
 // before it, so a campaign in the morning never costs someone their sign-in code in the evening. Sign-in letters, which
 // anyone can ask for, stop a little before it, so a flood of them never costs a buyer their purchase letter. A purchase
-// letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts).
+// letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts). The confirmation of a
+// withdrawal is a purchase letter when it goes to the order's own address, and stops with the sign-ins otherwise.
 
 export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; headers?: Record<string, string> };
 export type MailResult = { ok: true } | { ok: false; reason: "not_configured" | "daily_cap" | "failed" };

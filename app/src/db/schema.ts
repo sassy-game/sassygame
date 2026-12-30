@@ -513,6 +513,37 @@ export const giftCardUses = pgTable(
 );
 
 /**
+ * "Taganen lepingust": a buyer's statement that they withdraw from a purchase (VÕS § 56⁴), as they sent it. Nothing here
+ * gives money back: the owner reads it and refunds by hand. Kept when the account is deleted, like the order.
+ */
+export const withdrawals = pgTable(
+  "withdrawals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** What the buyer typed to say which purchase: an order number, or their own words. */
+    contract: text("contract").notNull(),
+    /** Where the confirmation goes. */
+    email: text("email").notNull(),
+    locale: text("locale").notNull().default("et"),
+    /** The order the shop found in those words; null when there is none. */
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** Whether that order could still be withdrawn from when this came, and until when (domain/withdrawals.ts). */
+    right: text("right_state").$type<"yes" | "late" | "opened" | "unpaid" | "refunded" | "unknown">().notNull(),
+    rightUntil: timestamp("right_until", { withTimezone: true }),
+    /** When the buyer sent it: in time counts by this moment. */
+    createdAt: created(),
+    /** When the confirmation letter went out. */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** When the owner was done with it. */
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    /** The owner's own note. */
+    note: text("note"),
+  },
+  (t) => [index("withdrawals_open_idx").on(t.handledAt, t.createdAt), index("withdrawals_order_idx").on(t.orderId)],
+);
+
+/**
  * One row per letter the shop sends by itself: so that none goes out twice (`key`), one that failed is tried again, and
  * the owner sees how many went out. No address and no text is kept.
  */

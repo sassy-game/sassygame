@@ -106,6 +106,13 @@
       "when": 1798321084222,
       "tag": "0014_scenario_text",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798615447238,
+      "tag": "0015_withdrawals",
+      "breakpoints": true
     }
   ]
 }
