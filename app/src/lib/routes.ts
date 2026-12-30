@@ -31,6 +31,8 @@ export const routes = {
   account: (l: Locale) => `/${l}/account`,
   /** Stops the offers without signing in (the link at the foot of an offer letter). */
   offers: (l: Locale, token?: string) => `/${l}/offers${token ? `?t=${encodeURIComponent(token)}` : ""}`,
+  /** "Taganen lepingust": `ref` fills in the order's number (a purchase letter's link, Konto). */
+  withdraw: (l: Locale, ref?: string) => `/${l}/withdraw${ref ? `?ref=${encodeURIComponent(ref)}` : ""}`,
   login: (l: Locale, next?: string) => `/${l}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   journal: (l: Locale) => `/${l}/journal`,
   post: (l: Locale, slug: string) => `/${l}/journal/${slug}`,

@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: routes.giftCard },
     { path: routes.journal },
     { path: routes.install },
+    { path: (l) => routes.withdraw(l) },
   ];
 
   try {

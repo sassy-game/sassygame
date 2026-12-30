@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { dashboard, type Attention } from "@/domain/admin/dashboard";
-import { fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
+import { fmtDate, fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
 import { ActionButton } from "@/components/admin/admin-form";
 import { Icon } from "@/components/admin/icons";
 import { NewPackButton } from "@/components/admin/kind-picker";
@@ -94,7 +94,7 @@ export default async function AdminHome() {
                 ) : null}
               </ul>
             ) : (
-              <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid ega ootel tellimusi pole.</p>
+              <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid, ootel tellimusi ega taganemisi pole.</p>
             )}
           </section>
 
@@ -195,7 +195,7 @@ export default async function AdminHome() {
   );
 }
 
-const attentionKey = (a: Attention) => (a.kind === "translations" || a.kind === "draft" ? `${a.kind}-${a.packId}` : a.kind === "page" ? `page-${a.key}` : "stuck");
+const attentionKey = (a: Attention) => (a.kind === "translations" || a.kind === "draft" ? `${a.kind}-${a.packId}` : a.kind === "page" ? `page-${a.key}` : a.kind);
 
 function AttentionItem({ item: a }: { item: Attention }) {
   const go = (href: string, label: string) => (
@@ -203,6 +203,16 @@ function AttentionItem({ item: a }: { item: Attention }) {
       {label}
     </Link>
   );
+  if (a.kind === "withdrawals")
+    return (
+      <li>
+        <span>
+          {a.count === 1 ? "1 ostja taganeb ostust" : `${a.count} ostjat taganeb ostust`}
+          <small>{a.due ? `Raha peab olema tagasi hiljemalt ${fmtDate(a.due)}.` : "Vaata avaldus üle ja vasta ostjale."}</small>
+        </span>
+        {go("/admin/withdrawals", "Vaata")}
+      </li>
+    );
   if (a.kind === "translations")
     return (
       <li>

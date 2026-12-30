@@ -170,10 +170,10 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 - **Sidebar** (232px), in groups:
   - Ülevaade
   - **Sisu:** Pakid, Ajakiri, Lehed
-  - **Müük:** Tellimused, Sooduskoodid, Loojad
+  - **Müük:** Tellimused, Taganemised, Sooduskoodid, Kinkekaardid, Kirjad, Loojad
   - **Inimesed:** Kasutajad
   - Foot: "Avalehele", the signed-in e-mail, the theme switch.
-- **Counts** beside Pakid and Ajakiri (totals) and Tellimused (orders pending longer than 30 minutes, in the warning colour).
+- **Counts** beside Pakid and Ajakiri (totals) and Tellimused (orders pending longer than 30 minutes, in the warning colour) and Taganemised (the ones not dealt with, in the same colour).
 - **Under 1200px** the sidebar shrinks to icons with tooltips.
 - **Top bar:** breadcrumbs on the left (each part a link), then `SaveStatus`, then search.
 - **Search everywhere** (`CommandSearch`, Ctrl/Cmd+K): packs by title and address, card text, articles, orders by reference or e-mail, users by e-mail, codes. Results are grouped by kind; Enter opens the first.
@@ -225,6 +225,7 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 - **Head:** the date, and three create buttons: "Uus pakk" (main), "Uus artikkel", "Uus sooduskood".
 - **Four figures:** "Müük täna", "Müük (kuu)", "Kasutajaid", "Avaldatud pakke". Each has one line under it (orders counted, new this week, drafts waiting).
 - **"Vajab tähelepanu":** a list, each line with one button that goes straight to the place:
+  - buyers who withdraw from a purchase, first of all, with the day the money must be back ("Vaata")
   - a published pack with missing translations ("Ava kaart" opens the first such card)
   - a draft pack ("Jätka")
   - orders pending over 30 minutes ("Vaata")
@@ -365,6 +366,16 @@ The one editor with a draft.
 - **"+ Kingi kaart"** opens a short form: amount, receiver, from whom, language, message, day, note. The letter goes when the button is pressed, so it is an explicit action.
 - **"Summad poes":** up to six amounts (1 € to 500 €), each saved when its field is left, and a tick that takes gift cards off sale.
 - Sales figures count a gift card when it is bought; what it later pays for is not counted again.
+
+### 6.14 Taganemised
+
+- **A row per statement** sent from "Taganen lepingust" on the site: Saabus, Nimi, Tellimus (the number and what was bought, or the buyer's own words in quotes when no order was found), "Kas õigus on?", "Raha tagasi hiljemalt", Olek.
+- **"Kas õigus on?"** is worked out when the statement comes and does not change later: "Jah, kuni 12.01", "Ei, pakk avati kohe", "Ei, aeg lõppes 12.01", "Ei, tellimus on maksmata", "Raha on juba tagasi", "Tellimust ei leitud".
+- **"Raha tagasi hiljemalt"** is 14 days after the statement came. It stands where there is a right, and where no order was found (nobody knows yet); a passed day is red.
+- **Chips with counts:** Uued (oldest first, their money is due first), Lahendatud, Kõik (newest first).
+- **A row opens in place** with one sentence on what to do next, what the buyer wrote, the e-mail and whether it is the order's own, where the confirmation letter is, the order, and how much of a gift card is spent or whether a present is opened.
+- **"Märkus endale"** saves itself. **"Ava tellimus"** goes to the order, where "Märgi tagastatuks" also closes the statement. **"Märgi lahendatuks"** closes it without touching the order; "Märgi uueks" takes that back.
+- **No money moves from here.** The owner gives it back in the payment provider's own page.
 
 ## 7. Phone
 

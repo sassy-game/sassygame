@@ -16,7 +16,7 @@ import styles from "./admin.module.css";
 // The frame around every admin screen ("the desk"): the sidebar (desktop), the top bar with the breadcrumbs, the one
 // save status and search everywhere, and on a phone four tabs at the bottom with "Veel" for the rest.
 
-export type NavCounts = { packs: number; posts: number; stuckOrders: number };
+export type NavCounts = { packs: number; posts: number; stuckOrders: number; withdrawals: number };
 export type Theme = "auto" | "light" | "night";
 type Crumb = { href: string; label: string };
 
@@ -26,7 +26,8 @@ type Section = {
   icon: IconName;
   group?: string;
   count?: keyof NavCounts;
-  hot?: boolean;
+  /** The count waits for the owner: it is lit, and this says what it means. */
+  hot?: string;
   /** The word under the icon in the tablet rail, where the full name does not fit. */
   short?: string;
 };
@@ -37,7 +38,8 @@ const SECTIONS: Section[] = [
   { href: "/admin/posts", label: "Blogi", icon: "doc", group: "Sisu", count: "posts" },
   { href: "/admin/pages", label: "Lehed", icon: "page", group: "Sisu" },
   { href: "/admin/photos", label: "Pildid", icon: "image", group: "Sisu" },
-  { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: true },
+  { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: "Ootel üle 30 minuti" },
+  { href: "/admin/withdrawals", label: "Taganemised", icon: "undo", group: "Müük", count: "withdrawals", hot: "Ootab sinu vastust" },
   { href: "/admin/codes", label: "Sooduskoodid", icon: "tag", group: "Müük", short: "Koodid" },
   { href: "/admin/gift-cards", label: "Kinkekaardid", icon: "gift", group: "Müük" },
   { href: "/admin/mails", label: "Kirjad", icon: "mail", group: "Müük" },
@@ -167,7 +169,7 @@ export function AdminShell({
                       <span className={styles.navLabel}>{s.label}</span>
                       {s.short ? <span className={styles.navShort}>{s.short}</span> : null}
                       {s.count && counts[s.count] > 0 ? (
-                        <em data-hot={s.hot || undefined} title={s.hot ? "Ootel üle 30 minuti" : undefined}>
+                        <em data-hot={s.hot ? "" : undefined} title={s.hot}>
                           {counts[s.count]}
                         </em>
                       ) : null}

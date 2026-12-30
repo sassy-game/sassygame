@@ -5,16 +5,19 @@ import { SiteIcon } from "@/components/site/icons";
 import { getDb } from "@/db/client";
 import { loadBundleSettings } from "@/domain/bundle";
 import { paidOrdersOf } from "@/domain/orders";
+import { rightsOf } from "@/domain/withdrawals";
 import { isLocale, type Locale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
-import { formatPrice, formatPriceShort } from "@/lib/money";
+import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
+import { formatUntil } from "@/components/content/format";
 import { DeleteAccount, LanguageChoice, OffersSwitch, SignOutButton } from "./account-client";
 import styles from "./account.module.css";
 import { deleteAccount, saveLanguage, saveOffers } from "./actions";
+import { purchaseTitle } from "./purchase-title";
 import { EmojiText } from "@/components/content/emoji-text";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -31,10 +34,15 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const user = await currentUser();
   if (!user) redirect(routes.login(locale, routes.account(locale)));
   const [purchases, bundle] = await Promise.all([paidOrdersOf(getDb(), user.id), loadBundleSettings(getDb())]);
+  const rights = await rightsOf(getDb(), purchases.map((o) => o.id));
+  /** Until when it can be withdrawn from; null when it cannot, or when nothing was paid. */
+  const until = (o: (typeof purchases)[number]) => {
+    const right = rights.get(o.id);
+    return right?.kind === "yes" && o.amountCents + o.giftCardCents > 0 ? right.until : null;
+  };
   const t = getDict(locale);
   const p = t.account.profile;
   const date = new Intl.DateTimeFormat(DATE_TAG[locale], { dateStyle: "medium" });
-  const packName = (o: (typeof purchases)[number]) => pick(o.bundle ? bundle.title : o.packs[0]?.title, locale);
   const preferred = isLocale(user.locale) ? user.locale : locale;
 
   return (
@@ -65,7 +73,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                 <Link href={o.kind === "gift_card" ? routes.giftCard(locale) : o.kind === "present" ? `${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(o.reference)}` : o.bundle ? routes.my(locale) : routes.pack(locale, o.packs[0]?.slug ?? "")} className={styles.purchase}>
                   <span className={styles.purchaseBody}>
                     <span className={styles.purchaseTitle}>
-                      <EmojiText text={o.kind === "gift_card" ? fill(p.giftCard, { amount: formatPriceShort(o.amountCents, locale) }) : o.kind === "present" ? fill(p.present, { title: packName(o) }) : packName(o)} />
+                      <EmojiText text={purchaseTitle(o, bundle.title, locale, p)} />
                     </span>
                     {o.bundle ? (
                       <span className={styles.meta}>
@@ -83,6 +91,12 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                   <span className={styles.amount}>{formatPrice(o.amountCents + o.giftCardCents, locale)}</span>
                   <SiteIcon name="right" size={18} className={styles.chev} />
                 </Link>
+                {until(o) ? (
+                  <p className={styles.withdraw}>
+                    <Link href={routes.withdraw(locale, o.reference)}>{t.withdraw.title}</Link>
+                    <span>{fill(t.withdraw.untilShort, { until: formatUntil(until(o)!, locale) })}</span>
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

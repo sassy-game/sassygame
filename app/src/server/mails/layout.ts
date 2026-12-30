@@ -28,6 +28,7 @@ const SANS = `Manrope, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans
 const TITLE = `Oswald, 'Arial Narrow', HelveticaNeue-CondensedBold, sans-serif-condensed, Arial, sans-serif`;
 
 export type Row = { label: string; value: string; strong?: boolean };
+export type Link = { label: string; href: string };
 export type Tile = { photo: string; title: string; sub?: string; href?: string };
 
 export type Part =
@@ -47,7 +48,7 @@ export type Part =
   | { is: "code"; label?: string; code: string; note?: string; large?: boolean }
   | { is: "button"; label: string; href: string }
   | { is: "rows"; rows: Row[] }
-  | { is: "fine"; text: string; link?: { label: string; href: string } }
+  | { is: "fine"; text: string; link?: Link | Link[] }
   | { is: "tiles"; tiles: Tile[] };
 
 export type Footer = {
@@ -72,6 +73,7 @@ export type LetterView = {
 };
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const linksOf = (p: { link?: Link | Link[] }) => (p.link ? [p.link].flat() : []);
 const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 const withBreaks = (s: string) => esc(s).replace(/\n/g, "<br>");
 
@@ -145,12 +147,15 @@ function partHtml(p: Part, site: string): string {
       const line = (r: Row) => {
         const size = r.strong ? 18 : 15;
         const base = `padding:11px 0;border-bottom:1px solid ${C.line};font-family:${SANS};font-size:${size}px;line-height:1.4`;
-        return `<tr><td align="left" valign="top" style="${base};color:${r.strong ? C.text : C.text2};font-weight:${r.strong ? 600 : 400}">${esc(r.label)}</td><td align="right" valign="top" style="${base};padding-left:16px;color:${C.text};font-weight:600">${esc(r.value)}</td></tr>`;
+        return `<tr><td align="left" valign="top" style="${base};color:${r.strong ? C.text : C.text2};font-weight:${r.strong ? 600 : 400}">${esc(r.label)}</td><td align="right" valign="top" style="${base};padding-left:16px;color:${C.text};font-weight:600;word-break:break-word">${esc(r.value)}</td></tr>`;
       };
       return row(`<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid ${C.line}">${p.rows.map(line).join("")}</table>`, "padding:20px 26px 0");
     }
     case "fine":
-      return row(`<p style="${FINE}">${withBreaks(p.text)}${p.link ? `${p.text ? "<br>" : ""}<a href="${esc(p.link.href)}" style="color:${C.text2};word-break:break-word">${esc(p.link.label)}</a>` : ""}</p>`, SIDE);
+      return row(
+        `<p style="${FINE}">${[p.text ? withBreaks(p.text) : "", ...linksOf(p).map((l) => `<a href="${esc(l.href)}" style="color:${C.text2};word-break:break-word">${esc(l.label)}</a>`)].filter(Boolean).join("<br>")}</p>`,
+        SIDE,
+      );
     case "tiles": {
       const pairs: Tile[][] = [];
       for (let i = 0; i < p.tiles.length; i += 2) pairs.push(p.tiles.slice(i, i + 2));
@@ -231,7 +236,7 @@ function partText(p: Part): string {
     case "rows":
       return p.rows.map((r) => `${r.label}: ${r.value}`).join("\n");
     case "fine":
-      return p.text + (p.link ? `\n${p.link.label === p.link.href ? "" : `${p.link.label}: `}${p.link.href}` : "");
+      return [p.text, ...linksOf(p).map((l) => (l.label === l.href ? l.href : `${l.label}: ${l.href}`))].filter(Boolean).join("\n");
     case "tiles":
       return p.tiles.map((t) => [t.title, t.sub, t.href].filter(Boolean).join(", ")).join("\n");
   }

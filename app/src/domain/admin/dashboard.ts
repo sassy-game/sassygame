@@ -5,6 +5,7 @@ import type { I18n } from "@/i18n/field";
 import { LOCALES } from "@/i18n/config";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
 import { tallinnDateString, tallinnMonth, tallinnMonthRange, tallinnTime } from "./form";
+import { waitingWithdrawals } from "./withdrawals";
 
 // Ülevaade (docs/design/admin.md 6.1): four figures, what needs attention, the latest orders, what was edited last and
 // the sales of the last 14 days. Days and months are Tallinn's. Sales are money that came in: a gift card counts when it is
@@ -41,6 +42,8 @@ function missingIn(l: string): SQL {
 }
 
 export type Attention =
+  /** `due`: the first day some of their money must be back. */
+  | { kind: "withdrawals"; count: number; due: Date | null }
   | { kind: "translations"; packId: string; title: I18n; cardId: string; count: number }
   | { kind: "draft"; packId: string; title: I18n; updatedAt: Date }
   | { kind: "stuck"; count: number }
@@ -54,7 +57,7 @@ export async function dashboard(db: Q, now = new Date()) {
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
   const stuckSince = new Date(now.getTime() - 30 * 60_000).toISOString();
 
-  const [todaySales, monthSales, [people], [published], drafts, untranslated, [stuck], legal, latest, byDay, recent] = await Promise.all([
+  const [todaySales, monthSales, [people], [published], drafts, untranslated, [stuck], legal, latest, byDay, recent, leaving] = await Promise.all([
     paidBetween(db, dayStart(today)),
     paidBetween(db, monthStart, monthEnd),
     db
@@ -89,9 +92,12 @@ export async function dashboard(db: Q, now = new Date()) {
       .where(and(eq(orders.status, "paid"), sql`${paidTime} >= ${dayStart(first).toISOString()}::timestamptz`))
       .groupBy(sql`1`),
     recentlyEdited(db),
+    waitingWithdrawals(db),
   ]);
 
   const attention: Attention[] = [];
+  // first of all: the law sets the day
+  if (leaving.count) attention.push({ kind: "withdrawals", ...leaving });
   const seen = new Map<string, Extract<Attention, { kind: "translations" }>>();
   for (const c of untranslated) {
     const had = seen.get(c.packId);
@@ -147,10 +153,10 @@ async function recentlyEdited(db: Q): Promise<Recent[]> {
     .slice(0, 3);
 }
 
-/** The numbers beside the admin's navigation: packs and articles in total, orders waiting over 30 minutes. */
+/** The numbers beside the admin's navigation: packs and articles in total, orders waiting over 30 minutes, withdrawals not dealt with. */
 export async function navCounts(db: Q, now = new Date()) {
   const since = new Date(now.getTime() - 30 * 60_000).toISOString();
-  const [[p], [a], [o]] = await Promise.all([
+  const [[p], [a], [o], leaving] = await Promise.all([
     db.select({ n: sql<number>`count(*)::int` }).from(packs),
     db.select({ n: sql<number>`count(*)::int` }).from(posts),
     db
@@ -163,6 +169,7 @@ export async function navCounts(db: Q, now = new Date()) {
           and(eq(orders.status, "paid"), isNotNull(orders.giftCardId), eq(orders.giftCardCents, 0), sql`not exists (select 1 from ${entitlements} where ${entitlements.orderId} = ${orders.id})`),
         ),
       ),
+    waitingWithdrawals(db),
   ]);
-  return { packs: p.n, posts: a.n, stuckOrders: o.n };
+  return { packs: p.n, posts: a.n, stuckOrders: o.n, withdrawals: leaving.count };
 }

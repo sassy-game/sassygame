@@ -10,15 +10,18 @@ import { errorSummary, logNote } from "./log";
 // The day's count: every letter is counted against one limit, and what can be done without stops first. Offers stop well
 // before it, so a campaign in the morning never costs someone their sign-in code in the evening. Sign-in letters, which
 // anyone can ask for, stop a little before it, so a flood of them never costs a buyer their purchase letter. A purchase
-// letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts).
+// letter that meets the limit itself goes out with the next morning's run (server/mails/send.ts). The confirmation of a
+// withdrawal is a purchase letter when it goes to the order's own address. To any other address, which anyone can type on
+// an open page, it stops with the offers: a flood of them never costs someone their sign-in code.
 
 export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; headers?: Record<string, string> };
 export type MailResult = { ok: true } | { ok: false; reason: "not_configured" | "daily_cap" | "failed" };
-export type MailShare = "offer" | "campaign" | "login";
+export type MailShare = "offer" | "campaign" | "login" | "withdrawal";
 export type MailOptions = {
   /**
    * Whose share of the day it takes: an offer's, a campaign's (an offer to everyone, which leaves the evening's reminders
-   * their room) or a sign-in's; without one, the whole limit (a purchase letter).
+   * their room), a sign-in's, or that of a withdrawal's confirmation to an address no order was bought with; without one,
+   * the whole limit (a purchase letter).
    */
   share?: MailShare;
   /** The same key within a day is delivered once, however often it is sent. */
@@ -43,7 +46,7 @@ export function mailBudget(env: Pick<ServerEnv, "MAIL_DAILY_CAP"> = serverEnv())
 /** How many letters may have gone out today for one of this share still to go. */
 export function mailLimit(share: MailShare | undefined, { cap, reserve, purchases, reminders } = mailBudget()): number {
   if (share === "campaign") return cap - reserve - reminders;
-  return share === "offer" ? cap - reserve : share === "login" ? cap - purchases : cap;
+  return share === "offer" || share === "withdrawal" ? cap - reserve : share === "login" ? cap - purchases : cap;
 }
 
 /** Resend's day is the UTC day. */

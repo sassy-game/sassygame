@@ -9,8 +9,9 @@ import { store } from "./dict/store";
 import { account } from "./dict/account";
 import { journal } from "./dict/journal";
 import { landing } from "./dict/landing";
+import { withdraw } from "./dict/withdraw";
 
-export const AREAS = { common, game, store, account, journal, landing };
+export const AREAS = { common, game, store, account, journal, landing, withdraw };
 
 type Areas = typeof AREAS;
 export type Dict = { [K in keyof Areas]: Areas[K]["et"] };

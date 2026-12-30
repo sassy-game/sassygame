@@ -8,6 +8,7 @@ import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
 import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
 import { newPresentToken, presentMailKey, voidPresentOfOrder } from "@/domain/presents";
+import { closeWithdrawalsOf } from "@/domain/withdrawals";
 import { formatPrice } from "@/lib/money";
 import { cleanText, fail, type FormResult } from "./form";
 import { pg } from "./db";
@@ -152,7 +153,8 @@ async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
 /**
  * Marks a paid order refunded and takes the pack away again: the entitlement this order (or a purchase) gave. A pack
  * the admin gave by hand stays. What a gift card paid goes back on it, and a gift card the order bought stops working.
- * A present stops too: its link, and the packs or the gift card it gave whoever opened it.
+ * A present stops too: its link, and the packs or the gift card it gave whoever opened it. A buyer's "Taganen
+ * lepingust" about this order is answered with it (withdrawals.ts).
  * The money itself is refunded in Montonio.
  */
 export async function refundOrder(db: Q, orderId: string, now = new Date()): Promise<FormResult<{ removed: boolean }>> {
@@ -191,6 +193,7 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
           : ", pakk võeti ära"
         : "";
     const stopped = order.kind === "packs" ? null : await voidCardOfOrder(tx, order.id, now);
+    await closeWithdrawalsOf(tx, order.id, now);
     const said = [
       `Märgitud tagastatuks${what}.`,
       back ? `Kinkekaardile läks tagasi ${formatPrice(back, "et")}.` : "",

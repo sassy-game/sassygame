@@ -160,6 +160,15 @@ Two size rules:
 - **Discount:** the code field shows the applied state ("DEMO10 applied: 10% off.") with a Remove link. The price lines are price, discount and total, in tabular numbers.
 - **Withdrawal checkbox:** "Open the pack right away. I understand that once it opens, I lose the 14-day right of withdrawal." is a placeholder. It needs legal review before launch, like the other DRAFT pages in the seed.
 
+### "Taganen lepingust" (withdrawal from a purchase)
+
+- **The law sets three things** (VÕS § 56⁴), so they do not change with the design: the name "Taganen lepingust", the button "Kinnitan taganemise", and that the way there stands out. It is the one outlined button among the footer's links, and a full-width outlined button under the phone menu's links.
+- **Signed out:** two rows on a panel say who has the fourteen days and who does not, then name, order number and e-mail.
+- **Signed in:** the buyer's own purchases as a radio list, the whole row a control, each with its last day (`--ok`) or why there is no right. A purchase without the right can still be chosen: the form refuses nobody. The number is asked only for "Muu ost".
+- **After sending:** the same rows as in the confirmation letter, on the same page. It says "later" when the letter has not gone yet.
+- **Konto** has the link under each purchase that can still be withdrawn from.
+- The age question never stands in front of this page.
+
 ### Admin (Estonian only)
 
 - **Sidebar:** 248px, with sections Ülevaade, Pakid, Ajakiri, Lehed, Sooduskoodid, Loojad, Tellimused and Kasutajad.

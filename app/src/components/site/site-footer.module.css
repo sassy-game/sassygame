@@ -5,6 +5,8 @@
 .rights { color: var(--text-2); margin: 0; text-wrap: balance; }
 .links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: var(--t-sm); }
 .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }
+/* the law wants this one to stand out from the rest (VÕS § 56⁴) */
+.links .withdraw { color: var(--text); }
 .copy { color: var(--text-3); font-size: var(--t-xs); margin: 0; }
 
 @media (min-width: 900px) {
