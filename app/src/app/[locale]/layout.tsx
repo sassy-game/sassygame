@@ -34,7 +34,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: siteOpenGraph(locale),
     // the name a phone offers for the home screen, in small letters as in the logo (Maria, 30.12); also in manifest.ts
     applicationName: "sassygame",
-    appleWebApp: { capable: true, title: "sassygame", statusBarStyle: "black-translucent" },
+    // "default": the page starts under an iPhone's status bar, which takes the page's black. "black-translucent" lets the
+    // page run under it, and iOS 26 then blurs the top of the page (.sg-top-edge in globals.css). An iPhone reads this
+    // only when the app is added to the home screen.
+    appleWebApp: { capable: true, title: "sassygame", statusBarStyle: "default" },
     icons: {
       icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-48.png", sizes: "48x48" }],
       apple: "/icons/apple-touch-icon.png",
@@ -67,6 +70,7 @@ export default async function SiteLayout({ children, params }: { children: React
         {/* the flame intro, once per visit; not while the age question is up (the question shows the flame itself). The
             script element is always there, so answering the question changes only its text (a new one would not run). */}
         <script dangerouslySetInnerHTML={{ __html: adult ? FLAME_INTRO_SCRIPT : "" }} />
+        <div className="sg-top-edge" aria-hidden="true" />
         <SiteHeader locale={locale} t={t.common} signedIn={!!user} />
         <main className="sg-main">{children}</main>
         <SiteFooter locale={locale} t={t.common} />
