@@ -285,7 +285,8 @@ export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Sen
 
 /** Long enough for any row of letters over the day's limit, and well inside the time the log of letters is kept. */
 const CONFIRM_DAYS = 30;
-const CONFIRM_RUN = 50;
+/** So many go in one morning, of so many looked at: one that must wait takes nobody's place. */
+const CONFIRM_RUN = { sent: 50, read: 200 };
 
 /**
  * The morning run: confirmations that did not go out when the statement came, those to the order's own address first and
@@ -312,9 +313,12 @@ export async function sendMissedWithdrawalMails(db: Q, send?: Send, now = new Da
     .from(waiting)
     .where(lte(waiting.turn, LIMITS.withdrawEmail[0]))
     .orderBy(asc(waiting.stranger), asc(waiting.createdAt))
-    .limit(CONFIRM_RUN);
+    .limit(CONFIRM_RUN.read);
   let n = 0;
-  for (const w of missed) if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
+  for (const w of missed) {
+    if (n >= CONFIRM_RUN.sent) break;
+    if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
+  }
   return n;
 }
 

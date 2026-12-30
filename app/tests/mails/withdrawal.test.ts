@@ -142,6 +142,19 @@ describe("sending it", () => {
     expect(p.sent.map((s) => s.mail.to)).toContain(other.email);
   });
 
+  test("letters that must wait take nobody's place in the morning", async () => {
+    const p = post();
+    // eleven addresses that have had their five today, each with five more waiting
+    for (let a = 0; a < 11; a++) for (let i = 0; i < 10; i++) {
+      const { id } = await record(`ost ${i}`, `full${a}@example.com`);
+      if (i < 5) expect(await sendWithdrawalMail(db, id, p.send)).toBe("sent");
+    }
+    const other = await record("minu ost", "last@example.com");
+    p.sent.length = 0;
+    expect(await sendMissedWithdrawalMails(db, p.send)).toBe(1);
+    expect(p.sent[0].mail.to).toBe(other.email);
+  });
+
   test("one that did not go out goes with the morning run, and then no more", async () => {
     const { id } = await record();
     expect(await sendWithdrawalMail(db, id, post({ ok: false, reason: "failed" }).send)).toBe("failed");
