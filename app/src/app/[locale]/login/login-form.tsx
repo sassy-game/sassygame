@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
+import { isStandalone } from "@/lib/standalone";
 import { TickRow } from "@/components/site/tick-row";
 import styles from "./login.module.css";
 
@@ -23,6 +24,8 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(linkError ? "link" : null);
   const [devCode, setDevCode] = useState<string | null>(null);
+  // asked for from the installed app: its letter has only the code (api/auth/start)
+  const [inApp, setInApp] = useState(false);
 
   async function post(url: string, body: unknown) {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -34,10 +37,12 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
     if (!consent) return setError("consent");
     setBusy(true);
     setError(null);
-    const r = await post("/api/auth/start", { email, locale, consent: true, offers, next });
+    const app = isStandalone();
+    const r = await post("/api/auth/start", { email, locale, consent: true, offers, next, app });
     setBusy(false);
     if (!r.ok) return setError(r.error && r.error in t.errors ? r.error : "server");
     setDevCode(r.devCode ?? null);
+    setInApp(app);
     setStep("code");
   }
 
@@ -58,7 +63,7 @@ export function LoginForm({ locale, next, t, termsHref, linkError }: { locale: L
     return (
       <form onSubmit={verify} style={{ marginTop: "2rem" }}>
         <h2>{t.sentTitle}</h2>
-        <p className="sg-muted">{fill(t.sentLead, { email })}</p>
+        <p className="sg-muted">{fill(inApp ? t.sentLeadApp : t.sentLead, { email })}</p>
         {devCode && <p className="sg-note">{fill(t.devCode, { code: devCode })}</p>}
         <div className="sg-field">
           <label htmlFor="code">{t.code}</label>

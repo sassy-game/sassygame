@@ -204,8 +204,8 @@ export function packPicture(site: string, pack: Pick<LetterPack, "slug" | "kind"
   return `${site}/mail/${shape}/${photoNameFor(pack.slug, WORLD_OF_KIND[pack.kind])}.jpg`;
 }
 
-/** The sign-in letter: the code, large, and a button that does the same. */
-export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: string; link: string }): Letter {
+/** The sign-in letter: the code, large, and a button that does the same. No `link` for the installed app: the code alone. */
+export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: string; link: string | null }): Letter {
   const f = FIXED[locale];
   const w = wordsOf(ctx.settings.texts.login, locale, { kood: d.code });
   return makeLetter({
@@ -217,8 +217,7 @@ export function loginLetter(ctx: LetterContext, locale: Locale, d: { code: strin
       { is: "heading", text: w.heading },
       { is: "text", text: w.text },
       { is: "code", code: d.code, note: f.codeNote, large: true },
-      { is: "text", text: f.orButton },
-      { is: "button", label: w.button, href: d.link },
+      ...(d.link ? ([{ is: "text", text: f.orButton }, { is: "button", label: w.button, href: d.link }] as const) : []),
     ],
     footer: footer(ctx, locale, f.whyLogin),
   });

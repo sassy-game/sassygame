@@ -102,6 +102,8 @@ The token names say what they are in F. The admin maps the same names onto its o
 
 **My games (23.12):** every game in progress comes first, the latest one big, each with how much is played, how much is left and a red line; from a tablet up they are photo cards side by side. The list under them says the same for every pack: in progress, played through (a tick) or not started. A card counts as played once the next one is on the table (`domain/play/progress.ts`). Since 30.12 the list stands under the names of the three worlds, in their order; a world with no pack is left out.
 
+**Links in a letter and the installed app (30.12):** an iPhone opens every link of a letter in the browser, never in the app on the home screen, and the two have their own sign-in. So a sign-in asked for from the app gets a letter with the code alone, and the page says to type it there. The other letters keep their buttons: what someone buys or gets in the browser is on their account, so it is in the app too.
+
 **A game on a computer (30.12):** the site's top bar stays over it from 900 px, so the players count their height without it (`--above` in `play.module.css`); the buttons under the card are always in sight. A scenario's story and its text are in the page's own size and weight, like the setup and the rules.
 
 **The red card's name (30.12):** "Üllatuskaart" (Surprise card, Карта-сюрприз) wherever a player or the admin reads it; it was "Teokaart". The code still calls it a deed card.

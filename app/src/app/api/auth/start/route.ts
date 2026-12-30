@@ -21,6 +21,11 @@ const Body = z.object({
   /** The optional "send me offers and news of new games" box (unticked unless the person ticks it). */
   offers: z.boolean().optional(),
   next: z.string().max(500).optional(),
+  /**
+   * Asked for from the app on the home screen. An iPhone opens a letter's link in the browser, which has its own sign-in:
+   * the link would sign in there, use the code up, and leave the app signed out. So the letter has the code alone.
+   */
+  app: z.boolean().optional(),
 });
 
 /** Sends a sign-in e-mail (link + code). Answers the same whether or not the address has an account. */
@@ -46,7 +51,7 @@ export async function POST(request: NextRequest) {
     const next = safeNext(parsed.data.next, `/${locale}/account`);
     const link = `${env.SITE_URL}/${locale}/login/confirm?t=${encodeURIComponent(login.token)}&n=${encodeURIComponent(next)}`;
     if (!devMode) {
-      const sent = await sendLoginMail(db, { to: email, locale, link, code: login.code });
+      const sent = await sendLoginMail(db, { to: email, locale, link: parsed.data.app ? null : link, code: login.code });
       if (!sent.ok) return NextResponse.json({ error: "mail" }, { status: 503 });
     }
     const res = NextResponse.json(devMode ? { ok: true, devCode: login.code, devLink: link } : { ok: true });

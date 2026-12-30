@@ -4,7 +4,7 @@ export const account = area(
   {
     login: {
       title: "Logi sisse",
-      lead: "Saadame sulle e-kirja lingi ja koodiga. Parooli pole vaja.",
+      lead: "Saadame sulle e-kirjaga koodi. Parooli pole vaja.",
       newHere: "Esimest korda siin? Sama kood loob sulle konto.",
       email: "E-posti aadress",
       consent: "Olen vähemalt 18-aastane ja nõustun {terms}ga.",
@@ -15,6 +15,7 @@ export const account = area(
       sending: "Saadan…",
       sentTitle: "Vaata oma postkasti",
       sentLead: "Saatsime aadressile {email} lingi ja 6-kohalise koodi. Vajuta lingile või sisesta kood siia.",
+      sentLeadApp: "Saatsime aadressile {email} 6-kohalise koodi. Sisesta see siia.",
       code: "Kood",
       verify: "Logi sisse",
       verifying: "Kontrollin…",
@@ -110,7 +111,7 @@ export const account = area(
   {
     login: {
       title: "Sign in",
-      lead: "We will e-mail you a link and a code. No password needed.",
+      lead: "We will e-mail you a code. No password needed.",
       newHere: "New here? The same code creates your account.",
       email: "E-mail address",
       consent: "I am at least 18 years old and accept the {terms}.",
@@ -121,6 +122,7 @@ export const account = area(
       sending: "Sending…",
       sentTitle: "Check your inbox",
       sentLead: "We sent a link and a 6-digit code to {email}. Tap the link, or type the code here.",
+      sentLeadApp: "We sent a 6-digit code to {email}. Type it here.",
       code: "Code",
       verify: "Sign in",
       verifying: "Checking…",
@@ -216,7 +218,7 @@ export const account = area(
   {
     login: {
       title: "Вход",
-      lead: "Мы пришлём письмо со ссылкой и кодом. Пароль не нужен.",
+      lead: "Мы пришлём код на почту. Пароль не нужен.",
       newHere: "Впервые здесь? Этот же код создаст аккаунт.",
       email: "Электронная почта",
       consent: "Мне исполнилось 18 лет, и я принимаю {terms}.",
@@ -227,6 +229,7 @@ export const account = area(
       sending: "Отправляю…",
       sentTitle: "Проверьте почту",
       sentLead: "Мы отправили ссылку и 6-значный код на {email}. Нажмите на ссылку или введите код здесь.",
+      sentLeadApp: "Мы отправили 6-значный код на {email}. Введите его здесь.",
       code: "Код",
       verify: "Войти",
       verifying: "Проверяю…",
