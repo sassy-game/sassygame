@@ -11,7 +11,8 @@
   background: linear-gradient(160deg, color-mix(in srgb, var(--text) 17%, transparent), color-mix(in srgb, var(--text) 4%, transparent));
   -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%);
 }
-.storyText { margin: 0; font-size: var(--t-lg); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; }
+/* the same type as the setup and the rules under it (Maria, 30.12) */
+.storyText { margin: 0; color: var(--text-2); }
 
 .label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--red-ink); }
 
@@ -36,7 +37,7 @@
 .ask h1 { text-align: center; }
 
 /* the scenario itself: the same dark see-through ground as the parts of the page before, the title in red, one text in
-   white with air between its paragraphs */
+   white with air between its paragraphs, in the page's own size (Maria, 30.12) */
 .panel {
   display: grid; gap: 1.1rem; margin-top: 0.5rem; padding: 1.5rem 1.35rem 1.6rem;
   border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: var(--r-md); background: rgb(0 0 0 / 50%);
@@ -47,5 +48,5 @@
   letter-spacing: 0.02em; text-transform: uppercase; color: var(--red-ink); overflow-wrap: anywhere;
 }
 .panelTitle:focus { outline: none; }
-.body { display: grid; gap: 1.1rem; font-size: var(--t-lg); line-height: 1.6; color: var(--text); }
+.body { display: grid; gap: 1rem; color: var(--text); }
 .body p { margin: 0; white-space: pre-line; overflow-wrap: break-word; }

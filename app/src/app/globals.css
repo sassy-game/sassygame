@@ -87,6 +87,20 @@
   :root { --page: min(1600px, 100% - 10rem); }
 }
 
+/*
+  The installed app on an iPhone (Maria, 30.12): iOS 26 lays its own dark blur under the clock, down over the logo and the
+  menu, unless a full-width solid box is fixed to the top edge (more than 10 px high; a see-through bar or a pseudo-element
+  does not count). So there a black strip stands at the top edge, and every bar makes room for it like for the clock.
+  It works together with the "default" status bar in the site's layout.tsx; neither is enough alone.
+*/
+.sg-top-edge { display: none; }
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root { --safe-top: max(env(safe-area-inset-top, 0px), 12px); }
+    .sg-top-edge { display: block; position: fixed; inset: 0 0 auto; z-index: 210; height: var(--safe-top); background: var(--black); pointer-events: none; }
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 /* No grey-blue box flashing over what a finger taps (Android Chrome's own tap colour, Dim 21.12): the buttons, tabs
