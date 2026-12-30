@@ -87,7 +87,7 @@ export const context = (settings: MailSettings) => ({ settings, site: serverEnv(
 export const addressed = (to: string, letter: Letter, settings: MailSettings): Mail => ({ to, ...letter, replyTo: replyTo(settings) });
 
 /** The sign-in letter. Its words come from the admin; if they cannot be read, the default ones go out: a code cannot wait. */
-export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link: string; code: string }, send: Send = sendMail): Promise<MailResult> {
+export async function sendLoginMail(db: Q, d: { to: string; locale: Locale; link: string | null; code: string }, send: Send = sendMail): Promise<MailResult> {
   let settings = parseMailSettings(null, null);
   try {
     settings = await loadMailSettings(db);

@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { installState, promptInstall, subscribeInstall, type InstallState } from "@/components/content/install-prompt";
 import type { Dict } from "@/i18n/dict";
+import { isStandalone, STANDALONE } from "@/lib/standalone";
 import { AndroidAdd, AndroidDone, AndroidMenu, IosAdd, IosDone, IosShare } from "./illustrations";
 import styles from "./install.module.css";
 
@@ -19,8 +20,6 @@ function detectPlatform(): Platform {
   return "other";
 }
 
-const STANDALONE = "(display-mode: standalone)";
-const isStandalone = () => window.matchMedia(STANDALONE).matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 function onDisplayModeChange(cb: () => void) {
   const mq = window.matchMedia(STANDALONE);
   mq.addEventListener("change", cb);

@@ -195,6 +195,18 @@ describe("the sign-in letter", () => {
     expect(JSON.stringify(rows)).not.toContain("someone");
   });
 
+  test("asked for from the installed app: the code alone, no button that would open the browser", async () => {
+    const p = post();
+    for (const locale of ["et", "en", "ru"] as const) await sendLoginMail(db, { to: "someone@example.com", locale, link: null, code: "482915" }, p.send);
+    expect(p.sent).toHaveLength(3);
+    for (const { mail } of p.sent) {
+      expect(mail.text).toContain("482915");
+      expect(mail.text).not.toContain("login/confirm");
+      expect(mail.text).not.toMatch(/Või vajuta nuppu|Or tap the button|Или нажмите на кнопку/);
+      expect(mail.html).not.toContain("border-radius:999px");
+    }
+  });
+
   test("goes out with the default words when the owner's cannot be read", async () => {
     const broken = { select: () => { throw new Error("db down"); }, insert: () => { throw new Error("db down"); } };
     const p = post();
