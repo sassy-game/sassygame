@@ -50,7 +50,7 @@ export default async function ScenarioPage({ params }: { params: Params }) {
   const { pack, access, all, index, scenario, user } = data;
   const t = getDict(locale).game;
   const packHref = routes.pack(locale, pack.slug);
-  const collectionHref = routes.play(locale, pack.slug);
+  const collectionHref = routes.playAgreed(locale, pack.slug);
 
   if (!data.playable) {
     return (

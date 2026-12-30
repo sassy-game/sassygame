@@ -20,6 +20,8 @@ export const viewport: Viewport = {
   themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
+  // as on the site: opened from the installed app, the top bar then knows how far down the phone's clock reaches
+  viewportFit: "cover",
 };
 
 /**

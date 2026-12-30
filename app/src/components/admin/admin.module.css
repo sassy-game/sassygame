@@ -89,6 +89,8 @@
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100dvh;
+  /* an installed app's page also runs under a phone's rounded sides when it lies on its side */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 /* ------------------------------------------------------------ type and global controls, desk size */
@@ -142,7 +144,7 @@
 .side {
   position: sticky; top: 0; height: 100dvh; overflow-y: auto;
   display: flex; flex-direction: column; gap: 2px;
-  padding: 16px 12px; border-right: 1px solid var(--rule); background: var(--paper);
+  padding: calc(16px + var(--safe-top)) 12px 16px; border-right: 1px solid var(--rule); background: var(--paper);
 }
 /* The site's own wordmark (components/brand/logo.tsx): the flame, "sassy" bold, "game" light. */
 .brand { display: flex; align-items: center; gap: 6px; padding: 4px 10px 16px; text-decoration: none; color: var(--ink); }
@@ -174,7 +176,7 @@
 .main { min-width: 0; display: flex; flex-direction: column; }
 .bar {
   position: sticky; top: 0; z-index: 30;
-  display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 28px;
+  display: flex; align-items: center; gap: 14px; min-height: calc(56px + var(--safe-top)); padding: var(--safe-top) 28px 0;
   border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(8px);
 }
@@ -286,7 +288,7 @@
   .desk { font-size: 16px; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .side { display: none; }
-  .bar { min-height: 52px; gap: 6px; padding: 0 8px 0 6px; }
+  .bar { min-height: calc(52px + var(--safe-top)); gap: 6px; padding: var(--safe-top) 8px 0 6px; }
   .crumbs { display: none; }
   .barBack { display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--ink); }
   .barTitle { display: block; flex: 1; min-width: 0; padding-left: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -489,7 +491,7 @@ a.stat:hover { border-color: var(--edge); }
 .rowList { border: 1px solid var(--panel-line); border-radius: 20px; background: var(--card); }
 .rowHead, .rowLine { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 14px; padding: 0 8px 0 16px; }
 .rowHead {
-  position: sticky; top: 56px; z-index: 4; height: 40px; border-bottom: 1px solid var(--rule); border-radius: 20px 20px 0 0;
+  position: sticky; top: calc(56px + var(--safe-top)); z-index: 4; height: 40px; border-bottom: 1px solid var(--rule); border-radius: 20px 20px 0 0;
   background: var(--sunk); font-size: 12.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap;
 }
 .rowItem { border-bottom: 1px solid var(--rule); }
@@ -1049,7 +1051,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 
 .inspector {
   position: fixed; inset: 0 0 0 auto; z-index: 50; width: min(380px, 100vw); overflow-y: auto; overscroll-behavior: contain;
-  padding: 16px 18px calc(24px + env(safe-area-inset-bottom)); border-left: 1px solid var(--rule); background: var(--card);
+  padding: calc(16px + var(--safe-top)) 18px calc(24px + env(safe-area-inset-bottom)); border-left: 1px solid var(--rule); background: var(--card);
   box-shadow: -20px 0 50px -20px rgba(0, 0, 0, 0.45); translate: 100% 0; visibility: hidden;
   transition: translate 220ms ease-out, visibility 0s linear 220ms;
 }
@@ -1080,7 +1082,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .barMenu .menuPanel { top: calc(100% + 6px); min-width: 220px; }
 .subBar { display: grid; gap: 10px; margin: -4px 0 14px; }
 .subBar[data-sticky] {
-  position: sticky; top: 52px; z-index: 20; margin: -14px -16px 14px; padding: 10px 16px;
+  position: sticky; top: calc(52px + var(--safe-top)); z-index: 20; margin: -14px -16px 14px; padding: 10px 16px;
   border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px);
 }
 .subFacts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
@@ -1093,7 +1095,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
 .groupTitle { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
 /* the language of a whole form on a phone: one switch under the top bar (form-context.tsx) */
 .formLangPhone {
-  position: sticky; top: calc(52px + var(--sub-h, 0px)); z-index: 15; display: grid; margin: 0 0 12px; padding: 6px 0;
+  position: sticky; top: calc(52px + var(--safe-top) + var(--sub-h, 0px)); z-index: 15; display: grid; margin: 0 0 12px; padding: 6px 0;
   background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px);
 }
 .formLangPhone .seg { display: grid; }
@@ -1304,7 +1306,7 @@ span.thumb { display: grid; place-items: center; color: var(--ink-3); border-sty
   .cmdOpen { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
   .cmdOpen > :not(.icon) { display: none; }
   .cmd { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
-  .cmdHead { padding: 8px 8px 8px 12px; }
+  .cmdHead { padding: calc(8px + var(--safe-top)) 8px 8px 12px; }
   .cmdClose { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--iris); font: 600 15px var(--font-sans); cursor: pointer; }
   .cmdItem { min-height: 52px; }
   .cmdItem > .kbd, .cmdFoot { display: none; }

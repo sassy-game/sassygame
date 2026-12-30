@@ -19,7 +19,7 @@ export const store = area(
         ],
         games: [
           { title: "Vali pakk", text: "Alusta kergelt või mine vürtsikamaks. Iga paki juures on näha, kui julgeks see läheb." },
-          { title: "Loe kaart ette", text: "Küsimusele vastad, valiku üle arutad partneriga. Punane teokaart on ülesanne sellele, kellele see avanes." },
+          { title: "Loe kaart ette", text: "Küsimusele vastad, valiku üle arutad partneriga. Punane üllatuskaart on ülesanne sellele, kellele see avanes." },
           { title: "Libista edasi", text: "Edasi ja tagasi saab alati. Iga kaardi võib vahele jätta ja lõpetada võib igal hetkel." },
         ],
         room: [
@@ -32,7 +32,7 @@ export const store = area(
       kinds: {
         question: { name: "Küsimus", title: "Vasta", text: "Üks küsimus, räägi." },
         choice: { name: "Valik", title: "A või B", text: "Kumb ja miks." },
-        deed: { name: "Teokaart", title: "Tee", text: "Tuleb ootamatult." },
+        deed: { name: "Üllatuskaart", title: "Tee", text: "Tuleb ootamatult." },
       },
       note: { title: "Iga mäng on vabatahtlik", titleRoom: "Iga mäng ja stsenaarium on vabatahtlik", text: "Võid igal hetkel lõpetada, ilma midagi selgitamata." },
     },
@@ -110,6 +110,7 @@ export const store = area(
       checkoutLead: "Pakid lisanduvad sinu kontole kohe pärast maksmist.",
       yourThree: "Sinu kolm",
       give: "Kingi",
+      giftOnly: "Ühe maailma pakid on sul juba kõik olemas, aga kinkida saad kolme maailma ikka.",
       giveAsk: "Kingid kellelegi?",
       giveHint: "Kingid kellelegi? Siis saad valida ka pakke, mis sul endal juba on.",
       givePick: "Vali kingitus",
@@ -302,7 +303,7 @@ export const store = area(
         ],
         games: [
           { title: "Pick a pack", text: "Start light or go spicier. Every pack shows how bold it gets." },
-          { title: "Read the card aloud", text: "Answer a question, talk a choice over. A red dare card is for whoever opened it." },
+          { title: "Read the card aloud", text: "Answer a question, talk a choice over. A red surprise card is for whoever opened it." },
           { title: "Swipe on", text: "You can always go back and forth. Skip any card, and stop at any moment." },
         ],
         room: [
@@ -315,7 +316,7 @@ export const store = area(
       kinds: {
         question: { name: "Question", title: "Answer", text: "One question, talk." },
         choice: { name: "Choice", title: "A or B", text: "Which one and why." },
-        deed: { name: "Dare", title: "Do it", text: "Comes out of nowhere." },
+        deed: { name: "Surprise", title: "Do it", text: "Comes out of nowhere." },
       },
       note: { title: "Every game is voluntary", titleRoom: "Every game and scenario is voluntary", text: "You can stop at any moment, without explaining anything." },
     },
@@ -393,6 +394,7 @@ export const store = area(
       checkoutLead: "The packs are added to your account as soon as you pay.",
       yourThree: "Your three",
       give: "Give",
+      giftOnly: "You already have every pack of one world, but you can still give the three as a gift.",
       giveAsk: "Giving it to someone?",
       giveHint: "Giving it to someone? Then you can also pick packs you have yourself.",
       givePick: "Choose a gift",
@@ -584,7 +586,7 @@ export const store = area(
         ],
         games: [
           { title: "Выберите набор", text: "Начните с лёгкого или идите смелее. У каждого набора видно, насколько он смелый." },
-          { title: "Прочитайте карту вслух", text: "На вопрос отвечаете, выбор обсуждаете. Красная карта-задание — для того, кому она открылась." },
+          { title: "Прочитайте карту вслух", text: "На вопрос отвечаете, выбор обсуждаете. Красная карта-сюрприз — задание для того, кому она открылась." },
           { title: "Листайте дальше", text: "Вперёд и назад можно всегда. Любую карту можно пропустить, а закончить — в любой момент." },
         ],
         room: [
@@ -597,7 +599,7 @@ export const store = area(
       kinds: {
         question: { name: "Вопрос", title: "Ответьте", text: "Один вопрос, поговорите." },
         choice: { name: "Выбор", title: "А или Б", text: "Что и почему." },
-        deed: { name: "Задание", title: "Сделайте", text: "Приходит неожиданно." },
+        deed: { name: "Сюрприз", title: "Сделайте", text: "Приходит неожиданно." },
       },
       note: { title: "Каждая игра — по желанию", titleRoom: "Каждая игра и сценарий — по желанию", text: "Можно остановиться в любой момент, ничего не объясняя." },
     },
@@ -675,6 +677,7 @@ export const store = area(
       checkoutLead: "Наборы появятся в вашем аккаунте сразу после оплаты.",
       yourThree: "Ваши три",
       give: "Подарить",
+      giftOnly: "Все наборы одного из миров у вас уже есть, но подарить три мира можно.",
       giveAsk: "Это подарок?",
       giveHint: "Это подарок? Тогда можно выбрать и те наборы, которые у вас уже есть.",
       givePick: "Выбрать подарок",

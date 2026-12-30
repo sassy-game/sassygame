@@ -114,6 +114,7 @@
   .page { margin-top: -280px; padding-bottom: 3rem; }
   .back { display: inline-flex; }
   .layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 4rem; align-items: start; }
+  .layout[data-one] { grid-template-columns: minmax(0, 760px); }
   .info { gap: 20px; }
   .title { font-size: 4.5rem; }
   .title[data-long] { font-size: 3.5rem; }

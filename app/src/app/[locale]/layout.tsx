@@ -32,8 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t.landing.meta.description,
     // Link previews: every page shows at least its title, its description and the share picture.
     openGraph: siteOpenGraph(locale),
-    applicationName: "SASSYGAME",
-    appleWebApp: { capable: true, title: "SASSYGAME", statusBarStyle: "black-translucent" },
+    // the name a phone offers for the home screen, in small letters as in the logo (Maria, 30.12); also in manifest.ts
+    applicationName: "sassygame",
+    appleWebApp: { capable: true, title: "sassygame", statusBarStyle: "black-translucent" },
     icons: {
       icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-48.png", sizes: "48x48" }],
       apple: "/icons/apple-touch-icon.png",

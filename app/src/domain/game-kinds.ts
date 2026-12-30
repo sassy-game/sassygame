@@ -45,7 +45,7 @@ export const CARD_TYPES_OF_KIND: Record<PackKind, CardType[]> = {
   scenarios: [],
 };
 
-/** A red deed card ("teokaart") in play. */
+/** A red deed card in play; players see it as "Üllatuskaart" (Maria, 30.12). */
 export const isDeedType = (t: CardType) => t === "task" || t === "challenge";
 
 /** A card whose two options are optional, both or none: a deed card the player picks a side of (an old guess card). */

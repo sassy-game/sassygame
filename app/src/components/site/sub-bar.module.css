@@ -2,11 +2,11 @@
    buttons are glass and the page runs up under it; elsewhere it is black with a blur like the header. */
 .bar {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0 1rem;
+  display: flex; align-items: center; gap: 0.5rem; min-height: var(--header-h); padding: var(--safe-top) 1rem 0;
   background: var(--bar);
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
-.bar[data-overlay] { min-height: 72px; margin-bottom: -72px; padding-top: 8px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bar[data-overlay] { min-height: calc(72px + var(--safe-top)); margin-bottom: calc(-72px - var(--safe-top)); padding-top: calc(8px + var(--safe-top)); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* over a page's own colour, until it scrolls (UnderBar) */
 .bar[data-clear] { transition: background-color 240ms var(--ease); }
 :global(html:not([data-bar-solid])) .bar[data-clear] { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

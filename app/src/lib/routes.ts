@@ -8,6 +8,8 @@ export const routes = {
   store: (l: Locale) => `/${l}/store`,
   pack: (l: Locale, slug: string) => `/${l}/packs/${slug}`,
   play: (l: Locale, slug: string) => `/${l}/play/${slug}`,
+  /** A scenario pack's list, past the "every game is voluntary" question that comes first (play/[slug]). */
+  playAgreed: (l: Locale, slug: string) => `/${l}/play/${slug}?agreed=1`,
   scenario: (l: Locale, slug: string, scenario: string) => `/${l}/play/${slug}/${scenario}`,
   /** `code`: a discount code to fill in (a letter's button); never a gift card's, which is money. */
   checkout: (l: Locale, slug: string, code?: string) => `/${l}/checkout/${slug}${code ? `?code=${encodeURIComponent(code)}` : ""}`,

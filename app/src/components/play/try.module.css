@@ -2,7 +2,7 @@
    Direction F's own parts: the bar glass, white for the main button, the warm warn colour for the "Proov" tag. */
 
 .bar {
-  position: relative; z-index: 21;
+  position: relative; z-index: 21; padding-top: var(--safe-top);
   border-bottom: 1px solid var(--line);
   background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }

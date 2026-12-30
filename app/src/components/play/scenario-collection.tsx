@@ -17,9 +17,9 @@ const Chevron = () => (
 );
 
 /**
- * A GAME ROOM collection (direction F): its name low on the pack's photo, the note that every card is optional, then its
- * playable scenarios as a grouped list with their photos, and one locked row with the count of the rest (their texts
- * are never sent). `continueAt`: the scenario a signed-in player was on.
+ * A GAME ROOM collection (direction F): its name low on the pack's photo, then its playable scenarios as a grouped list
+ * with their photos, and one locked row with the count of the rest (their texts are never sent). That every game is
+ * voluntary was said on the step before (scenario-consent.tsx). `continueAt`: the scenario a signed-in player was on.
  */
 export function ScenarioCollection({
   kicker,
@@ -48,13 +48,6 @@ export function ScenarioCollection({
         <span className="sg-kicker">{kicker}</span>
         <h1 className={styles.collectionTitle}><EmojiText text={title} /></h1>
         {tagline && <p className="sg-lead"><EmojiText text={tagline} /></p>}
-        <div className={styles.stopNote}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <p>{t.consent}</p>
-        </div>
       </header>
 
       <h2 className={styles.listTitle}>{ts.heading}</h2>

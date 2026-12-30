@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { scenarioPhoto } from "@/components/photo/photos";
 import { ScenarioCollection } from "@/components/play/scenario-collection";
+import { ScenarioConsent } from "@/components/play/scenario-consent";
 import { Player } from "@/components/play/player";
 import { TryBar } from "@/components/play/try-bar";
 import { TryDone } from "@/components/play/try-done";
@@ -29,8 +30,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: `${pick(data.pack.title, l)} · ${getDict(l).game.title}` };
 }
 
-/** Plays a pack by its kind; a GAME ROOM pack shows its collection of scenarios. Locked cards never leave the server. */
-export default async function PlayPage({ params }: { params: Params }) {
+/**
+ * Plays a pack by its kind. A GAME ROOM pack first asks for a yes ("every game is voluntary", Maria, 30.12), then shows
+ * its collection of scenarios (`?agreed=1`), or its only scenario at once. Locked cards never leave the server.
+ */
+export default async function PlayPage({ params, searchParams }: { params: Params; searchParams: Promise<{ agreed?: string }> }) {
   const { locale: raw, slug } = await params;
   const locale = raw as Locale;
   const data = await loadPlay(slug);
@@ -45,6 +49,20 @@ export default async function PlayPage({ params }: { params: Params }) {
 
   if (pack.kind === "scenarios") {
     const { playable, lockedCount } = previewSlice(await loadScenarios(pack.id), access);
+    if (playable.length > 0 && (await searchParams).agreed !== "1") {
+      const only = playable.length === 1 && lockedCount === 0;
+      return (
+        <PackWorld pack={pack}>
+          {tryBar}
+          <ScenarioConsent
+            title={pick(pack.title, locale)}
+            nextHref={only ? routes.scenario(locale, pack.slug, playable[0].slug) : routes.playAgreed(locale, pack.slug)}
+            packHref={packHref}
+            t={t}
+          />
+        </PackWorld>
+      );
+    }
     return (
       <PackWorld pack={pack} ground="hero">
         {tryBar}

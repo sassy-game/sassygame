@@ -93,6 +93,17 @@ export async function bundleOffer(db: Q, userId: string | null | undefined, give
   return { settings: conf, worlds, available };
 }
 
+/** The bundle's offer in the store. `giftOnly`: this person has every pack of a world, so they can only give the three. */
+export type StoreOffer = { offer: BundleOffer; giftOnly: boolean };
+
+/** What the store's front offers this person, or null when nobody can take the bundle (off, or a world without paid packs). */
+export async function storeOffer(db: Q, userId: string | null | undefined): Promise<StoreOffer | null> {
+  const offer = await bundleOffer(db, userId);
+  if (offer.available) return { offer, giftOnly: false };
+  const gift = userId && offer.settings.enabled ? await bundleOffer(db, null, offer.settings) : null;
+  return gift?.available ? { offer: gift, giftOnly: true } : null;
+}
+
 /** Can this pack be picked in the bundle by this person (its page shows the bundle line then)? */
 export const pickable = (offer: BundleOffer, packId: string) =>
   offer.available && offer.worlds.some((w) => w.options.some((o) => o.pack.id === packId && !o.owned));
