@@ -5,8 +5,10 @@ import { SiteIcon } from "@/components/site/icons";
 import type { Locale } from "@/i18n/config";
 import type { Dict } from "@/i18n/dict";
 import { formatPrice } from "@/lib/money";
+import type { PaymentMethod } from "@/server/payments/provider";
 import styles from "./checkout.module.css";
 import { NowTick } from "./now-tick";
+import { PayMethod } from "./pay-method";
 import type { CheckoutState } from "./state";
 
 type T = Dict["store"]["checkout"];
@@ -17,20 +19,24 @@ const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (
 const OTHER_ERRORS: ReadonlySet<string> = new Set(["changed", "consent", "rate", "notAvailable", "provider", "server"]);
 
 /**
- * The code field, the totals, the 14-day tick and the pay button, of a pack's checkout and of the bundle's. One field
- * takes a discount code or a gift card (the bundle: a gift card only); one of each can count at the same time.
+ * The code field, the totals, bank link or card, the 14-day tick and the pay button, of a pack's checkout and of the
+ * bundle's. One field takes a discount code or a gift card (the bundle: a gift card only); one of each can count at the
+ * same time.
  */
 export function CheckoutForm({
   action,
   initial,
   locale,
   t,
+  methods,
   bundle = false,
 }: {
   action: (prev: CheckoutState, formData: FormData) => Promise<CheckoutState>;
   initial: CheckoutState;
   locale: Locale;
   t: T;
+  /** The ways of paying the store takes now. */
+  methods: readonly PaymentMethod[];
   bundle?: boolean;
 }) {
   const form = useRef<HTMLFormElement>(null);
@@ -38,6 +44,7 @@ export function CheckoutForm({
   const [more, setMore] = useState(false);
   const [intent, setIntent] = useState<"change" | "pay">("change");
   const [now, setNow] = useState(false);
+  const [method, setMethod] = useState<PaymentMethod>("bank");
   const [state, formAction, pending] = useActionState(async (prev: CheckoutState, formData: FormData) => {
     const next = await action(prev, formData);
     setTyped(next.typed);
@@ -61,8 +68,9 @@ export function CheckoutForm({
   const label = none ? (bundle ? t.giftCard : t.code) : code ? t.giftCard : t.codeOnly;
   const codeError = error && !OTHER_ERRORS.has(error) ? t.errors[error] : null;
 
+  // onReset: React empties a form after its action ran, and a radio or a tick would then show another answer than the one that counts
   return (
-    <form action={formAction} ref={form}>
+    <form action={formAction} ref={form} onReset={(e) => e.preventDefault()}>
       <div aria-live="polite">
         {code && <Applied name="code" label={t.codeOnly} code={code} note={fill(t.applied, { code })} remove={t.remove} pending={pending} onRemove={() => drop("dropCode")} />}
         {card && (
@@ -120,6 +128,7 @@ export function CheckoutForm({
         </dl>
       )}
 
+      {state.toPayCents > 0 && <PayMethod methods={methods} value={method} onChange={setMethod} t={t} />}
       {state.priceCents > 0 && (
         <NowTick checked={now} onChange={setNow} missing={error === "consent" && !now} text={bundle ? t.nowAll : t.nowOne} error={t.errors.consent} />
       )}

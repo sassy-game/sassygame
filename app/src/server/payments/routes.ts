@@ -92,7 +92,9 @@ export async function returnView(db: Q, provider: PaymentProvider | null, params
       if (result.kind === "unknown") return { status: "unknown", order: null };
       tell(result, onPaid);
       const view = viewOf(result.order);
-      return { ...view, order: own(view.order) };
+      // turned back at the bank or the card page: said at once. The order stays open, as Montonio still takes the money for it.
+      const status = view.status === "pending" && verified.cancelled ? "failed" : view.status;
+      return { status, order: own(view.order) };
     } catch (e) {
       logFailure("[payments] return: not settled", e);
       return { status: "pending", order: null };

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-// HS256 JSON Web Tokens on node:crypto (ported from MS Lab). Montonio signs every request and every answer with the store's secret
+// HS256 JSON Web Tokens on node:crypto. Montonio signs every request and every answer with the store's secret
 // key. HS256 only: a token whose header names any other algorithm ("none", RS256 with the HMAC key as its public key) is refused
 // before its signature is looked at. The signature is compared in constant time. An expired token is reported, not refused: the
 // caller confirms it with Montonio. Nothing here logs: a token is never logged.

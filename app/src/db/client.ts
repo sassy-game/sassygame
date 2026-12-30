@@ -11,7 +11,7 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 /** The database or an open transaction. */
 export type Q = Db | Tx;
 
-// max 5 per instance, fail fast on an unreachable database, drop idle sockets after 20 s (same settings as MS Lab).
+// max 5 per instance, fail fast on an unreachable database, drop idle sockets after 20 s.
 const POOL = { max: 5, connect_timeout: 5, idle_timeout: 20, fetch_types: false } as const;
 
 // On globalThis: `next dev` re-evaluates modules on hot reload, and a pool per reload would exhaust Postgres.

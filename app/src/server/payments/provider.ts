@@ -6,6 +6,13 @@ import type { Order } from "@/domain/orders";
 
 export type PaymentStatus = "paid" | "pending" | "failed";
 
+/** How the buyer pays: through their own bank (a bank link) or by card. The bank comes first everywhere. */
+export const PAYMENT_METHODS = ["bank", "card"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/** The method a form sent (field "method"); anything that is not one of the two is the bank. */
+export const readMethod = (value: unknown): PaymentMethod => PAYMENT_METHODS.find((m) => m === value) ?? "bank";
+
 /** What a provider vouches for about one order, after verification. */
 export type PaymentEvent = {
   reference: string;
@@ -18,7 +25,7 @@ export type PaymentEvent = {
 };
 
 /** invalid: the message cannot be trusted (a 400 for a webhook); unconfirmed: in doubt and the provider did not answer (a 503: retry). */
-export type Verified = { ok: true; event: PaymentEvent } | { ok: false; reason: "invalid" | "unconfirmed" };
+export type Verified = { ok: true; event: PaymentEvent; /** Not paid, and the payer turned back on the provider's page. */ cancelled?: boolean } | { ok: false; reason: "invalid" | "unconfirmed" };
 
 export type PaymentStart = {
   /** Where to send the payer: a path of ours (mock) or the provider's page (https). */
@@ -32,8 +39,13 @@ export interface PaymentProvider {
   readonly name: ProviderName;
   /** This environment's order references start with it (MONTONIO_REFERENCE_PREFIX, default "SG-"). */
   readonly referencePrefix: string;
-  /** Starts the payment of a pending order. Throws when the provider refuses or cannot be reached. */
-  createPayment(order: Order): Promise<PaymentStart>;
+  /** What the store takes now, for the choice on the page; never empty and never a throw. In doubt it is the bank alone. */
+  methods(): Promise<readonly PaymentMethod[]>;
+  /**
+   * Starts the payment of a pending order with the method the buyer chose. Throws when the provider refuses (a method the store
+   * does not take included) or cannot be reached.
+   */
+  createPayment(order: Order, method: PaymentMethod): Promise<PaymentStart>;
   /** The provider's notification body (parsed JSON). */
   verifyNotification(body: unknown): Promise<Verified>;
   /** The payer's return to /<locale>/checkout/return (its query string). */

@@ -10,6 +10,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
 import { logFailure } from "@/server/log";
 import { paymentProvider, referencePrefix } from "@/server/payments";
+import { readMethod } from "@/server/payments/provider";
 import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
 import type { GiftState } from "./state";
@@ -43,7 +44,7 @@ export async function giftPayAction(locale: Locale, _prev: GiftState, formData: 
         prefix: provider.referencePrefix ?? referencePrefix() ?? DEFAULT_REFERENCE_PREFIX,
       });
       try {
-        const start = await provider.createPayment(order);
+        const start = await provider.createPayment(order, readMethod(formData.get("method")));
         if (start.providerOrderId) await setProviderOrderId(db, order.id, start.providerOrderId);
         destination = start.redirectUrl;
       } catch (e) {

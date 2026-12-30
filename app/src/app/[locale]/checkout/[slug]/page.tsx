@@ -9,7 +9,7 @@ import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { paymentProvider } from "@/server/payments";
+import { paymentMethods } from "@/server/payments";
 import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
@@ -46,8 +46,8 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const c = t.store.checkout;
   const world = WORLD_OF_KIND[pack.kind];
   const item = { priceCents: pack.priceCents, packIds: [pack.id], userId: user.id };
-  const initial = await linkedCheckout(db, item, code, async () => allow(db, "codeCheckIp", clientIp(await headers())));
-  const unavailable = pack.priceCents > 0 && !paymentProvider();
+  const [initial, methods] = await Promise.all([linkedCheckout(db, item, code, async () => allow(db, "codeCheckIp", clientIp(await headers()))), paymentMethods()]);
+  const unavailable = pack.priceCents > 0 && !methods.length;
 
   return (
     <>
@@ -67,7 +67,7 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
       </Link>
 
       {unavailable && <p className="sg-note">{c.errors.notAvailable}</p>}
-      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={initial} locale={locale} t={c} />
+      <CheckoutForm action={checkoutAction.bind(null, locale, pack.slug)} initial={initial} locale={locale} t={c} methods={methods} />
 
       <p className={styles.fine}>
         {fill(c.buyingAs, { email: user.email })}{" "}

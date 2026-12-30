@@ -3,7 +3,7 @@ import { serverEnv, type ServerEnv } from "../env";
 import { logNote } from "../log";
 import { mockProvider } from "./mock";
 import { montonioClient, montonioConfig, montonioProvider } from "./montonio";
-import type { PaymentProvider } from "./provider";
+import type { PaymentMethod, PaymentProvider } from "./provider";
 
 // Which payment provider this process uses, from the environment (src/server/env.ts):
 // - PAYMENT_PROVIDER=mock (exactly): the in-app test page. Never a fallback, never chosen any other way. As a safety net it is also
@@ -42,3 +42,6 @@ export function paymentProvider(env: ProviderEnv = serverEnv()): PaymentProvider
   if (!config) return null;
   return montonioProvider({ client: montonioClient(config), referencePrefix: prefix, siteUrl: env.SITE_URL });
 }
+
+/** The ways of paying a checkout page offers now; none while payments are off. */
+export const paymentMethods = async (provider: PaymentProvider | null = paymentProvider()): Promise<readonly PaymentMethod[]> => (provider ? provider.methods() : []);

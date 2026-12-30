@@ -25,8 +25,8 @@ export const routes = {
   /** Buying a gift card. */
   giftCard: (l: Locale) => `/${l}/gift-card`,
   checkoutReturn: (l: Locale) => `/${l}/checkout/return`,
-  /** The test payment page (PAYMENT_PROVIDER=mock only). */
-  checkoutMock: (l: Locale, reference: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}`,
+  /** The test payment page (PAYMENT_PROVIDER=mock only). `method`: the way of paying it shows as chosen. */
+  checkoutMock: (l: Locale, reference: string, method?: string) => `/${l}/checkout/mock/${encodeURIComponent(reference)}${method ? `?method=${encodeURIComponent(method)}` : ""}`,
   my: (l: Locale) => `/${l}/my`,
   account: (l: Locale) => `/${l}/account`,
   /** Stops the offers without signing in (the link at the foot of an offer letter). */
