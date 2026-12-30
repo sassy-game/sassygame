@@ -103,9 +103,10 @@ export function Embers() {
 /**
  * The store's offer, at the end of its front page (Maria, 21.12): red like a deed card, with small embers rising from
  * its foot (none on a device that asks for less motion). Its big line is the slogan the owner sets in the admin, the
- * title where that is empty. Only when this person can take it (bundle.ts `available`).
+ * title where that is empty. `giftOnly`: this person has every pack of a world, so the offer stays, but only to give
+ * (Maria, 30.12: it was gone from her store).
  */
-export function BundleBanner({ offer, locale, t }: { offer: BundleOffer; locale: Locale; t: Dict }) {
+export function BundleBanner({ offer, giftOnly = false, locale, t }: { offer: BundleOffer; giftOnly?: boolean; locale: Locale; t: Dict }) {
   const b = t.store.bundle;
   const hand = offerHand(offer);
   const big = pick(offer.settings.slogan, locale) || pick(offer.settings.title, locale);
@@ -130,13 +131,16 @@ export function BundleBanner({ offer, locale, t }: { offer: BundleOffer; locale:
           {formatPrice(offer.settings.priceCents, locale)}
           <span>{b.priceLabel}</span>
         </p>
-        <Link href={routes.bundle(locale)} className="sg-btn sg-btn--white">
-          {b.choose}
-        </Link>
-        <Link href={routes.bundleForPresent(locale)} className="sg-btn sg-btn--ghost">
+        {!giftOnly && (
+          <Link href={routes.bundle(locale)} className="sg-btn sg-btn--white">
+            {b.choose}
+          </Link>
+        )}
+        <Link href={routes.bundleForPresent(locale)} className={`sg-btn ${giftOnly ? "sg-btn--white" : "sg-btn--ghost"}`}>
           <SiteIcon name="gift" size={20} />
           {b.give}
         </Link>
+        {giftOnly && <p className={styles.bannerNote}>{b.giftOnly}</p>}
       </div>
     </section>
   );

@@ -9,7 +9,7 @@ import { GiftCardButton } from "@/components/store/gift-card";
 import { BestCard, WorldLink } from "@/components/store/store-cards";
 import { getDb, type Q } from "@/db/client";
 import { bestSellers, rankBestSellers } from "@/domain/best-sellers";
-import { bundleOffer, type BundleOffer } from "@/domain/bundle";
+import { storeOffer, type StoreOffer } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS, type World } from "@/domain/game-kinds";
 import { loadGiftSettings } from "@/domain/gift-cards";
 import { listPublishedPacks, ownedPackIds, type Pack } from "@/domain/packs";
@@ -69,11 +69,10 @@ async function bestOrStore(db: Q, all: Pack[]): Promise<Pack[]> {
   }
 }
 
-/** The bundle's offer when this person can take it; if it cannot be read, no offer (logged). */
-async function offerOrNone(db: Q, userId: string | undefined): Promise<BundleOffer | null> {
+/** The bundle's offer, to buy or only to give; if it cannot be read, no offer (logged). */
+async function offerOrNone(db: Q, userId: string | undefined): Promise<StoreOffer | null> {
   try {
-    const offer = await bundleOffer(db, userId);
-    return offer.available ? offer : null;
+    return await storeOffer(db, userId);
   } catch (e) {
     logFailure("[store] reading the bundle failed", e);
     return null;
@@ -94,7 +93,7 @@ type Common = { locale: Locale; t: Dict; all: Pack[]; owned: Set<string>; photos
 
 const packsWord = (t: Dict, n: number) => (n === 1 ? t.landing.worlds.packs.one : fill(t.landing.worlds.packs.many, { n }));
 
-function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & { best: Pack[]; bundle: BundleOffer | null; gifts: boolean }) {
+function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & { best: Pack[]; bundle: StoreOffer | null; gifts: boolean }) {
   const c = t.store.catalogue;
   const count = (w: World) => all.filter((p) => WORLD_OF_KIND[p.kind] === w).length;
   return (
@@ -140,7 +139,7 @@ function Front({ locale, t, all, owned, photos, best, bundle, gifts }: Common & 
         </ul>
       </section>
 
-      {bundle && <BundleBanner offer={bundle} locale={locale} t={t} />}
+      {bundle && <BundleBanner offer={bundle.offer} giftOnly={bundle.giftOnly} locale={locale} t={t} />}
     </div>
   );
 }

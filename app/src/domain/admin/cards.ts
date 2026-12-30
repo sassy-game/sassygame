@@ -18,9 +18,9 @@ export type Card = typeof cards.$inferSelect;
 export const CARD_TYPE_LABEL: Record<CardType, string> = {
   question: "Küsimus",
   choice: "Valik (A või B)",
-  task: "Teokaart (punane)",
+  task: "Üllatuskaart (punane)",
   guess: "Küsimus teise kohta",
-  challenge: "Teokaart (punane)",
+  challenge: "Üllatuskaart (punane)",
 };
 
 export const cardTypeLabel = (type: CardType) => CARD_TYPE_LABEL[type];

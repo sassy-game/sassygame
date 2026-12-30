@@ -22,8 +22,8 @@ export const KIND_HINT: Record<PackKind, string> = {
   questions: "Küsimuskaardid kergest sügavani.",
   this_or_that: "Valikud, kus mõlemad valisid salaja (enam ei pakuta).",
   guess: "Küsimused teineteise kohta (enam ei pakuta).",
-  challenge: "Üks kaardipakk: küsimused, valikud ja punased teokaardid.",
-  surprise: "Peamiselt punased teokaardid: kaart pöördub ümber, kui see tuleb.",
+  challenge: "Üks kaardipakk: küsimused, valikud ja punased üllatuskaardid.",
+  surprise: "Peamiselt punased üllatuskaardid: kaart pöördub ümber, kui see tuleb.",
   scenarios: "Juhendatud stsenaariumide kogu (Mängutuba).",
 };
 

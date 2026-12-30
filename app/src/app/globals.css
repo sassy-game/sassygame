@@ -60,7 +60,10 @@
   --gutter: 20px;
   --page: min(1120px, 100% - 2rem);   /* from 1440 px: up to 1600 px (below) */
   --tabbar-h: 58px;
-  --header-h: 64px;            /* the desktop top bar; a photo that runs up under it adds this to its height */
+  /* The phone's own status bar when the site runs as an installed app: there the page starts under the clock, so every
+     top bar makes room for it (0 in a browser; Maria's iPhone, 30.12). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-h: calc(64px + var(--safe-top));   /* the top bar; a photo that runs up under it adds this to its height */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* The dark fade under a photo, so white type stays readable on it. */
   --fade: linear-gradient(180deg, rgb(0 0 0 / 0%), var(--black) 92%);

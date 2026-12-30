@@ -19,7 +19,8 @@
 
 .backdrop { position: absolute; inset: 0; background: var(--black); }
 
-.logo, .bloom { font-size: clamp(84px, 11vw, 128px); }
+/* the same size everywhere, half of what it was (Maria, 30.12) */
+.logo, .bloom { font-size: 66px; }
 .logo {
   position: fixed; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); transform-origin: 50% 50%;
   display: inline-flex; line-height: 1;
@@ -55,19 +56,24 @@
 /*
   The installed app (21.12): the phone's own start screen comes first and shows the app icon, the flame with its red
   light on black (scripts/icons.mjs). So the intro does not draw the line again: it takes the flame over where that
-  screen left it, as big (the icon's S is 46% of Android's 288 px start-screen icon) and already outlined, then it fills
-  from the bottom (0-800 ms) as its light grows, flickers (900-1200 ms) and flies as usual (from 1300 ms).
+  screen left it, as big (the icon's S is 46% of Android's 288 px start-screen icon: 132 px) and already outlined, then
+  it draws in to its own size while it fills from the bottom (0-800 ms) and its light grows, flickers (900-1200 ms) and
+  flies as usual (from 1300 ms). An iPhone's start screen is plain black, so there the flame has its own size at once.
 */
 @media (display-mode: standalone) {
-  .logo, .bloom { font-size: 132px; }
+  .logo { animation: draw-in 800ms cubic-bezier(0.4, 0, 0.2, 1) both; }
   .line { animation: none; }
   .fill { animation: rise-lit 800ms cubic-bezier(0.4, 0, 0.2, 1) both; }
   .bloom { animation: glow-lit 900ms ease-out both; }
+  @supports (-webkit-touch-callout: none) {
+    .logo { animation: none; }
+  }
 }
+@keyframes draw-in { from { transform: translate(-50%, -50%) scale(2); } to { transform: translate(-50%, -50%); } }
 @keyframes rise-lit { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 /* the icon's light reaches 0.85 of the S's height, the intro's 2 */
 @keyframes glow-lit {
-  from { transform: translate(-50%, -50%) scale(0.42); }
+  from { transform: translate(-50%, -50%) scale(0.84); }
   to { transform: translate(-50%, -50%) scale(1); }
 }
 

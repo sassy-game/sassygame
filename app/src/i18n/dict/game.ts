@@ -3,9 +3,9 @@ import { area } from "../area";
 // The players (/play/…).
 
 // CHALLENGES (every pack of the games world), Maria 20.12: one plain deck, Back and Next, no names and no turns.
-const DECK_ET = "Loe kaart ette ja libista edasi. Kaardid tulevad segamini: küsimused, valikud ja vahel üks punane teokaart.";
-const DECK_EN = "Read the card aloud and swipe on. The cards come shuffled: questions, choices and now and then a red dare.";
-const DECK_RU = "Прочитайте карту вслух и листайте дальше. Карты перемешаны: вопросы, выбор и иногда красное задание.";
+const DECK_ET = "Loe kaart ette ja libista edasi. Kaardid tulevad segamini: küsimused, valikud ja vahel üks punane üllatuskaart.";
+const DECK_EN = "Read the card aloud and swipe on. The cards come shuffled: questions, choices and now and then a red surprise card.";
+const DECK_RU = "Прочитайте карту вслух и листайте дальше. Карты перемешаны: вопросы, выбор и иногда красная карта-сюрприз.";
 
 export const game = area(
   {
@@ -34,8 +34,8 @@ export const game = area(
     deck: {
       question: "Küsimus",
       choice: "Vali üks",
-      deed: "Teokaart",
-      deedChoice: "Teokaart · sinu valik",
+      deed: "Üllatuskaart",
+      deedChoice: "Üllatuskaart · sinu valik",
       or: "või",
       choiceFoot: "Räägi, miks just see.",
       deedFoot: "Selle teeb see, kellele kaart avanes.",
@@ -80,6 +80,7 @@ export const game = area(
       story: "Lugu",
       setup: "Mida vaja läheb",
       rules: "Reeglid",
+      agree: "Jah, läheme edasi",
       begin: "Alustame",
       duration: "Kestus",
       finish: "Lõpeta",
@@ -122,8 +123,8 @@ export const game = area(
     deck: {
       question: "Question",
       choice: "Pick one",
-      deed: "Dare",
-      deedChoice: "Dare · your choice",
+      deed: "Surprise card",
+      deedChoice: "Surprise card · your choice",
       or: "or",
       choiceFoot: "Say why that one.",
       deedFoot: "This one is for whoever opened it.",
@@ -168,6 +169,7 @@ export const game = area(
       story: "The story",
       setup: "What you need",
       rules: "Rules",
+      agree: "Yes, let's go on",
       begin: "Let's begin",
       duration: "Takes",
       finish: "Finish",
@@ -210,8 +212,8 @@ export const game = area(
     deck: {
       question: "Вопрос",
       choice: "Выберите одно",
-      deed: "Задание",
-      deedChoice: "Задание · твой выбор",
+      deed: "Карта-сюрприз",
+      deedChoice: "Карта-сюрприз · твой выбор",
       or: "или",
       choiceFoot: "Расскажите, почему именно это.",
       deedFoot: "Его выполняет тот, кому открылась карта.",
@@ -256,6 +258,7 @@ export const game = area(
       story: "История",
       setup: "Что понадобится",
       rules: "Правила",
+      agree: "Да, идём дальше",
       begin: "Начинаем",
       duration: "Длительность",
       finish: "Завершить",

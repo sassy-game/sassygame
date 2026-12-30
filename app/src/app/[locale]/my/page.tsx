@@ -7,7 +7,7 @@ import { packPhoto } from "@/components/photo/photos";
 import { SiteIcon } from "@/components/site/icons";
 import { Mark } from "@/components/brand/logo";
 import { getDb } from "@/db/client";
-import { WORLD_OF_KIND } from "@/domain/game-kinds";
+import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
 import { contentCounts, favouritePackIds, listPublishedPacks, ownedPackIds, ownedPacks } from "@/domain/packs";
 import { startedPlays, unfinished, type Progress } from "@/domain/play/progress";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -62,7 +62,9 @@ function PackState({ progress, count, scenarios, m }: { progress?: Progress; cou
 }
 
 /**
- * My games (canvas page b7, Maria 23.12): every game in progress with how much is played and how much is left, then one list at a time (My packs or Favourites, chosen in the address so Back works).
+ * My games (canvas page b7, Maria 23.12): every game in progress with how much is played and how much is left, then one
+ * list at a time (My packs or Favourites, chosen in the address so Back works), its packs under the names of their worlds
+ * (Maria, 30.12: a player does not know which game belongs where).
  * With no packs and no favourites, an invitation to the free pack.
  */
 export default async function MyGames({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ list?: string }> }) {
@@ -116,6 +118,7 @@ export default async function MyGames({ params, searchParams }: { params: Promis
   }
 
   const list = showFavourites ? favouritePacks : mine;
+  const groups = WORLDS.map((world) => ({ world, packs: list.filter((p) => WORLD_OF_KIND[p.kind] === world) })).filter((g) => g.packs.length > 0);
 
   return (
     <div className="sg-page sg-glows">
@@ -135,6 +138,7 @@ export default async function MyGames({ params, searchParams }: { params: Promis
                   <span className={styles.words}>
                     {i === 0 && <span className={styles.kicker}>{m.latest}</span>}
                     <span className={styles.name}><EmojiText text={pick(pack.title, locale)} /></span>
+                    <span className={styles.world}>{t.common.worlds[WORLD_OF_KIND[pack.kind]].title}</span>
                     <span className={styles.when}>{fill(m.played, { when: when(at, locale) })}</span>
                   </span>
                   <span className={styles.far}>
@@ -164,27 +168,34 @@ export default async function MyGames({ params, searchParams }: { params: Promis
         </Link>
       </nav>
 
-      {list.length > 0 ? (
-        <ul className={styles.list}>
-          {list.map((pack) => (
-            <li key={pack.id}>
-              {showFavourites ? (
-                <PackItem pack={pack} locale={locale} t={t.common} owned={owned.has(pack.id)} />
-              ) : (
-                <Link href={routes.play(locale, pack.slug)} className={styles.row}>
-                  <PackThumb pack={pack} />
-                  <span className={styles.rowText}>
-                    <span className={styles.name}><EmojiText text={pick(pack.title, locale)} /></span>
-                    <PackState progress={progressOf.get(pack.id)} count={counts.get(pack.id) ?? 0} scenarios={pack.kind === "scenarios"} m={m} />
-                  </span>
-                  <span className={styles.round} aria-hidden="true">
-                    <SiteIcon name="play" filled size={20} />
-                  </span>
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
+      {groups.length > 0 ? (
+        groups.map(({ world, packs }) => (
+          <section key={world} aria-labelledby={`my-${world}`}>
+            <h2 id={`my-${world}`} className={styles.groupTitle}>
+              {t.common.worlds[world].title} <span className={styles.n}>{packs.length}</span>
+            </h2>
+            <ul className={styles.list}>
+              {packs.map((pack) => (
+                <li key={pack.id}>
+                  {showFavourites ? (
+                    <PackItem pack={pack} locale={locale} t={t.common} owned={owned.has(pack.id)} />
+                  ) : (
+                    <Link href={routes.play(locale, pack.slug)} className={styles.row}>
+                      <PackThumb pack={pack} />
+                      <span className={styles.rowText}>
+                        <span className={styles.name}><EmojiText text={pick(pack.title, locale)} /></span>
+                        <PackState progress={progressOf.get(pack.id)} count={counts.get(pack.id) ?? 0} scenarios={pack.kind === "scenarios"} m={m} />
+                      </span>
+                      <span className={styles.round} aria-hidden="true">
+                        <SiteIcon name="play" filled size={20} />
+                      </span>
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       ) : (
         <div className={styles.listEmpty}>
           <p className="sg-muted">{showFavourites ? m.favouritesEmpty : m.ownedEmpty}</p>

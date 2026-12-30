@@ -101,10 +101,10 @@ const PACKS: PackSeed[] = [
     world: "games",
     kind: "challenge",
     title: t("See või too: kohtingu õhtu", "This or That: Date Night", "То или это: вечер свидания"),
-    tagline: t("Valikud, mille üle rääkida, vahel punane teokaart", "Choices to talk over, now and then a red deed card", "Выбор, который стоит обсудить, иногда красная карта"),
+    tagline: t("Valikud, mille üle rääkida, vahel punane üllatuskaart", "Choices to talk over, now and then a red surprise card", "Выбор, который стоит обсудить, иногда красная карта"),
     description: t(
-      "Loe valik ette ja räägi partneriga, kumb sulle rohkem meeldib. Vahel tuleb punane teokaart väikese ülesandega.",
-      "Read a choice out and talk it over with your partner: which do you like more? Now and then a red deed card brings a small task.",
+      "Loe valik ette ja räägi partneriga, kumb sulle rohkem meeldib. Vahel tuleb punane üllatuskaart väikese ülesandega.",
+      "Read a choice out and talk it over with your partner: which do you like more? Now and then a red surprise card brings a small task.",
       "Прочитай выбор вслух и обсуди с партнёром, что тебе больше нравится. Иногда выпадает красная карта с небольшим заданием.",
     ),
     usage: t("Kohting · 15–30 min", "Date · 15–30 min", "Свидание · 15–30 мин"),

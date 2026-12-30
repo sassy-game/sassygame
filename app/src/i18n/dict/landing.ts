@@ -40,7 +40,7 @@ export const landing = area(
         questions:
           "Kõige lihtsam algus: tavaline kaardipakk küsimustega, mis lähevad tasapisi sügavamale. Loe kaart ette, vasta ja libista edasi. Esimene pakk on tasuta ja selle jaoks pole kontot vaja.",
         games:
-          "Üks kaardipakk, kus küsimused, valikud ja punased teokaardid tulevad segamini. Loe kaart ette, aruta või tee, mis kaardil kirjas, ja libista edasi. Sa ei tea kunagi, millal järgmine teokaart avaneb.",
+          "Üks kaardipakk, kus küsimused, valikud ja punased üllatuskaardid tulevad segamini. Loe kaart ette, aruta või tee, mis kaardil kirjas, ja libista edasi. Sa ei tea kunagi, millal järgmine üllatuskaart avaneb.",
         room: "Siin kaarte pole. Iga stsenaarium on samm-sammult lahti kirjutatud: mida vaja läheb, reeglid ja tegevused üksteise järel. Meeleolu loote teie kahekesi, tekst juhatab.",
       },
       kicker: { questions: "Turvaline algus", games: "Julgem", room: "Kõige julgem" },
@@ -150,7 +150,7 @@ export const landing = area(
         questions:
           "The simplest start: a plain deck of questions that go a little deeper as you play. Read the card aloud, answer and swipe on. The first pack is free and needs no account.",
         games:
-          "One deck where questions, choices and red dare cards come mixed. Read the card aloud, talk it over or do what it says, and swipe on. You never know when the next dare opens.",
+          "One deck where questions, choices and red surprise cards come mixed. Read the card aloud, talk it over or do what it says, and swipe on. You never know when the next surprise opens.",
         room: "No cards here. Each scenario is written out step by step: what you need, the rules and the actions one after another. You set the mood, the text leads the way.",
       },
       kicker: { questions: "A safe start", games: "Bolder", room: "The boldest" },

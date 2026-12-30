@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SASSYGAME",
-    short_name: "SASSYGAME",
+    // small letters, as in the logo: a phone offers this as the app's name on the home screen (Maria, 30.12)
+    name: "sassygame",
+    short_name: "sassygame",
     description: "Games and questions for two.",
     start_url: "/",
     scope: "/",

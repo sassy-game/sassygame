@@ -5,11 +5,11 @@
 /* the store's red (Maria, 25.12), from the top of the screen, under the see-through bar, down to the words, then a soft
    fade into the black; the worlds stand on black. The embers rise in it, behind the hand. */
 .side::before {
-  content: ""; position: absolute; z-index: -1; inset: -72px 0 -72px; pointer-events: none; background: var(--red-lit);
+  content: ""; position: absolute; z-index: -1; inset: calc(-72px - var(--safe-top)) 0 -72px; pointer-events: none; background: var(--red-lit);
   --fall: linear-gradient(180deg, #000 50%, rgb(0 0 0 / 62%) 72%, rgb(0 0 0 / 18%) 90%, transparent);
   -webkit-mask-image: var(--fall); mask-image: var(--fall);
 }
-.embers { position: absolute; z-index: -1; inset: -72px 0 40px; overflow: hidden; pointer-events: none; --rise: -420px; }
+.embers { position: absolute; z-index: -1; inset: calc(-72px - var(--safe-top)) 0 40px; overflow: hidden; pointer-events: none; --rise: -420px; }
 
 /* ---------------------------------------------------------------- the hand and the title */
 .side { position: relative; display: grid; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; }

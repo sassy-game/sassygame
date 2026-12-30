@@ -17,6 +17,7 @@ import {
   saveBundleForm,
   saveBundleSettings,
   separateRange,
+  storeOffer,
 } from "@/domain/bundle";
 import { markPaid, paidOrdersOf, placeBundleOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
@@ -93,6 +94,22 @@ describe("the offer", () => {
     offer = await bundleOffer(db, user.id);
     expect(offer.available).toBe(false);
     expect(pickable(offer, P.g1.id)).toBe(false);
+  });
+
+  test("the store keeps showing the offer to someone who has every pack of a world, only to give", async () => {
+    const user = await makeUser(db);
+    expect(await storeOffer(db, null)).toMatchObject({ giftOnly: false, offer: { available: true } });
+    expect(await storeOffer(db, user.id)).toMatchObject({ giftOnly: false });
+
+    await grantPack(db, user.id, P.r.id, "admin");
+    const gift = await storeOffer(db, user.id);
+    expect(gift).toMatchObject({ giftOnly: true, offer: { available: true } });
+    // as a gift every pack can be picked, their own too
+    expect(resolvePicks(gift!.offer, ["after", "dare", "room"])?.length).toBe(3);
+
+    await saveBundleSettings(db, { ...BUNDLE_DEFAULTS, enabled: false });
+    expect(await storeOffer(db, user.id)).toBeNull();
+    expect(await storeOffer(db, null)).toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 /* The top bar (direction F): black with a blur, no line, the wordmark on the left. */
 .header {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 20; padding-top: var(--safe-top);
   background: var(--bar);
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
   /* A header wider than the screen made the whole page wider, which pushed the fixed tab bar off a phone screen.
@@ -9,7 +9,7 @@
   transition: background-color 240ms var(--ease);
 }
 .inner {
-  width: min(1120px, 100% - 2.5rem); margin-inline: auto; min-height: var(--header-h);
+  width: min(1120px, 100% - 2.5rem); margin-inline: auto; min-height: 64px;
   display: flex; align-items: center; gap: 1.5rem;
 }
 .inner > * { min-width: 0; }

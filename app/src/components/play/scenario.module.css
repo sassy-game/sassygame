@@ -1,13 +1,15 @@
-/* One GAME ROOM scenario (direction F): the story, setup and rules, then its text, over the scenario's photo. */
+/* One GAME ROOM scenario (direction F): the voluntary step, the story, setup and rules, then its text, over the photo. */
 
 .head { display: grid; gap: 0.5rem; justify-items: center; text-align: center; padding-top: 1.5rem; }
-.head h1:focus { outline: none; }
 .number { font-size: 12px; font-weight: 500; letter-spacing: 0.34em; padding-left: 0.34em; color: var(--red-ink); }
 
+/* The story: glass, as tall as its text. Its own style, not the playing card's (.card): that one keeps a 5:7 shape, and
+   with the styles in another order the box came out as tall as a card (Maria, 30.12). */
 .story {
-  width: auto; aspect-ratio: auto; grid-template-rows: none; text-align: left;
-  display: grid; gap: 0.75rem;
-  padding: 1.6rem 1.5rem;
+  display: grid; gap: 0.6rem; padding: 1.2rem 1.25rem 1.3rem;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent); border-radius: var(--r-md);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 17%, transparent), color-mix(in srgb, var(--text) 4%, transparent));
+  -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%);
 }
 .storyText { margin: 0; font-size: var(--t-lg); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; }
 
@@ -25,6 +27,25 @@
 .rules li { display: grid; grid-template-columns: auto 1fr; gap: 0.65rem; }
 .rules li::before { content: ""; width: 6px; height: 6px; margin-top: 0.65em; border-radius: 50%; background: var(--red-hi); }
 
-/* the scenario itself: one text to read, with air between its paragraphs */
-.body { gap: 1.1rem; font-size: var(--t-lg); line-height: 1.6; }
+/* the buttons stay under the thumb when the text above is short; on a computer they follow the text */
+.foot { margin-top: auto; padding-top: 0.5rem; }
+@media (min-width: 900px) { .foot { margin-top: 0; } }
+
+/* the step before: the voluntary box and the yes, in the middle of the screen */
+.ask { flex: 1; display: grid; align-content: center; gap: 1.25rem; }
+.ask h1 { text-align: center; }
+
+/* the scenario itself: the same dark see-through ground as the parts of the page before, the title in red, one text in
+   white with air between its paragraphs */
+.panel {
+  display: grid; gap: 1.1rem; margin-top: 0.5rem; padding: 1.5rem 1.35rem 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: var(--r-md); background: rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.panelTitle {
+  margin: 0; font-family: var(--font-title); font-weight: 600; font-size: clamp(1.75rem, 8.5vw, 2.25rem); line-height: 1.05;
+  letter-spacing: 0.02em; text-transform: uppercase; color: var(--red-ink); overflow-wrap: anywhere;
+}
+.panelTitle:focus { outline: none; }
+.body { display: grid; gap: 1.1rem; font-size: var(--t-lg); line-height: 1.6; color: var(--text); }
 .body p { margin: 0; white-space: pre-line; overflow-wrap: break-word; }

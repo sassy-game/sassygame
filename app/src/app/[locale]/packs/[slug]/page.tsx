@@ -21,7 +21,6 @@ import {
   getPackBySlug,
   getPlayablePack,
   ownedPackIds,
-  scenariosOf,
 } from "@/domain/packs";
 import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
@@ -69,7 +68,7 @@ const SHOWN_WHEN_OPEN = 3;
  * A pack (direction F, in the order of design option B since 19.12, the owner's note): its photo full-bleed, fading
  * into the page, and over its foot the world, the title in capitals (once), the tagline and one line of facts; right
  * under them the main action ("Buy for €6.90", or Play when it is theirs), "Try N cards for free" and "Give", then the
- * description and the deck (the free preview). On a phone a bar with the price and the main action comes up from the
+ * description and the deck (the free preview; a scenario pack has none). On a phone a bar with the price and the main action comes up from the
  * bottom once those buttons have scrolled away (BuyBar).
  */
 export default async function PackPage({ params }: { params: Params }) {
@@ -85,7 +84,8 @@ export default async function PackPage({ params }: { params: Params }) {
     ownedPackIds(db, user?.id),
     favouritePackIds(db, user?.id),
     contentCounts(db, [pack]),
-    scenarioPack ? scenariosOf(db, pack.id) : cardsOf(db, pack.id),
+    // a scenario pack has no cards, so no deck to show (Maria, 30.12)
+    scenarioPack ? [] : cardsOf(db, pack.id),
     publicScore(db, pack.id),
     // the bundle's line under the buy button; without it if the offer cannot be read
     bundleOffer(db, user?.id).catch(() => null),
@@ -110,7 +110,6 @@ export default async function PackPage({ params }: { params: Params }) {
     items.length,
   );
   const faces = items.slice(0, shown).map((it) => {
-    if ("steps" in it) return pick(it.title, locale);
     const body = pick(it.body, locale);
     return (
       body ||
@@ -178,7 +177,7 @@ export default async function PackPage({ params }: { params: Params }) {
         </div>
 
         <div className={`sg-page ${styles.page}`}>
-          <div className={`sg-glows ${styles.layout}`}>
+          <div className={`sg-glows ${styles.layout}`} data-one={scenarioPack ? "" : undefined}>
             <div className={`sg-glow ${styles.info}`}>
               <UnderBar />
               <Link href={routes.store(locale)} className={styles.back}>
@@ -253,20 +252,22 @@ export default async function PackPage({ params }: { params: Params }) {
               </div>
             </div>
 
-            <div className={`sg-glow ${styles.side}`} data-glow="right">
-              <PreviewDeck
-                cards={faces}
-                left={Math.max(0, n - faces.length)}
-                locked={!canPlay}
-                title={title}
-                t={{
-                  preview: s.preview,
-                  previewHint: s.previewHint,
-                  more: s.more,
-                  locked: s.locked,
-                }}
-              />
-            </div>
+            {!scenarioPack && (
+              <div className={`sg-glow ${styles.side}`} data-glow="right">
+                <PreviewDeck
+                  cards={faces}
+                  left={Math.max(0, n - faces.length)}
+                  locked={!canPlay}
+                  title={title}
+                  t={{
+                    preview: s.preview,
+                    previewHint: s.previewHint,
+                    more: s.more,
+                    locked: s.locked,
+                  }}
+                />
+              </div>
+            )}
           </div>
         </div>
 

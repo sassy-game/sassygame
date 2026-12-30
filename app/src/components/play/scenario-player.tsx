@@ -11,14 +11,14 @@ import { fill, minutesLabel, type GameTexts } from "./texts";
 import { useKeepFocus } from "./use-keep-focus";
 import type { SaveAction } from "./use-progress";
 import { EmojiText } from "@/components/content/emoji-text";
-import { VoluntaryNote } from "@/components/content/voluntary-note";
 import { RateGame, type RateActions } from "./rate-game";
 
 type Phase = { at: "intro" | "text" | "done" };
 
 /**
- * One GAME ROOM scenario: the story, what you need and the rules, then the scenario itself on a page of the same look, as
- * one plain text (Maria, 26.12: no step cards and no timer). A signed-in player's position in the collection is saved on
+ * One GAME ROOM scenario: the story, what you need and the rules, then the scenario itself on a page of the same look:
+ * its photo, a dark see-through panel, the title in red and one plain text in white (Maria, 30.12; 26.12: no step cards
+ * and no timer). A signed-in player's position in the collection is saved on
  * start and finish.
  */
 export function ScenarioPlayer({
@@ -97,7 +97,7 @@ export function ScenarioPlayer({
           {tagline && <p className={styles.introTagline}><EmojiText text={tagline} /></p>}
         </header>
         {intro && (
-          <article className={`${styles.card} ${scenario.story}`} aria-labelledby="story-title">
+          <article className={scenario.story} aria-labelledby="story-title">
             <h2 id="story-title" className={scenario.label}>
               {ts.story}
             </h2>
@@ -124,15 +124,16 @@ export function ScenarioPlayer({
             </ul>
           </section>
         )}
-        <p className={styles.consent}>{t.consent}</p>
-        {duration && (
-          <p className={styles.hint}>
-            {ts.duration}: {minutesLabel(ts, duration)}
-          </p>
-        )}
-        <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={begin}>
-          {ts.begin}
-        </button>
+        <div className={`${styles.stack} ${scenario.foot}`}>
+          {duration && (
+            <p className={styles.hint}>
+              {ts.duration}: {minutesLabel(ts, duration)}
+            </p>
+          )}
+          <button type="button" className="sg-btn sg-btn--white sg-btn--block" onClick={begin}>
+            {ts.begin}
+          </button>
+        </div>
       </>
     );
   } else if (phase.at === "text") {
@@ -140,15 +141,15 @@ export function ScenarioPlayer({
       <>
         <PlayBar exitHref={packHref} t={t} />
         {/* the focus goes to the title, not to "finish": a screen reader goes on with the text */}
-        <header className={scenario.head} ref={head}>
-          <h1 className={styles.introTitle} tabIndex={-1} data-main=""><EmojiText text={title} /></h1>
-        </header>
-        <article className={`${styles.card} ${scenario.story} ${scenario.body}`}>
-          {paragraphs(text).map((p, i) => (
-            <p key={i}><EmojiText text={p} /></p>
-          ))}
+        <article className={scenario.panel} ref={head}>
+          <h1 className={scenario.panelTitle} tabIndex={-1} data-main=""><EmojiText text={title} /></h1>
+          <div className={scenario.body}>
+            {paragraphs(text).map((p, i) => (
+              <p key={i}><EmojiText text={p} /></p>
+            ))}
+          </div>
         </article>
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${scenario.foot}`}>
           <button type="button" className="sg-btn sg-btn--glass" onClick={() => go({ at: "intro" })}>
             {t.back}
           </button>
@@ -173,9 +174,7 @@ export function ScenarioPlayer({
               <RateGame game={rate.game} t={t.rate} actions={rate.actions} />
             </div>
           </section>
-          {/* Maria, 20.12: the same box as on Home, after the stars and before the buttons */}
           <div className={styles.endAfter}>
-            <VoluntaryNote look="box" title={ts.voluntary.title} text={ts.voluntary.text} />
             <div className={styles.endActions} ref={actions}>
               {next ? (
                 <Link href={next.href} className="sg-btn sg-btn--white sg-btn--block" data-main="">

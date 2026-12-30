@@ -68,6 +68,7 @@
 .bannerPrice { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 24px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--text); }
 .bannerPrice span { margin-left: 8px; font-family: var(--font-sans); font-weight: 500; font-size: var(--t-sm); letter-spacing: 0; color: rgb(255 255 255 / 75%); }
 .bannerBuy :global(.sg-btn) { width: 100%; max-width: 300px; margin-top: 4px; }
+.bannerNote { margin: 0; max-width: 32ch; font-size: var(--t-sm); line-height: 1.45; color: rgb(255 255 255 / 86%); text-wrap: balance; }
 
 /* an ember: a small warm dot that rises from the foot of the card, drifts a little and fades */
 .ember {
