@@ -175,9 +175,12 @@ describe("the second reminder", () => {
     return { user, pack: p, order };
   }
 
-  test("is off until the owner switches it on", async () => {
+  test("goes out unless the owner switches it off", async () => {
     await reminded();
+    await switchReminder(db, "remind2", false);
     expect((await run(evening(3))).sent).toHaveLength(0);
+    await db.delete(settings);
+    expect((await run(evening(3))).sent).toHaveLength(1);
   });
 
   test("three days after the first, with a code that works once, for this person and this pack only", async () => {

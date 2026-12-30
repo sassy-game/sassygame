@@ -206,7 +206,7 @@ export const GIFT_MAX_CENTS = 50_000;
 export const GIFT_AMOUNTS_MAX = 6;
 
 export type GiftSettings = { enabled: boolean; amounts: number[] };
-export const GIFT_DEFAULTS: GiftSettings = { enabled: true, amounts: [1000, 2500, 5000] };
+export const GIFT_DEFAULTS: GiftSettings = { enabled: true, amounts: [1500, 2500, 5000] };
 
 const stored = z.object({
   enabled: z.boolean().catch(GIFT_DEFAULTS.enabled),

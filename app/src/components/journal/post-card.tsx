@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatDate, mediaUrl } from "@/components/content/format";
 import { Photo } from "@/components/photo/photo";
-import { photo, photoNameFor } from "@/components/photo/photos";
+import { postPhoto, postWorld } from "@/components/photo/photos";
 import type { Post } from "@/domain/posts";
 import type { Locale } from "@/i18n/config";
 import { pick } from "@/i18n/field";
@@ -10,23 +10,14 @@ import { routes } from "@/lib/routes";
 import styles from "./post-card.module.css";
 import { EmojiText } from "@/components/content/emoji-text";
 
-const TINTS = ["questions", "games", "room"] as const;
-
-/** A steady tint per post for the cover placeholder, so the list does not look like one colour. */
-function tintOf(slug: string) {
-  let h = 0;
-  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return TINTS[h % TINTS.length];
-}
-
 /** The cover image, or one of the site's photos (17.12: the flame S on its own read as unfinished). */
 export function PostCover({ post, sizes, priority = false }: { post: Pick<Post, "slug" | "coverKey">; sizes: string; priority?: boolean }) {
   return (
-    <span className={styles.cover} data-world={tintOf(post.slug)}>
+    <span className={styles.cover} data-world={postWorld(post.slug)}>
       {post.coverKey ? (
         <Image src={mediaUrl(post.coverKey)} alt="" fill sizes={sizes} className={styles.image} unoptimized priority={priority} />
       ) : (
-        <Photo photo={photo(photoNameFor(post.slug, tintOf(post.slug)))} className={styles.photo} sizes={sizes} priority={priority} />
+        <Photo photo={postPhoto(post.slug)} className={styles.photo} sizes={sizes} priority={priority} />
       )}
     </span>
   );

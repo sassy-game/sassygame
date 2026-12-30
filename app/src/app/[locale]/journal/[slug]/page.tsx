@@ -70,12 +70,10 @@ export default async function PostPage({ params }: { params: Params }) {
           <span aria-hidden="true">←</span>
           {t.back}
         </Link>
-        {/* the photo first, then the title (Maria, 23.12) */}
-        {post.coverKey && (
-          <div className={styles.cover}>
-            <PostCover post={post} sizes="(min-width: 760px) 720px, 100vw" priority />
-          </div>
-        )}
+        {/* the photo first, then the title (Maria, 23.12), in every article: one of the site's photos until it has its own (29.12) */}
+        <div className={styles.cover}>
+          <PostCover post={post} sizes="(min-width: 760px) 720px, 100vw" priority />
+        </div>
         <header className={styles.header}>
           <p className={styles.meta}>
             <time dateTime={published.toISOString()}>{formatDate(published, locale)}</time>
