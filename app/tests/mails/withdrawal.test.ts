@@ -117,19 +117,29 @@ describe("sending it", () => {
     expect((await db.select().from(orders).where(eq(orders.id, order.id)))[0].status).toBe("paid");
   });
 
-  test("a stranger's address gets a few a day, in the morning run too; the order's own address always its letter", async () => {
+  test("an address gets a few a day, in the morning run too, and strangers never use up a buyer's own", async () => {
     const user = await makeUser(db);
     const order = await placeGiftCardOrder(db, { user, gift: { amountCents: 2500, recipientEmail: "f@example.com", senderName: "M", message: null, sendAt: null }, provider: "mock", locale: "et", prefix: "SG-" });
     const p = post();
-    const ids: string[] = [];
-    for (let i = 0; i < 7; i++) ids.push((await record(`ost ${i}`, "stranger@example.com")).id);
-    const got: string[] = [];
-    for (const id of ids) got.push(await sendWithdrawalMail(db, id, p.send));
-    expect(got).toEqual(["sent", "sent", "sent", "sent", "sent", "held", "held"]);
-    for (let i = 0; i < 6; i++) await record(`${order.reference} ${"x".repeat(i)}`, user.email);
-    p.sent.length = 0;
+    const send = async (contract: string) => sendWithdrawalMail(db, (await record(contract, user.email)).id, p.send);
+    // an order nobody paid for makes no buyer
+    expect(await send(order.reference)).toBe("sent");
+    expect(p.sent[0].opts?.share).toBe("withdrawal");
+    for (let i = 0; i < 4; i++) expect(await send(`ost ${i}`)).toBe("sent");
+    expect(await send("ost 5")).toBe("held");
+    await markPaid(db, order.reference, { amountCents: 2500, currency: "EUR" });
+    for (let i = 0; i < 5; i++) expect(await send(`${order.reference} ${"x".repeat(i + 1)}`)).toBe("sent");
+    expect(p.sent.at(-1)!.opts?.share).toBeUndefined();
+    expect(await send(`${order.reference} veel`)).toBe("held");
+    expect(await sendMissedWithdrawalMails(db, p.send)).toBe(0);
+  });
+
+  test("a flood to one address holds up nobody else's in the morning", async () => {
+    for (let i = 0; i < 60; i++) await record(`ost ${i}`, "flood@example.com");
+    const other = await record("minu ost", "other@example.com");
+    const p = post();
     expect(await sendMissedWithdrawalMails(db, p.send)).toBe(6);
-    expect(new Set(p.sent.map((s) => s.mail.to))).toEqual(new Set([user.email]));
+    expect(p.sent.map((s) => s.mail.to)).toContain(other.email);
   });
 
   test("one that did not go out goes with the morning run, and then no more", async () => {

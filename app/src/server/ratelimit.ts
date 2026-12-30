@@ -66,12 +66,13 @@ export const LIMITS = {
   /** "Taganen lepingust" sent from one address of the network: the page is open to anyone, and each one is a letter. */
   withdrawIp: [10, 10 * 60],
   /**
-   * Its confirmations in a day, asked for from one address of the network, and sent to one e-mail address, when that is not
-   * the one the order was bought with. The statement is written down all the same and its letter waits for a later
-   * morning, so nobody fills a stranger's inbox or uses up the day's letters.
+   * Its confirmations in a day: asked for from one address of the network, and sent to one e-mail address. The statement
+   * is written down all the same and its letter waits for a later morning, so nobody fills a stranger's inbox or uses up
+   * the day's letters. A buyer's own count apart: strangers' statements in their name never hold up their letter.
    */
   withdrawIpDay: [20, 24 * 60 * 60],
   withdrawEmail: [5, 24 * 60 * 60],
+  withdrawBuyer: [5, 24 * 60 * 60],
   /** "Saada proov mulle" in the admin, per admin per hour: each one is a letter of the day's count. */
   mailProof: [20, 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;

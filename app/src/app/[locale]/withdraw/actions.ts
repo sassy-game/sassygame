@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { getDb } from "@/db/client";
 import { DEFAULT_REFERENCE_PREFIX } from "@/domain/orders";
-import { isBuyers, parseStatement, recordWithdrawal } from "@/domain/withdrawals";
+import { parseStatement, recordWithdrawal } from "@/domain/withdrawals";
 import { isLocale, type Locale } from "@/i18n/config";
 import { logFailure } from "@/server/log";
 import { withdrawalNext, withdrawalRows } from "@/server/mails/letters";
@@ -31,7 +31,8 @@ export async function withdrawAction(locale: Locale, _prev: WithdrawState, formD
     const { withdrawal } = await recordWithdrawal(db, read.statement, { locale, prefix: referencePrefix() ?? DEFAULT_REFERENCE_PREFIX });
     let confirmed = withdrawal.confirmedAt !== null;
     try {
-      if (!confirmed && ((await isBuyers(db, withdrawal)) || (await allow(db, "withdrawIpDay", ip)))) confirmed = (await sendWithdrawalMail(db, withdrawal.id)) === "sent";
+      // the same for a buyer and a stranger: which of the two it was must not show
+      if (!confirmed && (await allow(db, "withdrawIpDay", ip))) confirmed = (await sendWithdrawalMail(db, withdrawal.id)) === "sent";
     } catch (e) {
       logFailure("[withdraw] the confirmation could not be sent", e);
     }

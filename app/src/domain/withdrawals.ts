@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { mailLog, orders, withdrawals } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
@@ -137,19 +137,14 @@ export async function recordWithdrawal(db: Q, s: Statement, d: { locale: Locale;
   });
 }
 
-/** Was it sent from the address its order was bought with? Then its letter is as sure of its place as a purchase letter. */
+/** Was it sent from the address its order was paid for with? Then its letter is as sure of its place as a purchase letter. */
 export async function isBuyers(db: Q, w: Pick<Withdrawal, "orderId" | "email">): Promise<boolean> {
   if (!w.orderId) return false;
-  const [order] = await db.select({ email: orders.email }).from(orders).where(eq(orders.id, w.orderId)).limit(1);
-  return order?.email === w.email;
+  const [order] = await db.select({ email: orders.email, paidAt: orders.paidAt }).from(orders).where(eq(orders.id, w.orderId)).limit(1);
+  return !!order?.paidAt && order.email === w.email;
 }
 
 /** An order marked refunded answers the statements about it: they are done. */
 export async function closeWithdrawalsOf(t: Q, orderId: string, now = new Date()): Promise<void> {
   await t.update(withdrawals).set({ handledAt: now }).where(and(eq(withdrawals.orderId, orderId), isNull(withdrawals.handledAt)));
-}
-
-/** Statements the owner has not dealt with yet, the oldest first: its money is due first. */
-export async function openWithdrawals(db: Q, limit = 5): Promise<Withdrawal[]> {
-  return db.select().from(withdrawals).where(isNull(withdrawals.handledAt)).orderBy(asc(withdrawals.createdAt)).limit(limit);
 }

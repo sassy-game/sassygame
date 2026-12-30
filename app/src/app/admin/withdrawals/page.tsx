@@ -132,8 +132,8 @@ function WithdrawalRow({ withdrawal: w, order, packTitle, card, present, now }: 
           <span data-detail className={ui.nowrap}>
             {fmtDateTime(w.createdAt)}
           </span>
-          <span data-main className={ui.rowMain}>
-            <span className={ui.clip}>{w.name}</span>
+          <span data-main className={`${ui.rowMain} ${ui.clip}`}>
+            {w.name}
           </span>
           <span data-detail className={ui.clip}>
             {order ? `${order.reference}, ${what}` : `„${w.contract}“`}
@@ -141,80 +141,80 @@ function WithdrawalRow({ withdrawal: w, order, packTitle, card, present, now }: 
           <span data-tag>
             <Badge tone={tone}>{right}</Badge>
           </span>
-          <span data-detail className={ui.nowrap}>
-            {due && !done ? (
-              <>
-                <span className={ui.phoneOnly}>raha hiljemalt </span>
-                {due < now ? <Badge tone="bad">{fmtDate(due)}</Badge> : fmtDate(due)}
-              </>
-            ) : (
-              <span className={ui.wideOnly}>{order?.status === "refunded" ? "tagastatud" : "–"}</span>
-            )}
-          </span>
+          {due && !done ? (
+            <span data-detail className={ui.nowrap}>
+              <span className={ui.phoneOnly}>raha hiljemalt </span>
+              {due < now ? <Badge tone="bad">{fmtDate(due)}</Badge> : fmtDate(due)}
+            </span>
+          ) : (
+            <span className={ui.wideOnly}>{order?.status === "refunded" ? "tagastatud" : "–"}</span>
+          )}
           <span data-wide>{done ? "Lahendatud" : "Uus"}</span>
         </>
       }
     >
-      <p className={ui.hint}>{nextStep(w, due)}</p>
-      <div className={ui.rowFacts}>
-        <dl className={ui.dl}>
-          <dt>Kirjutas</dt>
-          <dd>
-            „{w.contract}“<span className={ui.rowNote}>{LANGUAGE[w.locale] ?? w.locale}</span>
-          </dd>
-          <dt>E-post</dt>
-          <dd>
-            {w.email}
-            {order ? <span className={ui.rowNote}>{order.email === w.email ? "Sama mis tellimusel." : `Tellimusel on teine: ${order.email}. Kontrolli, et kirjutas ostja ise.`}</span> : null}
-          </dd>
-          <dt>Kinnituskiri</dt>
-          <dd>{w.confirmedAt ? `saadetud ${fmtDateTime(w.confirmedAt)}` : "pole veel teele läinud, proovime hommikul uuesti"}</dd>
-        </dl>
-        <dl className={ui.dl}>
-          <dt>Tellimus</dt>
-          <dd>
-            {order ? (
+      <div className={ui.stack}>
+        <p>{nextStep(w, due)}</p>
+        <div className={ui.rowFacts}>
+          <dl className={ui.dl}>
+            <dt>Kirjutas</dt>
+            <dd>
+              „{w.contract}“<span className={ui.rowNote}>{LANGUAGE[w.locale] ?? w.locale}</span>
+            </dd>
+            <dt>E-post</dt>
+            <dd>
+              {w.email}
+              {order ? <span className={ui.rowNote}>{order.email === w.email ? "Sama mis tellimusel." : `Tellimusel on teine: ${order.email}. Kontrolli, et kirjutas ostja ise.`}</span> : null}
+            </dd>
+            <dt>Kinnituskiri</dt>
+            <dd>{w.confirmedAt ? `saadetud ${fmtDateTime(w.confirmedAt)}` : "pole veel teele läinud, proovime hommikul uuesti"}</dd>
+          </dl>
+          <dl className={ui.dl}>
+            <dt>Tellimus</dt>
+            <dd>
+              {order ? (
+                <>
+                  <Link className={ui.mono} href={orderHref}>
+                    {order.reference}
+                  </Link>{" "}
+                  <OrderBadge status={order.status} />
+                  <span className={ui.rowNote}>
+                    {what}, {euro(paidCents)}
+                    {order.giftCardCents ? `, sellest kinkekaardiga ${euro(order.giftCardCents)}` : ""}
+                    {order.paidAt ? `, makstud ${fmtDateTime(order.paidAt)}` : ""}
+                  </span>
+                </>
+              ) : (
+                "ei leitud: sellist numbrit pole või ostja kirjutas oma sõnadega"
+              )}
+            </dd>
+            {w.rightUntil ? (
               <>
-                <Link className={ui.mono} href={orderHref}>
-                  {order.reference}
-                </Link>{" "}
-                <OrderBadge status={order.status} />
-                <span className={ui.rowNote}>
-                  {what}, {euro(paidCents)}
-                  {order.giftCardCents ? `, sellest kinkekaardiga ${euro(order.giftCardCents)}` : ""}
-                  {order.paidAt ? `, makstud ${fmtDateTime(order.paidAt)}` : ""}
-                </span>
+                <dt>Taganeda sai kuni</dt>
+                <dd>{fmtDate(w.rightUntil)}</dd>
               </>
-            ) : (
-              "ei leitud: sellist numbrit pole või ostja kirjutas oma sõnadega"
-            )}
-          </dd>
-          {w.rightUntil ? (
-            <>
-              <dt>Taganeda sai kuni</dt>
-              <dd>{fmtDate(w.rightUntil)}</dd>
-            </>
-          ) : null}
-          {card ? (
-            <>
-              <dt>Kinkekaart</dt>
-              <dd>
-                {euro(card.amountCents)}, sellest kasutatud {euro(card.amountCents - card.balanceCents)}
-              </dd>
-            </>
-          ) : null}
-          {present ? (
-            <>
-              <dt>Kingitus</dt>
-              <dd>{present.openedAt ? `avatud ${fmtDateTime(present.openedAt)}` : "avamata"}</dd>
-            </>
-          ) : null}
-        </dl>
-      </div>
+            ) : null}
+            {card ? (
+              <>
+                <dt>Kinkekaart</dt>
+                <dd>
+                  {euro(card.amountCents)}, sellest kasutatud {euro(card.amountCents - card.balanceCents)}
+                </dd>
+              </>
+            ) : null}
+            {present ? (
+              <>
+                <dt>Kingitus</dt>
+                <dd>{present.openedAt ? `avatud ${fmtDateTime(present.openedAt)}` : "avamata"}</dd>
+              </>
+            ) : null}
+          </dl>
+        </div>
 
-      <AdminForm autosave action={saveWithdrawalNoteAction.bind(null, w.id)}>
-        <TextInput name="note" label="Märkus endale" maxLength={300} defaultValue={w.note} hint="Näed ainult sina." />
-      </AdminForm>
+        <AdminForm autosave action={saveWithdrawalNoteAction.bind(null, w.id)}>
+          <TextInput name="note" label="Märkus endale" maxLength={300} defaultValue={w.note} hint="Näed ainult sina." />
+        </AdminForm>
+      </div>
 
       <div className={ui.rowActions}>
         <Link className="sg-btn sg-btn--primary" href={orderHref}>

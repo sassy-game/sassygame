@@ -39,7 +39,7 @@ const SECTIONS: Section[] = [
   { href: "/admin/pages", label: "Lehed", icon: "page", group: "Sisu" },
   { href: "/admin/photos", label: "Pildid", icon: "image", group: "Sisu" },
   { href: "/admin/orders", label: "Tellimused", icon: "receipt", group: "Müük", count: "stuckOrders", hot: "Ootel üle 30 minuti" },
-  { href: "/admin/withdrawals", label: "Taganemised", icon: "undo", group: "Müük", short: "Taganes", count: "withdrawals", hot: "Ootab sinu vastust" },
+  { href: "/admin/withdrawals", label: "Taganemised", icon: "undo", group: "Müük", count: "withdrawals", hot: "Ootab sinu vastust" },
   { href: "/admin/codes", label: "Sooduskoodid", icon: "tag", group: "Müük", short: "Koodid" },
   { href: "/admin/gift-cards", label: "Kinkekaardid", icon: "gift", group: "Müük" },
   { href: "/admin/mails", label: "Kirjad", icon: "mail", group: "Müük" },

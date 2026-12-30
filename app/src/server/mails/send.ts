@@ -12,7 +12,7 @@ import { isBuyers } from "@/domain/withdrawals";
 import { isLocale, type Locale } from "@/i18n/config";
 import { serverEnv } from "../env";
 import { logFailure } from "../log";
-import { allow } from "../ratelimit";
+import { allow, LIMITS } from "../ratelimit";
 import { sendMail, type Mail, type MailOptions, type MailResult, type MailShare } from "../mail";
 import type { Letter } from "./layout";
 import { giftBoughtLetter, giftLetter, loginLetter, orderLetter, presentBoughtLetter, presentLetter, replyTo, withdrawalLetter, type LetterPack } from "./letters";
@@ -265,15 +265,15 @@ export async function sendMissedOrderMails(db: Q, send?: Send, now = new Date())
 
 /**
  * The confirmation of a withdrawal, once, to the address the buyer gave. Anyone can write any address there, so only one
- * that bought the order named takes a purchase letter's share of the day; any other has a smaller share, and gets a few a
- * day at most ("held": the rest wait for a later morning).
+ * that paid for the order named takes a purchase letter's share of the day; any other has a smaller share. Either gets a
+ * few a day at most ("held": the rest wait for a later morning).
  */
 export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Send, now = new Date()): Promise<Sent> {
   const [w] = await db.select().from(withdrawals).where(eq(withdrawals.id, withdrawalId)).limit(1);
   if (!w) return "skipped";
   if (w.confirmedAt) return "already";
   const buyers = await isBuyers(db, w);
-  if (!buyers && !(await allow(db, "withdrawEmail", w.email, { hash: true }))) return "held";
+  if (!(await allow(db, buyers ? "withdrawBuyer" : "withdrawEmail", w.email, { hash: true }))) return "held";
   const share = buyers ? undefined : "withdrawal";
   const sent = await sendOnce(db, { key: `withdrawal:${w.id}`, kind: "withdrawal", share, send, now }, async () => {
     const settings = await loadMailSettings(db);
@@ -285,28 +285,36 @@ export async function sendWithdrawalMail(db: Q, withdrawalId: string, send?: Sen
 
 /** Long enough for any row of letters over the day's limit, and well inside the time the log of letters is kept. */
 const CONFIRM_DAYS = 30;
-/** So many go in one morning, of so many looked at: a flood to one address holds up nobody else's. */
-const CONFIRM_RUN = { sent: 50, read: 500 };
+const CONFIRM_RUN = 50;
 
 /**
- * The morning run: confirmations that did not go out when the statement came, those to the order's own address first. The
- * law wants every one of them to go.
+ * The morning run: confirmations that did not go out when the statement came, those to the order's own address first and
+ * for each address no more than may go in a day, so a flood to one holds up nobody else's. The law wants every one of
+ * them to go.
  */
 export async function sendMissedWithdrawalMails(db: Q, send?: Send, now = new Date()): Promise<number> {
   const since = new Date(now.getTime() - CONFIRM_DAYS * 86_400_000);
-  const missed = await db
-    .select({ id: withdrawals.id })
+  const stranger = sql<boolean>`${orders.id} is null`;
+  const waiting = db
+    .select({
+      id: withdrawals.id,
+      createdAt: withdrawals.createdAt,
+      stranger: stranger.as("stranger"),
+      turn: sql<number>`row_number() over (partition by ${withdrawals.email}, ${stranger} order by ${withdrawals.createdAt})`.as("turn"),
+    })
     .from(withdrawals)
     .leftJoin(mailLog, eq(mailLog.key, sql`'withdrawal:' || ${withdrawals.id}::text`))
-    .leftJoin(orders, and(eq(orders.id, withdrawals.orderId), eq(orders.email, withdrawals.email)))
+    .leftJoin(orders, and(eq(orders.id, withdrawals.orderId), eq(orders.email, withdrawals.email), isNotNull(orders.paidAt)))
     .where(and(isNull(withdrawals.confirmedAt), gte(withdrawals.createdAt, since), or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS)))))
-    .orderBy(sql`${orders.id} is null`, asc(withdrawals.createdAt))
-    .limit(CONFIRM_RUN.read);
+    .as("waiting");
+  const missed = await db
+    .select({ id: waiting.id })
+    .from(waiting)
+    .where(lte(waiting.turn, LIMITS.withdrawEmail[0]))
+    .orderBy(asc(waiting.stranger), asc(waiting.createdAt))
+    .limit(CONFIRM_RUN);
   let n = 0;
-  for (const w of missed) {
-    if (n >= CONFIRM_RUN.sent) break;
-    if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
-  }
+  for (const w of missed) if ((await sendWithdrawalMail(db, w.id, send, now)) === "sent") n += 1;
   return n;
 }
 

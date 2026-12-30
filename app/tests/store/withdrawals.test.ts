@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { mailLog, orders, users, withdrawals } from "@/db/schema";
 import { refundOrder } from "@/domain/admin/orders";
+import { listWithdrawals } from "@/domain/admin/withdrawals";
 import { giftCardOfOrder } from "@/domain/gift-cards";
 import { markPaid, placeGiftCardOrder, placeOrder, placePresentOrder } from "@/domain/orders";
 import { openPresent, presentOfOrder } from "@/domain/presents";
 import {
   isBuyers,
-  openWithdrawals,
   parseStatement,
   purchasesOf,
   recordWithdrawal,
@@ -245,9 +245,9 @@ describe("after it came", () => {
     const { user, order } = await buyCard();
     const first = await send(statement({ contract: order.reference, email: user.email }), new Date(Date.now() - DAY));
     const second = await send(statement({ contract: "kinkekaart", email: "b@example.com" }));
-    expect((await openWithdrawals(db)).map((w) => w.id)).toEqual([first.withdrawal.id, second.withdrawal.id]);
+    expect((await listWithdrawals(db)).rows.map((r) => r.withdrawal.id)).toEqual([first.withdrawal.id, second.withdrawal.id]);
     expect((await refundOrder(db, order.id)).ok).toBe(true);
-    expect((await openWithdrawals(db)).map((w) => w.id)).toEqual([second.withdrawal.id]);
+    expect((await listWithdrawals(db)).rows.map((r) => r.withdrawal.id)).toEqual([second.withdrawal.id]);
   });
 
   test("a deleted account keeps its statement", async () => {
