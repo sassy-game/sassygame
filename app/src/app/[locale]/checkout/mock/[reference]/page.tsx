@@ -10,6 +10,7 @@ import { pick } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { paymentProvider } from "@/server/payments";
+import { readMethod } from "@/server/payments/provider";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../../checkout.module.css";
@@ -20,14 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: getDict(isLocale(locale) ? locale : "et").store.mock.title, robots: { index: false } };
 }
 
-/** The test payment page: exists only with PAYMENT_PROVIDER=mock (else 404). No money, clearly labelled. */
-export default async function MockPaymentPage({ params }: { params: Promise<{ locale: string; reference: string }> }) {
+/** The test payment page: exists only with PAYMENT_PROVIDER=mock (else 404). No money, clearly labelled. It names the way of paying that was chosen. */
+export default async function MockPaymentPage({ params, searchParams }: { params: Promise<{ locale: string; reference: string }>; searchParams: Promise<{ method?: string | string[] }> }) {
   const { reference: encoded } = await params;
   const locale = await pageLocale(params);
   const reference = decodeURIComponent(encoded);
+  const method = readMethod((await searchParams).method);
   if (paymentProvider()?.name !== "mock") notFound();
   const user = await currentUser();
-  if (!user) redirect(routes.login(locale, routes.checkoutMock(locale, reference)));
+  if (!user) redirect(routes.login(locale, routes.checkoutMock(locale, reference, method)));
   const db = getDb();
   const order = await orderByReference(db, reference);
   if (!order || order.userId !== user.id || order.provider !== "mock") notFound();
@@ -38,7 +40,7 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ lo
       ? [{ [locale]: getDict(locale).store.gift.card }]
       : ((await bundlePacksOf(db, [order.id])).get(order.id) ?? []).map((p) => p.title);
 
-  const t = getDict(locale).store.mock;
+  const { mock: t, checkout: c } = getDict(locale).store;
   const action = settleMock.bind(null, locale, order.reference);
   return (
     <div className={`sg-narrow ${styles.page}`}>
@@ -56,6 +58,10 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ lo
           <div className={styles.row}>
             <dt>{t.pack}</dt>
             <dd>{titles.length ? titles.map((title) => pick(title, locale)).join(", ") : "—"}</dd>
+          </div>
+          <div className={styles.row}>
+            <dt>{c.method}</dt>
+            <dd>{method === "card" ? c.methodCard : c.methodBank}</dd>
           </div>
           <div className={`${styles.row} ${styles.total}`}>
             <dt>{t.amount}</dt>

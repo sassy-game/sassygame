@@ -75,7 +75,8 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - [ ] Company name, registry code and answer address filled in (admin → Kirjad): they stand under every letter.
 - [ ] Resend plan checked against the expected number of letters. `MAIL_DAILY_CAP` updated with it.
 - [ ] Decided whether the sign-in form needs a bot check: one address can ask for 30 sign-in letters a day, but many addresses together could still use up the day's share.
-- [ ] Montonio live keys in place, `PAYMENT_PROVIDER=montonio`, and one real test purchase refunded.
+- [ ] Montonio live keys in place, `PAYMENT_PROVIDER=montonio`, and one real test purchase refunded for each way of paying (bank link and card).
+- [ ] Card payments switched on for the store in Montonio (Google Pay and Apple Pay come with them), and refunds of bank payments too. The checkouts ask Montonio what the store takes and show the card within ten minutes of it being switched on; until then they offer the bank link alone.
 - [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed). They cover gift cards: valid one year, what a refund does, the 14 days in which an unused card can be returned. They cover games bought as a present: the link waits one year, what a refund does, the 14 days in which one nobody has opened can be returned, and the gift card the receiver gets for a game they already have.
 - [ ] Demo packs archived. Real content published.
 - [ ] `SITE_GATE` removed, `SITE_INDEX=1`.

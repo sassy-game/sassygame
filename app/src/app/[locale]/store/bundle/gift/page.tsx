@@ -12,7 +12,7 @@ import { isLocale } from "@/i18n/config";
 import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
-import { paymentProvider } from "@/server/payments";
+import { paymentMethods } from "@/server/payments";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { presentPayAction } from "../../../gift/_shared/actions";
@@ -43,7 +43,7 @@ export default async function GiveBundlePage({ params, searchParams }: { params:
   const p = t.store.present;
   const { priceCents } = bundleTotals(offer.settings.priceCents, packs);
   const [a, b, c] = packs.map((x) => pick(x.title, locale));
-  const [setup, user] = await Promise.all([presentFormSetup(db, locale, t.store), currentUser()]);
+  const [setup, user, methods] = await Promise.all([presentFormSetup(db, locale, t.store), currentUser(), paymentMethods()]);
   return (
     <>
       <SubBar back={routes.bundleForPresent(locale, picks)} backLabel={t.common.actions.back} label={p.bar} clear />
@@ -54,8 +54,8 @@ export default async function GiveBundlePage({ params, searchParams }: { params:
           <h1>{p.titleThree}</h1>
           <p>{fill(p.three, { a, b, c })}</p>
         </header>
-        {!paymentProvider() && <p className="sg-note">{t.store.checkout.errors.notAvailable}</p>}
-        <PresentForm action={presentPayAction.bind(null, locale, { picks })} priceCents={priceCents} {...setup} />
+        {!methods.length && <p className="sg-note">{t.store.checkout.errors.notAvailable}</p>}
+        <PresentForm action={presentPayAction.bind(null, locale, { picks })} priceCents={priceCents} methods={methods} {...setup} />
         <p className={styles.fine}>
           {p.fineThree}
           {user ? null : ` ${t.store.gift.signIn}`} <Link href={routes.legal(locale, "refunds")}>{t.common.footer.refunds}</Link>

@@ -13,7 +13,7 @@ import { fill, getDict } from "@/i18n/dict";
 import { pick } from "@/i18n/field";
 import { formatPrice } from "@/lib/money";
 import { routes } from "@/lib/routes";
-import { paymentProvider } from "@/server/payments";
+import { paymentMethods } from "@/server/payments";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import styles from "../checkout.module.css";
@@ -48,6 +48,7 @@ export default async function BundleCheckoutPage({ params, searchParams }: { par
   const b = t.store.bundle;
   const totals = bundleTotals(offer.settings.priceCents, packs);
   const title = pick(offer.settings.title, locale);
+  const methods = await paymentMethods();
 
   return (
     <>
@@ -87,8 +88,8 @@ export default async function BundleCheckoutPage({ params, searchParams }: { par
           </dl>
         </section>
 
-        {!paymentProvider() && <p className="sg-note">{c.errors.notAvailable}</p>}
-        <CheckoutForm action={bundlePayAction.bind(null, locale, packs.map((p) => p.slug))} initial={plainCheckout(totals.priceCents)} locale={locale} t={c} bundle />
+        {!methods.length && <p className="sg-note">{c.errors.notAvailable}</p>}
+        <CheckoutForm action={bundlePayAction.bind(null, locale, packs.map((p) => p.slug))} initial={plainCheckout(totals.priceCents)} locale={locale} t={c} methods={methods} bundle />
 
         <p className={styles.fine}>
           {fill(c.buyingAs, { email: user.email })}{" "}

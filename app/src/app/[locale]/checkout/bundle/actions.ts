@@ -11,6 +11,7 @@ import { routes } from "@/lib/routes";
 import { logFailure } from "@/server/log";
 import { letterAfterPaid } from "@/server/mails/after-paid";
 import { paymentProvider, referencePrefix } from "@/server/payments";
+import { readMethod } from "@/server/payments/provider";
 import { allow, clientIp } from "@/server/ratelimit";
 import { currentUser } from "@/server/session";
 import { readCheckout } from "../read-form";
@@ -61,7 +62,7 @@ export async function bundlePayAction(locale: Locale, slugs: string[], prev: Che
         destination = `${routes.checkoutReturn(locale)}?ref=${encodeURIComponent(result.order.reference)}`;
       } else {
         try {
-          const start = await provider!.createPayment(result.order);
+          const start = await provider!.createPayment(result.order, readMethod(formData.get("method")));
           if (start.providerOrderId) await setProviderOrderId(db, result.order.id, start.providerOrderId);
           destination = start.redirectUrl;
         } catch (e) {

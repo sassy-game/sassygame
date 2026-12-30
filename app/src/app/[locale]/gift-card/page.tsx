@@ -7,7 +7,7 @@ import { GIFT_MESSAGE_MAX, GIFT_SENDER_MAX, giftSendDays, loadGiftSettings } fro
 import { isLocale } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { routes } from "@/lib/routes";
-import { paymentProvider } from "@/server/payments";
+import { paymentMethods } from "@/server/payments";
 import { currentUser } from "@/server/session";
 import { pageLocale } from "@/app/[locale]/store/_shared/locale";
 import { giftPayAction } from "./actions";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Buying a gift card. Anyone sees the form; signing in comes only before paying. */
 export default async function GiftCardPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await pageLocale(params);
-  const [settings, user] = await Promise.all([loadGiftSettings(getDb()), currentUser()]);
+  const [settings, user, methods] = await Promise.all([loadGiftSettings(getDb()), currentUser(), paymentMethods()]);
   const t = getDict(locale);
   const g = t.store.gift;
   return (
@@ -33,11 +33,12 @@ export default async function GiftCardPage({ params }: { params: Promise<{ local
       <div className={`sg-narrow sg-glow ${styles.page}`}>
         {settings.enabled ? (
           <>
-            {!paymentProvider() && <p className="sg-note">{t.store.checkout.errors.notAvailable}</p>}
+            {!methods.length && <p className="sg-note">{t.store.checkout.errors.notAvailable}</p>}
             <GiftForm
               action={giftPayAction.bind(null, locale)}
               locale={locale}
               amounts={settings.amounts}
+              methods={methods}
               days={giftSendDays()}
               limits={{ sender: GIFT_SENDER_MAX, message: GIFT_MESSAGE_MAX }}
               signedIn={!!user}

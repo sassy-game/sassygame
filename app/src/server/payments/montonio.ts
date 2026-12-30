@@ -3,15 +3,17 @@ import { isLocale } from "@/i18n/config";
 import { routes } from "@/lib/routes";
 import { logFailure, logNote } from "../log";
 import { JwtError, signHs256, verifyHs256 } from "./jwt";
-import type { PaymentEvent, PaymentProvider, PaymentStatus, Verified } from "./provider";
+import { PAYMENT_METHODS, type PaymentEvent, type PaymentMethod, type PaymentProvider, type PaymentStatus, type Verified } from "./provider";
 
 // Montonio's Stargate API, the parts a single-item order needs (adapted from MS Lab's integration):
 // - every request is a JWT, HS256 with the store's secret key, carrying `accessKey`, `iat` and `exp` (10 minutes for a POST, an
 //   hour for a GET); a POST body is { "data": "<jwt>" }, a GET carries "Authorization: Bearer <jwt>";
 // - POST /orders creates the order: merchantReference (ours, SG-<number>, a new one for every attempt), returnUrl,
 //   notificationUrl, grandTotal and payment.amount in euros (a number with at most two decimals), currency EUR, locale, and
-//   payment.method "paymentInitiation" with no preferredProvider (Montonio's page lists the banks) and
-//   methodOptions.paymentDescription "SASSYGAME <reference>". No paymentReference: banks check it strictly;
+//   payment.method: "paymentInitiation" (a bank link) with no preferredProvider (Montonio's page lists the banks) and
+//   methodOptions.paymentDescription "SASSYGAME <reference>" (no paymentReference: banks check it strictly), or "cardPayments",
+//   which has no options; Google Pay and Apple Pay are inside it and are switched on together with it;
+// - GET /stores/payment-methods lists what the store has switched on, by the same names; what is off is not in the list;
 // - the webhook (POST notificationUrl { orderToken }) and the return (returnUrl?order-token=…) carry the same signed order token,
 //   in any order; GET /orders/:uuid answers what Montonio itself believes (used when a token is in doubt: another accessKey, or
 //   expired beyond a minute's tolerance).
@@ -21,6 +23,10 @@ import type { PaymentEvent, PaymentProvider, PaymentStatus, Verified } from "./p
 export const LIVE_BASE = "https://stargate.montonio.com/api";
 export const SANDBOX_BASE = "https://sandbox-stargate.montonio.com/api";
 export const REQUEST_TIMEOUT_MS = 15_000;
+/** The list of methods is asked while a checkout page is being made, so it may not hold the page up. */
+const METHODS_TIMEOUT_MS = 3_000;
+const METHODS_FRESH_MS = 10 * 60_000;
+const METHODS_RETRY_MS = 60_000;
 const POST_TOKEN_SEC = 600;
 const GET_TOKEN_SEC = 3600;
 const CLOCK_TOLERANCE_SEC = 60;
@@ -81,7 +87,10 @@ export class MontonioError extends Error {
   }
 }
 
-export type OrderRequest = { reference: string; amountCents: number; locale: string; returnUrl: string; notificationUrl: string };
+/** Our two methods by Montonio's names. */
+const METHOD_NAMES: Record<PaymentMethod, string> = { bank: "paymentInitiation", card: "cardPayments" };
+
+export type OrderRequest = { reference: string; amountCents: number; method: PaymentMethod; locale: string; returnUrl: string; notificationUrl: string };
 
 /** An order token's facts (the webhook's `orderToken`, the return's `order-token`). */
 export type OrderToken = {
@@ -104,17 +113,42 @@ const UUID = /^[A-Za-z0-9-]{1,100}$/;
 export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch = (input, init) => fetch(input, init), clock: () => number = () => Date.now()) {
   const nowSec = () => Math.floor(clock() / 1000);
 
-  async function call(op: "create" | "fetch", url: string, init: RequestInit): Promise<{ status: number; body: string }> {
+  async function call(op: "create" | "fetch", url: string, init: RequestInit, timeoutMs = REQUEST_TIMEOUT_MS): Promise<{ status: number; body: string }> {
     try {
-      const res = await fetchImpl(url, { ...init, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      const res = await fetchImpl(url, { ...init, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
       return { status: res.status, body: await res.text() };
     } catch {
       throw new MontonioError(op, "unreachable");
     }
   }
 
+  /** A signed GET: the JSON object it answers, or null on anything at all (no answer, a refusal, no object). `what` is for the log. */
+  async function get(path: string, what: string, timeoutMs?: number): Promise<Record<string, unknown> | null> {
+    const bearer = signHs256({ accessKey: config.accessKey }, config.secretKey, { expiresInSeconds: GET_TOKEN_SEC, nowSec: nowSec() });
+    let res: { status: number; body: string };
+    try {
+      res = await call("fetch", `${config.baseUrl}${path}`, { headers: { accept: "application/json", authorization: `Bearer ${bearer}` } }, timeoutMs);
+    } catch (e) {
+      logFailure(`[payments] GET ${what}: no answer`, e);
+      return null;
+    }
+    if (res.status !== 200) {
+      logNote(`[payments] GET ${what}: HTTP ${res.status}`);
+      return null;
+    }
+    try {
+      const body: unknown = JSON.parse(res.body);
+      return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+
   return {
     accessKey: config.accessKey,
+    /** Which store this is, sandbox and live apart: the key of what is remembered about it. */
+    store: `${config.baseUrl} ${config.accessKey}`,
+    now: clock,
 
     /** POST /orders: Montonio's uuid and the page to send the payer to. Throws a MontonioError. */
     async createOrder(order: OrderRequest): Promise<{ uuid: string; paymentUrl: string }> {
@@ -128,7 +162,12 @@ export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch =
         currency: "EUR",
         grandTotal: amount,
         locale: order.locale,
-        payment: { method: "paymentInitiation", amount, currency: "EUR", methodOptions: { paymentDescription: `SASSYGAME ${order.reference}` } },
+        payment: {
+          method: METHOD_NAMES[order.method],
+          amount,
+          currency: "EUR",
+          ...(order.method === "bank" ? { methodOptions: { paymentDescription: `SASSYGAME ${order.reference}` } } : {}),
+        },
       };
       const data = signHs256(claims, config.secretKey, { expiresInSeconds: POST_TOKEN_SEC, nowSec: nowSec() });
       const res = await call("create", `${config.baseUrl}/orders`, {
@@ -155,31 +194,22 @@ export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch =
     async fetchOrder(uuid: string): Promise<OrderSnapshot | null> {
       const id = uuid.trim();
       if (!UUID.test(id)) return null;
-      const bearer = signHs256({ accessKey: config.accessKey }, config.secretKey, { expiresInSeconds: GET_TOKEN_SEC, nowSec: nowSec() });
-      let res: { status: number; body: string };
-      try {
-        res = await call("fetch", `${config.baseUrl}/orders/${encodeURIComponent(id)}`, { headers: { accept: "application/json", authorization: `Bearer ${bearer}` } });
-      } catch (e) {
-        logFailure("[payments] GET /orders: no answer", e);
-        return null;
-      }
-      if (res.status !== 200) {
-        logNote(`[payments] GET /orders: HTTP ${res.status}`);
-        return null;
-      }
-      try {
-        const body = JSON.parse(res.body) as Record<string, unknown> | null;
-        if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
-        return {
-          uuid: text(body.uuid) || id,
-          reference: text(body.merchantReference),
-          status: mapMontonioStatus(body.paymentStatus),
-          amountCents: toCents(body.grandTotal),
-          currency: text(body.currency) || null,
-        };
-      } catch {
-        return null;
-      }
+      const body = await get(`/orders/${encodeURIComponent(id)}`, "/orders");
+      if (!body) return null;
+      return {
+        uuid: text(body.uuid) || id,
+        reference: text(body.merchantReference),
+        status: mapMontonioStatus(body.paymentStatus),
+        amountCents: toCents(body.grandTotal),
+        currency: text(body.currency) || null,
+      };
+    },
+
+    /** GET /stores/payment-methods: which of our methods the store has switched on (it may be none), or null without a readable answer. */
+    async fetchMethods(): Promise<PaymentMethod[] | null> {
+      const list = (await get("/stores/payment-methods", "/stores/payment-methods", METHODS_TIMEOUT_MS))?.paymentMethods;
+      if (typeof list !== "object" || list === null) return null;
+      return PAYMENT_METHODS.filter((m) => Boolean((list as Record<string, unknown>)[METHOD_NAMES[m]]));
     },
 
     /** The facts of an order token. Throws a JwtError when it cannot be trusted. */
@@ -202,12 +232,17 @@ export function montonioClient(config: MontonioConfig, fetchImpl: typeof fetch =
 
 export type MontonioClient = ReturnType<typeof montonioClient>;
 
+/** What a store was last heard to take, and when to ask again. */
+type Known = Map<string, { methods: readonly PaymentMethod[]; askAgainAt: number }>;
+/** This process's memory of it: a provider is made anew for every request. */
+const knownMethods: Known = new Map();
+
 /**
  * Montonio as the app's payment provider. A token is trusted as it is when it names our access key and is not expired; otherwise
  * (in doubt) Montonio is asked with GET /orders/:uuid and its answer is used, and no answer is "unconfirmed".
  */
-export function montonioProvider(opts: { client: MontonioClient; referencePrefix: string; siteUrl: string }): PaymentProvider {
-  const { client, siteUrl } = opts;
+export function montonioProvider(opts: { client: MontonioClient; referencePrefix: string; siteUrl: string; known?: Known }): PaymentProvider {
+  const { client, siteUrl, known = knownMethods } = opts;
 
   async function verifyToken(raw: string): Promise<Verified> {
     let token: OrderToken;
@@ -230,11 +265,23 @@ export function montonioProvider(opts: { client: MontonioClient; referencePrefix
     name: "montonio",
     referencePrefix: opts.referencePrefix,
 
-    async createPayment(order: Order) {
+    // Asked once in ten minutes. While Montonio does not answer, the last answer stands (without one: the bank alone, as a
+    // card that may not work is worse than none) and it is asked again a minute later.
+    async methods() {
+      const last = known.get(client.store);
+      if (last && client.now() < last.askAgainAt) return last.methods;
+      const heard = await client.fetchMethods();
+      const methods: readonly PaymentMethod[] = heard ? (heard.length ? heard : ["bank"]) : (last?.methods ?? ["bank"]);
+      known.set(client.store, { methods, askAgainAt: client.now() + (heard ? METHODS_FRESH_MS : METHODS_RETRY_MS) });
+      return methods;
+    },
+
+    async createPayment(order: Order, method: PaymentMethod) {
       const locale = isLocale(order.locale) ? order.locale : "et";
       const created = await client.createOrder({
         reference: order.reference,
         amountCents: order.amountCents,
+        method,
         locale,
         returnUrl: `${siteUrl}${routes.checkoutReturn(locale)}`,
         notificationUrl: `${siteUrl}/api/payments/notify`,
