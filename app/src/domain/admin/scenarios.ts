@@ -107,7 +107,7 @@ async function scenarioSlugTaken(db: Q, packId: string, slug: string, exceptId?:
   return !!row;
 }
 
-const SLUG_TAKEN = { slug: "Selles pakis on see slug juba kasutusel." };
+const SLUG_TAKEN = { slug: "Sama paki kahel stsenaariumil ei saa olla sama aadress. Vali teine." };
 
 export async function createScenario(db: Q, packId: string, input: ScenarioInput): Promise<FormResult<{ id: string }>> {
   if (await scenarioSlugTaken(db, packId, input.slug)) return fail(SLUG_TAKEN);

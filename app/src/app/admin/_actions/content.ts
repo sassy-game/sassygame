@@ -48,7 +48,7 @@ export async function savePageAction(key: string, fd: FormData): Promise<ActionR
     if (isAutosave(fd)) fd.delete("material");
     const parsed = parsePage(formObject(fd));
     if (!parsed.ok) return invalid(parsed.errors);
-    const version = await savePage(db, key, parsed.value);
-    return { ok: true, message: parsed.value.material ? `Salvestatud, uus versioon ${version}.` : `Salvestatud (versioon ${version}).` };
+    await savePage(db, key, parsed.value);
+    return { ok: true, message: "Salvestatud." };
   }, fd);
 }

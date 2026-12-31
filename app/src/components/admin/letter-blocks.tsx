@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { photo } from "@/components/photo/photos";
-import { MAX_BLOCKS, MAX_PACKS, TEXT_MAX, type BlockKind, type CampaignBlock, type Target } from "@/domain/campaign-blocks";
+import { keptBlocks, MAX_BLOCKS, MAX_PACKS, TEXT_MAX, type BlockKind, type CampaignBlock, type Target } from "@/domain/campaign-blocks";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { pick, type I18n } from "@/i18n/field";
 import { useBlockDrag } from "./block-drag";
@@ -12,6 +12,7 @@ import { useAdminForm } from "./form-context";
 import { Icon } from "./icons";
 import { useFlip } from "./motion";
 import { oursIn, PhotoPicker, photoSrc } from "./photo-picker";
+import { useRestore } from "./use-restore";
 import styles from "./admin.module.css";
 import table from "./card-table.module.css";
 import css from "./letter-blocks.module.css";
@@ -22,7 +23,7 @@ import css from "./letter-blocks.module.css";
 // fields stay in the form while it is closed: "order[]" lists the parts from the top, a part's own fields are named
 // "b.<part>.<field>" (domain/campaigns.ts reads them back).
 
-const LABEL: Record<BlockKind, string> = { picture: "Pilt", heading: "Pealkiri", text: "Tekst", packs: "Mängud", code: "Sooduskood", button: "Nupp" };
+const LABEL: Record<BlockKind, string> = { picture: "Pilt", heading: "Pealkiri", text: "Tekst", packs: "Pakid", code: "Sooduskood", button: "Nupp" };
 const ADD: BlockKind[] = ["picture", "heading", "text", "packs", "code", "button"];
 const UNDO_MS = 7000;
 
@@ -89,7 +90,7 @@ function sayBlock(b: CampaignBlock, lang: Locale, o: BlockOptions): { text: stri
     }
     case "packs": {
       const names = b.packIds.flatMap((id) => nameOf(o.packs, id) ?? []);
-      return names.length ? { text: names.join(", ") } : { text: "Vali mängud", empty: true };
+      return names.length ? { text: names.join(", ") } : { text: "Vali pakid", empty: true };
     }
     case "code": {
       const name = b.codeId && nameOf(o.codes, b.codeId);
@@ -120,6 +121,10 @@ export function LetterBlocks({ defaultValue, options }: { defaultValue: Campaign
     setBlocks(next);
   };
   const drag = useBlockDrag(list, move);
+  // parts added without a connection come back with the form's kept values
+  useRestore(list, (values, entries) => {
+    if (values("order[]")?.length) setBlocks(keptBlocks(entries));
+  });
 
   // adding, moving, removing a part and choosing a photo fire no input event: tell the form (compared, so a re-run does
   // nothing); what is typed tells it by itself
@@ -188,7 +193,7 @@ export function LetterBlocks({ defaultValue, options }: { defaultValue: Campaign
         <span>Lisa:</span>
         {ADD.map((is) => (
           <button key={is} type="button" className={styles.chipLink} disabled={full} onClick={() => add(is)}>
-            {is === "packs" ? "Mäng" : LABEL[is]}
+            {LABEL[is]}
           </button>
         ))}
         {full ? <span>Ühes kirjas saab olla kuni {MAX_BLOCKS} osa.</span> : null}
@@ -295,7 +300,7 @@ function Fields({ first, name, options, onPhoto }: { first: CampaignBlock; name:
     case "text":
       return <I18nInput name={`${name}.text`} label="Tekst" defaultValue={start.text} multiline rows={4} maxLength={TEXT_MAX.text} hint="Tühi rida alustab uut lõiku." />;
     case "packs":
-      return <MultiCheck name={`${name}.packIds`} label={`Vali kuni ${MAX_PACKS} mängu`} options={options.packs} defaultValues={start.packIds} hint="Kirjas on iga mäng oma pildi ja hinnaga. Vajutades avaneb selle mängu leht." />;
+      return <MultiCheck name={`${name}.packIds`} label={`Vali kuni ${MAX_PACKS} pakki`} options={options.packs} defaultValues={start.packIds} hint="Kirjas on iga pakk oma pildi ja hinnaga. Vajutades avaneb selle paki leht." />;
     case "code":
       return (
         <SelectInput

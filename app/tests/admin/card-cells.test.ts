@@ -81,6 +81,18 @@ describe("createCardFromRow", () => {
     expect(task.ok && task.value.position).toBe(1);
   });
 
+  test("sent again after a lost answer: one card, with what the row says now", async () => {
+    const [pack, other] = [await makePack(db), await makePack(db)];
+    const row = (value: string) => ({ id: crypto.randomUUID(), type: "question" as const, level: 1, cells: [{ field: "body" as const, locale: "et" as const, value }] });
+    const first = row("Üks");
+    expect(await createCardFromRow(db, pack.id, first)).toMatchObject({ ok: true, value: { id: first.id } });
+    expect(await createCardFromRow(db, pack.id, { ...first, level: 3, cells: row("Üks, uuem").cells })).toMatchObject({ ok: true, value: { id: first.id, level: 3 } });
+    expect((await tableCards(db, pack.id)).map((c) => c.body.et)).toEqual(["Üks, uuem"]);
+    // the id of another pack's card changes nothing there
+    expect((await createCardFromRow(db, other.id, first)).ok).toBe(false);
+    expect((await tableCards(db, pack.id)).map((c) => c.body.et)).toEqual(["Üks, uuem"]);
+  });
+
   test("right after a given card, the rest move down", async () => {
     const pack = await makePack(db);
     const a = await addCard(db, pack.id, q("A"));
@@ -117,6 +129,8 @@ describe("order, copy, undo", () => {
     const after = await tableCards(db, pack.id);
     expect(after.map((c) => c.body.et)).toEqual(["1", "2", "2", "3", "4"]);
     expect(after.map((c) => c.position)).toEqual([0, 1, 2, 3, 4]);
-    expect((await restoreCard(db, pack.id, before)).ok).toBe(false);
+    // asked again after a lost answer: it is there, once
+    expect((await restoreCard(db, pack.id, before)).ok).toBe(true);
+    expect(await tableCards(db, pack.id)).toHaveLength(5);
   });
 });

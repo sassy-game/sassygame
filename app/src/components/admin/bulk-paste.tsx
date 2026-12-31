@@ -77,7 +77,7 @@ export function BulkPasteFields({ types, existing }: { types: Option[]; existing
               <input type="hidden" name="type" value={type} />
             )}
             <div className="sg-field">
-              <label htmlFor={`${id}-level`}>Tase (vaikimisi)</label>
+              <label htmlFor={`${id}-level`}>Tase, kui rea ees numbrit pole</label>
               <select id={`${id}-level`} name="level" className="sg-select" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -108,7 +108,7 @@ export function BulkPasteFields({ types, existing }: { types: Option[]; existing
               {FORMAT[type]} Tühjad read jäetakse vahele. Rea ees <span className={styles.code}>[3]</span> annab kaardile taseme 3. Tekst läheb {LANG[lang]} keelde.
             </>
           ) : (
-            <>Iga rida täidab järjest ühe olemasoleva kaardi {LANG[lang]} teksti. Valiku- ja arvamiskaardil kasuta samu „|“ eraldajaid. Tühjad read jäetakse vahele.</>
+            <>Iga rida täidab järjest ühe olemasoleva kaardi {LANG[lang]} teksti. Valiku- ja arvamiskaardil pane variantide vahele püstkriips |, nagu lisades. Tühjad read jäetakse vahele.</>
           )}
         </span>
         <FieldError name="text" />

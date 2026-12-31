@@ -163,7 +163,7 @@ export function AdminShell({
               <nav className={styles.nav}>
                 {SECTIONS.map((s, i) => (
                   <div key={s.href} className={styles.navItem}>
-                    {s.group && s.group !== SECTIONS[i - 1]?.group ? <h3 className={styles.navGroup}>{s.group}</h3> : null}
+                    {s.group && s.group !== SECTIONS[i - 1]?.group ? <p className={styles.navGroup}>{s.group}</p> : null}
                     <Link href={s.href} aria-current={current(s.href) ? "page" : undefined} title={s.label}>
                       <Icon name={s.icon} />
                       <span className={styles.navLabel}>{s.label}</span>
@@ -182,7 +182,7 @@ export function AdminShell({
                 <span className={styles.sideEmail}>{email}</span>
                 <Link href="/et">
                   <Icon name="home" size={16} />
-                  <span className={styles.navLabel}>Avalehele</span>
+                  <span className={styles.navLabel}>Ava sait</span>
                 </Link>
               </div>
             </aside>

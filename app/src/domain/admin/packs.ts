@@ -34,7 +34,7 @@ export const RESERVED_PACK_SLUGS: ReadonlySet<string> = new Set(["return", "mock
 
 const packFields = z.object({
     // /checkout/return, /checkout/mock/… and /checkout/bundle are pages of their own: a pack with such a slug could never be bought.
-    slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "See slug on rakenduse enda jaoks, vali teine."),
+    slug: slugField.refine((s) => !RESERVED_PACK_SLUGS.has(s), "Seda aadressi kasutab sait ise. Vali teine."),
     kind: z.enum(OFFERED_KINDS, { error: "Vali paki tüüp." }),
     title: i18nField({ required: true, max: 120 }),
     tagline: i18nField({ max: 200 }),
@@ -69,7 +69,7 @@ export async function packSlugTaken(db: Q, slug: string, exceptId?: string | nul
   return !!row;
 }
 
-const SLUG_TAKEN = { slug: "See slug on juba kasutusel." };
+const SLUG_TAKEN = { slug: "See aadress on juba kasutusel. Vali teine." };
 
 /** Creates a pack at the end of the order. */
 export async function createPack(db: Q, input: PackInput, now = new Date()): Promise<FormResult<{ id: string }>> {

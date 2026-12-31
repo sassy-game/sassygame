@@ -7,6 +7,8 @@ import { createDraftScenarioAction, deleteScenarioAction, moveScenarioAction } f
 import { RatingShort } from "@/components/admin/rating";
 import type { Score } from "@/domain/ratings";
 
+const nameOf = (s: Scenario) => pick(s.title, "et") || "Nimetu stsenaarium";
+
 /** The scenarios of a GAME ROOM pack, in order. */
 export function ScenariosSection({ packId, scenarios, scores }: { packId: string; scenarios: Scenario[]; scores: Map<string, Score> }) {
   return (
@@ -35,10 +37,10 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
                 <tr key={s.id}>
                   <td className={ui.nowrap} data-tools>
                     <span className={ui.row} style={{ gap: "0.25rem", flexWrap: "nowrap" }}>
-                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "up")} title="Üles" disabled={i === 0}>
+                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "up")} title={`Liiguta üles: ${nameOf(s)}`} disabled={i === 0}>
                         ↑
                       </ActionButton>
-                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "down")} title="Alla" disabled={i === scenarios.length - 1}>
+                      <ActionButton action={moveScenarioAction.bind(null, packId, s.id, "down")} title={`Liiguta alla: ${nameOf(s)}`} disabled={i === scenarios.length - 1}>
                         ↓
                       </ActionButton>
                     </span>
@@ -46,9 +48,8 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
                   {/* order: on a phone the title comes first (desktop table cells ignore it) */}
                   <td data-main style={{ order: -1 }}>
                     <Link href={`/admin/packs/${packId}/scenarios/${s.id}`} style={{ fontWeight: 600 }}>
-                      {pick(s.title, "et") || "Nimetu stsenaarium"}
+                      {nameOf(s)}
                     </Link>
-                    <div className={`${ui.small} ${ui.faint} ${ui.mono}`}>{s.slug}</div>
                   </td>
                   <td className={ui.nowrap}>{s.timerMinMinutes !== null ? `${s.timerMinMinutes}–${s.timerMaxMinutes} min` : "–"}</td>
                   <td>
@@ -56,7 +57,7 @@ export function ScenariosSection({ packId, scenarios, scores }: { packId: string
                   </td>
                   <td data-label="Hinnang">{scores.get(s.id) ? <RatingShort score={scores.get(s.id)} /> : null}</td>
                   <td className={ui.num} data-tools>
-                    <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title="Kustuta" danger confirm={`Kustutada stsenaarium „${pick(s.title, "et") || "Nimetu stsenaarium"}“?`}>
+                    <ActionButton action={deleteScenarioAction.bind(null, packId, s.id, false)} title={`Kustuta: ${nameOf(s)}`} danger confirm={`Kustutada stsenaarium „${nameOf(s)}“?`}>
                       ✕
                     </ActionButton>
                   </td>

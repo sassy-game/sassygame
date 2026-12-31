@@ -126,7 +126,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             <InspectorSection title={comments.total ? `Mida mängijad kirjutasid (${comments.total})` : "Mida mängijad kirjutasid"}>
               <PlayerComments comments={comments} />
             </InspectorSection>
-            <InspectorSection title="Link" phoneTitle="Aadress">
+            <InspectorSection title="Aadress">
               <PackAddress pack={pack} />
               {pack.status === "published" ? (
                 <a className={ui.small} href={`/et/packs/${pack.slug}`} target="_blank" rel="noreferrer">

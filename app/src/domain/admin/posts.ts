@@ -51,7 +51,7 @@ export async function getPost(db: Q, id: string): Promise<Post | null> {
   return row ?? null;
 }
 
-const SLUG_TAKEN = { slug: "See slug on juba kasutusel." };
+const SLUG_TAKEN = { slug: "See aadress on juba kasutusel. Vali teine." };
 
 async function postSlugTaken(db: Q, slug: string, exceptId?: string) {
   const [row] = await db

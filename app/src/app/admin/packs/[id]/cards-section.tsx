@@ -10,7 +10,7 @@ import { CARD_TYPES_OF_KIND, WORLD_OF_KIND } from "@/domain/game-kinds";
 import { bulkCardsAction } from "../../_actions/packs";
 
 const DECK_NOTE =
-  "Väljakutsed on üks kaardipakk. Küsimused ja valikud tulevad igas mängus uues järjekorras, üllatuskaardid aga alati sellel kohal, kuhu need siin nimekirjas paned (lohista rida, et kohta muuta). Küsimus: loete ette ja räägite. Valik: A või B, mille üle arutate. Üllatuskaart: punane ülesanne sellele, kes kaardi avas; kui annad sellele kaks valikut, valib mängija, kas teeb ise või laseb partneril teha. Liiki saab vahetada rea nupuga.";
+  "Väljakutsed on üks kaardipakk. Küsimused ja valikud tulevad igas mängus uues järjekorras, üllatuskaardid aga alati sellel kohal, kuhu need siin nimekirjas paned (lohista rida, et kohta muuta). Küsimus: loete ette ja räägite. Valik: A või B, mille üle arutate. Üllatuskaart: punane ülesanne sellele, kes kaardi avas; kui annad sellele kaks valikut, valib mängija, kas teeb ise või laseb partneril teha. Tüüpi saab vahetada rea nupust.";
 
 const stored = (c: Card): StoredCard => ({ id: c.id, type: c.type, level: c.level, position: c.position, body: c.body, optionA: c.optionA, optionB: c.optionB });
 
@@ -27,7 +27,15 @@ export function CardsSection({ pack, cards }: { pack: Pack; cards: Card[] }) {
       <div className={ui.sectionHead}>
         <h2>Kaardid</h2>
       </div>
-      {note ? <p className="sg-note">{note}</p> : null}
+      {note ? (
+        <>
+          <p className={`sg-note ${ui.wideOnly}`}>{note}</p>
+          {/* a phone: the cards come first, how the pack plays is a tap away */}
+          <Disclosure summary="Kuidas see pakk mängus töötab" className={ui.phoneOnly}>
+            <p>{note}</p>
+          </Disclosure>
+        </>
+      ) : null}
 
       <CardTable packId={pack.id} types={[...types]} typeLabels={shortLabels} cards={cards.map(stored)} />
 

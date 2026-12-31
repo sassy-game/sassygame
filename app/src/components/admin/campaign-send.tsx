@@ -84,7 +84,8 @@ export function CampaignSend({
         ? createPortal(
             <Dialog
               open={open}
-              onClose={() => (doing === "send" ? undefined : setOpen(false))}
+              onClose={() => setOpen(false)}
+              busy={doing === "send"}
               title={stop ? "Kiri ei ole veel valmis" : `Saada ${people}?`}
               actions={
                 <div className={css.buttons}>

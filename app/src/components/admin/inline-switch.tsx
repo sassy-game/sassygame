@@ -21,8 +21,8 @@ export function InlineSwitch({ checked, label, action }: { checked: boolean; lab
   const save = (on: boolean) => {
     last.current = on;
     setError(null);
-    const report = (kind: "saving" | "saved" | "failed", message?: string) =>
-      hub?.set(hubId, { kind, at: Date.now(), message, el: null, retry: () => last.current !== null && save(last.current), flush: () => {} });
+    const report = (kind: "saving" | "saved" | "failed", message?: string, session?: boolean) =>
+      hub?.set(hubId, { kind, at: Date.now(), message, session, manual: true, retry: () => last.current !== null && save(last.current), flush: () => {} });
     start(async () => {
       setShown(on);
       report("saving");
@@ -32,11 +32,14 @@ export function InlineSwitch({ checked, label, action }: { checked: boolean; lab
         else {
           const message = Object.values(r?.errors ?? {})[0] ?? "Ei salvestatud.";
           setError(message);
-          report("failed", message);
+          // refused, with the reason beside the switch: it is back as it was, and nothing waits
+          if (r?.retry || r?.session) report("failed", message, r.session);
+          else hub?.remove(hubId);
         }
       } catch {
-        setError("Ei salvestatud. Kontrolli ühendust.");
-        report("failed", "Ei salvestatud.");
+        const message = "Ei salvestatud. Kontrolli ühendust.";
+        setError(message);
+        report("failed", message);
       }
     });
   };

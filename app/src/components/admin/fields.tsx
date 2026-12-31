@@ -15,7 +15,7 @@ export function FieldError({ name, id }: { name: string; id?: string }) {
   const { errors } = useAdminForm();
   const message = errors[name];
   return message ? (
-    <span id={id} className={styles.fieldError}>
+    <span id={id} role="alert" className={styles.fieldError}>
       {message}
     </span>
   ) : null;
@@ -25,7 +25,7 @@ export function FieldError({ name, id }: { name: string; id?: string }) {
 export function PrefixErrors({ prefix }: { prefix: string }) {
   const { errors } = useAdminForm();
   const messages = [...new Set(Object.entries(errors).filter(([k]) => k === prefix || k.startsWith(`${prefix}.`)).map(([, m]) => m))];
-  return messages.length ? <span className={styles.fieldError}>{messages.join("\n")}</span> : null;
+  return messages.length ? <span role="alert" className={styles.fieldError}>{messages.join("\n")}</span> : null;
 }
 
 /** The form's own message ("_"), for forms that put it somewhere else too. */
@@ -132,14 +132,14 @@ export function TextArea({ name, label, hint, className, defaultValue, rows = 4,
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}
-        aria-describedby={hint ? `${id}-h` : undefined}
+        aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
       />
       {hint ? (
         <span id={`${id}-h`} className={styles.hint}>
           {hint}
         </span>
       ) : null}
-      <FieldError name={name} />
+      <FieldError name={name} id={`${id}-e`} />
     </div>
   );
 }
@@ -173,6 +173,7 @@ export function SelectInput({
         {...(value !== undefined ? { value } : { defaultValue: defaultValue ?? "" })}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-e` : undefined}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -181,7 +182,7 @@ export function SelectInput({
         ))}
       </select>
       {hint ? <span className={styles.hint}>{hint}</span> : null}
-      <FieldError name={name} />
+      <FieldError name={name} id={`${id}-e`} />
     </div>
   );
 }
@@ -205,7 +206,7 @@ export function MultiCheck({ name, label, hint, options, defaultValues }: Common
   return (
     <fieldset className={styles.fieldset}>
       <legend>{label}</legend>
-      <div className={styles.checks}>
+      <div className={styles.tickList}>
         {options.map((o) => (
           <label key={o.value} className="sg-check">
             <input type="checkbox" name={`${name}[]`} value={o.value} defaultChecked={on.has(o.value)} />
@@ -300,6 +301,7 @@ export function I18nInput({
           placeholder: l === "et" ? placeholder : undefined,
           autoFocus: autoFocus && l === "et",
           "aria-invalid": errorOf(l) ? true : undefined,
+          "aria-describedby": errorOf(l) ? `${id}-${l}-error` : undefined,
           "aria-label": `${typeof label === "string" ? label : "Tekst"} (${LANG_NAME[l]})`,
           onInput: (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             const has = !!e.currentTarget.value.trim();
@@ -315,12 +317,12 @@ export function I18nInput({
       {hint ? <span className={styles.hint}>{hint}</span> : null}
       {LOCALES.map((l) =>
         errorOf(l) ? (
-          <span key={l} className={styles.fieldError}>
+          <span key={l} id={`${id}-${l}-error`} role="alert" className={styles.fieldError}>
             {l.toUpperCase()}: {errorOf(l)}
           </span>
         ) : null,
       )}
-      {ownError ? <span className={styles.fieldError}>{ownError}</span> : null}
+      {ownError ? <span role="alert" className={styles.fieldError}>{ownError}</span> : null}
     </div>
   );
 }
@@ -374,7 +376,7 @@ export function LockedField({
       inputMode={inputMode}
       autoComplete="off"
       aria-invalid={error ? true : undefined}
-      aria-describedby={hint ? `${id}-h` : undefined}
+      aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
       ref={ref}
     />
   );
@@ -408,7 +410,7 @@ export function LockedField({
           {hint}
         </span>
       ) : null}
-      <FieldError name={name} />
+      <FieldError name={name} id={`${id}-e`} />
     </div>
   );
 }

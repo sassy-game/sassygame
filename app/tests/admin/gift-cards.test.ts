@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test } from "vitest";
+import { looksLikeGiftCode } from "@/app/admin/gift-cards/gift-code";
 import type { Db } from "@/db/client";
 import { giftCards } from "@/db/schema";
 import { dashboard } from "@/domain/admin/dashboard";
-import { giftState, giveGiftCard, listGiftCards, saveGiftCard, saveGiftShop, stopGiftCard } from "@/domain/admin/gift-cards";
+import { giftCardByCode, giftState, giveGiftCard, listGiftCards, saveGiftCard, saveGiftShop, stopGiftCard } from "@/domain/admin/gift-cards";
 import { grantOrderPack, listOrders, refundOrder } from "@/domain/admin/orders";
 import { creatorSalesReport } from "@/domain/admin/reports";
 import { searchEverywhere } from "@/domain/admin/search";
@@ -187,5 +188,21 @@ describe("a bought card everywhere else in the admin", () => {
     expect(await grantOrderPack(db, order.id)).toMatchObject({ ok: false });
     expect(await refundOrder(db, order.id)).toMatchObject({ ok: true, message: expect.stringContaining("Sellest oli juba kasutatud") });
     expect(giftState((await listGiftCards(db, card.code)).rows[0].card)).toBe("void");
+  });
+});
+
+describe("finding a card by its code", () => {
+  test("a code is told from an order number, a name and an address", () => {
+    for (const q of ["SG-7KQ4-M9XP", "sg7kq4m9xp", " SG 7KQ4 M9XP "]) expect(looksLikeGiftCode(q)).toBe("whole");
+    for (const q of ["SG-7K", "SG-7KQ4-M9X"]) expect(looksLikeGiftCode(q)).toBe("part");
+    for (const q of ["", "SG", "SG-1042", "SGA-5003", "SGL-45143986", "mari@example.com", "M9XP", "SG-7KQ4-M9XPQQ"]) expect(looksLikeGiftCode(q)).toBe(null);
+  });
+
+  test("the whole code only, and only a card that is in use", async () => {
+    const card = await give();
+    expect(await giftCardByCode(db, card.code.toLowerCase().replaceAll("-", " "))).toBe(card.id);
+    expect(await giftCardByCode(db, card.code.slice(0, 7))).toBeNull();
+    await db.update(giftCards).set({ activatedAt: null }).where(eq(giftCards.id, card.id));
+    expect(await giftCardByCode(db, card.code)).toBeNull();
   });
 });

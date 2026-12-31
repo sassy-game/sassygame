@@ -37,8 +37,8 @@ type Props = {
 
 export function AdminForm(props: Props) {
   if (props.autosave) {
-    const { action, children, langSwitch, inlineBar, extra, id } = props;
-    return <AutosaveForm {...{ action, langSwitch, inlineBar, extra, id }}>{children}</AutosaveForm>;
+    const { action, children, langSwitch, extra, id } = props;
+    return <AutosaveForm {...{ action, langSwitch, extra, id }}>{children}</AutosaveForm>;
   }
   return <ExplicitForm {...props} />;
 }
@@ -52,7 +52,7 @@ function ExplicitForm({ action, children, submitLabel = "Salvesta", reset = fals
       } catch (e) {
         // a redirect is not an error: let React and Next handle it
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_")) throw e;
-        result = { ok: false, errors: { _: "Ühendus katkes või sessioon aegus. Laadi leht uuesti." } };
+        result = { ok: false, errors: { _: "Ei õnnestunud. Tekst on siin alles: proovi uuesti." } };
       }
       return { result, saved: prev.saved + (result?.ok ? 1 : 0) };
     },
@@ -207,7 +207,7 @@ export function ActionButton({
       return await action(fd);
     } catch (e) {
       if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_")) throw e;
-      return { ok: false, errors: { _: "Ei õnnestunud. Laadi leht uuesti." } };
+      return { ok: false, errors: { _: "Ei õnnestunud. Kontrolli ühendust ja proovi uuesti." } };
     }
   }, null);
   const error = state && !state.ok ? Object.values(state.errors ?? {})[0] : null;

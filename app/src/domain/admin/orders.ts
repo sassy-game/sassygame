@@ -192,14 +192,15 @@ export async function paidTwice(db: Q): Promise<string[][]> {
   const who = sql`coalesce(${orders.userId}::text, ${orders.email})`;
   const pack = sql`coalesce(${orders.packId}, ${orderPacks.packId})`;
   const rows = await db
-    .select({ references: sql<string[]>`array_agg(${orders.reference} order by ${orders.createdAt}, ${orders.id})` })
+    // as one text: the driver hands a Postgres array over unread
+    .select({ references: sql<string>`string_agg(${orders.reference}, ',' order by ${orders.createdAt}, ${orders.id})` })
     .from(orders)
     .leftJoin(orderPacks, eq(orderPacks.orderId, orders.id))
     .where(and(openedPacks, sql`${pack} is not null`))
     .groupBy(who, pack)
     .having(sql`count(*) > 1`);
   // two bundles of the same three are one double payment, not three
-  return [...new Map(rows.map((r) => [r.references.join(), r.references])).values()];
+  return [...new Set(rows.map((r) => r.references))].map((x) => x.split(","));
 }
 
 /** An unpaid order closes by itself within the hour (Montonio's half an hour and its notice); after that it is worth a look. */

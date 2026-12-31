@@ -25,8 +25,6 @@ export default async function PagesPage() {
           <thead>
             <tr>
               <th>Leht</th>
-              <th>Võti</th>
-              <th className={ui.num}>Versioon</th>
               <th>Muudetud</th>
               <th>Keeled</th>
             </tr>
@@ -41,9 +39,7 @@ export default async function PagesPage() {
                       {PAGE_LABEL[key]}
                     </Link>
                   </td>
-                  <td className={ui.mono}>{key}</td>
-                  <td className={ui.num}>{p ? p.version : <Badge tone="warn">loomata</Badge>}</td>
-                  <td className={ui.nowrap}>{fmtDateTime(p?.updatedAt)}</td>
+                  <td className={ui.nowrap}>{p ? fmtDateTime(p.updatedAt) : <Badge tone="warn">loomata</Badge>}</td>
                   <td>{p ? <Langs values={[p.title, p.body]} /> : "–"}</td>
                 </tr>
               );
@@ -65,7 +61,7 @@ export default async function PagesPage() {
                   <Link href={`/admin/pages/${key}`} className={ui.rowLink}>
                     {PAGE_LABEL[key]}
                   </Link>
-                  <span className={ui.rowSub}>{p ? `versioon ${p.version}, muudetud ${fmtDate(p.updatedAt)}` : "Lehte pole veel loodud"}</span>
+                  <span className={ui.rowSub}>{p ? `Muudetud ${fmtDate(p.updatedAt)}` : "Lehte pole veel loodud"}</span>
                   {c ? <Meters done={c} total={c.total} unit="pealkiri ja tekst" /> : null}
                 </span>
                 {!p ? (

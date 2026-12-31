@@ -12,7 +12,7 @@ import { TextInput } from "@/components/admin/fields";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
 import { ServerSearch } from "@/components/admin/server-search";
-import { Badge, Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
+import { Badge, Email, Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { serverEnv } from "@/server/env";
@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Tellimused" };
 
 const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 84px minmax(90px, 0.9fr) 116px 40px";
 // a middle-sized screen leaves out Viide and "Kood · looja" (they are in the open row)
-const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 80px 112px 40px";
+const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 96px 108px 40px";
 const PROVIDER: Record<string, string> = { montonio: "Montonio", mock: "testmakse", free: "tasuta koodiga", gift_card: "kinkekaart" };
 const SOURCE: Record<string, string> = { purchase: "ostetud", free: "tasuta", admin: "haldaja andis" };
 
@@ -147,7 +147,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
             {order.reference}
           </span>
           <span data-main className={`${ui.rowMain} ${ui.clip}`}>
-            {order.email}
+            <Email>{order.email}</Email>
           </span>
           <span data-detail className={ui.clip}>
             {boughtLabel({ order, packs }, bundle ? bundleName : null)}

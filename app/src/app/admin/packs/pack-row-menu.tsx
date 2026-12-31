@@ -21,6 +21,8 @@ export function PackRowMenu({
   checks,
   setStatus,
   remove,
+  moveUp,
+  moveDown,
 }: {
   title: string;
   status: ContentStatus;
@@ -31,6 +33,9 @@ export function PackRowMenu({
   checks: () => Promise<QuietResult<PublishChecks>>;
   setStatus: (status: ContentStatus) => Promise<ActionResult>;
   remove: () => Promise<ActionResult>;
+  /** To the place above or below in the list as it is shown; null at its end. On a phone the only way: it has no drag. */
+  moveUp: (() => Promise<ActionResult>) | null;
+  moveDown: (() => Promise<ActionResult>) | null;
 }) {
   const [open, setOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
@@ -73,11 +78,14 @@ export function PackRowMenu({
   const del = async () => {
     close(false);
     const answer = await ask({ title: `Kustutada „${title}“?`, body: "Pakk koos kaartide ja stsenaariumidega kustutatakse jäädavalt.", confirmLabel: "Kustuta", danger: true });
-    if (!answer.yes) return;
+    if (answer.yes) run(remove);
+  };
+
+  const run = (work: () => Promise<ActionResult>) => {
     setError(null);
     start(async () => {
       try {
-        const r = await remove();
+        const r = await work();
         if (!r.ok) setError(Object.values(r.errors ?? {})[0] ?? "Ei õnnestunud.");
       } catch {
         setError("Ei õnnestunud. Kontrolli ühendust.");
@@ -123,6 +131,24 @@ export function PackRowMenu({
           >
             {statusLabel("pack", status)}
           </button>
+          {[
+            [moveUp, "Liiguta üles"] as const,
+            [moveDown, "Liiguta alla"] as const,
+          ].map(([go, label]) =>
+            go ? (
+              <button
+                key={label}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  close();
+                  run(go);
+                }}
+              >
+                {label}
+              </button>
+            ) : null,
+          )}
           <button type="button" role="menuitem" data-danger aria-disabled={deleteBlocked ? "true" : undefined} onClick={deleteBlocked ? undefined : del}>
             Kustuta
           </button>

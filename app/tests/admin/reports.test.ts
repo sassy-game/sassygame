@@ -83,7 +83,7 @@ describe("creator sales report", () => {
     });
     expect(csv.startsWith("﻿")).toBe(true);
     const lines = csv.slice(1).trimEnd().split("\r\n");
-    expect(lines[0]).toBe("Kuu;Looja;Slug;Tellimusi;Müük (EUR);Vahendustasu %;Vahendustasu (EUR)");
+    expect(lines[0]).toBe("Kuu;Looja;Lingi lõpp;Tellimusi;Müük (EUR);Vahendustasu %;Vahendustasu (EUR)");
     expect(lines[1]).toBe('2026-11;"Anna ""A""; podcast";anna;2;13,11;15;1,97');
     expect(lines[2]).toBe("2026-11;'=cmd;y;1;0,05;20;0,01");
     expect(lines[3]).toBe("Kokku;;;3;13,16;;1,98");

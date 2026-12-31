@@ -23,7 +23,7 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
     <>
       <PageHead title={PAGE_LABEL[key]} crumb={{ href: "/admin/pages", label: "Lehed" }}>
         <span className={`${ui.small} ${ui.muted}`}>
-          {page ? `Versioon ${page.version} · muudetud ${fmtDateTime(page.updatedAt)}` : "Lehte pole veel loodud"}
+          {page ? `Muudetud ${fmtDateTime(page.updatedAt)}` : "Lehte pole veel loodud"}
         </span>
         <a className="sg-btn sg-btn--ghost" href={`/et/legal/${key}`} target="_blank" rel="noreferrer">
           Vaata ↗
@@ -39,7 +39,7 @@ export default async function PageEditor({ params }: { params: Promise<{ key: st
             <ExplicitSaveButton
               name="material"
               confirm="Küsida kõigilt uuesti nõusolekut?"
-              confirmBody={`Versioon tõuseb (${(page?.version ?? 1) + 1}) ja inimesed nõustuvad uue versiooniga järgmisel sisselogimisel.`}
+              confirmBody="Järgmisel sisselogimisel küsitakse igaühelt nõusolekut uue tekstiga. Seda ei saa tagasi võtta."
               confirmLabel="Jah, küsi uuesti"
             >
               Oluline muudatus: küsi uuesti nõusolekut

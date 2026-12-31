@@ -8,8 +8,8 @@ import { isReminderKind, saveReminderForm, switchReminder } from "@/domain/remin
 import { isLocale } from "@/i18n/config";
 import { logFailure } from "@/server/log";
 import { sampleLetter } from "@/server/mails/sample";
-import { adminAction, invalid, toResult } from "../_lib/action";
-import { requireAdmin } from "../_lib/guard";
+import { adminAction, invalid, signedOut, toResult } from "../_lib/action";
+import { actionAdmin } from "../_lib/guard";
 import { sendProof } from "../_lib/proof";
 
 // Kirjad: each letter's words and the company's details save themselves; the picture beside a letter follows the typing.
@@ -40,7 +40,7 @@ export async function saveCompanyAction(fd: FormData): Promise<ActionResult> {
 
 /** The letter with the words as typed, for the picture beside the form; null when it cannot be drawn. */
 export async function previewMailAction(kind: string, lang: string, fd: FormData): Promise<{ subject: string; html: string } | null> {
-  await requireAdmin();
+  if (!(await actionAdmin())) return null;
   const typed = parseMailTexts(formObject(fd));
   if (!isMailKind(kind) || !isLocale(lang) || !typed.ok) return null;
   try {
@@ -54,7 +54,8 @@ export async function previewMailAction(kind: string, lang: string, fd: FormData
 
 /** "Saada proov mulle": the letter with the words as typed, to the signed-in admin's own address and nobody else's. */
 export async function sendProofAction(kind: string, lang: string, fd: FormData): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await actionAdmin();
+  if (!admin) return signedOut();
   const typed = parseMailTexts(formObject(fd));
   if (!isMailKind(kind) || !isLocale(lang) || !typed.ok) return invalid({ _: "Paranda enne punaselt märgitud väljad." });
   return sendProof(admin, async (db) => {

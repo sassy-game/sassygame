@@ -11,6 +11,7 @@ import {
   GIFT_SENDER_MAX,
   giftMailKey,
   newGiftCode,
+  normalizeGiftCode,
   parseGiftForm,
   saveGiftSettings,
   type GiftCard,
@@ -43,6 +44,14 @@ export const GIFTS_SHOWN = 100;
  * its dashes), the two people, the buyer's e-mail, the order's reference and the owner's note. `cardId` is one card, for
  * links from elsewhere in the admin: a code is as good as money, so no link carries it in its address.
  */
+/** The card with this very code, as the owner typed or pasted it; null when there is none. */
+export async function giftCardByCode(db: Q, input: unknown): Promise<string | null> {
+  const code = normalizeGiftCode(input);
+  if (!code) return null;
+  const [r] = await db.select({ id: giftCards.id }).from(giftCards).where(and(eq(giftCards.code, code), isNotNull(giftCards.activatedAt))).limit(1);
+  return r?.id ?? null;
+}
+
 export async function listGiftCards(db: Q, q?: string, cardId?: string) {
   const pattern = q ? containsPattern(q) : null;
   const bare = q?.replace(/[\s-]+/g, "") ?? "";

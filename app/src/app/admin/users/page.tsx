@@ -10,7 +10,7 @@ import { SelectInput } from "@/components/admin/fields";
 import { RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
 import { ServerSearch } from "@/components/admin/server-search";
-import { Badge, Empty, euro, OrderBadge, PageHead, ui, type Tone } from "@/components/admin/ui";
+import { Badge, Email, Empty, euro, OrderBadge, PageHead, ui, type Tone } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { deleteUserAction, grantUserPackAction, revokeUserPackAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
@@ -86,7 +86,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               summary={
                 <>
                   <span data-main className={`${ui.rowMain} ${ui.clip}`}>
-                    {user.email}
+                    <Email>{user.email}</Email>
                   </span>
                   <span className={`${ui.small} ${ui.nowrap}`}>{fmtDate(user.createdAt)}</span>
                   <span data-detail className={`${ui.small} ${ui.nowrap}`}>

@@ -7,7 +7,6 @@ import { TextInput } from "@/components/admin/fields";
 import { Icon } from "@/components/admin/icons";
 import { RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
-import { ServerSearch } from "@/components/admin/server-search";
 import { BarAction } from "@/components/admin/shell";
 import { Badge, Empty, euro, PageHead, ui, type Tone } from "@/components/admin/ui";
 import { getDb } from "@/db/client";
@@ -17,6 +16,7 @@ import { GIFT_AMOUNTS_MAX, loadGiftSettings, type GiftCard } from "@/domain/gift
 import { formatPriceShort } from "@/lib/money";
 import { resendGiftCardAction, saveGiftCardAction, stopGiftCardAction } from "../_actions/gift-cards";
 import { adminPage } from "../_lib/guard";
+import { GiftSearch } from "./gift-search";
 import { GiftAmounts } from "./amounts";
 import styles from "./gift-cards.module.css";
 
@@ -67,7 +67,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
         </p>
       ) : rows.length || q ? (
         <div className={ui.toolbar}>
-          <ServerSearch label="Otsi koodi, nime või e-posti järgi" placeholder="Kood, nimi või e-post" value={q} />
+          <GiftSearch value={q} />
         </div>
       ) : null}
 

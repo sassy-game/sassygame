@@ -12,7 +12,20 @@ import styles from "./admin.module.css";
 
 const WAIT = 250;
 
-export function ServerSearch({ label, placeholder, value, param = "q" }: { label: string; placeholder?: string; value: string; param?: string }) {
+export function ServerSearch({
+  label,
+  placeholder,
+  value,
+  param = "q",
+  take,
+}: {
+  label: string;
+  placeholder?: string;
+  value: string;
+  param?: string;
+  /** Looks at the words first: true when it deals with them itself, so they do not go into the address (a gift card's code). */
+  take?: (q: string) => boolean;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
@@ -31,6 +44,7 @@ export function ServerSearch({ label, placeholder, value, param = "q" }: { label
     window.clearTimeout(timer.current);
     const url = new URL(window.location.href);
     const q = raw.trim();
+    if (take?.(q)) return;
     if (q === (url.searchParams.get(param) ?? "")) return;
     if (q) url.searchParams.set(param, q);
     else url.searchParams.delete(param);

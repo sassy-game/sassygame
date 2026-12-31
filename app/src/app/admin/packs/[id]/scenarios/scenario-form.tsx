@@ -54,7 +54,7 @@ export function ScenarioAddress({ packId, packSlug, scenario }: { packId: string
         label="Aadress"
         defaultValue={scenario.slug}
         prefix={`/play/${packSlug}/`}
-        hint={scenario.slug.startsWith(SCENARIO_DRAFT_PREFIX) ? "Tekib pealkirjast." : "Tuleb pealkirjast, kuni muudad seda käsitsi. Unikaalne selle paki sees."}
+        hint={scenario.slug.startsWith(SCENARIO_DRAFT_PREFIX) ? "Tekib pealkirjast." : "Tuleb pealkirjast, kuni muudad seda käsitsi. Sama paki kahel stsenaariumil ei saa olla sama aadress."}
       />
     </AdminForm>
   );

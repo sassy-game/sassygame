@@ -6,6 +6,8 @@ import type { PhotoSource } from "@/components/photo/photos";
 import { mediaUrl } from "@/server/media-url";
 import { FieldError } from "./fields";
 import { markFormChanged } from "./form-change";
+import { useBusyStatus } from "./save-hub";
+import { useRestore } from "./use-restore";
 import styles from "./admin.module.css";
 
 // A cover image: pick a file, it is uploaded at once (POST /admin/api/upload) and its key goes into the hidden field
@@ -25,9 +27,9 @@ const ERRORS: Record<string, string> = {
   size: "Pilt on liiga suur (kuni 5 MB).",
   empty: "Fail on tühi.",
   content: "See fail ei ole päris pilt.",
-  storage: "Pildihoidla pole seadistatud (R2 muutujad puuduvad).",
-  session: "Sessioon aegus, logi uuesti sisse.",
-  origin: "Keelatud päring.",
+  storage: "Pilte ei saa praegu üles laadida. Anna Dimile teada.",
+  session: "Oled vahepeal välja logitud. Logi uuesti sisse.",
+  origin: "Pilti ei saanud saata. Laadi leht uuesti ja proovi siis.",
   server: "Üleslaadimine ebaõnnestus, proovi uuesti.",
 };
 
@@ -106,6 +108,11 @@ export function CoverUpload({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hidden = useRef<HTMLInputElement>(null);
+  useBusyStatus(busy);
+  useRestore(hidden, (values) => {
+    const kept = values(name);
+    if (kept?.length) setKey(kept[0]);
+  });
   // a new or removed picture changes only the hidden field: tell an autosave form (compared, so a re-run does nothing)
   const lastKey = useRef(key);
   useEffect(() => {

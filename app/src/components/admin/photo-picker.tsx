@@ -6,6 +6,7 @@ import { mediaUrl } from "@/server/media-url";
 import { IMAGE_TYPES, uploadImage } from "./cover-upload";
 import { Icon } from "./icons";
 import { useLinger } from "./motion";
+import { useBusyStatus } from "./save-hub";
 import { useSheetDrag } from "./sheet-drag";
 import styles from "./admin.module.css";
 
@@ -65,6 +66,7 @@ export function PhotoPicker({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  useBusyStatus(busy);
   const shown = useLinger(open);
   const drag = useSheetDrag(dialog, onClose);
 
@@ -175,12 +177,12 @@ export function PhotoPicker({
             <small>{PHOTOS.length} fotot</small>
           </div>
           <div className={styles.pickerGrid} role="group" aria-label={`${label}: vali foto`}>
-            {PHOTOS.map((name) => (
+            {PHOTOS.map((name, i) => (
               <button
                 key={name}
                 type="button"
                 aria-pressed={chosen === name}
-                aria-label={name === fallback ? `${name} (vaikimisi)` : name}
+                aria-label={`Foto ${i + 1}${name === fallback ? " (vaikimisi)" : ""}`}
                 onClick={() => onChange(name === fallback ? "" : `photo:${name}`)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP thumbnails */}

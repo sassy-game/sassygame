@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon } from "./icons";
 import styles from "./admin.module.css";
 
@@ -18,10 +18,14 @@ export type SaveEntry = {
   session?: boolean;
   /** failed attempts in a row */
   attempts?: number;
+  /** a failed one that is not tried again by itself (a switch, a new order) */
+  manual?: boolean;
+  /** a refused one with a field to put right, not only a message */
+  field?: boolean;
   retry: () => void;
   flush: () => void;
-  /** the form, to bring an invalid field into view */
-  el: HTMLElement | null;
+  /** brings what was refused into view, in its language */
+  show?: () => void;
 };
 
 class Hub {
@@ -45,6 +49,9 @@ class Hub {
   }
   retryAll() {
     for (const e of this.entries.values()) if (e.kind === "failed" || e.kind === "offline") e.retry();
+  }
+  showInvalid() {
+    [...this.entries.values()].find((e) => e.kind === "invalid")?.show?.();
   }
   flushAll() {
     for (const e of this.entries.values()) e.flush();
@@ -70,6 +77,22 @@ class Hub {
 }
 
 const HubCtx = createContext<Hub | null>(null);
+
+/** Tells the status that something is on its way (a picture being sent), and has the browser ask before the page closes. */
+export function useBusyStatus(busy: boolean) {
+  const hub = useSaveHub();
+  const id = useId();
+  useEffect(() => {
+    if (!busy) return;
+    hub?.set(id, { kind: "saving", at: Date.now(), retry: () => {}, flush: () => {} });
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => {
+      window.removeEventListener("beforeunload", ask);
+      hub?.remove(id);
+    };
+  }, [hub, id, busy]);
+}
 
 export function SaveHubProvider({ children }: { children: ReactNode }) {
   const [hub] = useState(() => new Hub());
@@ -104,11 +127,13 @@ function viewOf(entries: SaveEntry[], lastSaved: number, now: number): View {
   const session = entries.find((e) => e.kind === "failed" && e.session);
   if (session) return { tone: "bad", text: "Logi uuesti sisse", icon: "alert", action: "login" };
   const failed = of("failed");
-  if (failed.some((e) => (e.attempts ?? 0) >= LOUD_AFTER)) return { tone: "bad", text: "Ei salvestunud", icon: "alert", action: "retry" };
+  if (failed.some((e) => e.manual || (e.attempts ?? 0) >= LOUD_AFTER)) return { tone: "bad", text: "Ei salvestunud", icon: "alert", action: "retry" };
   const offline = of("offline");
-  if (offline.length) return { tone: "off", text: `Ühenduseta · ${offline.length} ${offline.length === 1 ? "muudatus" : "muudatust"} ootel`, icon: "cloudoff", action: "retry" };
-  if (of("invalid").length) return { tone: "bad", text: "Ei salvestatud: paranda punane väli", icon: "alert", action: "show" };
-  if (failed.length || of("saving").some((e) => now - e.at > QUIET_MS)) return { tone: "busy", text: "Salvestan…", icon: "spin" };
+  if (offline.length) return { tone: "off", text: "Ühenduseta · muudatused ootel", icon: "cloudoff", action: "retry" };
+  const refused = of("invalid");
+  if (refused.length) return { tone: "bad", text: refused.some((e) => e.field) ? "Ei salvestatud: paranda punane väli" : "Ei salvestatud", icon: "alert", action: "show" };
+  if (failed.length) return { tone: "busy", text: "Ei salvestunud. Proovin uuesti…", icon: "spin" };
+  if (of("saving").some((e) => now - e.at > QUIET_MS)) return { tone: "busy", text: "Salvestan…", icon: "spin" };
   if (of("dirty").length || of("saving").length) return { tone: "quiet", text: "Muudetud…", icon: "cloud" };
   if (lastSaved && now - lastSaved < SAVED_MS) return { tone: "ok", text: `Salvestatud ${timeOf(lastSaved)}`, icon: "cloud" };
   return { tone: "quiet", text: "Kõik salvestatud", icon: "cloud" };
@@ -132,13 +157,7 @@ const zero = () => 0;
 
 /** The status in the top bar: words on a wide screen, an icon on a phone (the words are its label). */
 export function SaveStatus() {
-  const { hub, entries, view } = useSaveView();
-  const showInvalid = () => {
-    const form = entries.find((e) => e.kind === "invalid")?.el;
-    const field = form?.querySelector<HTMLElement>("[aria-invalid='true']:not([hidden])");
-    field?.scrollIntoView({ block: "center", behavior: "smooth" });
-    field?.focus({ preventScroll: true });
-  };
+  const { hub, view } = useSaveView();
   return (
     <span className={styles.save} data-tone={view.tone} role={view.tone === "bad" ? "alert" : "status"} aria-live="polite">
       {view.icon === "spin" ? <span className={styles.spin} aria-hidden="true" /> : <Icon key={view.icon} name={view.icon} size={17} />}
@@ -150,11 +169,11 @@ export function SaveStatus() {
           Proovi uuesti
         </button>
       ) : view.action === "login" ? (
-        <a href="/et/login?next=/admin" target="_blank" rel="noreferrer">
+        <a href={LOGIN} target="_blank" rel="noreferrer">
           Ava sisselogimine ↗
         </a>
       ) : view.action === "show" ? (
-        <button type="button" onClick={showInvalid}>
+        <button type="button" onClick={() => hub?.showInvalid()}>
           Näita
         </button>
       ) : null}
@@ -162,22 +181,45 @@ export function SaveStatus() {
   );
 }
 
-/** Under the top bar while changes wait for a connection, or a save keeps failing. */
+/** Where the person signs in again without losing what is on this page. */
+const LOGIN = "/et/login?next=/admin";
+
+/**
+ * Under the top bar while changes wait for a connection, or a save keeps failing. A phone has only an icon in the top
+ * bar, so a refused save is told here too, with the way to it.
+ */
 export function SaveBanner() {
   const { hub, entries, view } = useSaveView();
   if (view.tone !== "off" && view.tone !== "bad") return null;
-  if (view.action === "show") return null;
+  if (view.action === "show")
+    return (
+      <div className={`${styles.banner} ${styles.phoneOnly}`} data-tone={view.tone}>
+        <Icon name="alert" />
+        <span>{view.text}</span>
+        <button type="button" className={styles.bannerBtn} onClick={() => hub?.showInvalid()}>
+          Näita
+        </button>
+      </div>
+    );
   const waiting = entries.filter((e) => e.kind === "offline" || e.kind === "failed").length;
+  const manual = entries.filter((e) => e.kind === "failed" && e.manual);
   const text =
     view.action === "login"
-      ? "Sessioon on aegunud. Logi uues vahelehes uuesti sisse: muudatused on selles aknas alles ja salvestuvad pärast seda (vajuta „Proovi uuesti“)."
+      ? "Oled vahepeal välja logitud. Logi teises aknas uuesti sisse ja tule siia tagasi: muudatused on siin alles ja salvestuvad siis."
       : view.tone === "off"
         ? `Ühendus puudub. Võid edasi kirjutada: ${waiting} ${waiting === 1 ? "muudatus on" : "muudatust on"} selles seadmes alles ja salvestuvad, kui ühendus taastub.`
-        : "Muudatusi ei õnnestunud salvestada. Need on selles aknas alles; proovin edasi.";
+        : manual.length === waiting
+          ? (manual[0].message ?? "Muudatust ei õnnestunud salvestada.")
+          : "Muudatusi ei õnnestunud salvestada. Need on siin alles ja proovin edasi.";
   return (
     <div className={styles.banner} data-tone={view.tone} role="alert">
       <Icon name={view.tone === "off" ? "cloudoff" : "alert"} />
       <span>{text}</span>
+      {view.action === "login" ? (
+        <a className={styles.bannerBtn} href={LOGIN} target="_blank" rel="noreferrer">
+          Ava sisselogimine ↗
+        </a>
+      ) : null}
       <button type="button" className={styles.bannerBtn} onClick={() => hub?.retryAll()}>
         Proovi uuesti
       </button>

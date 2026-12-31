@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Taganemised" };
 // money must be back. A row opens in place with what they wrote, what the order says and what to do next.
 
 const COLS = "116px minmax(110px, 1fr) minmax(150px, 1.4fr) 190px 124px 96px 40px";
-const COLS_MID = "108px minmax(90px, 0.8fr) minmax(120px, 1fr) 184px 104px 40px";
+const COLS_MID = "104px minmax(80px, 0.8fr) minmax(90px, 1fr) 164px 84px 44px";
 const VIEWS: [WithdrawalView, string][] = [
   ["new", "Uued"],
   ["done", "Lahendatud"],

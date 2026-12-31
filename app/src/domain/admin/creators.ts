@@ -54,7 +54,7 @@ export async function creatorOptions(db: Q) {
   return db.select({ id: creators.id, name: creators.name, active: creators.active }).from(creators).orderBy(asc(creators.name));
 }
 
-const SLUG_TAKEN = { slug: "See slug on juba kasutusel." };
+const SLUG_TAKEN = { slug: "See aadress on juba kasutusel. Vali teine." };
 
 export async function saveCreator(db: Q, id: string | null, input: CreatorInput): Promise<FormResult<{ id: string }>> {
   const [taken] = await db

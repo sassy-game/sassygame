@@ -3,23 +3,30 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import type { CellField } from "@/domain/admin/card-cells";
 import type { CardType } from "@/domain/game-kinds";
+import { dropUnsaved, keepUnsaved, readUnsaved } from "./unsaved-store";
 import desk from "./admin.module.css";
 import styles from "./card-table.module.css";
 
 // The phone's card input (docs/design/admin.md 7, `CardComposer`): at the bottom of the screen while the cards are in
 // view, in place of the tab bar, and kept just above the keyboard (visualViewport). The level on the left (a tap moves
 // it on), the Estonian text, "Lisa" on the right; Enter on the keyboard adds the card too, and the field keeps the
-// focus for the next one. A choice card has two fields, A and B. The table makes and saves the card.
+// focus for the next one. A choice card has two fields, A and B. The table makes and saves the card. What is written but
+// not added yet is kept on the device (unsaved-store.ts) and is there again when the pack is opened.
 
 type Texts = Partial<Record<CellField, string>>;
 
+const DRAFT_SIG = "composer";
+const keepDraft = (key: string, entries: [string, string][]) => keepUnsaved(key, { at: Date.now(), sig: DRAFT_SIG, entries });
+
 export function CardComposer({
+  packId,
   types,
   typeLabels,
   level: startLevel,
   watch,
   onAdd,
 }: {
+  packId: string;
   types: CardType[];
   typeLabels: Record<string, string>;
   /** the level the next card starts at (the last card's) */
@@ -43,6 +50,26 @@ export function CardComposer({
   const typed = fields.some((f) => texts[f]?.trim());
   const whole = fields.every((f) => texts[f]?.trim());
   const show = inView || focused || typed;
+
+  const draftKey = `/admin/packs/${packId}|composer`;
+  useEffect(() => {
+    const draft = readUnsaved(draftKey, DRAFT_SIG);
+    if (!draft) return;
+    const kept = Object.fromEntries(draft.entries);
+    /* eslint-disable react-hooks/set-state-in-effect -- the device's storage is known only in the browser */
+    if (types.includes(kept.type as CardType)) setType(kept.type as CardType);
+    if (/^[1-5]$/.test(kept.level)) setLevel(Number(kept.level));
+    setTexts({ body: kept.body, optionA: kept.optionA, optionB: kept.optionB });
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the pack opens
+  }, []);
+  const write = (f: CellField, value: string) => {
+    const next = { ...texts, [f]: value };
+    setTexts(next);
+    const entries = Object.entries(next).filter((e): e is [string, string] => !!e[1]?.trim());
+    if (entries.length) keepDraft(draftKey, [["type", type], ["level", String(lv)], ...entries]);
+    else dropUnsaved(draftKey);
+  };
 
   // shown while the cards are on screen (or while something is being written)
   useEffect(() => {
@@ -102,6 +129,7 @@ export function CardComposer({
     }
     onAdd(type, lv, Object.fromEntries(fields.map((f) => [f, texts[f]!.trim()])));
     setTexts({});
+    dropUnsaved(draftKey);
     first.current?.focus();
   };
 
@@ -161,7 +189,7 @@ export function CardComposer({
             aria-label={choice ? `Uus kaart, variant ${f === "optionA" ? "A" : "B"}` : "Uus kaart, eesti keeles"}
             maxLength={1000}
             enterKeyHint={f === "optionA" ? "next" : "send"}
-            onChange={(e) => setTexts((x) => ({ ...x, [f]: e.target.value }))}
+            onChange={(e) => write(f, e.target.value)}
             onKeyDown={(e) => onKey(e, f)}
           />
         ))}

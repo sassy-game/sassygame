@@ -75,7 +75,7 @@ export function TextPreview({ names }: { names: Names }) {
           <p className={styles.previewEmpty}>Kirjuta tekst ja näed siin, kuidas see saidil välja näeb.</p>
         ) : (
           <article>
-            {t.title.trim() ? <h1 className={journal.title}>{t.title}</h1> : null}
+            {t.title.trim() ? <h1 aria-level={2} className={journal.title}>{t.title}</h1> : null}
             {t.lead.trim() ? <p className={journal.standfirst}>{t.lead}</p> : null}
             <Body className={`${prose.prose} ${styles.previewText}`} text={t.body} />
           </article>
