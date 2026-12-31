@@ -3,13 +3,16 @@ import { beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { giftCards } from "@/db/schema";
 import { dashboard } from "@/domain/admin/dashboard";
-import { giftState, giveGiftCard, listGiftCards, saveGiftCard, saveGiftShop, stopGiftCard } from "@/domain/admin/gift-cards";
+import { giftCardByCode, giftState, giveGiftCard, listGiftCards, saveGiftCard, saveGiftShop, stopGiftCard } from "@/domain/admin/gift-cards";
 import { grantOrderPack, listOrders, refundOrder } from "@/domain/admin/orders";
 import { creatorSalesReport } from "@/domain/admin/reports";
 import { searchEverywhere } from "@/domain/admin/search";
 import { usersDetails } from "@/domain/admin/users";
 import { checkGiftCard, giftCardOfOrder, giftSendDays, loadGiftSettings } from "@/domain/gift-cards";
+import { giftCodeIn } from "@/domain/gift-code";
 import { markPaid, placeGiftCardOrder, placeOrder } from "@/domain/orders";
+import type { Mail } from "@/server/mail";
+import { MAX_ATTEMPTS, sendDueGiftMails, sendGiftMail } from "@/server/mails/send";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
 import { makeCreator } from "./helpers";
 
@@ -62,6 +65,68 @@ describe("Kingi kaart", () => {
     expect(await saveGiftCard(db, card.id, { recipientEmail: " Uus@Example.com ", note: "" })).toMatchObject({ ok: true });
     expect((await db.select().from(giftCards).where(eq(giftCards.id, card.id)))[0]).toMatchObject({ recipientEmail: "uus@example.com", note: null });
     expect(await saveGiftCard(db, card.id, { recipientEmail: "uus", note: "" })).toMatchObject({ ok: false, errors: { recipientEmail: expect.any(String) } });
+  });
+
+  test("put right after its letter went: a new code, and a letter of its own; once spent from, the code stays", async () => {
+    const read = async (id: string) => (await db.select().from(giftCards).where(eq(giftCards.id, id)))[0];
+    const sent: Mail[] = [];
+    const send = async (_: unknown, mail: Mail) => (sent.push(mail), { ok: true as const });
+    const card = await give();
+    // before any letter the code is nobody's yet
+    await saveGiftCard(db, card.id, { recipientEmail: "vale@example.com", note: "" });
+    expect((await read(card.id)).code).toBe(card.code);
+    expect(await sendGiftMail(db, card.id, send)).toBe("sent");
+    // the note alone changes nothing about the letter
+    await saveGiftCard(db, card.id, { recipientEmail: "vale@example.com", note: "sõber" });
+    expect(await read(card.id)).toMatchObject({ code: card.code, note: "sõber", sentAt: expect.any(Date) });
+
+    await saveGiftCard(db, card.id, { recipientEmail: "oige@example.com", note: "sõber" });
+    const fixed = await read(card.id);
+    expect(fixed.code).not.toBe(card.code);
+    expect(fixed.sentAt).toBeNull();
+    await sendDueGiftMails(db, send);
+    const theirs = sent.filter((m) => m.to === "oige@example.com");
+    expect(theirs).toHaveLength(1);
+    expect(theirs[0].text).toContain(fixed.code);
+    expect(theirs[0].text).not.toContain(card.code);
+    expect(sent.filter((m) => m.to === "vale@example.com")).toHaveLength(1);
+
+    await db.update(giftCards).set({ balanceCents: fixed.amountCents - 100 }).where(eq(giftCards.id, card.id));
+    await saveGiftCard(db, card.id, { recipientEmail: "kolmas@example.com", note: "" });
+    expect(await read(card.id)).toMatchObject({ code: fixed.code, recipientEmail: "kolmas@example.com", sentAt: expect.any(Date) });
+  });
+
+  test("a checkout begun with the old code takes nothing from the new card", async () => {
+    const card = await give({ amount: "5" });
+    await sendGiftMail(db, card.id, async () => ({ ok: true as const }));
+    const [user, pack] = [await makeUser(db), await makePack(db, { priceCents: 690 })];
+    const placed = await placeOrder(db, { ...base, user, pack, codeInput: "", cardInput: card.code });
+    if (placed.kind !== "pending") throw new Error(placed.kind);
+    await saveGiftCard(db, card.id, { recipientEmail: "liisi@example.com", note: "" });
+    expect(await checkGiftCard(db, card.code, { userId: "", packIds: [] })).toMatchObject({ ok: false, problem: "giftVoided" });
+
+    expect(await markPaid(db, placed.order.reference, { amountCents: 190, currency: "EUR" })).toMatchObject({ kind: "short" });
+    const [now] = await db.select().from(giftCards).where(eq(giftCards.id, card.id));
+    expect(now).toMatchObject({ balanceCents: 500, voidedAt: null, recipientEmail: "liisi@example.com" });
+    expect(await checkGiftCard(db, now.code, { userId: "", packIds: [] })).toMatchObject({ ok: true, availableCents: 500 });
+  });
+
+  test("a letter that never went out is on the overview until it does", async () => {
+    const card = await give();
+    const fail = async () => ({ ok: false as const, reason: "failed" as const });
+    await sendGiftMail(db, card.id, fail);
+    const lost = async () => (await dashboard(db)).attention.filter((a) => a.kind === "letter").map((a) => a.id);
+    expect(await lost()).not.toContain(card.id);
+    // told at the second failure; the morning runs go on trying
+    await sendGiftMail(db, card.id, fail);
+    expect(await lost()).toContain(card.id);
+    for (let i = 2; i < MAX_ATTEMPTS; i++) await sendGiftMail(db, card.id, fail);
+    expect(await lost()).toContain(card.id);
+    expect((await listGiftCards(db, undefined, card.id)).rows[0].letterLost).toBe(true);
+    // the owner sends it again
+    await sendGiftMail(db, card.id, async () => ({ ok: true as const }), new Date(), true);
+    expect(await lost()).not.toContain(card.id);
+    expect((await listGiftCards(db, undefined, card.id)).rows[0].letterLost).toBe(false);
   });
 });
 
@@ -126,5 +191,26 @@ describe("a bought card everywhere else in the admin", () => {
     expect(await grantOrderPack(db, order.id)).toMatchObject({ ok: false });
     expect(await refundOrder(db, order.id)).toMatchObject({ ok: true, message: expect.stringContaining("Sellest oli juba kasutatud") });
     expect(giftState((await listGiftCards(db, card.code)).rows[0].card)).toBe("void");
+  });
+});
+
+describe("finding a card by its code", () => {
+  test("a code is told from an order number, a name and an address", () => {
+    const sure = { kind: "whole", code: "SG-7KQ4-M9XP", sure: true };
+    for (const q of ["SG-7KQ4-M9XP", "sg7kq4m9xp", " SG 7KQ4 M9XP ", "SG\u20117KQ4\u2013M9XP", "SG-7KQ4-M9XPQ"]) expect(giftCodeIn(q), q).toEqual(sure);
+    // may be something else too: looked up as a code first, and only then searched for as words
+    for (const q of ["7KQ4-M9XP", "7kq4m9xp", "kood SG-7KQ4-M9XP"]) expect(giftCodeIn(q), q).toEqual({ ...sure, sure: false });
+    expect(giftCodeIn("SG-34679346")).toEqual({ kind: "whole", code: "SG-3467-9346", sure: false });
+    expect(giftCodeIn("Margaret")).toMatchObject({ kind: "whole", sure: false });
+    for (const q of ["SG-7K", "SG-7KQ4-M9X", "7KQ4-M9X", "SG-7KQ4-M9XO"]) expect(giftCodeIn(q), q).toEqual({ kind: "part" });
+    for (const q of ["", "SG", "SG-1042", "SG-59628530", "SGL-45143986", "mari@example.com", "M9XP", "Mari Maasikas"]) expect(giftCodeIn(q), q).toBeNull();
+  });
+
+  test("the whole code only, and only a card that is in use", async () => {
+    const card = await give();
+    expect(await giftCardByCode(db, card.code.toLowerCase().replaceAll("-", " "))).toBe(card.id);
+    expect(await giftCardByCode(db, card.code.slice(0, 7))).toBeNull();
+    await db.update(giftCards).set({ activatedAt: null }).where(eq(giftCards.id, card.id));
+    expect(await giftCardByCode(db, card.code)).toBeNull();
   });
 });

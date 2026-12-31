@@ -6,6 +6,7 @@ import { CheckInput, PrefixErrors } from "@/components/admin/fields";
 import { markFormChanged } from "@/components/admin/form-change";
 import { Icon } from "@/components/admin/icons";
 import { ui } from "@/components/admin/ui";
+import { useRestore } from "@/components/admin/use-restore";
 import { saveGiftShopAction } from "../_actions/gift-cards";
 import styles from "./gift-cards.module.css";
 
@@ -18,6 +19,10 @@ export function GiftAmounts({ enabled, amounts, max }: { enabled: boolean; amoun
   const next = useRef(amounts.length);
   const box = useRef<HTMLDivElement>(null);
   const before = useRef(rows);
+  useRestore(box, (values) => {
+    const kept = values("amounts[]");
+    if (kept?.length) setRows(kept.map((value) => ({ key: next.current++, value })));
+  });
 
   useEffect(() => {
     if (before.current === rows) return;

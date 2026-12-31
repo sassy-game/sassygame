@@ -16,6 +16,9 @@ export const MAIL_KINDS = ["login", "order", "bundle", "gift", "giftBought", "pr
 export type MailKind = (typeof MAIL_KINDS)[number];
 export const isMailKind = (v: unknown): v is MailKind => typeof v === "string" && (MAIL_KINDS as readonly string[]).includes(v);
 
+/** A letter that does not go out is tried this many times in all; after that only the owner can send it (`lostLetters`). */
+export const MAIL_ATTEMPTS = 5;
+
 export const TEXT_FIELDS = ["subject", "heading", "text", "button"] as const;
 export type TextField = (typeof TEXT_FIELDS)[number];
 export type MailTexts = Record<TextField, I18n>;

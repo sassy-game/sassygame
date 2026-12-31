@@ -52,7 +52,26 @@ export function dropUnsaved(key: string, store: Store | null = storage()) {
   }
 }
 
+/** Two drafts of one form as one: `newer`'s value for every name in `names`, `older`'s for the rest. */
+export function mergeEntries(older: [string, string][], newer: [string, string][], names: ReadonlySet<string>): [string, string][] {
+  const has = new Set(older.map(([k]) => k));
+  return [...older.filter(([k]) => !names.has(k)), ...newer.filter(([k]) => names.has(k) || !has.has(k))];
+}
+
+/** The same values under the same names (their order among other names does not matter)? */
+export function sameEntries(a: [string, string][], b: [string, string][]): boolean {
+  const flat = (x: [string, string][]) => JSON.stringify([...Map.groupBy(x, ([k]) => k)].map(([k, v]) => [k, v.map((e) => e[1])]).sort(([p], [q]) => (p < q ? -1 : p > q ? 1 : 0)));
+  return flat(a) === flat(b);
+}
+
 // ------------------------------------------------------------ the form side (browser only)
+
+/**
+ * Sent to a form just before kept values go back into its fields (use-restore.ts). A part that draws as many fields as
+ * it has rows (the parts of a letter) draws the kept ones first, or their texts would have nowhere to go.
+ */
+export const RESTORE_EVENT = "sg:restore";
+export type RestoreDetail = { entries: [string, string][]; skip: ReadonlySet<string> };
 
 /** The form's text values (a file upload is never kept). */
 export function formEntries(form: HTMLFormElement, skip: string[]): [string, string][] {
@@ -62,13 +81,14 @@ export function formEntries(form: HTMLFormElement, skip: string[]): [string, str
 export const formSignature = (form: HTMLFormElement, skip: string[]) =>
   signature([...form.elements].flatMap((el) => ("name" in el && typeof el.name === "string" && el.name && !skip.includes(el.name) ? [el.name] : [])));
 
-/** Puts kept values back into the form's fields (the n-th value of a name into its n-th field; ticks by value). */
-export function fillForm(form: HTMLFormElement, entries: [string, string][]) {
+/** Puts kept values back into the form's fields (the n-th value of a name into its n-th field; ticks by value), but for the names in `skip`. */
+export function fillForm(form: HTMLFormElement, entries: [string, string][], skip: ReadonlySet<string> = new Set()) {
+  form.dispatchEvent(new CustomEvent<RestoreDetail>(RESTORE_EVENT, { detail: { entries, skip } }));
   const byName = new Map<string, string[]>();
   for (const [k, v] of entries) byName.set(k, [...(byName.get(k) ?? []), v]);
   const seen = new Map<string, number>();
   for (const el of [...form.elements]) {
-    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) || !el.name || el.disabled) continue;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) || !el.name || el.disabled || skip.has(el.name)) continue;
     if (el instanceof HTMLInputElement && el.type === "file") continue;
     const values = byName.get(el.name) ?? [];
     if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {

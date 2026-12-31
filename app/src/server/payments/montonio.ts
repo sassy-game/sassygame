@@ -31,16 +31,21 @@ const POST_TOKEN_SEC = 600;
 const GET_TOKEN_SEC = 3600;
 const CLOCK_TOLERANCE_SEC = 60;
 
-/** Montonio's paymentStatus in our words: PAID is paid; ABANDONED, VOIDED, CANCELLED, FAILED are failed; anything else changes nothing. */
+/**
+ * Montonio's paymentStatus in our words: PAID is paid; ABANDONED, CANCELLED, FAILED are failed; VOIDED (the bank refused a payment
+ * that was PAID) and REFUNDED (all of it) are reversed; anything else changes nothing, a part of the money given back included.
+ */
 export function mapMontonioStatus(raw: unknown): PaymentStatus {
   switch ((typeof raw === "string" ? raw : "").trim().toUpperCase()) {
     case "PAID":
       return "paid";
     case "ABANDONED":
-    case "VOIDED":
     case "CANCELLED":
     case "FAILED":
       return "failed";
+    case "VOIDED":
+    case "REFUNDED":
+      return "reversed";
     default:
       return "pending";
   }
@@ -345,6 +350,12 @@ export function montonioProvider(opts: { client: MontonioClient; referencePrefix
       if (!order || order.reference !== verified.event.reference) return verified;
       const event = { ...verified.event, status: order.status, amountCents: order.amountCents, currency: order.currency };
       return { ok: true, event, cancelled: order.status === "pending" && order.cancelled };
+    },
+
+    async look(order) {
+      const seen = order.providerOrderId ? await client.fetchOrder(order.providerOrderId) : null;
+      if (!seen || seen.reference !== order.reference) return null;
+      return { reference: seen.reference, status: seen.status, amountCents: seen.amountCents, currency: seen.currency, providerOrderId: seen.uuid };
     },
   };
 }

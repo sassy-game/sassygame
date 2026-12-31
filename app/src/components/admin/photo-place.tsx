@@ -6,6 +6,7 @@ import { FieldError } from "./fields";
 import { markFormChanged } from "./form-change";
 import { Icon } from "./icons";
 import { oursIn, PhotoPicker, photoSrc, type PlaceView } from "./photo-picker";
+import { useRestore } from "./use-restore";
 import styles from "./admin.module.css";
 
 // One photo place of the site or the game (Pildid), drawn on the page's map of the site in its own spot and shape. A tap
@@ -34,6 +35,10 @@ export function PhotoPlace({
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const hidden = useRef<HTMLInputElement>(null);
+  useRestore(hidden, (values) => {
+    const kept = values("value");
+    if (kept?.length) setValue(kept[0]);
+  });
 
   // the choice changes only the hidden field: tell the autosave form (compared, so a re-run does nothing)
   const last = useRef(value);

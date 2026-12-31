@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { Db } from "@/db/client";
 import { entitlements, orderPacks, orders, settings } from "@/db/schema";
-import { deletePack, packHasOrders } from "@/domain/admin/packs";
+import { deletePack, packInUse } from "@/domain/admin/packs";
 import { getOrder, grantOrderPack, listOrders, refundOrder } from "@/domain/admin/orders";
 import { salesSince } from "@/domain/best-sellers";
 import {
@@ -186,8 +186,17 @@ describe("buying the bundle", () => {
 
   test("a pack in a bundle order cannot be deleted", async () => {
     await bought();
-    expect(await packHasOrders(db, P.g2.id)).toBe(true);
+    expect(await packInUse(db, P.g2.id)).toBe(true);
     expect(await deletePack(db, P.g2.id)).toMatchObject({ ok: false });
+  });
+
+  test("nor one somebody has on their account without any order; one nobody has can", async () => {
+    const pack = await makePack(db, { priceCents: 0, status: "draft" });
+    const user = await makeUser(db);
+    await grantPack(db, user.id, pack.id, "free");
+    expect(await deletePack(db, pack.id)).toMatchObject({ ok: false });
+    await db.delete(entitlements).where(eq(entitlements.packId, pack.id));
+    expect(await deletePack(db, pack.id)).toMatchObject({ ok: true });
   });
 });
 

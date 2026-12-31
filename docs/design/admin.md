@@ -225,11 +225,13 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 - **Head:** the date, and three create buttons: "Uus pakk" (main), "Uus artikkel", "Uus sooduskood".
 - **Four figures:** "Müük täna", "Müük (kuu)", "Kasutajaid", "Avaldatud pakke". Each has one line under it (orders counted, new this week, drafts waiting).
 - **"Vajab tähelepanu":** a list, each line with one button that goes straight to the place:
-  - buyers who withdraw from a purchase, first of all, with the day the money must be back ("Vaata")
-  - a published pack with missing translations ("Ava kaart" opens the first such card)
-  - a draft pack ("Jätka")
-  - orders pending over 30 minutes ("Vaata")
-  - a legal page with an unpublished draft ("Ava")
+  1. buyers who withdraw from a purchase, with the day the money must be back
+  2. an order that is paid but opened nothing, because the gift card that was to pay a part of it had run out
+  3. the same pack or bundle paid for twice by one person
+  4. a letter that failed twice: a gift card's, a present's, a withdrawal's confirmation, a buyer's own (the morning runs go on trying, five times in all)
+  5. an order still waiting for its payment after 60 minutes
+  6. a published pack with missing translations ("Ava kaart" opens the first such card), a draft pack, a legal page with an unpublished draft
+- Eight lines show; the rest are folded under "Näita veel N".
 - **"Viimased tellimused":** five rows, with "Kõik tellimused".
 - **"Jätka":** the three records edited last, of any kind.
 - **"Müük, viimased 14 päeva":** bars per day, with the total and the best day in words.
@@ -238,7 +240,7 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 
 - One table in store order. Columns: drag handle, pack (cover, title, address), "Maailm · tüüp", "Sisu", "Keeled" (three meters), "Hind", "Esile" (switch), "Olek", row menu.
 - Filters: world, status. Search by title or address.
-- Row menu: Eelvaade, Poe leht, Peida poest / Avalda, Kustuta.
+- Row menu: Eelvaade, Poe leht, "Liiguta üles", "Liiguta alla", Peida poest / Avalda, Kustuta. Moving works from the menu on a phone too, where there is no dragging.
 - A row click opens the editor.
 
 ### 6.3 Pack editor
@@ -250,7 +252,7 @@ Three zones on one page, no tabs:
 3. **The inspector** (344px, right): Seaded (Tüüp ja maailm, Intensiivsus as five buttons, Hind, Proovikaarte, Aktsentvärv, "Tõsta esile"), Kaanepilt, Aadress, "Nii näeb mängija", "Kustuta pakk".
 
 - **Head:** the title (mirrors the Estonian title), a line of facts, the status tag, "Eelvaade", and one status button: "Avalda" for a draft, "Peida poest" for a published pack, "Avalda uuesti" for an archived one.
-- **Under 1280px** the inspector becomes a drawer behind a "Seaded" button.
+- **Under 1280px** the inspector becomes a drawer behind a "Seaded" button: a dialog that keeps the focus and gives it back to the button when it closes.
 - **Hind and Aadress** are plain fields in a draft and `LockedField`s once published.
 - **"Kustuta pakk"** is disabled when the pack has orders, with the reason beside it: "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi."
 - **"Nii näeb mängija"** follows the active card and the language of the focused cell.
@@ -265,7 +267,7 @@ Three zones on one page, no tabs:
 - **A card is created** when its Estonian text is first saved. For "Valik" that is when both Variant A and Variant B have Estonian text; until then the row is local and says "Täida A ja B".
 - **Estonian is required.** Clearing it shows "Eesti tekst on kohustuslik." and keeps the last saved text.
 - **Missing translations** are allowed. The cell is hatched and the player sees the Estonian text.
-- **Row menu:** Dubleeri, Tõsta algusesse, Tõsta lõppu, Muuda tüüpi (where allowed), Kustuta.
+- **Row menu:** Tee koopia, Tõsta algusesse, Tõsta lõppu, Muuda tüüpi (where allowed), Kustuta.
 - **A shortcut line** stays under the table, with the count per level at its right.
 - **Over 150 cards** the table renders only the rows in view.
 
@@ -314,6 +316,7 @@ The one editor with a draft.
 
 - One editable table (`EditableTable`). Columns: Kood, Soodustus, Looja, Kehtib, Kasutusi, Aktiivne (switch), Olek (computed: Kehtib, Tulekul, Täis, Aegunud, Väljas), Märkus, row menu.
 - A click on a cell edits it; leaving the cell saves it.
+- Dates, uses and the discount are saved when the field is left.
 - "Soodustus" is a % / € switch with one number. Switching the unit clears the other value, so exactly one is ever set.
 - Filters by computed status. Search by code or note.
 - Row menu: Kopeeri kood, Kustuta kood.
@@ -331,7 +334,9 @@ The one editor with a draft.
 - **Columns:** Aeg, Viide, E-post, Pakk ("Kinkekaart" for a gift card, "Kingitus: …" for a pack or the bundle bought for someone), Summa (the discount and the gift card's part beside it), "Kood · looja", Olek.
 - **A row opens in place** with Konto (a link to the user), Hind, Soodustus, Makstud summa, Looja, Makseviis, Makstud, "Pakk kontol", and two buttons: "Märgi tagastatuks" and "Anna pakk käsitsi".
 - A button that does not apply is disabled, with the reason beside it.
-- The line beside the buttons: "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt."
+- The line beside the buttons: "Raha tagastad käsitsi Montonios. Siin märgid tellimuse tagastatuks ja pakk kaob kontolt." When the same pack is paid for with another order too, the pack stays, and the question says so.
+- **"Kontrolli makset"** on an order that waits asks the payment provider what became of it. The night run asks the same by itself after an hour; an order nobody pays is closed after 14 days (after a day, if the payment page was never opened).
+- **Money taken back** by the bank or in the payment provider's page marks the order refunded and closes the pack by itself. It never opens again from a late notice.
 - **A present's row** also has the part "Kingitus": from whom and the message, whether it has been opened and by whom, where its letter is, and the gift card given in place of a game the receiver already had. While it waits: the receiver's address (saved when the field is left; once a letter has gone, a new address also means a new link, and the old one stops), "Kopeeri kingituse link" and "Saada kiri uuesti", which asks first. Marking it refunded stops the link, or takes back what the receiver got from it.
 - 50 rows per page, "Uuemad" and "Vanemad".
 
@@ -339,6 +344,7 @@ The one editor with a draft.
 
 - **Search** by e-mail. Without a search, the 50 accounts seen last.
 - **Columns:** E-post, Konto loodud, Viimati nähtud, Keel, Pakke.
+- **Links between pages** carry ids, never an e-mail: `/admin/users?konto=<id>`, and `/admin/orders?konto=<id>` or `?avaldus=<id>` for one person's orders.
 - **A row opens in place** with the account's details, "Pakid (N)" (each with "Võta ära"), a pack select with "Anna pakk", links to the account's orders, and "Kustuta konto".
 
 ### 6.12 Kirjad
@@ -361,7 +367,8 @@ The one editor with a draft.
 
 - **A row per card**, sold or given: the code with "Mark ostis" or "Kingitud haldusest" under it, Summa, Alles, Olek (Kehtib, Kasutatud, Aegunud, Tühistatud), Kehtib kuni. A card whose payment never came is not listed. Search by code, name, e-mail or order; the newest 100 are shown.
 - **A row opens in place** with who gave it and the message, where its letter is, the order it came from, and what it paid for.
-- **"Paranda":** the receiver's address (saved when the field is left) and a note. **"Saada kiri uuesti"** asks first.
+- **"Paranda":** the receiver's address (saved when the field is left) and a note. Once a letter has gone, a new address also means a new code, and the old one buys nothing. **"Saada kiri uuesti"** asks first.
+- **A code is as good as money**, so it never goes into an address or a log: the search takes a whole code and opens the card by its id.
 - **"Tühista kaart"** only for a card given from here. A bought card stops when its order is marked refunded.
 - **"+ Kingi kaart"** opens a short form: amount, receiver, from whom, language, message, day, note. The letter goes when the button is pressed, so it is an explicit action.
 - **"Summad poes":** up to six amounts (1 € to 500 €), each saved when its field is left, and a tick that takes gift cards off sale.
@@ -381,7 +388,7 @@ The one editor with a draft.
 
 The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's phone breakpoint (under 768px), like the rest of the phone layout. Everything here is hidden from 768px up (`.phoneOnly`); what the phone replaces is hidden below it (`.wideOnly`). The wide layout is unchanged.
 
-- **Lists become rows:** the main fact in bold, one line of detail, the status tag on the right. The whole row opens the record; no "…" menus on a phone.
+- **Lists become rows:** the main fact in bold, one line of detail, the status tag on the right. The whole row opens the record. Only a pack has a "…" menu on a phone, under its status: it moves the pack up or down.
 - **Filters** are one row that scrolls sideways and fades out on the right: status first, a thin divider, then the world (`ChipRow`, `FilterChips first`).
 - **Ülevaade:** what needs attention, then a money strip (today, this month) with a line of counts (users, published packs, drafts), three tiles (Uus pakk, Uus artikkel, Uus kood), then the latest orders. The head's buttons and stat cards are wide-only.
 - **Pakid:** each row has the cover thumb, the title, a facts line (world, cards or scenarios, price), three translation meters (`Meters`: ET, EN, RU; how many cards have their text, from `packs/coverage.ts`) and the status tag.
@@ -395,7 +402,8 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
   - **Seaded:** full-width panels Müük, Intensiivsus, Välimus, Tüüp, Aadress, and "Kustuta pakk" last.
   - A card moves by its grip, a 44px button of its own: the block follows the finger, the others step aside, and near the top or bottom of the screen the page scrolls along. It is saved on release, like a drag on a computer (`block-drag.ts`). The arrow keys on the grip move it one place. The grip is not shown while "Tõlge puudu" is on.
 - **Article, legal page and scenario editors:** one language switch (Eesti / Inglise / Vene, a dot on a language that misses a text Estonian has) that sticks under the top bar; the fields have no tabs of their own. Above a body text, the text tools (17.12): one bar of the icons every text editor uses, in groups (H | B I | list, quote | link), 36 px with a mouse and 44 px on touch, so they fit one row at 375 px; each keeps its name ("Vahepealkiri", "Paks kiri", ...) for a screen reader and a mouse's tip, and a tap shows the name for a moment beside the bar (on a phone, on the label's line), so the icons are learnt by using them. H, the list and the quote turn the lines into a subheading, a list or a quote and back; B and I mark the selected words (or the word at the cursor); the link asks for an address in the same row. They write the plain format's few marks for the owner (`components/content/parse-body.ts`), and the browser's undo still works. Beside the text, from 1000 px of editor width, a live preview shows the title, intro and text as the reader sees them, on black, in the language last typed in; on a narrower screen it folds under the fields behind "Näita eelvaadet". The article's status tag and facts sit under the top bar; "Vaata", "Seaded" and publish or hide are in the "…".
-- Touch targets are 44px or more. No table scrolls sideways.
+- Touch targets are 44px or more, on a tablet too (any coarse pointer). No table scrolls sideways: a long name or an e-mail in a list takes two lines and is never cut, on any screen.
+- The pack's long note on how it works in play is folded behind "Kuidas see pakk mängus töötab".
 
 ## 8. Publishing
 
@@ -409,7 +417,7 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
 
 | Case | Text |
 |---|---|
-| Address taken | "See aadress on juba kasutusel. Vaba on after-dark-2." (the suggestion is a button) |
+| Address taken | "See aadress on juba kasutusel. Vali teine." |
 | Bad price | "Kirjuta hind numbritega, näiteks 6,90." |
 | Kind cannot change | "Tüüpi ei saa muuta: pakis on 8 kaarti tüübist Küsimus." |
 | Estonian text missing | "Eesti tekst on kohustuslik." |
@@ -463,7 +471,10 @@ The phone pass (`docs/design/phone-pass.md`, section 3) is built at the admin's 
 
 - On a phone an order or a user opens in a sheet over the list; its buttons stay at the sheet's bottom.
 - "Kustuta pakk" is disabled with its reason when the pack has orders. A creator can be deleted until an order has come through them (pending and refunded orders count too); their codes stay, without a creator.
-- Changes an autosave form could not send are kept on the device and offered back ("Taasta ja salvesta"), not sent by themselves: the record may have changed elsewhere meanwhile. The card table does the same for its cards, leaving out what the server already has. Leaving the page relies on the browser's own warning (no "Jää siia / Lahku" dialog).
+- Changes an autosave form could not send are kept on the device for 14 days. While the page is open they are sent again by themselves; when it is opened anew they are offered back ("Taasta ja salvesta"), since the record may have changed elsewhere meanwhile. What was typed since then stays. The card table does the same for its cards, leaving out what the server already has, and the phone's card composer keeps its text. Leaving the page relies on the browser's own warning (no "Jää siia / Lahku" dialog); a change on its way out goes on being sent.
+- Signed out in another window: the status says so with a link to sign in, the text stays, and it is saved after signing in.
+- A refused field is named by the status; "Näita" goes to it, also when it is in another language or a folded part.
+- A new card gets its id in the browser, so an answer that is lost never makes the card twice. A move that fails puts back only that card.
 - On a phone the pack editor is one page (no "Kaardid / Andmed" switch); the card composer shows while the cards are on screen. Swipe to delete is not built (the card sheet has Delete, with undo); cards move by dragging their grip.
 - Search everywhere looks in card text and in scenarios (all their texts).
 - Tried in Chromium at 375, 800, 1024 and 1200 px, with the keyboard simulated. Not yet tried on a real phone keyboard (iOS Safari, Android Chrome), which is where the composer's `visualViewport` placement matters.

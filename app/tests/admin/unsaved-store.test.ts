@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { dropUnsaved, keepUnsaved, readUnsaved, signature } from "@/components/admin/unsaved-store";
+import { dropUnsaved, keepUnsaved, mergeEntries, readUnsaved, sameEntries, signature } from "@/components/admin/unsaved-store";
+import { keptBlocks } from "@/domain/campaign-blocks";
 
 const memory = () => {
   const m = new Map<string, string>();
@@ -42,4 +43,34 @@ describe("changes kept on the device", () => {
     expect(() => keepUnsaved("k", { at: 0, sig: "", entries: [] }, full)).not.toThrow();
     expect(readUnsaved("k", "", 0, null)).toBeNull();
   });
+});
+
+describe("an earlier draft still on offer", () => {
+  const older: [string, string][] = [["title.et", "vana"], ["title.en", "old"], ["tags[]", "1"], ["tags[]", "2"]];
+
+  test("what is typed meanwhile is kept with it, field by field", () => {
+    const now: [string, string][] = [["title.et", "uus"], ["title.en", ""], ["tags[]", "3"], ["slug", "uus"]];
+    expect(mergeEntries(older, now, new Set(["title.et"]))).toEqual([["title.en", "old"], ["tags[]", "1"], ["tags[]", "2"], ["title.et", "uus"], ["slug", "uus"]]);
+  });
+
+  test("not offered when the form already says the same", () => {
+    expect(sameEntries(older, [older[2], older[0], older[3], older[1]])).toBe(true);
+    // the order within one name is part of what it says
+    expect(sameEntries(older, [older[3], older[0], older[2], older[1]])).toBe(false);
+    expect(sameEntries(older, older.slice(1))).toBe(false);
+  });
+});
+
+test("a letter's parts as its kept fields list them", () => {
+  const entries: [string, string][] = [
+    ["order[]", "a2"], ["order[]", "a1"], ["order[]", "x y"], ["order[]", "a3"],
+    ["b.a1.is", "heading"], ["b.a1.text.et", "Tere"], ["b.a1.text.en", ""],
+    ["b.a2.is", "packs"], ["b.a2.packIds[]", "p1"], ["b.a2.packIds[]", "p2"],
+    ["b.a3.is", "button"], ["b.a3.label.et", "Vaata"], ["b.a3.to", "nowhere"],
+  ];
+  expect(keptBlocks(entries)).toEqual([
+    { id: "a2", is: "packs", packIds: ["p1", "p2"] },
+    { id: "a1", is: "heading", text: { et: "Tere", en: "", ru: "" } },
+    { id: "a3", is: "button", label: { et: "Vaata", en: "", ru: "" }, to: "store" },
+  ]);
 });

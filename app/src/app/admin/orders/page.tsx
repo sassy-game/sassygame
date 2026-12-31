@@ -12,13 +12,13 @@ import { TextInput } from "@/components/admin/fields";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
 import { ServerSearch } from "@/components/admin/server-search";
-import { Badge, Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
+import { Badge, Email, Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { routes } from "@/lib/routes";
 import { serverEnv } from "@/server/env";
 import { localeOf } from "@/server/mails/send";
 import { resendPresentAction, savePresentReceiverAction } from "../_actions/gift-cards";
-import { grantOrderAction, refundOrderAction } from "../_actions/sales";
+import { checkOrderAction, grantOrderAction, refundOrderAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
 
 export const metadata: Metadata = { title: "Tellimused" };
@@ -26,9 +26,9 @@ export const metadata: Metadata = { title: "Tellimused" };
 // Tellimused (docs/design/admin.md 6.10): status chips with counts, a search the server answers, a row opens in place
 // with everything about the order and the two things that can be done to it. 50 rows a page.
 
-const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 84px minmax(90px, 0.9fr) 116px 40px";
+const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 104px minmax(90px, 0.9fr) 116px 40px";
 // a middle-sized screen leaves out Viide and "Kood · looja" (they are in the open row)
-const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 80px 112px 40px";
+const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 96px 108px 40px";
 const PROVIDER: Record<string, string> = { montonio: "Montonio", mock: "testmakse", free: "tasuta koodiga", gift_card: "kinkekaart" };
 const SOURCE: Record<string, string> = { purchase: "ostetud", free: "tasuta", admin: "haldaja andis" };
 
@@ -43,13 +43,15 @@ function noRefund(status: OrderStatus) {
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/orders"))) return null;
   const sp = await searchParams;
-  const filter = orderFilterSchema.parse({ status: sp.status, q: typeof sp.q === "string" ? sp.q : undefined, page: sp.page });
+  const filter = orderFilterSchema.parse({ status: sp.status, q: typeof sp.q === "string" ? sp.q : undefined, page: sp.page, account: sp.konto, statement: sp.avaldus });
+  // one person's orders, from their account or their withdrawal
+  const one = filter.account || filter.statement;
   const db = getDb();
   const [{ rows, more, page }, counts, bundle] = await Promise.all([listOrders(db, filter), orderStatusCounts(db), loadBundleSettings(db)]);
   const bundleName = pick(bundle.title, "et") || "Kolm maailma";
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const href = (over: { status?: string | null; page?: number }) =>
-    withParams("/admin/orders", { status: over.status === undefined ? filter.status : over.status, q: filter.q, page: over.page && over.page > 1 ? over.page : null });
+    withParams("/admin/orders", { status: over.status === undefined ? filter.status : over.status, q: filter.q, konto: filter.account, avaldus: filter.statement, page: over.page && over.page > 1 ? over.page : null });
 
   return (
     <>
@@ -64,6 +66,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         />
         <ServerSearch label="Otsi e-posti või viite järgi" placeholder="E-post või viide (SG-1042)" value={filter.q ?? ""} />
       </div>
+
+      {one ? (
+        <p className="sg-note">
+          Näed ainult ühe inimese tellimusi. <Link href="/admin/orders">Näita kõiki</Link>
+        </p>
+      ) : null}
 
       {rows.length ? (
         <RowList
@@ -89,7 +97,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </RowList>
       ) : (
         <Empty>
-          {filter.q || filter.status ? (
+          {one && !filter.q && !filter.status ? (
+            "Selle inimese tellimusi ei leitud."
+          ) : filter.q || filter.status ? (
             <>
               Tellimusi ei leitud: {[filter.q ? `„${filter.q}“` : null, filter.status ? `olek „${ORDER_STATUS_LABEL[filter.status]}“` : null].filter(Boolean).join(", ")}.{" "}
               <Link href="/admin/orders">Tühista otsing ja filter</Link>
@@ -127,12 +137,11 @@ const boughtLabel = ({ order, packs }: Pick<Row, "order" | "packs">, bundleName:
     ? "Kinkekaart"
     : `${order.kind === "present" ? "Kingitus: " : ""}${bundleName ? `${bundleName}: ${packs.map((p) => pick(p.title, "et")).join(", ")}` : pick(packs[0]?.title, "et")}`;
 
-function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned, bought, used, present, openedBy }: Row & { bundleName: string }) {
+function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned, bought, used, present, openedBy, unopened, alsoPaid, letterLost }: Row & { bundleName: string }) {
   const refundBlocked = noRefund(order.status);
   const gift = order.kind === "gift_card";
   // the packs are the receiver's, so nothing here is about the buyer's account
   const isPresent = order.kind === "present";
-  const short = isShortOrder(order) && !owned;
   const grantBlocked = owned ? (bundle ? "Pakid on juba kontol." : "Pakk on juba kontol.") : owner ? null : "Selle e-postiga kontot pole.";
   return (
     <RowDetail
@@ -148,7 +157,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
             {order.reference}
           </span>
           <span data-main className={`${ui.rowMain} ${ui.clip}`}>
-            {order.email}
+            <Email>{order.email}</Email>
           </span>
           <span data-detail className={ui.clip}>
             {boughtLabel({ order, packs }, bundle ? bundleName : null)}
@@ -163,14 +172,27 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           </span>
           <span data-tag>
             <OrderBadge status={order.status} />
-            {short ? <span className={ui.rowSub}>pakk andmata</span> : null}
+            {unopened ? <span className={ui.rowSub}>pakk andmata</span> : alsoPaid.length ? <span className={ui.rowSub}>topeltmakse</span> : null}
           </span>
         </>
       }
     >
-      {short ? (
+      {unopened ? (
         <p className="sg-note">
-          Kinkekaardi raha oli makse saabumise ajaks kulunud, seepärast pakki ei avatud. Tagasta {euro(order.amountCents)} või anna pakk käsitsi.
+          Kinkekaardi raha oli makse saabumise ajaks kulunud, seepärast pakki ei avatud. Tagasta {euro(order.amountCents)}
+          {owned ? ": pakk on ostjal juba teise ostuga." : " või anna pakk käsitsi."}
+        </p>
+      ) : null}
+      {alsoPaid.length ? (
+        <p className="sg-note">
+          Sama pakk on makstud ka tellimusega{" "}
+          {alsoPaid.map((r, i) => (
+            <span key={r}>
+              {i ? ", " : null}
+              <Link href={withParams("/admin/orders", { q: r })}>{r}</Link>
+            </span>
+          ))}
+          . Tagasta üks neist: pakk jääb teise tellimusega kontole alles.
         </p>
       ) : null}
       <div className={ui.rowFacts}>
@@ -178,7 +200,7 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           <dt>Viide</dt>
           <dd className={ui.mono}>{order.reference}</dd>
           <dt>Konto</dt>
-          <dd>{owner ? <Link href={`${withParams("/admin/users", { q: owner.email })}#konto-${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
+          <dd>{owner ? <Link href={`/admin/users?konto=${owner.id}#konto-${owner.id}`}>{owner.email}</Link> : <span className={ui.muted}>kontot pole (kustutatud või loomata)</span>}</dd>
           <dt>{gift ? "Kinkekaart" : bundle ? bundleName : "Pakk"}</dt>
           <dd>
             {bought && !isPresent ? (
@@ -241,15 +263,23 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
           )}
         </dl>
       </div>
-      {present ? <PresentPart present={present} openedBy={openedBy} card={bought} paid={order.status === "paid"} /> : null}
+      {present ? <PresentPart present={present} openedBy={openedBy} card={bought} paid={order.status === "paid"} letterLost={letterLost} /> : null}
       <div className={ui.rowActions}>
+        {order.status === "pending" && order.providerOrderId ? (
+          <div className={ui.actionGroup}>
+            <ActionButton action={checkOrderAction.bind(null, order.id)} variant="ghost">
+              Kontrolli makset
+            </ActionButton>
+            <span className={ui.rowNote}>Küsib Montoniolt, kas raha tuli.</span>
+          </div>
+        ) : null}
         <div className={ui.actionGroup}>
           <ActionButton
             action={refundOrderAction.bind(null, order.id)}
             variant="danger"
             disabled={!!refundBlocked}
             confirm={`Märkida ${order.reference} tagastatuks?`}
-            confirmBody={refundBody(order, bundle, bought, !!present?.openedAt)}
+            confirmBody={refundBody(order, bundle, bought, !!present?.openedAt, alsoPaid)}
           >
             Märgi tagastatuks
           </ActionButton>
@@ -276,17 +306,18 @@ function OrderRow({ order, packs, bundle, bundleName, creatorName, owner, owned,
 }
 
 /** Where the present's letter is. */
-function presentLetterLine(p: Present, now: Date) {
+function presentLetterLine(p: Present, lost: boolean, now: Date) {
   if (p.sentAt) return `saadetud ${fmtDateTime(p.sentAt)}`;
   if (!p.recipientEmail) return "kirja ei saadeta, ostja annab lingi ise edasi";
   if (p.openedAt) return "ei saadetud, kingitus avati enne lingiga";
   if (p.voidedAt) return "ei saadetud";
   if (p.sendAt && p.sendAt > now) return `läheb teele ${fmtDate(p.sendAt)} hommikul`;
+  if (lost) return "ei läinud mitmel katsel teele: kontrolli aadressi ja saada kiri uuesti";
   return "pole veel teele läinud, proovime hommikul uuesti";
 }
 
 /** A present in its order: from whom, whether it has been opened, its letter and its link. */
-function PresentPart({ present, openedBy, card, paid }: { present: Present; openedBy: Row["openedBy"]; card: Row["bought"]; paid: boolean }) {
+function PresentPart({ present, openedBy, card, paid, letterLost }: { present: Present; openedBy: Row["openedBy"]; card: Row["bought"]; paid: boolean; letterLost: boolean }) {
   const now = new Date();
   const state = presentState(present, now);
   const waits = paid && state === "ready";
@@ -314,7 +345,7 @@ function PresentPart({ present, openedBy, card, paid }: { present: Present; open
                 avatud {fmtDateTime(present.openedAt)}
                 {openedBy ? (
                   <>
-                    , <Link href={`${withParams("/admin/users", { q: openedBy.email })}#konto-${openedBy.id}`}>{openedBy.email}</Link>
+                    , <Link href={`/admin/users?konto=${openedBy.id}#konto-${openedBy.id}`}>{openedBy.email}</Link>
                   </>
                 ) : (
                   ", konto on kustutatud"
@@ -342,7 +373,7 @@ function PresentPart({ present, openedBy, card, paid }: { present: Present; open
           {present.activatedAt ? (
             <>
               <dt>Kiri saajale</dt>
-              <dd>{presentLetterLine(present, now)}</dd>
+              <dd>{presentLetterLine(present, letterLost, now)}</dd>
             </>
           ) : null}
         </dl>
@@ -394,7 +425,7 @@ const CardLink = ({ id, code }: { id: string; code: string }) => (
 );
 
 /** What marking the order refunded does, said before it is done. */
-function refundBody(order: Order, bundle: boolean, bought: Row["bought"], opened: boolean) {
+function refundBody(order: Order, bundle: boolean, bought: Row["bought"], opened: boolean, alsoPaid: string[]) {
   const money = order.amountCents ? ` ${euro(order.amountCents)} tagastad käsitsi Montonios.` : "";
   const spent = bought ? bought.amountCents - bought.balanceCents : 0;
   if (order.kind === "present") {
@@ -406,6 +437,7 @@ function refundBody(order: Order, bundle: boolean, bought: Row["bought"], opened
   }
   if (isShortOrder(order)) return `Selle ostuga pakki ei avatud.${money}`;
   const card = order.giftCardCents ? ` ${euro(order.giftCardCents)} läheb kinkekaardile tagasi.` : "";
+  if (alsoPaid.length) return `Sama pakk on makstud ka tellimusega ${alsoPaid.join(", ")} ja jääb kontole alles.${bundle ? " Komplekti teised pakid võetakse ära." : ""}${card}${money}`;
   return `${bundle ? "Kõik kolm ostuga saadud pakki võetakse" : "Ostuga saadud pakk võetakse"} kontolt ära.${card}${money}`;
 }
 

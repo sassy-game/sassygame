@@ -83,7 +83,7 @@ describe("creator sales report", () => {
     });
     expect(csv.startsWith("﻿")).toBe(true);
     const lines = csv.slice(1).trimEnd().split("\r\n");
-    expect(lines[0]).toBe("Kuu;Looja;Slug;Tellimusi;Müük (EUR);Vahendustasu %;Vahendustasu (EUR)");
+    expect(lines[0]).toBe("Kuu;Looja;Lingi lõpp;Tellimusi;Müük (EUR);Vahendustasu %;Vahendustasu (EUR)");
     expect(lines[1]).toBe('2026-11;"Anna ""A""; podcast";anna;2;13,11;15;1,97');
     expect(lines[2]).toBe("2026-11;'=cmd;y;1;0,05;20;0,01");
     expect(lines[3]).toBe("Kokku;;;3;13,16;;1,98");
@@ -112,7 +112,7 @@ describe("dashboard", () => {
     await makeOrder(fresh, { packId: pack.id, amountCents: 500, paidAt: new Date("2026-11-28T22:30:00Z") }); // 29 Nov 00:30 Tallinn
     await makeOrder(fresh, { packId: pack.id, amountCents: 300, paidAt: new Date("2026-11-16T10:00:00Z") }); // 14 days back: the first bar
     await makeOrder(fresh, { packId: pack.id, amountCents: 900, paidAt: new Date("2026-11-15T10:00:00Z") }); // outside the 14 days
-    await makeOrder(fresh, { packId: pack.id, status: "pending", createdAt: new Date("2026-11-29T11:00:00Z") }); // waiting an hour
+    await makeOrder(fresh, { packId: pack.id, status: "pending", createdAt: new Date("2026-11-29T10:59:00Z") }); // waiting over an hour
     await fresh.insert(cards).values([
       { packId: pack.id, type: "question", position: 0, body: tx("Kõik keeled") },
       { packId: pack.id, type: "question", position: 1, body: { et: "Ainult eesti", en: "Only English", ru: " " } },
@@ -126,11 +126,12 @@ describe("dashboard", () => {
     expect([d.days[0].day, d.days[0].cents, d.days[13].day, d.days[13].cents]).toEqual(["2026-11-16", 300, "2026-11-29", 500]);
 
     const kinds = d.attention.map((a) => a.kind);
-    expect(kinds).toEqual(["translations", "draft", "stuck", "page", "page", "page"]);
-    const tr = d.attention[0];
+    // a buyer's money first, then the work that can wait
+    expect(kinds).toEqual(["stuck", "translations", "draft", "page", "page", "page"]);
+    const tr = d.attention[1];
     const [second] = await fresh.select().from(cards).where(eq(cards.position, 1));
     expect(tr).toMatchObject({ kind: "translations", packId: pack.id, cardId: second.id, count: 2 });
-    expect(d.attention[1]).toMatchObject({ kind: "draft", packId: draft.id });
+    expect(d.attention[2]).toMatchObject({ kind: "draft", packId: draft.id });
     expect(d.attention[3]).toMatchObject({ kind: "page", key: "terms", missing: "EN" });
     expect(d.recent.map((r) => r.kind)).toContain("page");
   });

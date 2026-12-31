@@ -4,7 +4,7 @@ import type { Q } from "@/db/client";
 import { campaigns, mailLog, users } from "@/db/schema";
 import { cleanText, fail, i18nField, optionalUuid, parseWith, type FieldErrors, type FormResult } from "./admin/form";
 import { pg } from "./admin/db";
-import { BLOCK_KINDS, isTarget, MAX_BLOCKS, MAX_PACKS, TEXT_MAX, type BlockKind, type CampaignBlock, type Target } from "./campaign-blocks";
+import { BLOCK_KEY, BLOCK_KINDS, isTarget, MAX_BLOCKS, MAX_PACKS, TEXT_MAX, type BlockKind, type CampaignBlock, type Target } from "./campaign-blocks";
 import { parsePlaceValue } from "./site-photos";
 import type { I18n } from "@/i18n/field";
 
@@ -32,14 +32,13 @@ const blockSchemas = {
   packs: z.object({
     packIds: z.preprocess(
       (v) => [...new Set((Array.isArray(v) ? v : []).map(cleanText))],
-      z.array(z.uuid("Vigane mäng.")).max(MAX_PACKS, `Kuni ${MAX_PACKS} mängu ühes osas.`),
+      z.array(z.uuid("Vigane pakk.")).max(MAX_PACKS, `Kuni ${MAX_PACKS} pakki ühes osas.`),
     ),
   }),
   code: z.object({ codeId: optionalUuid }),
   button: z.object({ label: i18nField({ max: TEXT_MAX.button }), to: target }),
 } satisfies Record<BlockKind, z.ZodType>;
 
-const KEY = /^[a-z0-9]{1,16}$/;
 const isKind = (v: unknown): v is BlockKind => typeof v === "string" && (BLOCK_KINDS as readonly string[]).includes(v);
 
 /**
@@ -50,7 +49,7 @@ export function parseCampaign(input: unknown): FormResult<CampaignContent> {
   const head = parseWith(headSchema, input);
   const errors: FieldErrors = head.ok ? {} : { ...head.errors };
   const { order, b } = (input ?? {}) as { order?: unknown; b?: Record<string, unknown> };
-  const keys = [...new Set(Array.isArray(order) ? order : [])].filter((k): k is string => typeof k === "string" && KEY.test(k));
+  const keys = [...new Set(Array.isArray(order) ? order : [])].filter((k): k is string => typeof k === "string" && BLOCK_KEY.test(k));
   if (keys.length > MAX_BLOCKS) errors._ = `Ühes kirjas saab olla kuni ${MAX_BLOCKS} osa.`;
   const blocks: CampaignBlock[] = [];
   for (const id of keys.slice(0, MAX_BLOCKS)) {

@@ -51,8 +51,8 @@ export function SortRows({ listId, move, label = "Rida" }: { listId: string; mov
     });
     watch.observe(list, { childList: true });
 
-    const report = (kind: "saving" | "saved" | "failed", message?: string) =>
-      hub?.set(hubId, { kind, at: Date.now(), message, el: null, retry: () => {}, flush: () => {} });
+    const report = (kind: "saving" | "saved" | "failed", retry = () => {}, session?: boolean) =>
+      hub?.set(hubId, { kind, at: Date.now(), message: "Järjekorda ei õnnestunud muuta.", manual: true, session, retry, flush: () => {} });
 
     const run = (id: string, target: string) => {
       const ids = shownOrder().map((r) => r.dataset.sortId!);
@@ -66,9 +66,11 @@ export function SortRows({ listId, move, label = "Rida" }: { listId: string; mov
       expected = next;
       live = document.activeElement instanceof HTMLElement && list.contains(document.activeElement) ? document.activeElement : null;
       report("saving");
+      let session = false;
       moveRef
         .current(id, target)
         .then((r) => {
+          session = !!r?.session;
           if (!r?.ok) throw new Error();
           report("saved");
           // in case the list did not change (the same order came back), do not wait for ever
@@ -76,7 +78,7 @@ export function SortRows({ listId, move, label = "Rida" }: { listId: string; mov
         })
         .catch(() => {
           clear();
-          report("failed", "Järjekorda ei õnnestunud muuta. Proovi uuesti.");
+          report("failed", () => run(id, target), session);
         });
     };
 

@@ -45,7 +45,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ id: s
           <InspectorSection title="Kestus ja kaanepilt">
             <ScenarioSettings packId={pack.id} scenario={scenario} />
           </InspectorSection>
-          <InspectorSection title="Link">
+          <InspectorSection title="Aadress">
             <ScenarioAddress packId={pack.id} packSlug={pack.slug} scenario={scenario} />
             {scenario.title.et ? (
               <a className={ui.small} href={`/et/play/${pack.slug}/${scenario.slug}`} target="_blank" rel="noreferrer">

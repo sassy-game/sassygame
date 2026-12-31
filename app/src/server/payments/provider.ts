@@ -4,7 +4,8 @@ import type { Order } from "@/domain/orders";
 // provider's notification (server to server) and the payer's return both come back as a verified PaymentEvent, which
 // settle.ts applies to the order. Two providers: mock (an in-app test page, PAYMENT_PROVIDER=mock only) and Montonio.
 
-export type PaymentStatus = "paid" | "pending" | "failed";
+/** reversed: the money is not (or no longer) ours. The bank refused a payment it had let through, or all of it was refunded. */
+export type PaymentStatus = "paid" | "pending" | "failed" | "reversed";
 
 /** How the buyer pays: through their own bank (a bank link) or by card. The bank comes first everywhere. */
 export const PAYMENT_METHODS = ["bank", "card"] as const;
@@ -50,4 +51,6 @@ export interface PaymentProvider {
   verifyNotification(body: unknown): Promise<Verified>;
   /** The payer's return to /<locale>/checkout/return (its query string). */
   verifyReturn(params: URLSearchParams): Promise<Verified>;
+  /** What the provider says about an order now; null when it does not answer or knows nothing of it. Never a throw. */
+  look(order: Pick<Order, "reference" | "providerOrderId">): Promise<PaymentEvent | null>;
 }

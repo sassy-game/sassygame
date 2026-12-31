@@ -4,8 +4,8 @@ import { giftCards, mailLog, orderPacks, orders, packs, presents, withdrawals } 
 import { pg } from "@/domain/admin/db";
 import { loadBundleSettings } from "@/domain/bundle";
 import { WORLD_OF_KIND, WORLDS } from "@/domain/game-kinds";
-import { giftCardOfOrder, type GiftCard } from "@/domain/gift-cards";
-import { loadMailSettings, parseMailSettings, type MailSettings } from "@/domain/mails";
+import { giftCardOfOrder, giftMailKey, type GiftCard } from "@/domain/gift-cards";
+import { loadMailSettings, MAIL_ATTEMPTS, parseMailSettings, type MailSettings } from "@/domain/mails";
 import { isBundleOrder, isShortOrder, type Order } from "@/domain/orders";
 import { presentMailKey, presentOfOrder, presentState, type Present } from "@/domain/presents";
 import { isBuyers } from "@/domain/withdrawals";
@@ -24,7 +24,7 @@ export type Send = (db: Q, mail: Mail, opts?: MailOptions) => Promise<MailResult
 export type Sent = "sent" | "already" | "failed" | "skipped" | "held";
 
 /** A letter is tried this many times in all. */
-export const MAX_ATTEMPTS = 5;
+export const MAX_ATTEMPTS = MAIL_ATTEMPTS;
 /** A "sending" row older than this belongs to a request that died: another may take it over. */
 const STUCK_MS = 10 * 60_000;
 
@@ -156,11 +156,18 @@ const giftDue = (c: GiftCard, now: Date) => !!c.activatedAt && !c.voidedAt && !c
 export async function sendGiftMail(db: Q, cardId: string, send?: Send, now = new Date(), again = false): Promise<Sent> {
   const [card] = await db.select().from(giftCards).where(eq(giftCards.id, cardId)).limit(1);
   if (!card || !(again ? card.activatedAt && !card.voidedAt : giftDue(card, now))) return "skipped";
-  const sent = await sendOnce(db, { key: again ? `gift:${card.id}:${crypto.randomUUID()}` : `gift:${card.id}`, kind: "gift", send, now }, async () => {
+  const key = giftMailKey(card.id);
+  let code = card.code;
+  const sent = await sendOnce(db, { key: again ? `${key}:${crypto.randomUUID()}` : key, kind: "gift", send, now, perRow: true }, async () => {
+    // read again now that the log has this letter: the address, and with it the code, may just have been put right (saveGiftCard)
+    const [fresh] = await db.select().from(giftCards).where(eq(giftCards.id, card.id)).for("share");
+    if (!fresh || fresh.voidedAt) return null;
+    code = fresh.code;
     const settings = await loadMailSettings(db);
-    return addressed(card.recipientEmail, giftLetter(context(settings), localeOf(card.locale), card), settings);
+    return addressed(fresh.recipientEmail, giftLetter(context(settings), localeOf(fresh.locale), fresh), settings);
   });
-  if (sent === "sent") await db.update(giftCards).set({ sentAt: now }).where(eq(giftCards.id, card.id));
+  // only while that letter's code is still the card's
+  if (sent === "sent") await db.update(giftCards).set({ sentAt: now }).where(and(eq(giftCards.id, card.id), eq(giftCards.code, code)));
   return sent;
 }
 
@@ -199,7 +206,21 @@ export async function sendPaidMails(db: Q, orderId: string, send?: Send, now = n
   if (card) await sendGiftMail(db, card.id, send, now);
 }
 
-/** The morning run: gift cards whose day it is, and those whose letter did not go out when it should have. */
+/** Read in one morning, more than a day's limit lets out: a busy day (Valentine's) leaves nobody waiting for the next. */
+const DUE_RUN = 300;
+
+/** Sends each in turn, and stops when the day's limit is reached: the rest would only be held back too. */
+async function sendEach(ids: { id: string }[], one: (id: string) => Promise<Sent>): Promise<number> {
+  let n = 0;
+  for (const { id } of ids) {
+    const sent = await one(id);
+    if (sent === "held") break;
+    if (sent === "sent") n += 1;
+  }
+  return n;
+}
+
+/** The morning run: gift cards whose day it is, and those whose letter did not go out when it should have. The longest waiting first. */
 export async function sendDueGiftMails(db: Q, send?: Send, now = new Date()): Promise<number> {
   const due = await db
     .select({ id: giftCards.id })
@@ -214,10 +235,9 @@ export async function sendDueGiftMails(db: Q, send?: Send, now = new Date()): Pr
         or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS))),
       ),
     )
-    .limit(50);
-  let n = 0;
-  for (const c of due) if ((await sendGiftMail(db, c.id, send, now)) === "sent") n += 1;
-  return n;
+    .orderBy(sql`coalesce(${giftCards.sendAt}, ${giftCards.createdAt})`)
+    .limit(DUE_RUN);
+  return sendEach(due, (id) => sendGiftMail(db, id, send, now));
 }
 
 /** The same for presents. */
@@ -238,10 +258,9 @@ export async function sendDuePresentMails(db: Q, send?: Send, now = new Date()):
         or(isNull(mailLog.id), and(inArray(mailLog.status, ["failed", "sending"]), lt(mailLog.attempts, MAX_ATTEMPTS))),
       ),
     )
-    .limit(50);
-  let n = 0;
-  for (const p of due) if ((await sendPresentMail(db, p.id, send, now)) === "sent") n += 1;
-  return n;
+    .orderBy(sql`coalesce(${presents.sendAt}, ${presents.createdAt})`)
+    .limit(DUE_RUN);
+  return sendEach(due, (id) => sendPresentMail(db, id, send, now));
 }
 
 const RETRY_DAYS = 3;

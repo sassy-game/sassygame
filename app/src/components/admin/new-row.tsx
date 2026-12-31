@@ -51,6 +51,8 @@ export function NewRow({
   const [pending, start] = useTransition();
   const ref = useRef<HTMLInputElement>(null);
   const sent = useRef<string | null>(null);
+  /** "Loobu" is being pressed: Safari does not say so when the field loses the focus */
+  const leaving = useRef(false);
   const id = useId();
 
   useEffect(() => {
@@ -120,9 +122,12 @@ export function NewRow({
             setValue(transform ? transform(e.target.value) : e.target.value);
             setError(null);
           }}
+          onFocus={() => {
+            leaving.current = false;
+          }}
           onBlur={(e) => {
             // leaving for "Loobu" does not create
-            if ((e.relatedTarget as HTMLElement | null)?.dataset.cancel !== undefined) return;
+            if (leaving.current || (e.relatedTarget as HTMLElement | null)?.dataset.cancel !== undefined) return;
             send();
           }}
           onKeyDown={(e) => {
@@ -136,7 +141,7 @@ export function NewRow({
           {pending ? "Loon…" : (error ?? hint)}
         </span>
       </div>
-      <button type="button" className="sg-btn sg-btn--ghost" data-cancel="" onClick={close} style={{ marginTop: 26 }}>
+      <button type="button" className="sg-btn sg-btn--ghost" data-cancel="" onPointerDown={() => (leaving.current = true)} onClick={close} style={{ marginTop: 26 }}>
         Loobu
       </button>
     </div>

@@ -165,7 +165,7 @@
   display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-radius: 10px;
   background: var(--sunk); color: var(--ink); font: 600 16px/1.05 var(--font-sans); cursor: pointer;
 }
-.composerLevel small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+.composerLevel small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .composerFields { display: grid; gap: 6px; min-width: 0; }
 .composerFields textarea {
   width: 100%; min-height: 44px; max-height: 7.2em; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 8px;
@@ -208,7 +208,7 @@
 .block[data-status="saving"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--iris) 45%, transparent); }
 .block:is([data-status="failed"], [data-status="invalid"]) { box-shadow: inset 3px 0 0 var(--red); background: var(--red-bg); }
 .block[data-status="offline"] { box-shadow: inset 3px 0 0 var(--warn); }
-.blockMeta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.blockMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
 .blockGrip { flex: none; width: 16px; }
 /* A card that can move: its grip is a 44 px button of its own over the block's top left corner (phone-pass 3.7). The
    finger drags the block by it (block-drag.ts); the arrow keys move it one place. */
@@ -273,8 +273,11 @@
   .head, .row { grid-template-columns: 26px 30px var(--lv) repeat(var(--langs, 3), minmax(0, 1fr)) 52px; }
   .chip { min-height: 44px; padding: 0 14px; }
   .level { width: 52px; height: 44px; padding-left: 14px; font-size: 16px; }
-  .type { min-height: 32px; }
-  .part textarea { font-size: 16px; }
+  .lv { gap: 8px; }
+  /* 32 px to the eye, 44 px to the finger */
+  .type { position: relative; min-height: 32px; }
+  .type::after { content: ""; position: absolute; inset: -7px -1px; }
+  .part textarea, .part small + textarea { min-height: 44px; font-size: 16px; }
   .rowMenu > summary { width: 44px; height: 44px; }
   .rowMenu button { min-height: 44px; }
   .rowMenu kbd, .keyHelp { display: none; }

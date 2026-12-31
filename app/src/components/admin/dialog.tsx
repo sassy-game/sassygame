@@ -13,12 +13,15 @@ export function Dialog({
   title,
   children,
   actions,
+  busy = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
+  /** Something is under way whose answer is shown here: Escape does not close it. */
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -35,9 +38,16 @@ export function Dialog({
       ref={ref}
       className={styles.dialog}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onCancel={(e) => {
+        if (busy) e.preventDefault();
+      }}
+      onClose={() => {
+        // Chrome lets a second Escape through all the same
+        if (busy) ref.current?.showModal();
+        else onClose();
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
       {shown ? (

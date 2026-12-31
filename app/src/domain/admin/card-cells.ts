@@ -28,6 +28,8 @@ export const cardPatchSchema = z.object({
 export type CardPatch = z.input<typeof cardPatchSchema>;
 
 export const newCardSchema = z.object({
+  /** Made by the browser: a card sent again after its answer was lost is still one card. */
+  id: z.uuid().optional(),
   type: z.enum(CARD_TYPES),
   level: z.number().int().min(1).max(5),
   cells: z.array(cellSchema).max(30),
@@ -74,7 +76,10 @@ export async function patchCard(db: Q, packId: string, cardId: string, input: Ca
   return { ok: true, value: stored(row) };
 }
 
-/** Makes a card from the new row, last in the pack (or right after `afterId`). */
+/**
+ * Makes a card from the new row, last in the pack (or right after `afterId`). The same row sent again (its first answer
+ * was lost) changes the card it made to what the row says now.
+ */
 export async function createCardFromRow(db: Q, packId: string, input: NewCard, afterId?: string | null): Promise<FormResult<StoredCard>> {
   const row = newCardSchema.parse(input);
   const pack = await packKindOf(db, packId);
@@ -87,11 +92,18 @@ export async function createCardFromRow(db: Q, packId: string, input: NewCard, a
     const position = await insertPosition(tx, pack.id, afterId ?? null);
     const [r] = await pg(tx)
       .insert(cards)
-      .values({ packId: pack.id, ...parsed.value, position })
+      .values({ id: row.id, packId: pack.id, ...parsed.value, position })
+      .onConflictDoNothing({ target: cards.id })
       .returning();
-    return r;
+    if (r || !row.id) return r;
+    const [again] = await pg(tx)
+      .update(cards)
+      .set({ ...parsed.value, updatedAt: new Date() })
+      .where(and(eq(cards.id, row.id), eq(cards.packId, pack.id)))
+      .returning();
+    return again;
   });
-  return { ok: true, value: stored(created) };
+  return created ? { ok: true, value: stored(created) } : fail({ _: "Kaarti ei õnnestunud lisada. Laadi leht uuesti." });
 }
 
 /** Makes room after `afterId` (or at the end) and gives that position. */
@@ -153,7 +165,9 @@ export async function restoreCard(db: Q, packId: string, input: z.input<typeof r
   if (!pack) return fail({ _: "Pakki ei leitud." });
   if (!CARD_TYPES_OF_KIND[pack.kind].includes(card.type as CardType)) return fail({ _: "See tüüp ei sobi sellesse pakki." });
   return db.transaction(async (tx) => {
-    if (await cardOf(tx, pack.id, card.id)) return fail({ _: "Kaart on juba olemas." });
+    // put back already: the first answer was lost on the way
+    const there = await cardOf(tx, pack.id, card.id);
+    if (there) return { ok: true as const, value: stored(there) };
     await tx
       .update(cards)
       .set({ position: sql`${cards.position} + 1` })

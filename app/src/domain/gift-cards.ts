@@ -7,6 +7,9 @@ import { pg } from "./admin/db";
 import { cleanText, parseTallinnDate, tallinnDateString, tallinnTime } from "./admin/form";
 import { CODE_HOLD_MINUTES } from "./discounts";
 import { isEmail, normalizeEmail } from "./email";
+import { GIFT_ALPHABET, normalizeGiftCode } from "./gift-code";
+
+export { GIFT_ALPHABET, normalizeGiftCode };
 
 // Gift cards (canvas "E-mails", 23.12): an amount with a code, bought in the store or given by the owner, spent at the
 // checkout on any pack or the bundle, in as many parts as it takes. The balance is only ever changed here, with the
@@ -21,8 +24,9 @@ export type GiftProblem = "giftUnknown" | "giftVoided" | "giftExpired" | "giftEm
 
 // ---------------------------------------------------------------- the code
 
-/** No letters or digits that look alike (0/O, 1/I/L, 2/Z, 5/S, 8/B). */
-export const GIFT_ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679";
+
+/** The card's letter in the log of letters (mail_log); one the owner sent again has a tail of its own after it. */
+export const giftMailKey = (id: string) => `gift:${id}`;
 
 /** "SG-7KQ4-M9XP": eight random characters, about 37 bits. */
 export function newGiftCode(): string {
@@ -33,13 +37,6 @@ export function newGiftCode(): string {
     for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < limit && out.length < 8) out += GIFT_ALPHABET[b % GIFT_ALPHABET.length];
   }
   return `SG-${out.slice(0, 4)}-${out.slice(4)}`;
-}
-
-/** The code as stored, from what was typed ("sg 7kq4 m9xp"); null when it cannot be a gift card's. */
-export function normalizeGiftCode(input: unknown): string | null {
-  const v = typeof input === "string" ? input.toUpperCase().replace(/[\s\u2010-\u2015-]+/g, "") : "";
-  if (v.length !== 10 || !v.startsWith("SG") || [...v.slice(2)].some((c) => !GIFT_ALPHABET.includes(c))) return null;
-  return `SG-${v.slice(2, 6)}-${v.slice(6)}`;
 }
 
 /** A card works to the end of the same day a year later, in Estonian time. */
@@ -108,19 +105,20 @@ export async function spendCard(t: Q, order: { id: string; giftCardId: string | 
   return true;
 }
 
-/** Puts back what a refunded order took from a card, once; answers how much. */
-export async function returnToCard(t: Q, orderId: string, now = new Date()): Promise<number> {
+/** Puts back what a refunded order took from a card, once; answers how much, and whether the card can still be spent (null: nothing went back). */
+export async function returnToCard(t: Q, orderId: string, now = new Date()): Promise<{ cents: number; card: "live" | "expired" | "void" } | null> {
   const [use] = await pg(t)
     .update(giftCardUses)
     .set({ returnedAt: now })
     .where(and(eq(giftCardUses.orderId, orderId), isNull(giftCardUses.returnedAt)))
     .returning();
-  if (!use) return 0;
-  await t
+  if (!use) return null;
+  const [card] = await pg(t)
     .update(giftCards)
     .set({ balanceCents: sql`least(${giftCards.amountCents}, ${giftCards.balanceCents} + ${use.amountCents})` })
-    .where(eq(giftCards.id, use.cardId));
-  return use.amountCents;
+    .where(eq(giftCards.id, use.cardId))
+    .returning({ voidedAt: giftCards.voidedAt, expiresAt: giftCards.expiresAt });
+  return { cents: use.amountCents, card: card.voidedAt ? "void" : card.expiresAt <= now ? "expired" : "live" };
 }
 
 // ---------------------------------------------------------------- making cards

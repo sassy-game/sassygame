@@ -92,7 +92,7 @@ export function PlayerComments({ comments }: { comments: { total: number; items:
       </ul>
       <p className={styles.hint}>
         {comments.total > comments.items.length ? `Siin on ${comments.items.length} uuemat, kokku ${comments.total}. ` : "Uuemad eespool. "}
-        Neid näete ainult teie: saidil neid ei näidata.
+        Neid näed ainult sina: saidil neid ei näidata.
       </p>
     </>
   );

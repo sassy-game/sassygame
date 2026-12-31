@@ -5,8 +5,11 @@ import type { ActionResult } from "@/components/admin/action-result";
 import { createQuickCode, deleteCode, parseCode, saveCode, setCodeActive } from "@/domain/admin/codes";
 import { createQuickCreator, deleteCreator, parseCreator, saveCreator, setCreatorActive } from "@/domain/admin/creators";
 import { formObject } from "@/domain/admin/form";
-import { grantOrderPack, refundOrder } from "@/domain/admin/orders";
+import { getOrder, grantOrderPack, refundOrder } from "@/domain/admin/orders";
 import { deleteUser, grantToUser, revokeFromUser } from "@/domain/admin/users";
+import { letterAfterPaid } from "@/server/mails/after-paid";
+import { paymentProvider } from "@/server/payments";
+import { recheckOrder } from "@/server/payments/recheck";
 import { currentUser } from "@/server/session";
 import { adminAction, idOf, invalid, toResult } from "../_lib/action";
 
@@ -78,6 +81,31 @@ export async function saveCreatorAction(creatorId: string | null, fd: FormData):
 
 export async function refundOrderAction(orderId: string): Promise<ActionResult> {
   return adminAction("refund order", async (db) => toResult(await refundOrder(db, idOf(orderId))));
+}
+
+/** "Kontrolli makset": asks the payment provider about an order still waiting, and settles it as its notice would have. */
+export async function checkOrderAction(orderId: string): Promise<ActionResult> {
+  return adminAction("check payment", async (db) => {
+    const row = await getOrder(db, idOf(orderId));
+    if (!row) return invalid({ _: "Tellimust ei leitud." });
+    if (row.order.status !== "pending") return { ok: true, message: "See tellimus ei ole enam ootel." };
+    switch (await recheckOrder(db, paymentProvider(), row.order, letterAfterPaid)) {
+      case "paid":
+      // its notice came while we were asking
+      case "already":
+        return { ok: true, message: "Raha on laekunud. Tellimus on makstud ja ostja sai oma ostu kätte." };
+      case "short":
+        return { ok: true, message: "Raha on laekunud, aga kinkekaardi osa oli vahepeal kulunud. Tagasta raha või anna pakk käsitsi." };
+      case "failed":
+        return { ok: true, message: "Makset ei tulnud. Tellimus on suletud." };
+      case "pending":
+        return { ok: true, message: "Montonio ootab makset veel. Uuri uuesti mõne tunni pärast." };
+      case "mismatch":
+        return invalid({ _: "Montonios on selle tellimuse eest teine summa. Vaata makse Montonios üle." });
+      default:
+        return invalid({ _: "Montonio ei öelnud selle makse kohta midagi. Proovi mõne minuti pärast uuesti." });
+    }
+  });
 }
 
 export async function grantOrderAction(orderId: string): Promise<ActionResult> {

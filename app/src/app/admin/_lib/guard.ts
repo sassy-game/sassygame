@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { currentUser, type CurrentUser } from "@/server/session";
+import { currentUser, readUser, type CurrentUser } from "@/server/session";
 
 // Every admin page, server action and route handler checks the admin itself. The layout's check is not enough: a
 // client-side navigation renders only the page, never the layout again, and a server action is a POST anyone can send.
@@ -16,6 +16,17 @@ export async function requireAdmin(next = "/admin"): Promise<CurrentUser> {
   const user = await currentUser();
   if (!user) redirect(`/et/login?next=${encodeURIComponent(next)}`);
   if (!user.isAdmin) throw new NotAdminError();
+  return user;
+}
+
+/**
+ * For actions: the admin, or null when signed out, which the action then says in its answer. A redirect would take the
+ * person to the sign-in page in the middle of a sentence. Throws when the database does not answer, and for someone who
+ * is not an admin.
+ */
+export async function actionAdmin(): Promise<CurrentUser | null> {
+  const user = await readUser();
+  if (user && !user.isAdmin) throw new NotAdminError();
   return user;
 }
 

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { listCards } from "@/domain/admin/cards";
-import { getPack, packHasOrders } from "@/domain/admin/packs";
+import { getPack, packInUse } from "@/domain/admin/packs";
 import { deleteEmptyDraftScenarios, listScenarios } from "@/domain/admin/scenarios";
 import { ActionButton } from "@/components/admin/admin-form";
 import { CardCount } from "@/components/admin/card-count";
@@ -48,7 +48,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
   const [cards, scenarios, sold, fp, rating, comments] = await Promise.all([
     listCards(db, id),
     pack.kind === "scenarios" ? listScenarios(db, id) : Promise.resolve([]),
-    packHasOrders(db, id),
+    packInUse(db, id),
     packFingerprint(db, pack),
     packRating(db, id),
     packComments(db, id),
@@ -126,7 +126,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             <InspectorSection title={comments.total ? `Mida mängijad kirjutasid (${comments.total})` : "Mida mängijad kirjutasid"}>
               <PlayerComments comments={comments} />
             </InspectorSection>
-            <InspectorSection title="Link" phoneTitle="Aadress">
+            <InspectorSection title="Aadress">
               <PackAddress pack={pack} />
               {pack.status === "published" ? (
                 <a className={ui.small} href={`/et/packs/${pack.slug}`} target="_blank" rel="noreferrer">
@@ -147,7 +147,7 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             <InspectorSection title="Kustuta pakk">
               <p className={ui.hint}>
                 {sold
-                  ? "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi."
+                  ? "Pakk on kellegi kontol või tellimuses, seda ei saa kustutada. Peida see poest: kes selle sai, näeb seda edasi."
                   : "Kustutab paki koos kaartide ja stsenaariumidega. Seda ei saa tagasi võtta."}
               </p>
               <ActionButton

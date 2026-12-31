@@ -42,25 +42,30 @@ export type CurrentUser = typeof users.$inferSelect & { isAdmin: boolean };
 
 export const isAdminEmail = (email: string) => serverEnv().ADMIN_EMAILS.includes(email.toLowerCase());
 
-/** The signed-in user or null. Cached per request. A failing database reads as signed out (logged). */
-export const currentUser = cache(async (): Promise<CurrentUser | null> => {
+/** The signed-in user or null, cached per request. Throws when the database does not answer: that is not "signed out". */
+export const readUser = cache(async (): Promise<CurrentUser | null> => {
   const jar = await cookies();
   const raw = jar.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
-  try {
-    const db = getDb();
-    const session = await readSession(db, raw);
-    if (!session) return null;
-    const [user] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
-    if (!user) return null;
-    if (session.renewed) {
-      try {
-        jar.set(SESSION_COOKIE, raw, sessionCookieOptions());
-      } catch {
-        // Server components cannot set cookies; the next route handler or action call does.
-      }
+  const db = getDb();
+  const session = await readSession(db, raw);
+  if (!session) return null;
+  const [user] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!user) return null;
+  if (session.renewed) {
+    try {
+      jar.set(SESSION_COOKIE, raw, sessionCookieOptions());
+    } catch {
+      // Server components cannot set cookies; the next route handler or action call does.
     }
-    return { ...user, isAdmin: isAdminEmail(user.email) };
+  }
+  return { ...user, isAdmin: isAdminEmail(user.email) };
+});
+
+/** The signed-in user or null. Cached per request. A failing database reads as signed out (logged). */
+export const currentUser = cache(async (): Promise<CurrentUser | null> => {
+  try {
+    return await readUser();
   } catch (e) {
     logFailure("[session] reading the session failed", e);
     return null;

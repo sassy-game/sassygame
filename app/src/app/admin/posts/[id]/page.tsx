@@ -85,7 +85,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <InspectorSection title="Avaldamine">
             <PostMeta post={post} packs={packs} />
           </InspectorSection>
-          <InspectorSection title="Link">
+          <InspectorSection title="Aadress">
             <PostAddress post={post} />
           </InspectorSection>
           <InspectorSection title="Kustuta artikkel">

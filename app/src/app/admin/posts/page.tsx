@@ -7,6 +7,8 @@ import { ActionButton } from "@/components/admin/admin-form";
 import { ListSearch } from "@/components/admin/list-search";
 import { Icon } from "@/components/admin/icons";
 import { FilterChips, RowList, withParams } from "@/components/admin/lists";
+import { Photo } from "@/components/photo/photo";
+import { postPhoto } from "@/components/photo/photos";
 import { BarAction } from "@/components/admin/shell";
 import { Badge, Empty, Langs, PageHead, StatusBadge, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
@@ -84,24 +86,23 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         >
           {shown.map(({ post: p, state }) => {
             const title = pick(p.title, "et") || "Nimetu artikkel";
-            const cover = mediaUrl(p.coverKey);
             return (
               <div key={p.id} className={ui.rowItem} data-search={`${pick(p.title, "et")} ${pick(p.title, "en")} ${pick(p.title, "ru")} ${p.authorName ?? ""} ${p.slug}`.toLowerCase()}>
                 <div className={ui.rowLine}>
                   <span data-main className={ui.thumbCell}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a 40 px thumbnail from our own /media */}
-                    {cover ? <img className={ui.thumb} src={cover} alt="" width={40} height={40} loading="lazy" /> : <span className={ui.thumb} />}
+                    {/* its own picture, or the ready photo the site shows until it has one */}
+                    <Photo photo={p.coverKey ? { src: mediaUrl(p.coverKey) } : postPhoto(p.slug)} className={`${ui.thumb} ${ui.cardThumb}`} sizes="40px" />
                     <span style={{ minWidth: 0 }}>
                       <Link href={`/admin/posts/${p.id}`} className={ui.rowLink}>
                         {title}
                       </Link>
-                      <span className={`${ui.rowSub} ${ui.mono} ${ui.clip}`}>/journal/{p.slug}</span>
+                      <span className={`${ui.rowSub} ${ui.mono} ${ui.clip} ${ui.wideOnly}`}>/journal/{p.slug}</span>
                     </span>
                   </span>
                   <span data-wide className={`${ui.small} ${ui.clip}`}>
                     {p.authorName ?? <span className={ui.faint}>–</span>}
                   </span>
-                  <span data-detail className={`${ui.small} ${ui.nowrap}`}>
+                  <span data-detail={p.publishedAt ? "" : undefined} className={`${ui.small} ${ui.nowrap}`}>
                     {p.publishedAt ? fmtDate(p.publishedAt) : <span className={ui.faint}>–</span>}
                   </span>
                   <span data-detail={p.relatedPackIds.length ? "" : undefined} className={ui.num} data-label="pakki">

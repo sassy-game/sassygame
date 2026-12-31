@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Pakid" };
 const COLS = "28px minmax(180px, 2fr) minmax(100px, 1fr) 84px 84px 72px 64px 104px 44px";
 const COLS_MID = "28px minmax(160px, 2fr) 84px 72px 64px 104px 44px";
 const STATUSES = ["draft", "published", "archived"] as const;
-const NO_DELETE = "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi.";
+const NO_DELETE = "Pakk on kellegi kontol või tellimuses, seda ei saa kustutada. Peida see poest: kes selle sai, näeb seda edasi.";
 
 export default async function PacksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/packs"))) return null;
@@ -108,7 +108,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
               </>
             }
           >
-            {rows.map(({ pack, cardCount, scenarioCount, hasOrders }) => {
+            {rows.map(({ pack, cardCount, scenarioCount, inUse }, i) => {
               const title = pick(pack.title, "et") || "Nimetu pakk";
               const content = pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`;
               const price = pack.priceCents === 0 ? "tasuta" : euro(pack.priceCents);
@@ -121,7 +121,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                   data-search={`${pick(pack.title, "et")} ${pick(pack.title, "en")} ${pick(pack.title, "ru")} ${pack.slug}`.toLowerCase()}
                 >
                   <div className={ui.rowLine}>
-                    <span data-grip className={ui.grip} title="Lohista, et liigutada (või Alt+↑/↓)" aria-hidden="true">
+                    <span data-grip className={ui.grip} title="Lohista, et liigutada" aria-hidden="true">
                       <Icon name="grip" size={16} />
                     </span>
                     <span data-main className={ui.thumbCell}>
@@ -160,16 +160,18 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                     <span data-tag>
                       <StatusBadge status={pack.status} />
                     </span>
-                    <span>
+                    <span data-menu>
                       <PackRowMenu
                         title={title}
                         status={pack.status}
                         previewHref={`/et/play/${pack.slug}`}
                         storeHref={pack.status === "published" ? `/et/packs/${pack.slug}` : null}
-                        deleteBlocked={hasOrders ? NO_DELETE : null}
+                        deleteBlocked={inUse ? NO_DELETE : null}
                         checks={packChecksAction.bind(null, pack.id)}
                         setStatus={setPackStatusAction.bind(null, pack.id)}
                         remove={deletePackAction.bind(null, pack.id, false)}
+                        moveUp={i > 0 ? movePackOntoAction.bind(null, pack.id, rows[i - 1].pack.id) : null}
+                        moveDown={i < rows.length - 1 ? movePackOntoAction.bind(null, pack.id, rows[i + 1].pack.id) : null}
                       />
                     </span>
                   </div>
@@ -179,7 +181,8 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
           </RowList>
           <SortRows listId="packs" move={movePackOntoAction} label="Pakid" />
           <p className={ui.hint} style={{ marginTop: "0.6rem" }}>
-            Järjekorra muutmiseks lohista pakki täppidega käepidemest üles või alla. Esile tõstetud pakid tulevad poes ette.
+            Järjekorra muutmiseks <span className={ui.wideOnly}>lohista pakki täppidest üles või alla</span>
+            <span className={ui.phoneOnly}>vajuta paki kolmele täpile ja siis „Liiguta üles“ või „Liiguta alla“</span>. Esile tõstetud pakid tulevad poes ette.
           </p>
         </>
       ) : (

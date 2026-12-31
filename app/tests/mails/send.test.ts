@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Db } from "@/db/client";
 import { giftCards, kvEntries, mailLog, orders } from "@/db/schema";
@@ -341,6 +341,23 @@ describe("gift cards", () => {
     const p = post();
     expect(await sendOrderMail(db, r.order.id, p.send)).toBe("skipped");
     expect(p.sent).toHaveLength(0);
+  });
+
+  test("the morning run sends the longest waiting first, and stops at the day's limit", async () => {
+    const [second, first] = [await given(later), await given(new Date(later.getTime() - 86_400_000))];
+    const seen: string[] = [];
+    const send = async (_db: unknown, m: Mail): Promise<MailResult> => {
+      if (seen.length === 1) return { ok: false, reason: "daily_cap" };
+      seen.push(m.text);
+      return { ok: true };
+    };
+    const thatDay = new Date(later.getTime() + 1);
+    await db.update(giftCards).set({ sentAt: new Date() }).where(and(isNull(giftCards.sentAt), notInArray(giftCards.id, [first.id, second.id])));
+    expect(await sendDueGiftMails(db, send, thatDay)).toBe(1);
+    expect(seen[0]).toContain(first.code);
+    // the one held back is not forgotten
+    expect((await read(second.id)).sentAt).toBeNull();
+    expect(await sendDueGiftMails(db, post().send, thatDay)).toBe(1);
   });
 
   test("one that did not go out is sent by the morning run", async () => {

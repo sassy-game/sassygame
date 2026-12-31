@@ -62,6 +62,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - Pictures and fonts of the letters are in `app/public/mail` and load without the staging passphrase, as do the packs' uploaded covers (`/media/covers/`): a mail program has no passphrase. After changing a photo in `app/public/photos`, run `node scripts/mail-pictures.mjs` in `app/`.
 - Every purchase letter goes out once: `mail_log` has a row per order. No address and no text is kept there.
 - The owner's own letters (Kirjad, "Sinu kirjutatud") go to everyone who asked for offers before she pressed "Saada", each person once, those who asked first going first: 51 a day on the free plan. The first ones go right after the button, the rest with the next mornings' runs. Whether the person still wants offers is asked again before each letter. With more than some 2000 readers, `sendCampaigns` should use Resend's batch call.
+- A purchase letter that does not go out is tried again with the next runs, five times in all; from the second failure the admin's front page says so. From 80 % of the day's limit the front page warns too.
 - Reminders go only to people who asked for offers (`users.offers_consent_at`), at most one series in 14 days, and never past the day's share for offers. Each has a link and a mail program button that stops the offers without signing in (`/{language}/offers`, `/api/mail/stop`). The button works without the staging passphrase; the page asks for it while `SITE_GATE` is set.
 
 ## Git deploys
@@ -80,5 +81,7 @@ $c = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object 
 - [ ] Card payments switched on for the store in Montonio (Google Pay and Apple Pay come with them), and refunds of bank payments too. The checkouts ask Montonio what the store takes and show the card within ten minutes of it being switched on; until then they offer the bank link alone.
 - [ ] Terms, privacy and refund pages replaced with reviewed texts (admin → Lehed). They cover gift cards: valid one year, what a refund does, the 14 days in which an unused card can be returned. They cover games bought as a present: the link waits one year, what a refund does, the 14 days in which one nobody has opened can be returned, and the gift card the receiver gets for a game they already have.
 - [ ] Demo packs archived. Real content published.
-- [ ] `SITE_GATE` removed, `SITE_INDEX=1`.
+- [ ] Trial orders, accounts, gift cards, discount codes and withdrawal statements cleared, or the shop started on an empty database: all environments share one database, so what was tried on staging would count in the sales figures.
+- [ ] The three scheduled runs (`vercel.json`) seen to answer 200 with `CRON_SECRET` set: they re-check waiting payments and send letters that did not go.
+- [ ] `SITE_GATE` removed, `SITE_INDEX=1`. The "Kommentaar" button on the site and in the admin goes away with the passphrase.
 - [ ] Repository made private.

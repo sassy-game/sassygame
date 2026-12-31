@@ -2,7 +2,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Q } from "@/db/client";
 import type * as schema from "@/db/schema";
-import { entitlements, giftCards, orderPacks, orders, packs, presents } from "@/db/schema";
+import { entitlements, giftCards, orderPacks, orders, packs, presents, users } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { creatorForOrder } from "./attribution";
 import { applyDiscount, checkCode, limitProblem, normalizeCode, type CodeProblem, type DiscountCode, type Totals } from "./discounts";
@@ -40,6 +40,15 @@ export const isReference = (ref: unknown, prefix: string): ref is string =>
 
 // The casts: on the Db | Tx union, transaction() and returning() have no common overload (as in src/server/kv.ts).
 const pg = (db: Q) => db as unknown as PostgresJsDatabase<typeof schema>;
+/**
+ * One person's payments and refunds go one after the other: a refund looks which other order still pays for the same pack,
+ * and must not see one that is itself being refunded, or paid, at that moment. Taken after the order's own row. "No key": a
+ * checkout that inserts an order for the same person meanwhile only needs the row to stay, and must not wait.
+ */
+export async function lockBuyer(t: Q, userId: string) {
+  await t.execute(sql`select 1 from ${users} where ${users.id} = ${userId} for no key update`);
+}
+
 const inTx = <T>(db: Q, fn: (t: Q) => Promise<T>): Promise<T> => pg(db).transaction((t) => fn(t as unknown as Q));
 
 async function lockCode(t: Q, codeId: string) {
@@ -417,6 +426,7 @@ export async function markPaid(db: Q, reference: string, paid: { amountCents: nu
       .where(and(eq(orders.id, order.id), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"])))
       .returning();
     if (row) {
+      if (row.userId) await lockBuyer(t, row.userId);
       if (!(await spendCard(t, row, now))) {
         const [short] = await pg(t).update(orders).set({ giftCardCents: 0 }).where(eq(orders.id, row.id)).returning();
         return { kind: "short", order: short } as const;
@@ -439,6 +449,20 @@ export async function markUnpaid(db: Q, reference: string, status: "cancelled" |
     .where(and(eq(orders.reference, reference), eq(orders.status, "pending")))
     .returning();
   return row ?? (await orderByReference(db, reference));
+}
+
+/**
+ * The provider says the money went back before the order was ever marked paid here. It is closed for good, as a refunded
+ * one: a "paid" notice of the same payment that comes late, or is sent again, must not open anything. Null: it is not one
+ * of those (paid meanwhile, or closed already).
+ */
+export async function closeReversed(db: Q, orderId: string, now = new Date()): Promise<Order | null> {
+  const [row] = await pg(db)
+    .update(orders)
+    .set({ status: "refunded", updatedAt: now })
+    .where(and(eq(orders.id, orderId), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"])))
+    .returning();
+  return row ?? null;
 }
 
 /** Remembers the provider's own id of the order (Montonio's uuid). */

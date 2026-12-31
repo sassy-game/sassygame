@@ -45,7 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         ) : (
           <main className={styles.denied}>
             <h1>Ligipääs puudub</h1>
-            <p>See konto ei ole haldaja. Haldajate aadressid on Verceli muutujas ADMIN_EMAILS.</p>
+            <p>Sellel kontol pole haldusele ligipääsu. Küsi Dimilt.</p>
             <Link className="sg-btn sg-btn--ghost" href="/">
               Avalehele
             </Link>

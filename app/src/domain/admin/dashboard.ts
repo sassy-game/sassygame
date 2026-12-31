@@ -1,9 +1,11 @@
-import { and, asc, desc, eq, isNotNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { cards, entitlements, orders, packs, pages, posts, users } from "@/db/schema";
+import { cards, orders, packs, pages, posts, users } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
 import { LOCALES } from "@/i18n/config";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
+import { failedLetters, lostLetters, type LostLetter } from "./letters";
+import { ordersToLook } from "./orders";
 import { tallinnDateString, tallinnMonth, tallinnMonthRange, tallinnTime } from "./form";
 import { waitingWithdrawals } from "./withdrawals";
 
@@ -44,9 +46,18 @@ function missingIn(l: string): SQL {
 export type Attention =
   /** `due`: the first day some of their money must be back. */
   | { kind: "withdrawals"; count: number; due: Date | null }
+  /** Paid, but nothing opened: the gift card that was to pay the rest had run out. */
+  | { kind: "unopened"; reference: string }
+  /** The same person paid for the same pack with each of these. */
+  | { kind: "twice"; references: string[] }
+  | { kind: "stuck"; count: number }
+  /** A gift card's or a present's letter that never went out. */
+  | LostLetter
+  /** Confirmations of a withdrawal, and buyers' letters about their purchase, that did not go out. */
+  | { kind: "confirmations"; count: number }
+  | { kind: "buyerLetters"; references: string[] }
   | { kind: "translations"; packId: string; title: I18n; cardId: string; count: number }
   | { kind: "draft"; packId: string; title: I18n; updatedAt: Date }
-  | { kind: "stuck"; count: number }
   | { kind: "page"; key: PageKey; label: string; missing: string };
 
 export async function dashboard(db: Q, now = new Date()) {
@@ -55,9 +66,8 @@ export async function dashboard(db: Q, now = new Date()) {
   const today = dayBefore(now, 0);
   const first = dayBefore(now, 13);
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
-  const stuckSince = new Date(now.getTime() - 30 * 60_000).toISOString();
 
-  const [todaySales, monthSales, [people], [published], drafts, untranslated, [stuck], legal, latest, byDay, recent, leaving] = await Promise.all([
+  const [todaySales, monthSales, [people], [published], drafts, untranslated, look, lost, legal, latest, byDay, recent, leaving, failed] = await Promise.all([
     paidBetween(db, dayStart(today)),
     paidBetween(db, monthStart, monthEnd),
     db
@@ -71,10 +81,8 @@ export async function dashboard(db: Q, now = new Date()) {
       .innerJoin(packs, eq(cards.packId, packs.id))
       .where(and(eq(packs.status, "published"), sql`(${missingIn("en")} or ${missingIn("ru")})`))
       .orderBy(asc(packs.position), asc(cards.position), asc(cards.id)),
-    db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(orders)
-      .where(and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${stuckSince}::timestamptz`)),
+    ordersToLook(db, now),
+    lostLetters(db, now),
     db.select({ key: pages.key, title: pages.title, body: pages.body }).from(pages),
     db
       .select({ order: orders, packTitle: packs.title })
@@ -93,11 +101,18 @@ export async function dashboard(db: Q, now = new Date()) {
       .groupBy(sql`1`),
     recentlyEdited(db),
     waitingWithdrawals(db),
+    failedLetters(db, now),
   ]);
 
   const attention: Attention[] = [];
-  // first of all: the law sets the day
+  // people and their money first (the law sets a withdrawal's day), then the work that can wait
   if (leaving.count) attention.push({ kind: "withdrawals", ...leaving });
+  for (const reference of look.unopened) attention.push({ kind: "unopened", reference });
+  for (const references of look.twice) attention.push({ kind: "twice", references });
+  attention.push(...lost);
+  if (failed.withdrawals) attention.push({ kind: "confirmations", count: failed.withdrawals });
+  if (failed.orders.length) attention.push({ kind: "buyerLetters", references: failed.orders });
+  if (look.stuck) attention.push({ kind: "stuck", count: look.stuck });
   const seen = new Map<string, Extract<Attention, { kind: "translations" }>>();
   for (const c of untranslated) {
     const had = seen.get(c.packId);
@@ -109,7 +124,6 @@ export async function dashboard(db: Q, now = new Date()) {
     }
   }
   for (const d of drafts) attention.push({ kind: "draft", packId: d.id, title: d.title, updatedAt: d.updatedAt });
-  if (stuck.n) attention.push({ kind: "stuck", count: stuck.n });
   for (const key of PAGE_KEYS) {
     const p = legal.find((x) => x.key === key);
     const missing = LOCALES.filter((l) => !p?.title[l]?.trim() || !p?.body[l]?.trim()).map((l) => l.toUpperCase());
@@ -153,23 +167,13 @@ async function recentlyEdited(db: Q): Promise<Recent[]> {
     .slice(0, 3);
 }
 
-/** The numbers beside the admin's navigation: packs and articles in total, orders waiting over 30 minutes, withdrawals not dealt with. */
+/** The numbers beside the admin's navigation: packs and articles in total, orders to look at (`ordersToLook`), withdrawals not dealt with. */
 export async function navCounts(db: Q, now = new Date()) {
-  const since = new Date(now.getTime() - 30 * 60_000).toISOString();
-  const [[p], [a], [o], leaving] = await Promise.all([
+  const [[p], [a], look, leaving] = await Promise.all([
     db.select({ n: sql<number>`count(*)::int` }).from(packs),
     db.select({ n: sql<number>`count(*)::int` }).from(posts),
-    db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(orders)
-      .where(
-        or(
-          and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`),
-          // paid, but the gift card did not cover its part (isShortOrder), and nothing has been given by hand yet
-          and(eq(orders.status, "paid"), isNotNull(orders.giftCardId), eq(orders.giftCardCents, 0), sql`not exists (select 1 from ${entitlements} where ${entitlements.orderId} = ${orders.id})`),
-        ),
-      ),
+    ordersToLook(db, now),
     waitingWithdrawals(db),
   ]);
-  return { packs: p.n, posts: a.n, stuckOrders: o.n, withdrawals: leaving.count };
+  return { packs: p.n, posts: a.n, stuckOrders: look.stuck + look.unopened.length + look.twice.length, withdrawals: leaving.count };
 }

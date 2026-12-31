@@ -51,6 +51,9 @@ export default async function MailsPage() {
         </BarAction>
       </PageHead>
 
+      <p className={`${ui.hint} ${ui.phoneOnly}`}>
+        Täna saadetud {today} / {cap}. Pakkumisi soovib {readers.total} {readers.total === 1 ? "inimene" : "inimest"}.
+      </p>
       <div className={`${ui.stats} ${ui.wideOnly}`}>
         <div className={ui.stat}>
           <span>Soovib pakkumisi</span>

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { markFormChanged } from "./form-change";
 import { FieldError } from "./fields";
+import { useRestore } from "./use-restore";
 import styles from "./admin.module.css";
 
 // Settings as rows (canvas "E-mails", board 17): what it is and what it does on the left, the control on the right.
@@ -11,8 +12,13 @@ import styles from "./admin.module.css";
 /** A switch in a form; the line under its name says what the state means. */
 export function SwitchRow({ name, label, defaultChecked, on, off }: { name: string; label: string; defaultChecked: boolean; on: string; off: string }) {
   const [checked, setChecked] = useState(defaultChecked);
+  const row = useRef<HTMLDivElement>(null);
+  useRestore(row, (values) => {
+    const kept = values(name);
+    if (kept) setChecked(kept.length > 0);
+  });
   return (
-    <div className={`sg-field ${styles.setRow}`}>
+    <div className={`sg-field ${styles.setRow}`} ref={row}>
       <span>
         <strong>{label}</strong>
         <small>{checked ? on : off}</small>
@@ -48,6 +54,10 @@ export function StepperRow({
 }) {
   const [value, setValue] = useState(defaultValue);
   const input = useRef<HTMLInputElement>(null);
+  useRestore(input, (values) => {
+    const n = Number(values(name)?.[0] ?? NaN);
+    if (n >= min && n <= max) setValue(n);
+  });
   const said = unit === "%" ? `${value}%` : `${value} ${value === 1 ? unit[0] : unit[1]}`;
   const go = (by: number) => {
     const next = Math.min(max, Math.max(min, value + by));

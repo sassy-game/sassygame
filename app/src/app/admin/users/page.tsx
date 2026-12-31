@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { z } from "zod";
 import { getDb } from "@/db/client";
 import { fmtDate, fmtDateTime } from "@/domain/admin/form";
 import { packOptions } from "@/domain/admin/packs";
@@ -9,7 +10,7 @@ import { SelectInput } from "@/components/admin/fields";
 import { RowList, withParams } from "@/components/admin/lists";
 import { RowDetail } from "@/components/admin/row-detail";
 import { ServerSearch } from "@/components/admin/server-search";
-import { Badge, Empty, euro, OrderBadge, PageHead, ui, type Tone } from "@/components/admin/ui";
+import { Badge, Email, Empty, euro, OrderBadge, PageHead, ui, type Tone } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
 import { deleteUserAction, grantUserPackAction, revokeUserPackAction } from "../_actions/sales";
 import { adminPage } from "../_lib/guard";
@@ -32,8 +33,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   if (!me) return null;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";
+  // a link to one account names its id: an e-mail never stands in an address
+  const only = q ? undefined : z.uuid().safeParse(sp.konto).data;
   const db = getDb();
-  const [rows, packs] = await Promise.all([searchUsers(db, q || undefined), packOptions(db)]);
+  const [rows, packs] = await Promise.all([searchUsers(db, q || undefined, 50, only), packOptions(db)]);
   const details = await usersDetails(
     db,
     rows.map((r) => r.user.id),
@@ -48,7 +51,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <ServerSearch label="Otsi e-posti järgi" placeholder="Otsi e-posti järgi" value={q} />
       </div>
       <p className={ui.hint} style={{ margin: "0 0 0.5rem" }}>
-        {q ? `Leitud ${rows.length}${rows.length === 50 ? "+ (näitan 50)" : ""}.` : "50 kontot, mida nähti viimati."}
+        {only ? (
+          <>
+            Üks konto. <Link href="/admin/users">Näita kõiki</Link>
+          </>
+        ) : q ? (
+          `Leitud ${rows.length}${rows.length === 50 ? "+ (näitan 50)" : ""}.`
+        ) : (
+          "50 kontot, mida nähti viimati."
+        )}
       </p>
 
       {rows.length ? (
@@ -75,7 +86,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               summary={
                 <>
                   <span data-main className={`${ui.rowMain} ${ui.clip}`}>
-                    {user.email}
+                    <Email>{user.email}</Email>
                   </span>
                   <span className={`${ui.small} ${ui.nowrap}`}>{fmtDate(user.createdAt)}</span>
                   <span data-detail className={`${ui.small} ${ui.nowrap}`}>
@@ -209,7 +220,7 @@ function UserDetail({ user, detail, packs, self }: { user: User; detail: Detail;
         <p className={ui.muted}>Tellimusi pole.</p>
       )}
       <p className={ui.small} style={{ marginTop: "0.5rem" }}>
-        <Link href={withParams("/admin/orders", { q: user.email })}>Kõik selle e-postiga tellimused</Link>
+        <Link href={withParams("/admin/orders", { konto: user.id })}>Kõik selle konto tellimused</Link>
       </p>
 
       <div className={ui.rowActions}>

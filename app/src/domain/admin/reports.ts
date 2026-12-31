@@ -77,7 +77,7 @@ function csvField(v: string | number): string {
 
 /** The report as CSV for Excel: ";"-separated, decimal comma, a BOM so the letters õäöü survive, a total row last. */
 export function reportCsv(report: Report): string {
-  const head = ["Kuu", "Looja", "Slug", "Tellimusi", "Müük (EUR)", "Vahendustasu %", "Vahendustasu (EUR)"];
+  const head = ["Kuu", "Looja", "Lingi lõpp", "Tellimusi", "Müük (EUR)", "Vahendustasu %", "Vahendustasu (EUR)"];
   const lines = [head, ...report.rows.map((r) => [r.month, r.creatorName, r.creatorSlug, r.orders, euros(r.revenueCents), r.commissionPercent, euros(r.commissionCents)])];
   lines.push(["Kokku", "", "", report.totals.orders, euros(report.totals.revenueCents), "", euros(report.totals.commissionCents)]);
   return "﻿" + lines.map((l) => l.map(csvField).join(";")).join("\r\n") + "\r\n";

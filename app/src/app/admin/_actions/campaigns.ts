@@ -9,8 +9,8 @@ import { loadMailSettings } from "@/domain/mails";
 import { isLocale } from "@/i18n/config";
 import { logFailure } from "@/server/log";
 import { campaignChecks, campaignSample, sendCampaigns, startCampaign, type CampaignChecks } from "@/server/mails/campaign";
-import { adminAction, idOf, invalid, toResult } from "../_lib/action";
-import { requireAdmin } from "../_lib/guard";
+import { adminAction, idOf, invalid, signedOut, toResult } from "../_lib/action";
+import { actionAdmin } from "../_lib/guard";
 import { sendProof } from "../_lib/proof";
 
 // The owner's own letters (Kirjad, "Sinu kirjutatud"). A draft saves itself; sending is the one step that cannot be taken
@@ -42,7 +42,7 @@ export async function deleteCampaignAction(id: string): Promise<ActionResult> {
 
 /** The letter as typed, for the picture beside the form; null when it cannot be drawn. */
 export async function previewCampaignAction(lang: string, fd: FormData): Promise<{ subject: string; html: string } | null> {
-  await requireAdmin();
+  if (!(await actionAdmin())) return null;
   const typed = parseCampaign(formObject(fd));
   if (!isLocale(lang) || !typed.ok) return null;
   try {
@@ -56,7 +56,8 @@ export async function previewCampaignAction(lang: string, fd: FormData): Promise
 
 /** "Saada proov mulle": the letter as typed, to the signed-in admin's own address and nobody else's. */
 export async function proofCampaignAction(lang: string, fd: FormData): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await actionAdmin();
+  if (!admin) return signedOut();
   const typed = parseCampaign(formObject(fd));
   if (!isLocale(lang) || !typed.ok) return invalid({ _: "Paranda enne punaselt märgitud väljad." });
   return sendProof(admin, async (db) => {
@@ -67,7 +68,7 @@ export async function proofCampaignAction(lang: string, fd: FormData): Promise<A
 
 /** "Saada kõigile…": saves the letter as it is on the screen, and says who would get it and when. */
 export async function checkCampaignAction(id: string, fd: FormData): Promise<ActionResult & { checks?: CampaignChecks }> {
-  await requireAdmin();
+  if (!(await actionAdmin())) return signedOut();
   const input = formObject(fd);
   const typed = parseCampaign(input);
   if (!typed.ok) return invalid({ _: "Paranda enne punaselt märgitud väljad." });

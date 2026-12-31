@@ -4,10 +4,13 @@ import { getDb } from "@/db/client";
 import { dashboard, type Attention } from "@/domain/admin/dashboard";
 import { fmtDate, fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
 import { ActionButton } from "@/components/admin/admin-form";
+import { Disclosure } from "@/components/admin/disclosure";
 import { Icon } from "@/components/admin/icons";
 import { NewPackButton } from "@/components/admin/kind-picker";
+import { withParams } from "@/components/admin/lists";
 import { Empty, euro, OrderBadge, PageHead, ui } from "@/components/admin/ui";
 import { pick } from "@/i18n/field";
+import { mailBudget, mailsToday } from "@/server/mail";
 import { createDraftPostAction } from "./_actions/content";
 import { adminPage } from "./_lib/guard";
 import { orderName } from "./_lib/order-name";
@@ -24,6 +27,8 @@ const MONTHS = ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juul
 const TODAY = new Intl.DateTimeFormat("et-EE", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
 const SHORT_DAY = new Intl.DateTimeFormat("et-EE", { timeZone: TZ, day: "numeric", month: "short" });
 const ATTENTION_SHOWN = 8;
+/** This much of the day's letters gone: the last ones are for sign-in codes and purchases, and those must not run out. */
+const LETTERS_NEAR = 0.8;
 
 const orders = (n: number) => `${n} ${n === 1 ? "tellimus" : "tellimust"}`;
 const noon = (day: string) => {
@@ -33,7 +38,9 @@ const noon = (day: string) => {
 
 export default async function AdminHome() {
   if (!(await adminPage())) return null;
-  const d = await dashboard(getDb());
+  const [d, letters] = await Promise.all([dashboard(getDb()), mailsToday(getDb())]);
+  const { cap } = mailBudget();
+  const nearCap = letters >= cap * LETTERS_NEAR;
   const monthName = MONTHS[Number(d.month.slice(5)) - 1];
 
   return (
@@ -82,20 +89,35 @@ export default async function AdminHome() {
             <div className={ui.sectionHead}>
               <h2>Vajab tähelepanu</h2>
             </div>
-            {d.attention.length ? (
+            {d.attention.length || nearCap ? (
               <ul className={ui.todo}>
+                {nearCap ? (
+                  <li>
+                    <span>
+                      Täna on läinud juba {letters} kirja, päevas saab saata {cap}
+                      <small>Kui piir täis saab, ei jõua sisselogimise koodid kohale. Kui see kordub, anna Dimile teada.</small>
+                    </span>
+                    <Link className="sg-btn sg-btn--ghost" href="/admin/mails">
+                      Vaata
+                    </Link>
+                  </li>
+                ) : null}
                 {d.attention.slice(0, ATTENTION_SHOWN).map((a) => (
                   <AttentionItem key={attentionKey(a)} item={a} />
                 ))}
-                {d.attention.length > ATTENTION_SHOWN ? (
-                  <li>
-                    <span className={ui.muted}>Ja veel {d.attention.length - ATTENTION_SHOWN}.</span>
-                  </li>
-                ) : null}
               </ul>
             ) : (
               <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid, ootel tellimusi ega taganemisi pole.</p>
             )}
+            {d.attention.length > ATTENTION_SHOWN ? (
+              <Disclosure summary={`Näita veel ${d.attention.length - ATTENTION_SHOWN}`} className={ui.todoMore}>
+                <ul className={ui.todo}>
+                  {d.attention.slice(ATTENTION_SHOWN).map((a) => (
+                    <AttentionItem key={attentionKey(a)} item={a} />
+                  ))}
+                </ul>
+              </Disclosure>
+            ) : null}
           </section>
 
           {/* a phone: the money in one strip and the three "new" tiles, between the work and the latest orders */}
@@ -195,7 +217,14 @@ export default async function AdminHome() {
   );
 }
 
-const attentionKey = (a: Attention) => (a.kind === "translations" || a.kind === "draft" ? `${a.kind}-${a.packId}` : a.kind === "page" ? `page-${a.key}` : a.kind);
+function attentionKey(a: Attention) {
+  if (a.kind === "translations" || a.kind === "draft") return `${a.kind}-${a.packId}`;
+  if (a.kind === "page") return `page-${a.key}`;
+  if (a.kind === "letter") return `letter-${a.id}`;
+  if (a.kind === "unopened") return `unopened-${a.reference}`;
+  if (a.kind === "twice") return `twice-${a.references.join()}`;
+  return a.kind;
+}
 
 function AttentionItem({ item: a }: { item: Attention }) {
   const go = (href: string, label: string) => (
@@ -211,6 +240,56 @@ function AttentionItem({ item: a }: { item: Attention }) {
           <small>{a.due ? `Raha peab olema tagasi hiljemalt ${fmtDate(a.due)}.` : "Vaata avaldus üle ja vasta ostjale."}</small>
         </span>
         {go("/admin/withdrawals", "Vaata")}
+      </li>
+    );
+  if (a.kind === "unopened")
+    return (
+      <li>
+        <span>
+          Tellimus {a.reference} on makstud, aga pakki ei avatud
+          <small>Kinkekaardi raha oli vahepeal kulunud. Anna pakk käsitsi või tagasta raha.</small>
+        </span>
+        {go(withParams("/admin/orders", { q: a.reference }), "Vaata")}
+      </li>
+    );
+  if (a.kind === "twice")
+    return (
+      <li>
+        <span>
+          Sama pakk on makstud {a.references.length === 2 ? "kaks" : a.references.length} korda
+          <small>Tellimused {a.references.join(", ")}. Tagasta üks, pakk jääb alles.</small>
+        </span>
+        {go(withParams("/admin/orders", { q: a.references[a.references.length - 1] }), "Vaata")}
+      </li>
+    );
+  if (a.kind === "letter")
+    return (
+      <li>
+        <span>
+          {a.what === "card" ? "Kinkekaardi kiri" : `Kingituse kiri (${a.reference})`} ei läinud teele
+          <small>Kontrolli saaja aadressi ja saada kiri uuesti.</small>
+        </span>
+        {a.what === "card" ? go(`/admin/gift-cards?card=${a.id}#kinkekaart-${a.id}`, "Vaata") : go(withParams("/admin/orders", { q: a.reference }), "Vaata")}
+      </li>
+    );
+  if (a.kind === "confirmations")
+    return (
+      <li>
+        <span>
+          {a.count === 1 ? "1 taganemise kinnituskiri" : `${a.count} taganemise kinnituskirja`} ei läinud teele
+          <small>Kirjuta ostjale ise, et avaldus on käes. Anna Dimile teada, et kirjad ei lähe.</small>
+        </span>
+        {go("/admin/withdrawals?view=all", "Vaata")}
+      </li>
+    );
+  if (a.kind === "buyerLetters")
+    return (
+      <li>
+        <span>
+          {a.references.length === 1 ? `Ostukiri (${a.references[0]})` : `${a.references.length} ostukirja`} ei läinud teele
+          <small>Ost ise on ostja kontol olemas. Anna Dimile teada, et kirjad ei lähe.</small>
+        </span>
+        {go(a.references.length === 1 ? withParams("/admin/orders", { q: a.references[0] }) : "/admin/mails", "Vaata")}
       </li>
     );
   if (a.kind === "translations")
@@ -238,8 +317,8 @@ function AttentionItem({ item: a }: { item: Attention }) {
     return (
       <li>
         <span>
-          {a.count === 1 ? "1 tellimus on" : `${a.count} tellimust on`} üle 30 minuti ootel
-          <small>Makse võis tulla, aga tellimus ei uuenenud.</small>
+          {a.count === 1 ? "1 tellimus on" : `${a.count} tellimust on`} üle tunni ootel
+          <small>Ava tellimus ja vajuta „Kontrolli makset“.</small>
         </span>
         {go("/admin/orders?status=pending", "Vaata")}
       </li>

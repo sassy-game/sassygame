@@ -110,6 +110,19 @@ export function PageHead({
   );
 }
 
+/** An e-mail address in a narrow column: when it needs two lines, it breaks before its @. */
+export function Email({ children: address }: { children: string }) {
+  const at = address.lastIndexOf("@");
+  if (at < 1) return address;
+  return (
+    <>
+      {address.slice(0, at)}
+      <wbr />
+      {address.slice(at)}
+    </>
+  );
+}
+
 export function Empty({ children }: { children: ReactNode }) {
   return <p className={styles.empty}>{children}</p>;
 }

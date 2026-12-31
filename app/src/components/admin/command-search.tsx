@@ -285,7 +285,7 @@ export function CommandSearch({ search, jumps }: { search: Search; jumps: Jump[]
 
 const KEYS: [string, string, string][] = [
   ["Kõikjal", "{mod}+K", "Otsi kõikjalt"],
-  ["Kõikjal", "{mod}+S", "Saada ootel muudatused kohe"],
+  ["Kõikjal", "{mod}+S", "Salvesta kohe"],
   ["Kõikjal", "Esc", "Sulge aken või menüü"],
   ["Kõikjal", "?", "See nimekiri"],
   ["Nimekiri", "/", "Nimekirja otsing"],

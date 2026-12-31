@@ -13,8 +13,35 @@ import { INTENSITY_LABEL } from "@/app/admin/packs/labels";
 import type { CellField, StoredCard } from "@/domain/admin/card-cells";
 import { hasOptionalPair, isDeedType, type CardType } from "@/domain/game-kinds";
 import { LOCALES, type Locale } from "@/i18n/config";
+import { SIGNED_OUT } from "./action-result";
 import { cardPreview } from "./card-preview";
-import type { I18n } from "@/i18n/field";
+import {
+  allCells,
+  asKept,
+  changes,
+  clean,
+  emptyRow,
+  fromCard,
+  hasText,
+  insertAt,
+  isWhole,
+  KEPT_SIG,
+  keptOf,
+  langDone,
+  mergeCards,
+  needs,
+  newUuid,
+  partsShown,
+  stillKept,
+  takeStored,
+  unsentRows,
+  withKept,
+  type KeptCard,
+  type Mine,
+  type Row,
+  type Status,
+  type Texts,
+} from "./card-rows";
 import { CardComposer } from "./card-composer";
 import { useBlockDrag } from "./block-drag";
 import { publishCardCount } from "./card-count";
@@ -37,24 +64,6 @@ type BlockDrag = ReturnType<typeof useBlockDrag>;
 // could not be sent are also kept on this device (unsaved-store.ts) and offered back when the pack opens again.
 // On a phone (phone-pass 3.7, 3.8) each card is one block in one language; a tap opens it in a sheet with its level and
 // all three languages, and the sheet's fields save the same way.
-
-type Texts = { body: I18n; optionA: I18n; optionB: I18n };
-type Base = { type: CardType; level: number; texts: Texts };
-type Status = "idle" | "dirty" | "saving" | "invalid" | "failed" | "offline";
-type Row = {
-  key: string;
-  /** null: not stored yet (the new row, or one being made) */
-  id: string | null;
-  type: CardType;
-  level: number;
-  texts: Texts;
-  /** the stored version, to tell what changed */
-  saved: Base | null;
-  status: Status;
-  errors: Record<string, string>;
-  session?: boolean;
-  attempts: number;
-};
 
 const DEBOUNCE_MS = 800;
 const RETRY_MS = [2000, 5000, 10000, 20000];
@@ -80,8 +89,6 @@ const useNarrow = () =>
   );
 const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
-/** The parts of a card on screen, top to bottom. */
-const partsShown = (t: CardType): CellField[] => (t === "choice" || hasOptionalPair(t) ? ["body", "optionA", "optionB"] : ["body"]);
 /**
  * The parts in Enter order: a choice starts at A (its lead-in is optional, reached with the mouse or Shift+Tab); a deed
  * card is its task (its two options are optional, reached with a tap).
@@ -96,82 +103,7 @@ const partLabel = (t: CardType, f: CellField) =>
         ? { body: "Ülesanne", optionA: "Teeb ise (valikuline)", optionB: "Laseb partneril (valikuline)" }[f]
         : null;
 
-const clean = (v: string | undefined) => (v ?? "").replace(/\r\n?/g, "\n").trim();
-const fromCard = (c: StoredCard): Row => ({
-  key: c.id,
-  id: c.id,
-  type: c.type,
-  level: c.level,
-  texts: { body: { ...c.body }, optionA: { ...c.optionA }, optionB: { ...c.optionB } },
-  saved: { type: c.type, level: c.level, texts: { body: c.body, optionA: c.optionA, optionB: c.optionB } },
-  status: "idle",
-  errors: {},
-  attempts: 0,
-});
-let newRowNo = 0;
-const emptyRow = (type: CardType, level: number): Row => ({
-  key: `new-${++newRowNo}`,
-  id: null,
-  type,
-  level,
-  texts: { body: {}, optionA: {}, optionB: {} },
-  saved: null,
-  status: "idle",
-  errors: {},
-  attempts: 0,
-});
-
-const hasText = (r: Row) => (["body", "optionA", "optionB"] as const).some((f) => LOCALES.some((l) => clean(r.texts[f][l])));
-/** A row that holds a whole card: what the server will take. */
-function isWhole(r: Row) {
-  const et = (f: CellField) => !!clean(r.texts[f].et);
-  if (r.type === "choice") return et("optionA") && et("optionB");
-  if (hasOptionalPair(r.type)) return et("body") && et("optionA") === et("optionB");
-  return et("body");
-}
-/** The parts a language needs to count as there (the language meters, "Tõlge puudu"). */
-function needs(r: { type: CardType; texts: Texts }): CellField[] {
-  if (r.type === "choice") return ["optionA", "optionB"];
-  if (hasOptionalPair(r.type) && clean(r.texts.optionA.et)) return ["body", "optionA", "optionB"];
-  return ["body"];
-}
-const langDone = (r: Row, l: Locale) => needs(r).every((f) => !!clean(r.texts[f][l]));
-
-type Cell = { field: CellField; locale: Locale; value: string };
-function changes(r: Row): { type?: CardType; level?: number; cells: Cell[] } | null {
-  const s = r.saved;
-  const cells: Cell[] = [];
-  for (const field of ["body", "optionA", "optionB"] as const)
-    for (const locale of LOCALES) if (clean(r.texts[field][locale]) !== clean(s?.texts[field][locale])) cells.push({ field, locale, value: clean(r.texts[field][locale]) });
-  const type = s && r.type !== s.type ? r.type : undefined;
-  const level = s && r.level !== s.level ? r.level : undefined;
-  return cells.length || type || level ? { type, level, cells } : null;
-}
-const allCells = (r: Row): Cell[] =>
-  (["body", "optionA", "optionB"] as const).flatMap((field) => LOCALES.flatMap((locale) => (clean(r.texts[field][locale]) ? [{ field, locale, value: clean(r.texts[field][locale]) }] : [])));
-
-// ------------------------------------------------------------ kept on the device
-
-type KeptCard = { id: string | null; type: CardType; level: number; texts: Texts };
-const KEPT_SIG = "cards";
 const KEPT_AT = new Intl.DateTimeFormat("et-EE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-
-/** The rows whose changes the server does not have: a card's edits, a new card's text. */
-const unsentRows = (list: Row[]) => list.filter((r) => (r.id ? !!changes(r) : hasText(r)));
-const keptOf = (r: Row): KeptCard => ({ id: r.id, type: r.type, level: r.level, texts: r.texts });
-
-const isI18n = (v: unknown): v is I18n => !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "string");
-function asKept(raw: string, types: CardType[]): KeptCard | null {
-  try {
-    const c = JSON.parse(raw) as Partial<KeptCard>;
-    const t = c.texts;
-    if (!t || !isI18n(t.body) || !isI18n(t.optionA) || !isI18n(t.optionB)) return null;
-    if (typeof c.level !== "number" || c.level < 1 || c.level > 5) return null;
-    return { id: typeof c.id === "string" ? c.id : null, type: types.includes(c.type as CardType) ? (c.type as CardType) : types[0], level: c.level, texts: t };
-  } catch {
-    return null;
-  }
-}
 
 const isRedirect = (e: unknown) => !!e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT");
 
@@ -187,23 +119,21 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     rowsRef.current = rows;
   }, [rows]);
 
-  // The page was rendered again with other cards (bulk paste, another window): take them, unless something is waiting here.
-  const [serverCards, setServerCards] = useState(cards);
-  if (cards !== serverCards) {
-    setServerCards(cards);
-    const quiet = rows.every((r) => r.status === "idle") && !hasText(rows.at(-1)!);
-    // the empty last row keeps its key, so a focus in it stays
-    if (quiet) setRows([...cards.map(fromCard), { ...emptyRow(firstType, cards.at(-1)?.level ?? 1), key: rows.at(-1)!.key }]);
-  }
-
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const inFlight = useRef(new Set<string>());
+  const left = useRef(false);
   const again = useRef(new Set<string>());
+  /** cards deleted here: the page may still bring them once more */
+  const gone = useRef(new Set<string>());
+  /** what was changed by hand since the page opened, "row|what" */
+  const edited = useRef(new Set<string>());
   const savingSince = useRef(0);
   const lastSaved = useRef(0);
   const focusNext = useRef<{ key: string; field: CellField; lang: Locale } | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [filter, setFilter] = useState<"all" | "missing">("all");
+  /** "Tõlge puudu": the rows it shows stay until it is pressed again, also when their translation is being typed */
+  const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const [view, setView] = useState<View | null>(null);
   /** the card open in the phone's sheet */
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -229,6 +159,14 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     commit(next);
   };
   const update = (key: string, fn: (r: Row) => Row) => commit(rowsRef.current.map((r) => (r.key === key ? fn(r) : r)));
+  // The page was rendered again with other cards (bulk paste, another window).
+  const seen = useRef(cards);
+  useEffect(() => {
+    if (cards === seen.current) return;
+    const before = seen.current;
+    seen.current = cards;
+    commit(mergeCards(rowsRef.current, before, cards, gone.current));
+  }, [cards]);
   const clearTimer = (key: string) => {
     const t = timers.current.get(key);
     if (t) clearTimeout(t);
@@ -252,6 +190,8 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     commit([...list, row]);
     return row.key;
   };
+
+  const newCard = (r: Row) => ({ id: r.newId, type: r.type, level: r.level, cells: allCells(r) });
 
   async function save(key: string) {
     clearTimer(key);
@@ -280,11 +220,14 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     let res: Awaited<ReturnType<typeof patchCardAction>> | null = null;
     let lost: "session" | "offline" | "failed" | null = null;
     try {
-      res = creating ? await createCardAction(packId, { type: row.type, level: row.level, cells: allCells(row) }, null) : await patchCardAction(packId, row.id!, patch!);
+      res = creating ? await createCardAction(packId, newCard(row), null) : await patchCardAction(packId, row.id!, patch!);
+      if (!res.ok && res.session) lost = "session";
     } catch (e) {
       lost = isRedirect(e) ? "session" : navigator.onLine ? "failed" : "offline";
     }
     inFlight.current.delete(key);
+    // the page was left meanwhile: what is not saved was sent on the way out and kept on the device; nothing is tried again
+    if (left.current) return;
     const now = rowsRef.current.find((r) => r.key === key);
     if (!now) return; // deleted meanwhile
 
@@ -301,10 +244,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     const card = (res as { value: StoredCard }).value;
     lastSaved.current = Date.now();
     update(key, (r) => {
+      // what nobody has touched here since it was sent is as the server has it: another window may have changed it
       const next: Row = {
-        ...r,
-        id: card.id,
-        saved: { type: card.type, level: card.level, texts: { body: card.body, optionA: card.optionA, optionB: card.optionB } },
+        ...takeStored(r, row, card),
         errors: {},
         attempts: 0,
         session: false,
@@ -318,11 +260,13 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   // ------------------------------------------------------------ edits
 
   const edit = (key: string, field: CellField, lang: Locale, value: string) => {
+    edited.current.add(`${key}|${field}|${lang}`);
     update(key, (r) => ({ ...r, texts: { ...r.texts, [field]: { ...r.texts[field], [lang]: value } }, status: r.status === "saving" ? "saving" : "dirty" }));
     if (inFlight.current.has(key)) again.current.add(key);
     schedule(key, DEBOUNCE_MS);
   };
   const setLevel = (key: string, level: number) => {
+    edited.current.add(`${key}|level`);
     update(key, (r) => ({ ...r, level }));
     const row = rowsRef.current.find((r) => r.key === key);
     if (row?.id) void save(key);
@@ -338,6 +282,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   };
   const toggleType = (key: string) => {
     if (types.length < 2) return;
+    edited.current.add(`${key}|type`);
     update(key, (r) => ({ ...r, type: types[(types.indexOf(r.type) + 1) % types.length], errors: {} }));
     const row = rowsRef.current.find((r) => r.key === key);
     if (row?.id) void save(key);
@@ -391,7 +336,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     const from = storedRows.indexOf(row);
     const target = Math.max(0, Math.min(storedRows.length - 1, to));
     if (from === target) return;
-    const before = list;
+    const above = storedRows[from - 1]?.key;
     const order = [...storedRows];
     order.splice(from, 1);
     order.splice(target, 0, row);
@@ -401,7 +346,11 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
         if (!r.ok) throw new Error();
       })
       .catch(() => {
-        reorder(before);
+        // back under the card it was under; what was typed meanwhile stays
+        const now = rowsRef.current;
+        const it = now.find((r) => r.key === key);
+        const others = now.filter((r) => r !== it);
+        if (it) reorder(insertAt(others, above ? others.findIndex((r) => r.key === above) + 1 : 0, it));
         showToast("Järjekorda ei õnnestunud muuta. Proovi uuesti.");
       });
   };
@@ -413,9 +362,19 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     if (!row) return;
     clearTimer(key);
     if (!row.id) {
-      // a card not made yet: the last row is emptied, another one is dropped
-      if (i === list.length - 1) update(key, (r) => ({ ...r, texts: { body: {}, optionA: {}, optionB: {} }, status: "idle", errors: {} }));
-      else reorder(list.filter((r) => r.key !== key));
+      // a card not made yet: there is always an empty last row, another one is just dropped
+      const last = i === list.length - 1 ? emptyRow(row.type, row.level) : null;
+      reorder(last ? insertAt(list.slice(0, -1), i, last) : list.filter((r) => r.key !== key));
+      if (last) focusCell(last.key, firstPart(last, "et"), "et");
+      // it may have reached the server although no answer came back
+      if (row.attempts || inFlight.current.has(key)) void removeCardAction(packId, row.newId).catch(() => {});
+      if (hasText(row))
+        showToast("Uus kaart eemaldatud", () => {
+          const back: Row = { ...row, key: `${key}+`, newId: newUuid(), status: "dirty", errors: {}, attempts: 0 };
+          const now = rowsRef.current;
+          reorder(insertAt(now, Math.min(i, hasText(now.at(-1)!) ? now.length : now.length - 1), back));
+          void save(back.key);
+        });
       return;
     }
     const no = list.filter((r) => r.id).indexOf(row) + 1;
@@ -431,26 +390,40 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     reorder(list.filter((r) => r.key !== key));
     const neighbour = rowsRef.current[Math.min(i, rowsRef.current.length - 1)];
     if (neighbour) focusCell(neighbour.key, firstPart(neighbour, "et"), "et");
-    const gone = removeCardAction(packId, row.id).then((r) => {
-      if (!r.ok) throw new Error();
+    gone.current.add(row.id);
+    // back in its place with everything typed in it, also what had not been saved yet
+    const putBack = (stored: StoredCard) => {
+      gone.current.delete(stored.id);
+      const r: Row = { ...fromCard(stored), type: row.type, level: row.level, texts: row.texts };
+      const waiting = !!changes(r);
+      reorder(insertAt(rowsRef.current, Math.min(i, rowsRef.current.filter((x) => x.id).length), { ...r, status: waiting ? "dirty" : "idle" }));
+      if (waiting) void save(r.key);
+    };
+    const removed = removeCardAction(packId, row.id).then(
+      (r) => r.ok,
+      () => false,
+    );
+    void removed.then((ok) => {
+      if (ok) return;
+      putBack(snapshot);
+      showToast("Kustutamine ei õnnestunud. Proovi uuesti.");
     });
-    gone.catch(() => {
-      reorder(insertAt(rowsRef.current, i, fromCard(snapshot)));
-      showToast("Kustutamine ei õnnestunud.");
-    });
-    showToast(`Kaart ${no} kustutatud`, async () => {
-      await gone.catch(() => undefined);
+    const undo = async () => {
+      if (!(await removed)) return; // it is back already
       const r = await restoreCardAction(packId, snapshot).catch(() => null);
-      if (r?.ok) reorder(insertAt(rowsRef.current, Math.min(i, rowsRef.current.filter((x) => x.id).length), fromCard(r.value)));
-      else showToast("Tagasi võtmine ei õnnestunud.");
-    });
+      if (r?.ok) putBack(r.value);
+      else showToast("Tagasi võtmine ei õnnestunud. Proovi uuesti.", () => void undo());
+    };
+    showToast(`Kaart ${no} kustutatud`, () => void undo());
   };
 
   const duplicate = async (key: string) => {
     const row = rowsRef.current.find((r) => r.key === key);
     if (!row?.id) return;
+    // the copy is made from what the server has
+    if (changes(row)) await save(key);
     const r = await duplicateCardAction(packId, row.id).catch(() => null);
-    if (!r?.ok) return showToast("Dubleerimine ei õnnestunud.");
+    if (!r?.ok) return showToast("Koopiat ei õnnestunud teha. Proovi uuesti.");
     const copy = fromCard(r.value);
     reorder(insertAt(rowsRef.current, rowIndex(key) + 1, copy));
     focusCell(copy.key, firstPart(copy, "et"), "et");
@@ -458,11 +431,20 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
   // ------------------------------------------------------------ kept on the device (docs/design/admin.md 2.5)
 
+  const mineIn =
+    (key: string): Mine =>
+    (what) =>
+      edited.current.has(`${key}|${what}`);
+
   /** Keeps what the server does not have yet (and what is still offered back) on this device. */
   const keepOnDevice = () => {
-    const now = unsentRows(rowsRef.current).map(keptOf);
-    const earlier = offered.current.filter((c) => !c.id || !now.some((n) => n.id === c.id));
-    const all = [...earlier, ...now];
+    const rowOf = (c: KeptCard) => (c.id ? rowsRef.current.find((r) => r.id === c.id) : undefined);
+    const earlier = offered.current.map((c) => {
+      const r = rowOf(c);
+      return r ? keptOf(withKept(r, c, mineIn(r.key))) : c;
+    });
+    const now = unsentRows(rowsRef.current).filter((r) => !r.id || !offered.current.some((c) => c.id === r.id));
+    const all = [...earlier, ...now.map(keptOf)];
     if (all.length) keepUnsaved(storeKey, { at: Date.now(), sig: KEPT_SIG, entries: all.map((c, i) => [String(i), JSON.stringify(c)]) });
   };
 
@@ -470,14 +452,10 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   useEffect(() => {
     const found = readUnsaved(storeKey, KEPT_SIG);
     if (!found) return;
-    const stored = new Map(cards.map((c) => [c.id, c]));
-    const list = found.entries.flatMap(([, v]) => {
-      const c = asKept(v, types);
-      if (!c) return [];
-      if (!c.id) return [c];
-      const s = stored.get(c.id);
-      return s && changes({ ...fromCard(s), type: c.type, level: c.level, texts: c.texts }) ? [c] : [];
-    });
+    const list = stillKept(
+      found.entries.flatMap(([, v]) => asKept(v, types) ?? []),
+      cards,
+    );
     if (!list.length) return dropUnsaved(storeKey);
     offered.current = list;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the device's storage is known only in the browser
@@ -485,11 +463,11 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the cards the page came with
   }, []);
 
-  // all sent: nothing to keep; a save that failed: kept at once (the tab may be closed next)
+  // all sent: nothing to keep; a save that failed or was refused: kept at once (the tab may be closed next)
   useEffect(() => {
-    if (!unsentRows(rows).length) {
-      if (!offered.current.length) dropUnsaved(storeKey);
-    } else if (rows.some((r) => r.status === "failed" || r.status === "offline")) keepOnDevice();
+    if (offered.current.length) return keepOnDevice();
+    if (!unsentRows(rows).length) dropUnsaved(storeKey);
+    else if (rows.some((r) => r.status === "failed" || r.status === "offline" || r.status === "invalid")) keepOnDevice();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keepOnDevice reads refs only
   }, [rows, storeKey]);
 
@@ -497,11 +475,11 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     if (!kept) return;
     let list = rowsRef.current;
     for (const c of kept.cards) {
-      if (c.id) list = list.map((r) => (r.id === c.id ? { ...r, type: c.type, level: c.level, texts: c.texts, status: "dirty" as const } : r));
+      if (c.id) list = list.map((r) => (r.id === c.id ? { ...withKept(r, c, mineIn(r.key)), status: "dirty" as const } : r));
       else {
         const last = list.at(-1);
         const at = last && !last.id && !hasText(last) ? list.length - 1 : list.length;
-        list = insertAt(list, at, { ...emptyRow(c.type, c.level), texts: c.texts, status: "dirty" });
+        list = insertAt(list, at, { ...emptyRow(c.type, c.level), newId: c.newId ?? newUuid(), texts: c.texts, status: "dirty" });
       }
     }
     commit(list);
@@ -513,6 +491,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   const discardKept = () => {
     offered.current = [];
     dropUnsaved(storeKey);
+    keepOnDevice();
     setKept(null);
   };
 
@@ -549,12 +528,26 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       at: kind === "saving" ? savingSince.current : lastSaved.current,
       session: failed.some((r) => r.session),
       attempts: Math.max(0, ...failed.map((r) => r.attempts)),
-      el: wrapRef.current,
+      field: of("invalid").some((r) => Object.keys(r.errors).some((k) => k.includes("."))),
       retry: () => {
         for (const r of rowsRef.current) if (r.status === "failed" || r.status === "offline") void save(r.key);
       },
       flush: () => {
         for (const key of [...timers.current.keys()]) void save(key);
+      },
+      show: () => {
+        const row = rowsRef.current.find((r) => r.status === "invalid");
+        if (!row) return;
+        if (onPhone()) return setOpenKey(row.key);
+        // the wrong text may be in a language the table does not show now
+        const lang = LOCALES.find((l) => l !== "et" && Object.keys(row.errors).some((k) => k.endsWith(`.${l}`)));
+        if (lang) setView(lang);
+        setFilter("all");
+        requestAnimationFrame(() => {
+          const el = wrapRef.current?.querySelector<HTMLElement>(`[data-flip="${row.key}"]`);
+          el?.scrollIntoView({ block: "center", behavior: "smooth" });
+          el?.querySelector<HTMLElement>("[aria-invalid='true'], textarea")?.focus({ preventScroll: true });
+        });
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- save reads refs only
@@ -564,10 +557,12 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
       keepOnDevice();
-      if (rowsRef.current.some((r) => r.status !== "idle" && r.status !== "invalid" && (r.id || isWhole(r)))) e.preventDefault();
+      if (rowsRef.current.some((r) => r.status !== "idle" && (r.id || isWhole(r)))) e.preventDefault();
     };
     const onHide = () => {
-      if (document.visibilityState === "hidden") keepOnDevice();
+      if (document.visibilityState === "hidden") return keepOnDevice();
+      // back from signing in again in another window
+      for (const r of rowsRef.current) if (r.status === "failed" && r.session) void save(r.key);
     };
     const onOnline = () => {
       for (const r of rowsRef.current) if (r.status === "offline" || r.status === "failed") void save(r.key);
@@ -576,7 +571,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onHide);
     const pending = timers.current;
+    left.current = false;
     return () => {
+      left.current = true;
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onHide);
@@ -588,6 +585,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
         const r = rowsRef.current.find((x) => x.key === key);
         const patch = r?.id ? changes(r) : null;
         if (r?.id && patch) void patchCardAction(packId, r.id, patch).catch(() => {});
+        else if (r && !r.id && isWhole(r)) void createCardAction(packId, newCard(r), null).catch(() => {});
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once; reads refs
@@ -672,10 +670,12 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
   useEffect(() => publishCardCount(packId, storedCount), [packId, storedCount]);
   useEffect(() => () => publishCardCount(packId, null), [packId]);
   const missing = storedRows.filter((r) => !langDone(r, "en") || !langDone(r, "ru"));
+  // a card that came to miss a translation while the filter is on stays in it too
+  if (filter === "missing" && missing.some((r) => !pinned.has(r.key))) setPinned(new Set([...pinned, ...missing.map((r) => r.key)]));
   const emptyLast = rows.at(-1)!;
   // with the composer, the empty last row is not shown (the composer writes into it)
   const hideLast = composer && !emptyLast.id && !hasText(emptyLast);
-  const visible = (filter === "missing" ? rows.filter((r) => !r.id || missing.includes(r)) : rows).filter((r) => !(hideLast && r === emptyLast));
+  const visible = (filter === "missing" ? rows.filter((r) => !r.id || pinned.has(r.key)) : rows).filter((r) => !(hideLast && r === emptyLast));
   const levels = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of rows) if (r.id) m.set(r.level, (m.get(r.level) ?? 0) + 1);
@@ -735,7 +735,16 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
           <button type="button" className={styles.chip} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
             Kõik <b>{storedRows.length}</b>
           </button>
-          <button type="button" className={styles.chip} aria-pressed={filter === "missing"} onClick={() => setFilter("missing")} disabled={!missing.length && filter !== "missing"}>
+          <button
+            type="button"
+            className={styles.chip}
+            aria-pressed={filter === "missing"}
+            onClick={() => {
+              setPinned(new Set(missing.map((r) => r.key)));
+              setFilter("missing");
+            }}
+            disabled={!missing.length && filter !== "missing"}
+          >
             Tõlge puudu <b>{missing.length}</b>
           </button>
         </span>
@@ -773,7 +782,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
               drag={r.id && filter === "all" && storedRows.length > 1 ? blockDrag : null}
             />
           ))}
-          {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+          {filter === "missing" && !visible.some((r) => r.id) ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
           {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
         </div>
       ) : (
@@ -808,7 +817,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
               api={handlers}
             />
           ))}
-          {filter === "missing" && !missing.length ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
+          {filter === "missing" && !visible.some((r) => r.id) ? <p className={styles.none}>Kõigil kaartidel on kõik tõlked olemas.</p> : null}
           {hideLast && !storedRows.length && filter === "all" ? <p className={styles.none}>Kaarte veel pole. Kirjuta esimene all olevasse välja.</p> : null}
         </div>
       )}
@@ -818,7 +827,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
         <details className={styles.keyHelp}>
           <summary>Kiirklahvid</summary>
           <kbd>Enter</kbd> järgmine rida · <kbd>Shift</kbd>+<kbd>Enter</kbd> reavahetus · <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>5</kbd> tase · <kbd>Alt</kbd>+<kbd>↑</kbd>
-          <kbd>↓</kbd> liiguta · <kbd>Ctrl</kbd>+<kbd>D</kbd> dubleeri · <kbd>Ctrl</kbd>+<kbd>⌫</kbd> kustuta
+          <kbd>↓</kbd> liiguta · <kbd>Ctrl</kbd>+<kbd>D</kbd> tee koopia · <kbd>Ctrl</kbd>+<kbd>⌫</kbd> kustuta
           {types.length > 1 ? (
             <>
               {" "}
@@ -830,7 +839,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       </div>
 
       {composer ? (
-        <CardComposer types={types} typeLabels={typeLabels} level={[...rows].reverse().find((r) => r.id)?.level ?? 1} watch={wrapRef} onAdd={addCard} />
+        <CardComposer packId={packId} types={types} typeLabels={typeLabels} level={[...rows].reverse().find((r) => r.id)?.level ?? 1} watch={wrapRef} onAdd={addCard} />
       ) : null}
       {composer ? (
         <CardSheet
@@ -863,12 +872,6 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       ) : null}
     </div>
   );
-}
-
-function insertAt<T>(list: T[], i: number, item: T): T[] {
-  const copy = [...list];
-  copy.splice(Math.max(0, Math.min(i, copy.length)), 0, item);
-  return copy;
 }
 
 type RowApi = {
@@ -1020,7 +1023,7 @@ const CardRow = memo(function CardRow({
           ))}
         </select>
         {twoTypes ? (
-          <button type="button" className={styles.type} data-alt={row.type !== types[0] || undefined} onClick={() => api.toggleType(row.key)} title="Vaheta tüüpi (Alt+T)">
+          <button type="button" className={styles.type} data-alt={row.type !== types[0] || undefined} onClick={() => api.toggleType(row.key)} title="Vaheta tüüpi">
             {typeLabels[row.type]}
           </button>
         ) : null}
@@ -1091,7 +1094,7 @@ function noteOf(row: Row): { text: string; tone: "bad" | "warn" } | null {
         ? "Ühendus puudub: salvestub, kui ühendus taastub."
         : row.status === "failed"
           ? row.session
-            ? "Sessioon aegus: logi uues vahelehes sisse ja vajuta üleval „Proovi uuesti“."
+            ? SIGNED_OUT
             : "Ei salvestunud. Proovin uuesti…"
           : row.type === "choice"
             ? "Täida A ja B (eesti keeles): siis tekib kaart."
@@ -1328,7 +1331,7 @@ function CardSheet({
                     </label>
                   );
                 })}
-                {miss ? <p className={desk.hint}>{LANG_NAME[l]} keeles seda kaarti ei näidata, kuni tõlge on olemas.</p> : null}
+                {miss ? <p className={desk.hint}>Kuni tõlget pole, näeb mängija eesti teksti.</p> : null}
               </div>
             );
           })}
@@ -1413,7 +1416,7 @@ function RowMenu({
       </summary>
       <div role="menu">
         <button type="button" role="menuitem" onClick={run(onDuplicate)}>
-          Dubleeri <kbd>Ctrl+D</kbd>
+          Tee koopia <kbd>Ctrl+D</kbd>
         </button>
         <button type="button" role="menuitem" onClick={run(onFirst)}>
           Tõsta algusesse
