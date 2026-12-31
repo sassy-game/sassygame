@@ -5,7 +5,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { creators, entitlements, giftCards, mailLog, orderPacks, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
-import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
+import { bundlePacksOf, isBundleOrder, isShortOrder, lockBuyer, packIdsOfOrder } from "@/domain/orders";
 import { grantPack } from "@/domain/packs";
 import { newPresentToken, presentMailKey, voidPresentOfOrder } from "@/domain/presents";
 import { closeWithdrawalsOf } from "@/domain/withdrawals";
@@ -241,6 +241,7 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     let removed = false;
     let paidElsewhere: string[] = [];
     const owner = await orderOwner(tx, order);
+    if (owner) await lockBuyer(tx, owner.id);
     const packIds = await packIdsOfOrder(tx, order);
     const present = order.kind === "present" ? await voidPresentOfOrder(tx, order.id, now) : null;
     // the buyer of a present may well have the same pack: that one is their own purchase

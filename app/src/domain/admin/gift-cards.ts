@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, isNotNull, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
 import { giftCards, giftCardUses, mailLog, orders } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
@@ -124,6 +124,9 @@ export async function giveGiftCard(db: Q, input: Record<string, unknown>, now = 
  * What can be put right on a card: a mistyped address and the owner's own note. If a letter may have gone to the old
  * address and nothing has been bought with the card, it gets a new code: whoever has that letter must not be able to
  * spend it. The new address then gets a letter of its own. A card already spent from keeps its code, somebody uses it.
+ *
+ * A checkout begun with the old code points at the card, not at the code, and can still be paid later. Such orders go with
+ * the old code to a stopped card, so that they take nothing from the new one (paid, they are "short": orders.ts).
  */
 export async function saveGiftCard(db: Q, id: string, input: Record<string, unknown>): Promise<FormResult> {
   const recipientEmail = normalizeEmail(cleanText(input.recipientEmail));
@@ -148,6 +151,17 @@ export async function saveGiftCard(db: Q, id: string, input: Record<string, unkn
       .update(giftCards)
       .set({ recipientEmail, note: note || null, ...(gone ? { code: newGiftCode(), sentAt: null } : {}) })
       .where(eq(giftCards.id, id));
+    if (gone) {
+      const counting = and(eq(orders.giftCardId, id), isNull(orders.paidAt), inArray(orders.status, ["pending", "failed", "cancelled"]));
+      if ((await tx.select({ id: orders.id }).from(orders).where(counting).limit(1)).length) {
+        const now = new Date();
+        const [old] = await tx
+          .insert(giftCards)
+          .values({ ...card, id: undefined, orderId: null, sentAt: card.sentAt ?? now, voidedAt: now, note: "Vana kood. Õigel aadressil on uus kaart." })
+          .returning({ id: giftCards.id });
+        await tx.update(orders).set({ giftCardId: old.id }).where(counting);
+      }
+    }
     return { ok: true, value: undefined };
   });
 }

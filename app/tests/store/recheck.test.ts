@@ -68,10 +68,22 @@ describe("money that went back", () => {
     expect((await read(order.id)).status).toBe("refunded");
   });
 
-  test("before it was ever paid here, the order has just failed", async () => {
-    const { order } = await waiting(0);
-    await settle(db, provider().p, { reference: order.reference, status: "reversed", amountCents: 690, currency: "EUR", providerOrderId: null });
-    expect((await read(order.id)).status).toBe("failed");
+  test("before it was ever paid here: closed for good, a paid notice that comes late opens nothing", async () => {
+    const { user, pack, order } = await waiting(0);
+    const event = { reference: order.reference, amountCents: 690, currency: "EUR", providerOrderId: null };
+    expect(await settle(db, provider().p, { ...event, status: "reversed" })).toMatchObject({ outcome: "failed", order: { status: "refunded" } });
+    expect(await settle(db, provider().p, { ...event, status: "paid" })).toMatchObject({ outcome: "refused" });
+    expect(await grants(user.id, pack.id)).toHaveLength(0);
+  });
+
+  test("the same for one that had failed or been cancelled here", async () => {
+    const { user, pack, order } = await waiting(0);
+    const event = { reference: order.reference, amountCents: 690, currency: "EUR", providerOrderId: null };
+    await settle(db, provider().p, { ...event, status: "failed" });
+    await settle(db, provider().p, { ...event, status: "reversed" });
+    await settle(db, provider().p, { ...event, status: "paid" });
+    expect((await read(order.id)).status).toBe("refunded");
+    expect(await grants(user.id, pack.id)).toHaveLength(0);
   });
 });
 

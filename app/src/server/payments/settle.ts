@@ -1,13 +1,14 @@
 import type { Q } from "@/db/client";
 import { refundOrder } from "@/domain/admin/orders";
-import { isReference, markPaid, markUnpaid, orderByReference, type Order } from "@/domain/orders";
+import { closeReversed, isReference, markPaid, markUnpaid, orderByReference, type Order } from "@/domain/orders";
 import { logNote } from "../log";
 import type { PaymentEvent, PaymentProvider } from "./provider";
 
 // Applies a verified PaymentEvent to its order: the one door of the webhook and the return page. Paid: markPaid (the amount and
 // currency must be the stored order's exactly; idempotent, grants the pack in the same transaction, unless the gift card that
 // was to pay a part no longer can). Failed: a pending order fails. Reversed (the bank refused it after all, or the money was
-// refunded in Montonio): a paid order is marked refunded with everything that takes back, as the admin's own button does.
+// refunded in Montonio): a paid order is marked refunded with everything that takes back, as the admin's own button does; one not paid
+// here yet is closed the same way, so that no "paid" notice that comes later opens it.
 // Pending: nothing. An event for a reference of another environment, an unknown order, an order of another provider, or another
 // provider order id than the one recorded changes nothing. Logs carry the order id only: no address, no token.
 
@@ -36,13 +37,15 @@ export async function settle(db: Q, provider: PaymentProvider, event: PaymentEve
     if (result.kind === "refused") logNote(`[payments] order ${order.id}: a payment for a ${result.order.status} order; nothing changes`);
     return { kind: "done", order: result.order, outcome: result.kind };
   }
-  if (event.status === "reversed" && order.status === "paid") {
+  if (event.status === "reversed") {
+    const closed = await closeReversed(db, order.id, now);
+    if (closed) return { kind: "done", order: closed, outcome: "failed" };
+    // paid (perhaps only just now), or refunded already
     const r = await refundOrder(db, order.id, now);
     logNote(`[payments] order ${order.id}: the money went back; ${r.ok ? "marked refunded" : "nothing changes"}`);
     return { kind: "done", order: (await orderByReference(db, order.reference)) ?? order, outcome: r.ok ? "reversed" : "ignored" };
   }
-  // reversed before we ever heard it was paid: there is nothing to take back, the order just did not succeed
-  if (event.status === "failed" || event.status === "reversed") {
+  if (event.status === "failed") {
     const row = await markUnpaid(db, order.reference, "failed", now);
     return { kind: "done", order: row ?? order, outcome: "failed" };
   }

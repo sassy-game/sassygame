@@ -95,6 +95,21 @@ describe("Kingi kaart", () => {
     expect(await read(card.id)).toMatchObject({ code: fixed.code, recipientEmail: "kolmas@example.com", sentAt: expect.any(Date) });
   });
 
+  test("a checkout begun with the old code takes nothing from the new card", async () => {
+    const card = await give({ amount: "5" });
+    await sendGiftMail(db, card.id, async () => ({ ok: true as const }));
+    const [user, pack] = [await makeUser(db), await makePack(db, { priceCents: 690 })];
+    const placed = await placeOrder(db, { ...base, user, pack, codeInput: "", cardInput: card.code });
+    if (placed.kind !== "pending") throw new Error(placed.kind);
+    await saveGiftCard(db, card.id, { recipientEmail: "liisi@example.com", note: "" });
+    expect(await checkGiftCard(db, card.code, { userId: "", packIds: [] })).toMatchObject({ ok: false, problem: "giftVoided" });
+
+    expect(await markPaid(db, placed.order.reference, { amountCents: 190, currency: "EUR" })).toMatchObject({ kind: "short" });
+    const [now] = await db.select().from(giftCards).where(eq(giftCards.id, card.id));
+    expect(now).toMatchObject({ balanceCents: 500, voidedAt: null, recipientEmail: "liisi@example.com" });
+    expect(await checkGiftCard(db, now.code, { userId: "", packIds: [] })).toMatchObject({ ok: true, availableCents: 500 });
+  });
+
   test("a letter that never went out is on the overview until it does", async () => {
     const card = await give();
     const fail = async () => ({ ok: false as const, reason: "failed" as const });
