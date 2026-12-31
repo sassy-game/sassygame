@@ -91,6 +91,8 @@ export async function checkOrderAction(orderId: string): Promise<ActionResult> {
     if (row.order.status !== "pending") return { ok: true, message: "See tellimus ei ole enam ootel." };
     switch (await recheckOrder(db, paymentProvider(), row.order, letterAfterPaid)) {
       case "paid":
+      // its notice came while we were asking
+      case "already":
         return { ok: true, message: "Raha on laekunud. Tellimus on makstud ja ostja sai oma ostu kätte." };
       case "short":
         return { ok: true, message: "Raha on laekunud, aga kinkekaardi osa oli vahepeal kulunud. Tagasta raha või anna pakk käsitsi." };

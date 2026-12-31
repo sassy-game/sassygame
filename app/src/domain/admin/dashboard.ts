@@ -4,7 +4,7 @@ import { cards, orders, packs, pages, posts, users } from "@/db/schema";
 import type { I18n } from "@/i18n/field";
 import { LOCALES } from "@/i18n/config";
 import { PAGE_KEYS, PAGE_LABEL, type PageKey } from "./pages";
-import { lostLetters, type LostLetter } from "./letters";
+import { failedLetters, lostLetters, type LostLetter } from "./letters";
 import { ordersToLook } from "./orders";
 import { tallinnDateString, tallinnMonth, tallinnMonthRange, tallinnTime } from "./form";
 import { waitingWithdrawals } from "./withdrawals";
@@ -53,6 +53,9 @@ export type Attention =
   | { kind: "stuck"; count: number }
   /** A gift card's or a present's letter that never went out. */
   | LostLetter
+  /** Confirmations of a withdrawal, and buyers' letters about their purchase, that did not go out. */
+  | { kind: "confirmations"; count: number }
+  | { kind: "buyerLetters"; references: string[] }
   | { kind: "translations"; packId: string; title: I18n; cardId: string; count: number }
   | { kind: "draft"; packId: string; title: I18n; updatedAt: Date }
   | { kind: "page"; key: PageKey; label: string; missing: string };
@@ -64,7 +67,7 @@ export async function dashboard(db: Q, now = new Date()) {
   const first = dayBefore(now, 13);
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
 
-  const [todaySales, monthSales, [people], [published], drafts, untranslated, look, lost, legal, latest, byDay, recent, leaving] = await Promise.all([
+  const [todaySales, monthSales, [people], [published], drafts, untranslated, look, lost, legal, latest, byDay, recent, leaving, failed] = await Promise.all([
     paidBetween(db, dayStart(today)),
     paidBetween(db, monthStart, monthEnd),
     db
@@ -98,6 +101,7 @@ export async function dashboard(db: Q, now = new Date()) {
       .groupBy(sql`1`),
     recentlyEdited(db),
     waitingWithdrawals(db),
+    failedLetters(db, now),
   ]);
 
   const attention: Attention[] = [];
@@ -106,6 +110,8 @@ export async function dashboard(db: Q, now = new Date()) {
   for (const reference of look.unopened) attention.push({ kind: "unopened", reference });
   for (const references of look.twice) attention.push({ kind: "twice", references });
   attention.push(...lost);
+  if (failed.withdrawals) attention.push({ kind: "confirmations", count: failed.withdrawals });
+  if (failed.orders.length) attention.push({ kind: "buyerLetters", references: failed.orders });
   if (look.stuck) attention.push({ kind: "stuck", count: look.stuck });
   const seen = new Map<string, Extract<Attention, { kind: "translations" }>>();
   for (const c of untranslated) {

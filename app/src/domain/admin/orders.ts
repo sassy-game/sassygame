@@ -2,7 +2,7 @@ import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, like, ne, or, sq
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { alias } from "drizzle-orm/pg-core";
-import { creators, entitlements, giftCards, mailLog, orderPacks, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
+import { creators, entitlements, giftCards, mailLog, orderPacks, orderStatusEnum, orders, packs, presents, users, withdrawals } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
 import { bundlePacksOf, isBundleOrder, isShortOrder, lockBuyer, packIdsOfOrder } from "@/domain/orders";
@@ -40,6 +40,9 @@ export const orderFilterSchema = z.object({
     .catch(undefined)
     .transform((v) => v || undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
+  /** One account's orders, or those of the person who sent a withdrawal statement: by id, so no e-mail goes into an address. */
+  account: z.uuid().optional().catch(undefined),
+  statement: z.uuid().optional().catch(undefined),
 });
 export type OrderFilter = z.output<typeof orderFilterSchema>;
 
@@ -83,6 +86,9 @@ export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
     const like = containsPattern(filter.q);
     where.push(or(ilike(orders.email, like), ilike(orders.reference, like), ilike(presents.recipientEmail, like), ilike(opener.email, like))!);
   }
+  const ofEmail = (email: SQL) => or(eq(orders.email, email), eq(presents.recipientEmail, email))!;
+  if (filter.account) where.push(or(eq(orders.userId, filter.account), eq(presents.openedBy, filter.account), ofEmail(sql`(select ${users.email} from ${users} where ${users.id} = ${filter.account})`))!);
+  if (filter.statement) where.push(ofEmail(sql`(select ${withdrawals.email} from ${withdrawals} where ${withdrawals.id} = ${filter.statement})`));
   const page = filter.page ?? 1;
   const rows = await selectOrders(db)
     .where(where.length ? and(...where) : undefined)
@@ -160,6 +166,12 @@ const notAPresent = sql`not exists (select 1 from ${presents} where ${presents.o
 async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
   const where = order.userId ? eq(users.id, order.userId) : eq(users.email, order.email);
   const [u] = await db.select({ id: users.id, email: users.email }).from(users).where(where).limit(1);
+  return u ?? null;
+}
+
+/** Who opened the present an order bought. */
+async function presentReceiver(db: Q, orderId: string) {
+  const [u] = await db.select({ id: users.id, email: users.email }).from(presents).innerJoin(users, eq(presents.openedBy, users.id)).where(eq(presents.orderId, orderId)).limit(1);
   return u ?? null;
 }
 
@@ -241,22 +253,32 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     await tx.update(orders).set({ status: "refunded", updatedAt: now }).where(eq(orders.id, orderId));
     let removed = false;
     let paidElsewhere: string[] = [];
-    const owner = await orderOwner(tx, order);
+    // a present's packs are its receiver's, whoever paid
+    const owner = order.kind === "present" ? await presentReceiver(tx, order.id) : await orderOwner(tx, order);
     if (owner) await lockBuyer(tx, owner.id);
     const packIds = await packIdsOfOrder(tx, order);
+    // a pack the same person has paid for with another order too stays, as that order's
+    const keep = async () => {
+      const others = await alsoPaidBy(tx, order, owner!, packIds);
+      const kept: string[] = [];
+      for (const [packId, other] of others) {
+        const moved = await pg(tx)
+          .update(entitlements)
+          .set({ orderId: other.id })
+          .where(and(eq(entitlements.userId, owner!.id), eq(entitlements.packId, packId), eq(entitlements.orderId, order.id)))
+          .returning({ packId: entitlements.packId });
+        if (moved.length || order.kind !== "present") kept.push(other.reference);
+      }
+      paidElsewhere = [...new Set(kept)];
+      return others;
+    };
+    if (order.kind === "present" && owner && packIds.length) await keep();
     const present = order.kind === "present" ? await voidPresentOfOrder(tx, order.id, now) : null;
     // the buyer of a present may well have the same pack: that one is their own purchase
     if (order.kind !== "present" && owner && packIds.length) {
       // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
       const short = isShortOrder(order);
-      const others = short ? new Map<string, never>() : await alsoPaidBy(tx, order, owner, packIds);
-      for (const [packId, other] of others) {
-        await tx
-          .update(entitlements)
-          .set({ orderId: other.id })
-          .where(and(eq(entitlements.userId, owner.id), eq(entitlements.packId, packId), eq(entitlements.orderId, order.id)));
-      }
-      paidElsewhere = [...new Set([...others.values()].map((o: { reference: string }) => o.reference))];
+      const others = short ? new Map<string, never>() : await keep();
       const gone = await pg(tx)
         .delete(entitlements)
         .where(

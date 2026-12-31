@@ -56,7 +56,7 @@ export async function listGiftCards(db: Q, q?: string, cardId?: string) {
   const pattern = q ? containsPattern(q) : null;
   const bare = q?.replace(/[\s-]+/g, "") ?? "";
   const rows = await db
-    .select({ card: giftCards, order: { id: orders.id, reference: orders.reference, email: orders.email }, letterLost: letterLost(giftCards.sentAt) })
+    .select({ card: giftCards, order: { id: orders.id, reference: orders.reference, email: orders.email }, letterLost: letterLost(giftCards.sentAt), letterTried: sql<boolean>`${mailLog.id} is not null` })
     .from(giftCards)
     .leftJoin(orders, eq(giftCards.orderId, orders.id))
     .leftJoin(mailLog, giftLetterLog)

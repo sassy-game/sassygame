@@ -226,11 +226,12 @@ In `offline`, an `OfflineBanner` under the top bar adds: "Ühendus puudub. Võid
 - **Four figures:** "Müük täna", "Müük (kuu)", "Kasutajaid", "Avaldatud pakke". Each has one line under it (orders counted, new this week, drafts waiting).
 - **"Vajab tähelepanu":** a list, each line with one button that goes straight to the place:
   1. buyers who withdraw from a purchase, with the day the money must be back
-  2. money the payment provider took back or that does not match the order, where the pack is already opened
+  2. an order that is paid but opened nothing, because the gift card that was to pay a part of it had run out
   3. the same pack or bundle paid for twice by one person
-  4. a letter that has not gone out (a purchase, a present, a gift card) after its tries are used up
+  4. a letter that failed twice: a gift card's, a present's, a withdrawal's confirmation, a buyer's own (the morning runs go on trying, five times in all)
   5. an order still waiting for its payment after 60 minutes
   6. a published pack with missing translations ("Ava kaart" opens the first such card), a draft pack, a legal page with an unpublished draft
+- Eight lines show; the rest are folded under "Näita veel N".
 - **"Viimased tellimused":** five rows, with "Kõik tellimused".
 - **"Jätka":** the three records edited last, of any kind.
 - **"Müük, viimased 14 päeva":** bars per day, with the total and the best day in words.
@@ -343,7 +344,7 @@ The one editor with a draft.
 
 - **Search** by e-mail. Without a search, the 50 accounts seen last.
 - **Columns:** E-post, Konto loodud, Viimati nähtud, Keel, Pakke.
-- **Links from other pages** open an account by its id, never by its e-mail in the address.
+- **Links between pages** carry ids, never an e-mail: `/admin/users?konto=<id>`, and `/admin/orders?konto=<id>` or `?avaldus=<id>` for one person's orders.
 - **A row opens in place** with the account's details, "Pakid (N)" (each with "Võta ära"), a pack select with "Anna pakk", links to the account's orders, and "Kustuta konto".
 
 ### 6.12 Kirjad

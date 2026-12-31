@@ -225,6 +225,8 @@ export function AutosaveForm({
       setErrors(res.ok ? {} : (res.errors ?? {}));
       if (res.ok) {
         savedSinceRefresh.current = true;
+        // the server now has this form's parts too (a letter's part added or taken out): a draft is offered to a form like it
+        if (store.current) store.current.sig = formSignature(form, NOT_KEPT);
         if (!dirty.current) clearStore();
         if (explicit || refreshAfter.current) router.refresh();
         refreshAfter.current = false;
@@ -408,7 +410,8 @@ export function AutosaveForm({
         if (signedOut.current) void send();
         return;
       }
-      if (dirty.current || refused.current) keep(formRef.current);
+      // a save on its way may not live through a phone putting the page away
+      if (dirty.current || busy.current || refused.current) keep(formRef.current);
       if (!signedOut.current) void send();
     };
     const onLeave = (e: BeforeUnloadEvent) => {

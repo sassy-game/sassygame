@@ -117,7 +117,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
 
 type Row = Awaited<ReturnType<typeof listGiftCards>>["rows"][number];
 
-function CardRow({ card, order, uses, letterLost, now }: Row & { now: Date }) {
+function CardRow({ card, order, uses, letterLost, letterTried, now }: Row & { now: Date }) {
   const state = giftState(card, now);
   const orderHref = (o: { id: string; reference: string }) => `${withParams("/admin/orders", { q: o.reference })}#tellimus-${o.id}`;
   return (
@@ -209,7 +209,7 @@ function CardRow({ card, order, uses, letterLost, now }: Row & { now: Date }) {
       <AdminForm autosave action={saveGiftCardAction.bind(null, card.id)}>
         <div className={ui.grid2}>
           <TextInput saveOnBlur name="recipientEmail" type="email" inputMode="email" label="Saaja e-post" required maxLength={254} defaultValue={card.recipientEmail} hint={
-              card.sentAt && card.balanceCents === card.amountCents
+              (card.sentAt || letterTried) && card.balanceCents === card.amountCents
                 ? "Kui aadressis oli viga: paranda see ja saada kiri uuesti. Kaart saab siis uue koodi ja vana enam ei tööta, ka ostja kirjas olev."
                 : "Kui aadressis oli viga: paranda see ja saada kiri uuesti."
             } />

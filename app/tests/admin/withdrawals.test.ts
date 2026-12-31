@@ -4,9 +4,10 @@ import type { Db } from "@/db/client";
 import { orders, withdrawals } from "@/db/schema";
 import { dashboard, navCounts } from "@/domain/admin/dashboard";
 import { listWithdrawals, markWithdrawal, moneyDue, saveWithdrawalNote, waitingWithdrawals, withdrawalCounts } from "@/domain/admin/withdrawals";
-import { refundOrder } from "@/domain/admin/orders";
+import { listOrders, refundOrder } from "@/domain/admin/orders";
 import { markPaid, placeGiftCardOrder } from "@/domain/orders";
 import { parseStatement, recordWithdrawal, refundBy } from "@/domain/withdrawals";
+import { sendOrderMail, sendWithdrawalMail } from "@/server/mails/send";
 import { makeTestDb, makeUser } from "../helpers/db";
 
 let db: Db;
@@ -30,6 +31,35 @@ async function withdraw(contract: string, email = "mark@example.com", at = new D
 }
 
 describe("Taganemised", () => {
+  test("a confirmation or a buyer's letter that fails twice is on the overview until it goes", async () => {
+    const { order } = await buyCard();
+    const w = await withdraw(order.reference);
+    const fail = async () => ({ ok: false as const, reason: "failed" as const });
+    const told = async () => (await dashboard(db)).attention.filter((a) => a.kind === "confirmations" || a.kind === "buyerLetters");
+    await sendWithdrawalMail(db, w.id, fail);
+    await sendOrderMail(db, order.id, fail);
+    expect(await told()).toEqual([]);
+    await sendWithdrawalMail(db, w.id, fail);
+    await sendOrderMail(db, order.id, fail);
+    expect(await told()).toEqual([{ kind: "confirmations", count: 1 }, { kind: "buyerLetters", references: [order.reference] }]);
+    expect((await listWithdrawals(db)).rows[0].letterLost).toBe(true);
+    const sent = async () => ({ ok: true as const });
+    await sendWithdrawalMail(db, w.id, sent);
+    await sendOrderMail(db, order.id, sent);
+    expect(await told()).toEqual([]);
+    expect((await listWithdrawals(db)).rows[0].letterLost).toBe(false);
+  });
+
+  test("the orders of one person are found by the statement's or the account's id", async () => {
+    const { user, order } = await buyCard();
+    await buyCard("teine@example.com");
+    const w = await withdraw("ei mäleta numbrit");
+    const found = async (filter: Parameters<typeof listOrders>[1]) => (await listOrders(db, filter)).rows.map((r) => r.order.reference);
+    expect(await found({ statement: w.id })).toEqual([order.reference]);
+    expect(await found({ account: user.id })).toEqual([order.reference]);
+    expect(await found({})).toHaveLength(2);
+  });
+
   test("a statement stands beside its order, with what the owner needs to decide", async () => {
     const { order } = await buyCard();
     const w = await withdraw(order.reference);

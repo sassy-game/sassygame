@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { dashboard, type Attention } from "@/domain/admin/dashboard";
 import { fmtDate, fmtDateTime, TZ, tallinnTime } from "@/domain/admin/form";
 import { ActionButton } from "@/components/admin/admin-form";
+import { Disclosure } from "@/components/admin/disclosure";
 import { Icon } from "@/components/admin/icons";
 import { NewPackButton } from "@/components/admin/kind-picker";
 import { withParams } from "@/components/admin/lists";
@@ -104,15 +105,19 @@ export default async function AdminHome() {
                 {d.attention.slice(0, ATTENTION_SHOWN).map((a) => (
                   <AttentionItem key={attentionKey(a)} item={a} />
                 ))}
-                {d.attention.length > ATTENTION_SHOWN ? (
-                  <li>
-                    <span className={ui.muted}>Ja veel {d.attention.length - ATTENTION_SHOWN}.</span>
-                  </li>
-                ) : null}
               </ul>
             ) : (
               <p className={ui.todoDone}>Kõik on korras: tõlked olemas, mustandeid, ootel tellimusi ega taganemisi pole.</p>
             )}
+            {d.attention.length > ATTENTION_SHOWN ? (
+              <Disclosure summary={`Näita veel ${d.attention.length - ATTENTION_SHOWN}`} className={ui.todoMore}>
+                <ul className={ui.todo}>
+                  {d.attention.slice(ATTENTION_SHOWN).map((a) => (
+                    <AttentionItem key={attentionKey(a)} item={a} />
+                  ))}
+                </ul>
+              </Disclosure>
+            ) : null}
           </section>
 
           {/* a phone: the money in one strip and the three "new" tiles, between the work and the latest orders */}
@@ -265,6 +270,26 @@ function AttentionItem({ item: a }: { item: Attention }) {
           <small>Kontrolli saaja aadressi ja saada kiri uuesti.</small>
         </span>
         {a.what === "card" ? go(`/admin/gift-cards?card=${a.id}#kinkekaart-${a.id}`, "Vaata") : go(withParams("/admin/orders", { q: a.reference }), "Vaata")}
+      </li>
+    );
+  if (a.kind === "confirmations")
+    return (
+      <li>
+        <span>
+          {a.count === 1 ? "1 taganemise kinnituskiri" : `${a.count} taganemise kinnituskirja`} ei läinud teele
+          <small>Kirjuta ostjale ise, et avaldus on käes. Anna Dimile teada, et kirjad ei lähe.</small>
+        </span>
+        {go("/admin/withdrawals?view=all", "Vaata")}
+      </li>
+    );
+  if (a.kind === "buyerLetters")
+    return (
+      <li>
+        <span>
+          {a.references.length === 1 ? `Ostukiri (${a.references[0]})` : `${a.references.length} ostukirja`} ei läinud teele
+          <small>Ost ise on ostja kontol olemas. Anna Dimile teada, et kirjad ei lähe.</small>
+        </span>
+        {go(a.references.length === 1 ? withParams("/admin/orders", { q: a.references[0] }) : "/admin/mails", "Vaata")}
       </li>
     );
   if (a.kind === "translations")

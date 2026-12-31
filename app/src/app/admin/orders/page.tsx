@@ -43,13 +43,15 @@ function noRefund(status: OrderStatus) {
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/orders"))) return null;
   const sp = await searchParams;
-  const filter = orderFilterSchema.parse({ status: sp.status, q: typeof sp.q === "string" ? sp.q : undefined, page: sp.page });
+  const filter = orderFilterSchema.parse({ status: sp.status, q: typeof sp.q === "string" ? sp.q : undefined, page: sp.page, account: sp.konto, statement: sp.avaldus });
+  // one person's orders, from their account or their withdrawal
+  const one = filter.account || filter.statement;
   const db = getDb();
   const [{ rows, more, page }, counts, bundle] = await Promise.all([listOrders(db, filter), orderStatusCounts(db), loadBundleSettings(db)]);
   const bundleName = pick(bundle.title, "et") || "Kolm maailma";
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const href = (over: { status?: string | null; page?: number }) =>
-    withParams("/admin/orders", { status: over.status === undefined ? filter.status : over.status, q: filter.q, page: over.page && over.page > 1 ? over.page : null });
+    withParams("/admin/orders", { status: over.status === undefined ? filter.status : over.status, q: filter.q, konto: filter.account, avaldus: filter.statement, page: over.page && over.page > 1 ? over.page : null });
 
   return (
     <>
@@ -64,6 +66,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         />
         <ServerSearch label="Otsi e-posti või viite järgi" placeholder="E-post või viide (SG-1042)" value={filter.q ?? ""} />
       </div>
+
+      {one ? (
+        <p className="sg-note">
+          Näed ainult ühe inimese tellimusi. <Link href="/admin/orders">Näita kõiki</Link>
+        </p>
+      ) : null}
 
       {rows.length ? (
         <RowList
@@ -89,7 +97,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </RowList>
       ) : (
         <Empty>
-          {filter.q || filter.status ? (
+          {one && !filter.q && !filter.status ? (
+            "Selle inimese tellimusi ei leitud."
+          ) : filter.q || filter.status ? (
             <>
               Tellimusi ei leitud: {[filter.q ? `„${filter.q}“` : null, filter.status ? `olek „${ORDER_STATUS_LABEL[filter.status]}“` : null].filter(Boolean).join(", ")}.{" "}
               <Link href="/admin/orders">Tühista otsing ja filter</Link>

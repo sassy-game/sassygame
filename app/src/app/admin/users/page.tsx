@@ -220,7 +220,7 @@ function UserDetail({ user, detail, packs, self }: { user: User; detail: Detail;
         <p className={ui.muted}>Tellimusi pole.</p>
       )}
       <p className={ui.small} style={{ marginTop: "0.5rem" }}>
-        <Link href={withParams("/admin/orders", { q: user.email })}>Kõik selle e-postiga tellimused</Link>
+        <Link href={withParams("/admin/orders", { konto: user.id })}>Kõik selle konto tellimused</Link>
       </p>
 
       <div className={ui.rowActions}>

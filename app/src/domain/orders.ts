@@ -42,10 +42,11 @@ export const isReference = (ref: unknown, prefix: string): ref is string =>
 const pg = (db: Q) => db as unknown as PostgresJsDatabase<typeof schema>;
 /**
  * One person's payments and refunds go one after the other: a refund looks which other order still pays for the same pack,
- * and must not see one that is itself being refunded, or paid, at that moment. Taken after the order's own row.
+ * and must not see one that is itself being refunded, or paid, at that moment. Taken after the order's own row. "No key": a
+ * checkout that inserts an order for the same person meanwhile only needs the row to stay, and must not wait.
  */
 export async function lockBuyer(t: Q, userId: string) {
-  await t.execute(sql`select 1 from ${users} where ${users.id} = ${userId} for update`);
+  await t.execute(sql`select 1 from ${users} where ${users.id} = ${userId} for no key update`);
 }
 
 const inTx = <T>(db: Q, fn: (t: Q) => Promise<T>): Promise<T> => pg(db).transaction((t) => fn(t as unknown as Q));

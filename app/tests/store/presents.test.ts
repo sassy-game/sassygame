@@ -263,6 +263,21 @@ describe("the owner's side", () => {
     expect(await owns(friend, pack)).toBe(true);
   });
 
+  test("a receiver who paid for the same pack too keeps it when the present is refunded", async () => {
+    const pack = await makePack(db, { priceCents: 990 });
+    const friend = await makeUser(db);
+    const own = await placeOrder(db, { user: friend, pack, provider: "mock", locale: "et", prefix: "SG-" });
+    if (own.kind !== "pending") throw new Error(own.kind);
+    const { present, order } = await buy([pack]);
+    await open(present.token, friend);
+    await pay(own.order);
+    expect(await refundOrder(db, order.id)).toMatchObject({ ok: true, message: expect.stringContaining(own.order.reference) });
+    expect(await owns(friend, pack)).toBe(true);
+    // it is their own order's now: refunding that one as well takes it
+    await refundOrder(db, own.order.id);
+    expect(await owns(friend, pack)).toBe(false);
+  });
+
   test("the buyer cannot be handed the pack; the list finds a present by its receiver and says who opened it", async () => {
     const pack = await makePack(db, { priceCents: 990 });
     const { present, order } = await buy([pack], { over: { recipientEmail: "kingi.saaja@example.com" } });

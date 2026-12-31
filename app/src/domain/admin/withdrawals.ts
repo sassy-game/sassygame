@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { giftCards, orders, packs, presents, withdrawals } from "@/db/schema";
+import { giftCards, mailLog, orders, packs, presents, withdrawals } from "@/db/schema";
 import { refundBy, type RightKind, type Withdrawal } from "@/domain/withdrawals";
 import { pg } from "./db";
 import { cleanText, fail, type FormResult } from "./form";
+import { letterLost, withdrawalLetterLog } from "./letters";
 
 // Taganemised (docs/design/admin.md 6.14): the buyers' "Taganen lepingust" statements, what the shop knows about each,
 // and when the owner is done with one. The money goes back by her own hand, in the payment provider's own page; marking
@@ -23,12 +24,14 @@ export async function listWithdrawals(db: Q, view: WithdrawalView = "new") {
       packTitle: packs.title,
       card: { amountCents: giftCards.amountCents, balanceCents: giftCards.balanceCents },
       present: { openedAt: presents.openedAt },
+      letterLost: letterLost(withdrawals.confirmedAt),
     })
     .from(withdrawals)
     .leftJoin(orders, eq(withdrawals.orderId, orders.id))
     .leftJoin(packs, eq(orders.packId, packs.id))
     .leftJoin(giftCards, and(eq(giftCards.orderId, orders.id), eq(orders.kind, "gift_card")))
     .leftJoin(presents, eq(presents.orderId, orders.id))
+    .leftJoin(mailLog, withdrawalLetterLog)
     .where(view === "new" ? isNull(withdrawals.handledAt) : view === "done" ? isNotNull(withdrawals.handledAt) : undefined)
     .orderBy(view === "new" ? asc(withdrawals.createdAt) : desc(withdrawals.createdAt), withdrawals.id)
     .limit(WITHDRAWALS_SHOWN + 1);

@@ -115,12 +115,12 @@ export default async function WithdrawalsPage({ searchParams }: { searchParams: 
 
 type Row = Awaited<ReturnType<typeof listWithdrawals>>["rows"][number];
 
-function WithdrawalRow({ withdrawal: w, order, packTitle, card, present, now }: Row & { now: Date }) {
+function WithdrawalRow({ withdrawal: w, order, packTitle, card, present, letterLost, now }: Row & { now: Date }) {
   const [tone, right] = rightBadge(w);
   const due = moneyDue(w, order?.status ?? null);
   const done = w.handledAt !== null;
   const what = order ? (card ? `Kinkekaart ${formatPriceShort(card.amountCents, "et")}` : orderName(order.kind, packTitle)) : null;
-  const orderHref = order ? `${withParams("/admin/orders", { q: order.reference })}#tellimus-${order.id}` : withParams("/admin/orders", { q: w.email });
+  const orderHref = order ? `${withParams("/admin/orders", { q: order.reference })}#tellimus-${order.id}` : withParams("/admin/orders", { avaldus: w.id });
   const paidCents = order ? order.amountCents + order.giftCardCents : 0;
   return (
     <RowDetail
@@ -167,7 +167,7 @@ function WithdrawalRow({ withdrawal: w, order, packTitle, card, present, now }: 
               {order ? <span className={ui.rowNote}>{order.email === w.email ? "Sama mis tellimusel." : `Tellimusel on teine: ${order.email}. Kontrolli, et kirjutas ostja ise.`}</span> : null}
             </dd>
             <dt>Kinnituskiri</dt>
-            <dd>{w.confirmedAt ? `saadetud ${fmtDateTime(w.confirmedAt)}` : "pole veel teele läinud, proovime hommikul uuesti"}</dd>
+            <dd>{w.confirmedAt ? `saadetud ${fmtDateTime(w.confirmedAt)}` : letterLost ? "ei läinud mitmel katsel teele: kirjuta ostjale ise, et avaldus on käes" : "pole veel teele läinud, proovime hommikul uuesti"}</dd>
           </dl>
           <dl className={ui.dl}>
             <dt>Tellimus</dt>

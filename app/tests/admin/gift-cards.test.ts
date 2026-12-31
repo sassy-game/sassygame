@@ -114,10 +114,13 @@ describe("Kingi kaart", () => {
   test("a letter that never went out is on the overview until it does", async () => {
     const card = await give();
     const fail = async () => ({ ok: false as const, reason: "failed" as const });
-    for (let i = 0; i < MAX_ATTEMPTS - 1; i++) await sendGiftMail(db, card.id, fail);
+    await sendGiftMail(db, card.id, fail);
     const lost = async () => (await dashboard(db)).attention.filter((a) => a.kind === "letter").map((a) => a.id);
     expect(await lost()).not.toContain(card.id);
+    // told at the second failure; the morning runs go on trying
     await sendGiftMail(db, card.id, fail);
+    expect(await lost()).toContain(card.id);
+    for (let i = 2; i < MAX_ATTEMPTS; i++) await sendGiftMail(db, card.id, fail);
     expect(await lost()).toContain(card.id);
     expect((await listGiftCards(db, undefined, card.id)).rows[0].letterLost).toBe(true);
     // the owner sends it again

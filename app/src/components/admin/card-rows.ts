@@ -139,20 +139,52 @@ export function stillKept(kept: KeptCard[], cards: StoredCard[]): KeptCard[] {
   });
 }
 
+const storedOf = (c: StoredCard): Base => ({ type: c.type, level: c.level, texts: { body: c.body, optionA: c.optionA, optionB: c.optionB } });
+const same = (a: StoredCard, b: StoredCard) => JSON.stringify(allCells(fromCard(a))) === JSON.stringify(allCells(fromCard(b))) && a.type === b.type && a.level === b.level;
+
+/**
+ * `r` with the card as the server has it now. What differs from `base` (what the server had, or was sent) was written
+ * here and stays; the rest is the server's, so a change made in another window is not taken for one of ours and undone.
+ */
+export function takeStored(r: Row, base: Base, card: StoredCard): Row {
+  const saved = storedOf(card);
+  const part = (f: CellField) =>
+    Object.fromEntries(
+      LOCALES.flatMap((l) => {
+        const [mine, theirs] = [r.texts[f][l], saved.texts[f][l]];
+        // the same words: the field's own text stays, with a space that is still being typed after
+        const v = clean(mine) !== clean(base.texts[f][l]) || clean(mine) === clean(theirs) ? mine : theirs;
+        return v === undefined ? [] : [[l, v]];
+      }),
+    );
+  return {
+    ...r,
+    id: card.id,
+    type: r.type !== base.type ? r.type : saved.type,
+    level: r.level !== base.level ? r.level : saved.level,
+    texts: { body: part("body"), optionA: part("optionA"), optionB: part("optionB") },
+    saved,
+  };
+}
+
 /**
  * The page came again with the pack's cards (`next`; `before` is what it came with last time): cards pasted in bulk or
  * made in another window come in, those deleted elsewhere go. A row being written keeps its text, a card made here since
  * the page was read stays, one deleted here (`gone`) does not come back.
  */
 export function mergeCards(rows: Row[], before: StoredCard[], next: StoredCard[], gone: ReadonlySet<string>): Row[] {
-  const had = new Set(before.map((c) => c.id));
+  const had = new Map(before.map((c) => [c.id, c]));
   const has = new Set(next.map((c) => c.id));
   const own = new Map(rows.map((r) => [r.id ?? r.newId, r]));
   const stored = next.flatMap((c) => {
     if (gone.has(c.id)) return [];
     const [fresh, r] = [fromCard(c), own.get(c.id)];
     if (!r) return [fresh];
-    return [r.status === "idle" ? { ...fresh, key: r.key } : { ...r, id: c.id, saved: fresh.saved }];
+    // nothing new since the last time: what this row knows is as new or newer (saved while the page was on its way)
+    const last = had.get(c.id);
+    if (r.id && last && same(last, c)) return [r];
+    if (r.status === "idle") return [{ ...fresh, key: r.key }];
+    return [r.saved ? takeStored(r, r.saved, c) : { ...r, id: c.id, saved: fresh.saved }];
   });
   const rest = rows.filter((r) => !has.has(r.id ?? r.newId));
   const made = rest.filter((r) => r.id && (!had.has(r.id) || r.status !== "idle"));

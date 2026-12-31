@@ -33,6 +33,7 @@ import {
   newUuid,
   partsShown,
   stillKept,
+  takeStored,
   unsentRows,
   withKept,
   type KeptCard,
@@ -120,6 +121,7 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
 
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const inFlight = useRef(new Set<string>());
+  const left = useRef(false);
   const again = useRef(new Set<string>());
   /** cards deleted here: the page may still bring them once more */
   const gone = useRef(new Set<string>());
@@ -224,6 +226,8 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
       lost = isRedirect(e) ? "session" : navigator.onLine ? "failed" : "offline";
     }
     inFlight.current.delete(key);
+    // the page was left meanwhile: what is not saved was sent on the way out and kept on the device; nothing is tried again
+    if (left.current) return;
     const now = rowsRef.current.find((r) => r.key === key);
     if (!now) return; // deleted meanwhile
 
@@ -240,10 +244,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     const card = (res as { value: StoredCard }).value;
     lastSaved.current = Date.now();
     update(key, (r) => {
+      // what nobody has touched here since it was sent is as the server has it: another window may have changed it
       const next: Row = {
-        ...r,
-        id: card.id,
-        saved: { type: card.type, level: card.level, texts: { body: card.body, optionA: card.optionA, optionB: card.optionB } },
+        ...takeStored(r, row, card),
         errors: {},
         attempts: 0,
         session: false,
@@ -568,7 +571,9 @@ export function CardTable({ packId, types, typeLabels, cards }: { packId: string
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onHide);
     const pending = timers.current;
+    left.current = false;
     return () => {
+      left.current = true;
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onHide);
