@@ -47,7 +47,16 @@ export function PackRowMenu({
 
   useEffect(() => {
     if (!open) return;
-    box.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
+    box.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus({ preventScroll: true });
+    // low on the screen it opens upwards, where there is room; otherwise the page moves until the whole menu shows
+    const panel = box.current?.querySelector<HTMLElement>('[role="menu"]');
+    if (box.current && panel) {
+      const button = box.current.getBoundingClientRect();
+      const bars = 84;
+      const fits = button.bottom + panel.offsetHeight + bars <= window.innerHeight;
+      box.current.toggleAttribute("data-up", !fits && button.top - bars >= panel.offsetHeight);
+      panel.scrollIntoView({ block: "nearest" });
+    }
     const onDown = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };

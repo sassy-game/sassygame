@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "Tellimused" };
 // Tellimused (docs/design/admin.md 6.10): status chips with counts, a search the server answers, a row opens in place
 // with everything about the order and the two things that can be done to it. 50 rows a page.
 
-const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 84px minmax(90px, 0.9fr) 116px 40px";
+const COLS = "112px minmax(76px, 0.7fr) minmax(140px, 1.5fr) minmax(100px, 1fr) 104px minmax(90px, 0.9fr) 116px 40px";
 // a middle-sized screen leaves out Viide and "Kood · looja" (they are in the open row)
 const COLS_MID = "104px minmax(130px, 1.5fr) minmax(90px, 1fr) 96px 108px 40px";
 const PROVIDER: Record<string, string> = { montonio: "Montonio", mock: "testmakse", free: "tasuta koodiga", gift_card: "kinkekaart" };

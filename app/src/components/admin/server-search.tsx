@@ -24,12 +24,13 @@ export function ServerSearch({
   value: string;
   param?: string;
   /** Looks at the words first: true when it deals with them itself, so they do not go into the address (a gift card's code). */
-  take?: (q: string) => boolean;
+  take?: (q: string) => Promise<boolean>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  const latest = useRef(0);
   const id = useId();
   useSlashFocus(id);
 
@@ -40,11 +41,12 @@ export function ServerSearch({
   }, [value]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const go = (raw: string) => {
+  const go = async (raw: string) => {
     window.clearTimeout(timer.current);
-    const url = new URL(window.location.href);
+    const turn = ++latest.current;
     const q = raw.trim();
-    if (take?.(q)) return;
+    if (take && ((await take(q)) || turn !== latest.current)) return;
+    const url = new URL(window.location.href);
     if (q === (url.searchParams.get(param) ?? "")) return;
     if (q) url.searchParams.set(param, q);
     else url.searchParams.delete(param);
@@ -69,15 +71,15 @@ export function ServerSearch({
           onChange={(e) => {
             const v = e.target.value;
             window.clearTimeout(timer.current);
-            timer.current = window.setTimeout(() => go(v), WAIT);
+            timer.current = window.setTimeout(() => void go(v), WAIT);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              go(e.currentTarget.value);
+              void go(e.currentTarget.value);
             } else if (e.key === "Escape" && e.currentTarget.value) {
               e.currentTarget.value = "";
-              go("");
+              void go("");
             }
           }}
           autoComplete="off"

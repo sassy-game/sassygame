@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test } from "vitest";
-import { looksLikeGiftCode } from "@/app/admin/gift-cards/gift-code";
 import type { Db } from "@/db/client";
 import { giftCards } from "@/db/schema";
 import { dashboard } from "@/domain/admin/dashboard";
@@ -10,6 +9,7 @@ import { creatorSalesReport } from "@/domain/admin/reports";
 import { searchEverywhere } from "@/domain/admin/search";
 import { usersDetails } from "@/domain/admin/users";
 import { checkGiftCard, giftCardOfOrder, giftSendDays, loadGiftSettings } from "@/domain/gift-cards";
+import { giftCodeIn } from "@/domain/gift-code";
 import { markPaid, placeGiftCardOrder, placeOrder } from "@/domain/orders";
 import type { Mail } from "@/server/mail";
 import { MAX_ATTEMPTS, sendDueGiftMails, sendGiftMail } from "@/server/mails/send";
@@ -193,9 +193,14 @@ describe("a bought card everywhere else in the admin", () => {
 
 describe("finding a card by its code", () => {
   test("a code is told from an order number, a name and an address", () => {
-    for (const q of ["SG-7KQ4-M9XP", "sg7kq4m9xp", " SG 7KQ4 M9XP "]) expect(looksLikeGiftCode(q)).toBe("whole");
-    for (const q of ["SG-7K", "SG-7KQ4-M9X"]) expect(looksLikeGiftCode(q)).toBe("part");
-    for (const q of ["", "SG", "SG-1042", "SGA-5003", "SGL-45143986", "mari@example.com", "M9XP", "SG-7KQ4-M9XPQQ"]) expect(looksLikeGiftCode(q)).toBe(null);
+    const sure = { kind: "whole", code: "SG-7KQ4-M9XP", sure: true };
+    for (const q of ["SG-7KQ4-M9XP", "sg7kq4m9xp", " SG 7KQ4 M9XP ", "SG\u20117KQ4\u2013M9XP", "SG-7KQ4-M9XPQ"]) expect(giftCodeIn(q), q).toEqual(sure);
+    // may be something else too: looked up as a code first, and only then searched for as words
+    for (const q of ["7KQ4-M9XP", "7kq4m9xp", "kood SG-7KQ4-M9XP"]) expect(giftCodeIn(q), q).toEqual({ ...sure, sure: false });
+    expect(giftCodeIn("SG-34679346")).toEqual({ kind: "whole", code: "SG-3467-9346", sure: false });
+    expect(giftCodeIn("Margaret")).toMatchObject({ kind: "whole", sure: false });
+    for (const q of ["SG-7K", "SG-7KQ4-M9X", "7KQ4-M9X", "SG-7KQ4-M9XO"]) expect(giftCodeIn(q), q).toEqual({ kind: "part" });
+    for (const q of ["", "SG", "SG-1042", "SG-59628530", "SGL-45143986", "mari@example.com", "M9XP", "Mari Maasikas"]) expect(giftCodeIn(q), q).toBeNull();
   });
 
   test("the whole code only, and only a card that is in use", async () => {

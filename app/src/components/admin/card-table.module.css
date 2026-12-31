@@ -165,7 +165,7 @@
   display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-radius: 10px;
   background: var(--sunk); color: var(--ink); font: 600 16px/1.05 var(--font-sans); cursor: pointer;
 }
-.composerLevel small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+.composerLevel small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .composerFields { display: grid; gap: 6px; min-width: 0; }
 .composerFields textarea {
   width: 100%; min-height: 44px; max-height: 7.2em; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 8px;

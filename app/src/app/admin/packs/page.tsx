@@ -160,7 +160,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                     <span data-tag>
                       <StatusBadge status={pack.status} />
                     </span>
-                    <span>
+                    <span data-menu>
                       <PackRowMenu
                         title={title}
                         status={pack.status}

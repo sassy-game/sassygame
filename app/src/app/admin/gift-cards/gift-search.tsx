@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ServerSearch } from "@/components/admin/server-search";
 import ui from "@/components/admin/admin.module.css";
+import { ServerSearch } from "@/components/admin/server-search";
+import { giftCodeIn } from "@/domain/gift-code";
 import { findGiftCardAction } from "../_actions/gift-cards";
-import { looksLikeGiftCode } from "./gift-code";
 
 /** The gift cards' search. A code is as good as money, so it never goes into the address: the card opens by its id. */
 export function GiftSearch({ value }: { value: string }) {
@@ -13,19 +13,23 @@ export function GiftSearch({ value }: { value: string }) {
   const [note, setNote] = useState<string | null>(null);
   const asked = useRef("");
 
-  const take = (q: string) => {
-    const code = looksLikeGiftCode(q);
+  /** True when the words are a code and are dealt with here; false lets them go into the address as a plain search. */
+  const take = async (q: string): Promise<boolean> => {
     asked.current = q;
-    setNote(code === "part" ? "Kirjuta või kleebi terve kood." : null);
-    if (code === "whole")
-      void findGiftCardAction(q)
-        .catch(() => null)
-        .then((r) => {
-          if (asked.current !== q) return;
-          if (r?.ok && r.value) router.push(`/admin/gift-cards?card=${r.value}#kinkekaart-${r.value}`);
-          else setNote(r?.ok ? "Sellise koodiga kinkekaarti ei leitud." : "Otsing ei õnnestunud. Proovi uuesti.");
-        });
-    return code !== null;
+    setNote(null);
+    const found = giftCodeIn(q);
+    if (!found) return false;
+    if (found.kind === "part") {
+      setNote("Kirjuta või kleebi terve kood.");
+      return true;
+    }
+    const r = await findGiftCardAction(found.code).catch(() => null);
+    if (asked.current !== q) return true;
+    if (r?.ok && r.value) router.push(`/admin/gift-cards?card=${r.value}#kinkekaart-${r.value}`);
+    // an order number or a name that only looks like a code: search for it as usual
+    else if (r?.ok && !found.sure) return false;
+    else setNote(r?.ok ? "Sellise koodiga kinkekaarti ei leitud." : "Otsing ei õnnestunud. Proovi uuesti.");
+    return true;
   };
 
   return (
