@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { z } from "zod";
 import { getDb } from "@/db/client";
 import { fmtDate, fmtDateTime } from "@/domain/admin/form";
 import { packOptions } from "@/domain/admin/packs";
@@ -32,8 +33,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   if (!me) return null;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";
+  // a link to one account names its id: an e-mail never stands in an address
+  const only = q ? undefined : z.uuid().safeParse(sp.konto).data;
   const db = getDb();
-  const [rows, packs] = await Promise.all([searchUsers(db, q || undefined), packOptions(db)]);
+  const [rows, packs] = await Promise.all([searchUsers(db, q || undefined, 50, only), packOptions(db)]);
   const details = await usersDetails(
     db,
     rows.map((r) => r.user.id),
@@ -48,7 +51,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <ServerSearch label="Otsi e-posti järgi" placeholder="Otsi e-posti järgi" value={q} />
       </div>
       <p className={ui.hint} style={{ margin: "0 0 0.5rem" }}>
-        {q ? `Leitud ${rows.length}${rows.length === 50 ? "+ (näitan 50)" : ""}.` : "50 kontot, mida nähti viimati."}
+        {only ? (
+          <>
+            Üks konto. <Link href="/admin/users">Näita kõiki</Link>
+          </>
+        ) : q ? (
+          `Leitud ${rows.length}${rows.length === 50 ? "+ (näitan 50)" : ""}.`
+        ) : (
+          "50 kontot, mida nähti viimati."
+        )}
       </p>
 
       {rows.length ? (

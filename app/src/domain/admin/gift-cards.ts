@@ -1,6 +1,6 @@
-import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, like, or, sql } from "drizzle-orm";
 import type { Q } from "@/db/client";
-import { giftCards, giftCardUses, orders } from "@/db/schema";
+import { giftCards, giftCardUses, mailLog, orders } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
 import {
   createGiftCard,
@@ -9,6 +9,8 @@ import {
   GIFT_MESSAGE_MAX,
   GIFT_MIN_CENTS,
   GIFT_SENDER_MAX,
+  giftMailKey,
+  newGiftCode,
   parseGiftForm,
   saveGiftSettings,
   type GiftCard,
@@ -19,6 +21,7 @@ import { isLocale } from "@/i18n/config";
 import { parseEuros } from "@/lib/money";
 import { pg } from "./db";
 import { checkField, cleanText, fail, type FieldErrors, type FormResult } from "./form";
+import { giftLetterLog, letterLost } from "./letters";
 import { containsPattern } from "./orders";
 
 // Kinkekaardid (docs/design/admin.md 6.13): the cards sold and given, what was spent of each, giving one, stopping one,
@@ -41,24 +44,25 @@ export const GIFTS_SHOWN = 100;
  * links from elsewhere in the admin: a code is as good as money, so no link carries it in its address.
  */
 export async function listGiftCards(db: Q, q?: string, cardId?: string) {
-  const like = q ? containsPattern(q) : null;
+  const pattern = q ? containsPattern(q) : null;
   const bare = q?.replace(/[\s-]+/g, "") ?? "";
   const rows = await db
-    .select({ card: giftCards, order: { id: orders.id, reference: orders.reference, email: orders.email } })
+    .select({ card: giftCards, order: { id: orders.id, reference: orders.reference, email: orders.email }, letterLost: letterLost(giftCards.sentAt) })
     .from(giftCards)
     .leftJoin(orders, eq(giftCards.orderId, orders.id))
+    .leftJoin(mailLog, giftLetterLog)
     .where(
       and(
         isNotNull(giftCards.activatedAt),
         cardId ? eq(giftCards.id, cardId) : undefined,
-        like
+        pattern
           ? or(
               bare ? sql`replace(${giftCards.code}, '-', '') ilike ${containsPattern(bare)}` : undefined,
-              ilike(giftCards.recipientEmail, like),
-              ilike(giftCards.senderName, like),
-              ilike(giftCards.note, like),
-              ilike(orders.email, like),
-              ilike(orders.reference, like),
+              ilike(giftCards.recipientEmail, pattern),
+              ilike(giftCards.senderName, pattern),
+              ilike(giftCards.note, pattern),
+              ilike(orders.email, pattern),
+              ilike(orders.reference, pattern),
             )
           : undefined,
       ),
@@ -116,7 +120,11 @@ export async function giveGiftCard(db: Q, input: Record<string, unknown>, now = 
   return { ok: true, value: card };
 }
 
-/** What can be put right on a card: a mistyped address (its letter can then be sent again) and the owner's own note. */
+/**
+ * What can be put right on a card: a mistyped address and the owner's own note. If a letter may have gone to the old
+ * address and nothing has been bought with the card, it gets a new code: whoever has that letter must not be able to
+ * spend it. The new address then gets a letter of its own. A card already spent from keeps its code, somebody uses it.
+ */
 export async function saveGiftCard(db: Q, id: string, input: Record<string, unknown>): Promise<FormResult> {
   const recipientEmail = normalizeEmail(cleanText(input.recipientEmail));
   const note = cleanText(input.note);
@@ -124,12 +132,24 @@ export async function saveGiftCard(db: Q, id: string, input: Record<string, unkn
   if (!isEmail(recipientEmail)) errors.recipientEmail = GIVE_ERRORS.email;
   if (note.length > NOTE_MAX) errors.note = `Kuni ${NOTE_MAX} märki.`;
   if (Object.keys(errors).length) return fail(errors);
-  const [row] = await pg(db)
-    .update(giftCards)
-    .set({ recipientEmail, note: note || null })
-    .where(eq(giftCards.id, id))
-    .returning({ id: giftCards.id });
-  return row ? { ok: true, value: undefined } : fail({ _: "Kinkekaarti ei leitud." });
+  return pg(db).transaction(async (tx): Promise<FormResult> => {
+    // locked before the log is read, as with a present (savePresentReceiver)
+    const [card] = await tx.select().from(giftCards).where(eq(giftCards.id, id)).for("update");
+    if (!card) return fail({ _: "Kinkekaarti ei leitud." });
+    const key = giftMailKey(id);
+    let gone = false;
+    if (card.recipientEmail !== recipientEmail && !card.voidedAt && card.balanceCents === card.amountCents) {
+      const tried = await tx.select({ id: mailLog.id }).from(mailLog).where(or(eq(mailLog.key, key), like(mailLog.key, `${key}:%`))).limit(1);
+      gone = !!card.sentAt || tried.length > 0;
+    }
+    // the old letter keeps its place in the log under another name, so the new address gets one of its own
+    if (gone) await tx.update(mailLog).set({ key: `${key}:${crypto.randomUUID()}` }).where(eq(mailLog.key, key));
+    await tx
+      .update(giftCards)
+      .set({ recipientEmail, note: note || null, ...(gone ? { code: newGiftCode(), sentAt: null } : {}) })
+      .where(eq(giftCards.id, id));
+    return { ok: true, value: undefined };
+  });
 }
 
 /** Stops a card the owner gave. A bought one stops when its order is marked refunded: the buyer's money has to go back. */

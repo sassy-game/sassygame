@@ -30,10 +30,11 @@ const COLS = "minmax(180px, 2fr) 84px 96px 120px 120px 40px";
 const COLS_MID = "minmax(140px, 1fr) 68px 84px 108px 88px 40px";
 
 /** Where the card's letter is. */
-function letterLine(card: GiftCard, now: Date) {
+function letterLine(card: GiftCard, lost: boolean, now: Date) {
   if (card.sentAt) return `saadetud ${fmtDateTime(card.sentAt)}`;
   if (card.voidedAt) return "ei saadetud";
   if (card.sendAt && card.sendAt > now) return `läheb teele ${fmtDate(card.sendAt)} hommikul`;
+  if (lost) return "ei läinud mitmel katsel teele: kontrolli aadressi ja saada kiri uuesti";
   return "pole veel teele läinud, proovime hommikul uuesti";
 }
 
@@ -116,7 +117,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
 
 type Row = Awaited<ReturnType<typeof listGiftCards>>["rows"][number];
 
-function CardRow({ card, order, uses, now }: Row & { now: Date }) {
+function CardRow({ card, order, uses, letterLost, now }: Row & { now: Date }) {
   const state = giftState(card, now);
   const orderHref = (o: { id: string; reference: string }) => `${withParams("/admin/orders", { q: o.reference })}#tellimus-${o.id}`;
   return (
@@ -153,7 +154,7 @@ function CardRow({ card, order, uses, now }: Row & { now: Date }) {
           <dt>Sõnum</dt>
           <dd style={{ whiteSpace: "pre-line" }}>{card.message ?? "–"}</dd>
           <dt>Kiri saajale</dt>
-          <dd>{letterLine(card, now)}</dd>
+          <dd>{letterLine(card, letterLost, now)}</dd>
         </dl>
         <dl className={ui.dl}>
           <dt>Tellimus</dt>
@@ -207,7 +208,11 @@ function CardRow({ card, order, uses, now }: Row & { now: Date }) {
       <h3 className={ui.rowHeading}>Paranda</h3>
       <AdminForm autosave action={saveGiftCardAction.bind(null, card.id)}>
         <div className={ui.grid2}>
-          <TextInput saveOnBlur name="recipientEmail" type="email" inputMode="email" label="Saaja e-post" required maxLength={254} defaultValue={card.recipientEmail} hint="Kui aadressis oli viga: paranda see ja saada kiri uuesti." />
+          <TextInput saveOnBlur name="recipientEmail" type="email" inputMode="email" label="Saaja e-post" required maxLength={254} defaultValue={card.recipientEmail} hint={
+              card.sentAt && card.balanceCents === card.amountCents
+                ? "Kui aadressis oli viga: paranda see ja saada kiri uuesti. Kaart saab siis uue koodi ja vana enam ei tööta, ka ostja kirjas olev."
+                : "Kui aadressis oli viga: paranda see ja saada kiri uuesti."
+            } />
           <TextInput name="note" label="Märkus endale" maxLength={300} defaultValue={card.note} hint="Näed ainult sina." />
         </div>
       </AdminForm>

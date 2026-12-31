@@ -1,8 +1,8 @@
-import { and, desc, eq, ilike, inArray, like, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, like, ne, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
 import { alias } from "drizzle-orm/pg-core";
-import { creators, entitlements, giftCards, mailLog, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
+import { creators, entitlements, giftCards, mailLog, orderPacks, orderStatusEnum, orders, packs, presents, users } from "@/db/schema";
 import { isEmail, normalizeEmail } from "@/domain/email";
 import { returnToCard, voidCardOfOrder } from "@/domain/gift-cards";
 import { bundlePacksOf, isBundleOrder, isShortOrder, packIdsOfOrder } from "@/domain/orders";
@@ -12,6 +12,7 @@ import { closeWithdrawalsOf } from "@/domain/withdrawals";
 import { formatPrice } from "@/lib/money";
 import { cleanText, fail, type FormResult } from "./form";
 import { pg } from "./db";
+import { letterLost, presentLetterLog } from "./letters";
 
 // Orders: the list, marking one refunded and granting its pack by hand. A bundle order (no pack of its own) stands for its
 // three packs (order_packs): the list names them, a refund takes them all back, granting gives them all. An order can also
@@ -63,6 +64,7 @@ const selectOrders = (db: Q) =>
       used: { id: used.id, code: used.code },
       present: presents,
       openedBy: { id: opener.id, email: opener.email },
+      letterLost: letterLost(presents.sentAt),
     })
     .from(orders)
     .leftJoin(packs, eq(orders.packId, packs.id))
@@ -70,7 +72,8 @@ const selectOrders = (db: Q) =>
     .leftJoin(bought, eq(bought.orderId, orders.id))
     .leftJoin(used, eq(orders.giftCardId, used.id))
     .leftJoin(presents, eq(presents.orderId, orders.id))
-    .leftJoin(opener, eq(presents.openedBy, opener.id));
+    .leftJoin(opener, eq(presents.openedBy, opener.id))
+    .leftJoin(mailLog, presentLetterLog);
 
 /** Orders, newest first, by status and by e-mail (a present's receiver's too) or reference (contains, any case). One page plus whether there is more. */
 export async function listOrders(db: Q, filter: Partial<OrderFilter> = {}) {
@@ -118,16 +121,26 @@ async function withAccounts<T extends { order: Order; packs: ListedPack[] }>(db:
   const packIds = [...new Set(rows.flatMap((r) => r.packs.map((p) => p.id)))];
   const held = owners.length && packIds.length
     ? await db
-        .select({ userId: entitlements.userId, packId: entitlements.packId, source: entitlements.source })
+        .select({ userId: entitlements.userId, packId: entitlements.packId, source: entitlements.source, orderId: entitlements.orderId })
         .from(entitlements)
         .where(and(inArray(entitlements.userId, owners), inArray(entitlements.packId, packIds)))
     : [];
   const holds = new Map(held.map((e) => [`${e.userId}:${e.packId}`, e.source]));
+  const opened = new Set(held.map((e) => e.orderId));
+  const twice = await paidTwice(db);
   return rows.map((r) => {
     const owner = ownerOf(r.order);
     // On the account: every pack of the order is (the way the first one came, for the label).
     const all = owner ? r.packs.map((p) => holds.get(`${owner.id}:${p.id}`) ?? null) : [];
-    return { ...r, owner, owned: all.length && all.every(Boolean) ? all[0] : null };
+    return {
+      ...r,
+      owner,
+      owned: all.length && all.every(Boolean) ? all[0] : null,
+      /** The money came, but the packs did not open and have not been given by hand (`isShortOrder`). */
+      unopened: isShortOrder(r.order) && !opened.has(r.order.id),
+      /** The other orders that paid for the same pack. */
+      alsoPaid: [...new Set(twice.filter((g) => g.includes(r.order.reference)).flat())].filter((ref) => ref !== r.order.reference),
+    };
   });
 }
 
@@ -150,8 +163,70 @@ async function orderOwner(db: Q, order: Pick<Order, "userId" | "email">) {
   return u ?? null;
 }
 
+/** An order that opened packs: paid, its packs its own, and not left short by a gift card (`isShortOrder`). */
+const openedPacks = and(eq(orders.status, "paid"), eq(orders.kind, "packs"), sql`not (${orders.giftCardId} is not null and ${orders.giftCardCents} = 0)`);
+
+/** The same person's other paid orders with these packs, by pack: the money for them is still here. */
+async function alsoPaidBy(db: Q, order: Pick<Order, "id">, owner: { id: string; email: string }, packIds: string[]) {
+  const rows = await db
+    .select({ id: orders.id, reference: orders.reference, own: orders.packId, bundled: orderPacks.packId })
+    .from(orders)
+    .leftJoin(orderPacks, eq(orderPacks.orderId, orders.id))
+    .where(
+      and(
+        openedPacks,
+        ne(orders.id, order.id),
+        or(eq(orders.userId, owner.id), and(isNull(orders.userId), eq(orders.email, owner.email))),
+        or(inArray(orders.packId, packIds), inArray(orderPacks.packId, packIds)),
+      ),
+    )
+    .orderBy(asc(orders.createdAt));
+  return new Map(rows.map((r) => [(r.own ?? r.bundled)!, { id: r.id, reference: r.reference }]));
+}
+
 /**
- * Marks a paid order refunded and takes the pack away again: the entitlement this order (or a purchase) gave. A pack
+ * Packs one person has paid for more than once (two tabs, a slow bank and a second try, a bundle with a pack bought
+ * alone meanwhile): one of the orders is to be refunded. The references oldest first.
+ */
+export async function paidTwice(db: Q): Promise<string[][]> {
+  const who = sql`coalesce(${orders.userId}::text, ${orders.email})`;
+  const pack = sql`coalesce(${orders.packId}, ${orderPacks.packId})`;
+  const rows = await db
+    .select({ references: sql<string[]>`array_agg(${orders.reference} order by ${orders.createdAt}, ${orders.id})` })
+    .from(orders)
+    .leftJoin(orderPacks, eq(orderPacks.orderId, orders.id))
+    .where(and(openedPacks, sql`${pack} is not null`))
+    .groupBy(who, pack)
+    .having(sql`count(*) > 1`);
+  // two bundles of the same three are one double payment, not three
+  return [...new Map(rows.map((r) => [r.references.join(), r.references])).values()];
+}
+
+/** An unpaid order closes by itself within the hour (Montonio's half an hour and its notice); after that it is worth a look. */
+export const STUCK_MINUTES = 60;
+
+/** The orders the owner has to look at: still waiting after an hour, paid without anything opened, paid twice. */
+export async function ordersToLook(db: Q, now = new Date()) {
+  const since = new Date(now.getTime() - STUCK_MINUTES * 60_000).toISOString();
+  const [[stuck], unopened, twice] = await Promise.all([
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(orders)
+      .where(and(eq(orders.status, "pending"), sql`${orders.createdAt} < ${since}::timestamptz`)),
+    // the gift card did not cover its part (isShortOrder), and nothing has been given by hand yet
+    db
+      .select({ reference: orders.reference })
+      .from(orders)
+      .where(and(eq(orders.status, "paid"), isNotNull(orders.giftCardId), eq(orders.giftCardCents, 0), sql`not exists (select 1 from ${entitlements} where ${entitlements.orderId} = ${orders.id})`))
+      .orderBy(asc(orders.createdAt)),
+    paidTwice(db),
+  ]);
+  return { stuck: stuck.n, unopened: unopened.map((o) => o.reference), twice };
+}
+
+/**
+ * Marks a paid order refunded and takes the pack away again: the entitlement this order (or a purchase) gave, unless another
+ * paid order of theirs has the same pack (they paid twice and one is refunded). A pack
  * the admin gave by hand stays. What a gift card paid goes back on it, and a gift card the order bought stops working.
  * A present stops too: its link, and the packs or the gift card it gave whoever opened it. A buyer's "Taganen
  * lepingust" about this order is answered with it (withdrawals.ts).
@@ -164,19 +239,29 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     if (order.status !== "paid") return fail({ _: "Tagastatuks saab märkida ainult makstud tellimuse." });
     await tx.update(orders).set({ status: "refunded", updatedAt: now }).where(eq(orders.id, orderId));
     let removed = false;
+    let paidElsewhere: string[] = [];
     const owner = await orderOwner(tx, order);
     const packIds = await packIdsOfOrder(tx, order);
     const present = order.kind === "present" ? await voidPresentOfOrder(tx, order.id, now) : null;
     // the buyer of a present may well have the same pack: that one is their own purchase
     if (order.kind !== "present" && owner && packIds.length) {
+      // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
+      const short = isShortOrder(order);
+      const others = short ? new Map<string, never>() : await alsoPaidBy(tx, order, owner, packIds);
+      for (const [packId, other] of others) {
+        await tx
+          .update(entitlements)
+          .set({ orderId: other.id })
+          .where(and(eq(entitlements.userId, owner.id), eq(entitlements.packId, packId), eq(entitlements.orderId, order.id)));
+      }
+      paidElsewhere = [...new Set([...others.values()].map((o: { reference: string }) => o.reference))];
       const gone = await pg(tx)
         .delete(entitlements)
         .where(
           and(
             eq(entitlements.userId, owner.id),
-            inArray(entitlements.packId, packIds),
-            // an order paid without its gift card's part opened nothing, so only what it was given by hand goes
-            isShortOrder(order) ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), and(eq(entitlements.source, "purchase"), notAPresent)),
+            inArray(entitlements.packId, packIds.filter((id) => !others.has(id))),
+            short ? eq(entitlements.orderId, order.id) : or(eq(entitlements.orderId, order.id), and(eq(entitlements.source, "purchase"), notAPresent)),
           ),
         )
         .returning({ packId: entitlements.packId });
@@ -196,7 +281,9 @@ export async function refundOrder(db: Q, orderId: string, now = new Date()): Pro
     await closeWithdrawalsOf(tx, order.id, now);
     const said = [
       `Märgitud tagastatuks${what}.`,
-      back ? `Kinkekaardile läks tagasi ${formatPrice(back, "et")}.` : "",
+      paidElsewhere.length ? `Sama pakk on makstud ka tellimusega ${paidElsewhere.join(", ")}, seepärast jäi see kontole alles.` : "",
+      back ? `Kinkekaardile läks tagasi ${formatPrice(back.cents, "et")}.` : "",
+      back && back.card !== "live" ? `See kaart aga enam ei kehti (${back.card === "void" ? "tühistatud" : "aegunud"}): kingi ostjale uus, Kinkekaardid, „+ Kingi kaart“.` : "",
       stopped ? "Kinkekaart enam ei kehti." : "",
       stopped?.spentCents ? `Sellest oli juba kasutatud ${formatPrice(stopped.spentCents, "et")}.` : "",
     ];

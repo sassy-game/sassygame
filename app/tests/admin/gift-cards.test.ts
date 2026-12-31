@@ -10,6 +10,8 @@ import { searchEverywhere } from "@/domain/admin/search";
 import { usersDetails } from "@/domain/admin/users";
 import { checkGiftCard, giftCardOfOrder, giftSendDays, loadGiftSettings } from "@/domain/gift-cards";
 import { markPaid, placeGiftCardOrder, placeOrder } from "@/domain/orders";
+import type { Mail } from "@/server/mail";
+import { MAX_ATTEMPTS, sendDueGiftMails, sendGiftMail } from "@/server/mails/send";
 import { makePack, makeTestDb, makeUser } from "../helpers/db";
 import { makeCreator } from "./helpers";
 
@@ -62,6 +64,50 @@ describe("Kingi kaart", () => {
     expect(await saveGiftCard(db, card.id, { recipientEmail: " Uus@Example.com ", note: "" })).toMatchObject({ ok: true });
     expect((await db.select().from(giftCards).where(eq(giftCards.id, card.id)))[0]).toMatchObject({ recipientEmail: "uus@example.com", note: null });
     expect(await saveGiftCard(db, card.id, { recipientEmail: "uus", note: "" })).toMatchObject({ ok: false, errors: { recipientEmail: expect.any(String) } });
+  });
+
+  test("put right after its letter went: a new code, and a letter of its own; once spent from, the code stays", async () => {
+    const read = async (id: string) => (await db.select().from(giftCards).where(eq(giftCards.id, id)))[0];
+    const sent: Mail[] = [];
+    const send = async (_: unknown, mail: Mail) => (sent.push(mail), { ok: true as const });
+    const card = await give();
+    // before any letter the code is nobody's yet
+    await saveGiftCard(db, card.id, { recipientEmail: "vale@example.com", note: "" });
+    expect((await read(card.id)).code).toBe(card.code);
+    expect(await sendGiftMail(db, card.id, send)).toBe("sent");
+    // the note alone changes nothing about the letter
+    await saveGiftCard(db, card.id, { recipientEmail: "vale@example.com", note: "sõber" });
+    expect(await read(card.id)).toMatchObject({ code: card.code, note: "sõber", sentAt: expect.any(Date) });
+
+    await saveGiftCard(db, card.id, { recipientEmail: "oige@example.com", note: "sõber" });
+    const fixed = await read(card.id);
+    expect(fixed.code).not.toBe(card.code);
+    expect(fixed.sentAt).toBeNull();
+    await sendDueGiftMails(db, send);
+    const theirs = sent.filter((m) => m.to === "oige@example.com");
+    expect(theirs).toHaveLength(1);
+    expect(theirs[0].text).toContain(fixed.code);
+    expect(theirs[0].text).not.toContain(card.code);
+    expect(sent.filter((m) => m.to === "vale@example.com")).toHaveLength(1);
+
+    await db.update(giftCards).set({ balanceCents: fixed.amountCents - 100 }).where(eq(giftCards.id, card.id));
+    await saveGiftCard(db, card.id, { recipientEmail: "kolmas@example.com", note: "" });
+    expect(await read(card.id)).toMatchObject({ code: fixed.code, recipientEmail: "kolmas@example.com", sentAt: expect.any(Date) });
+  });
+
+  test("a letter that never went out is on the overview until it does", async () => {
+    const card = await give();
+    const fail = async () => ({ ok: false as const, reason: "failed" as const });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i++) await sendGiftMail(db, card.id, fail);
+    const lost = async () => (await dashboard(db)).attention.filter((a) => a.kind === "letter").map((a) => a.id);
+    expect(await lost()).not.toContain(card.id);
+    await sendGiftMail(db, card.id, fail);
+    expect(await lost()).toContain(card.id);
+    expect((await listGiftCards(db, undefined, card.id)).rows[0].letterLost).toBe(true);
+    // the owner sends it again
+    await sendGiftMail(db, card.id, async () => ({ ok: true as const }), new Date(), true);
+    expect(await lost()).not.toContain(card.id);
+    expect((await listGiftCards(db, undefined, card.id)).rows[0].letterLost).toBe(false);
   });
 });
 

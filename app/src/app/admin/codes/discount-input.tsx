@@ -6,7 +6,8 @@ import { useAdminForm } from "@/components/admin/admin-form";
 import { ui } from "@/components/admin/ui";
 
 // "Soodustus" (docs/design/admin.md 6.8): one number and a % / € switch, so exactly one of the two is ever set. Switching
-// the unit empties the number and saves nothing until a new one is typed.
+// the unit empties the number and saves nothing until a new one is typed. It saves when the focus leaves the field, never
+// half-typed: a "5" on the way to "50" would be a real discount for a moment.
 //
 // The number is uncontrolled, like every field in an autosave form: the form re-renders on each input event before
 // React's own change handler runs, and a controlled value would be put back.
@@ -23,7 +24,7 @@ export function DiscountInput({ percentOff, amountOffCents }: { percentOff: numb
   const [name, other] = unit === "%" ? ["percentOff", "amountOff"] : ["amountOff", "percentOff"];
   const start = unit !== startUnit ? "" : amountOffCents !== null ? euros(amountOffCents) : (percentOff?.toString() ?? "");
   return (
-    <div className="sg-field">
+    <div className="sg-field" data-save="blur">
       <label htmlFor={id}>Soodustus</label>
       <span className={ui.discount}>
         <input

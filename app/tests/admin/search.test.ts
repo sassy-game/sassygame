@@ -67,7 +67,7 @@ describe("search everywhere", () => {
     const order = hits.find((h) => h.kind === "order")!;
     expect(order.href).toMatch(/^\/admin\/orders\?q=SG-OTSI-1#tellimus-/);
     expect(order.sub).toContain("Makstud");
-    expect(hits.find((h) => h.kind === "user")!.href).toMatch(/^\/admin\/users\?q=liis\.otsing%40example\.com#konto-/);
+    expect(hits.find((h) => h.kind === "user")!.href).toMatch(/^\/admin\/users\?konto=[0-9a-f-]{36}#konto-/);
     expect(hits.find((h) => h.kind === "code")).toMatchObject({ title: "OTSI10", sub: "Sügise kampaania" });
     expect(hits.find((h) => h.kind === "creator")).toMatchObject({ title: "Otsija Olev", href: expect.stringMatching(/^\/admin\/creators#looja-/) });
   });

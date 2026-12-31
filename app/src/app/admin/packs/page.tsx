@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Pakid" };
 const COLS = "28px minmax(180px, 2fr) minmax(100px, 1fr) 84px 84px 72px 64px 104px 44px";
 const COLS_MID = "28px minmax(160px, 2fr) 84px 72px 64px 104px 44px";
 const STATUSES = ["draft", "published", "archived"] as const;
-const NO_DELETE = "Pakil on tellimusi, seda ei saa kustutada. Peida see poest: ostnud näevad pakki edasi.";
+const NO_DELETE = "Pakk on kellegi kontol või tellimuses, seda ei saa kustutada. Peida see poest: kes selle sai, näeb seda edasi.";
 
 export default async function PacksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await adminPage("/admin/packs"))) return null;
@@ -108,7 +108,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
               </>
             }
           >
-            {rows.map(({ pack, cardCount, scenarioCount, hasOrders }) => {
+            {rows.map(({ pack, cardCount, scenarioCount, inUse }) => {
               const title = pick(pack.title, "et") || "Nimetu pakk";
               const content = pack.kind === "scenarios" ? `${scenarioCount} stsen.` : `${cardCount} kaarti`;
               const price = pack.priceCents === 0 ? "tasuta" : euro(pack.priceCents);
@@ -166,7 +166,7 @@ export default async function PacksPage({ searchParams }: { searchParams: Promis
                         status={pack.status}
                         previewHref={`/et/play/${pack.slug}`}
                         storeHref={pack.status === "published" ? `/et/packs/${pack.slug}` : null}
-                        deleteBlocked={hasOrders ? NO_DELETE : null}
+                        deleteBlocked={inUse ? NO_DELETE : null}
                         checks={packChecksAction.bind(null, pack.id)}
                         setStatus={setPackStatusAction.bind(null, pack.id)}
                         remove={deletePackAction.bind(null, pack.id, false)}

@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Q } from "@/db/client";
-import { cards, orderPacks, orders, packs, scenarios } from "@/db/schema";
+import { cards, entitlements, orderPacks, orders, packs, scenarios } from "@/db/schema";
 import { CARD_TYPES_OF_KIND, OFFERED_KINDS, PACK_KINDS, WORLD_OF_KIND, WORLDS, type PackKind } from "@/domain/game-kinds";
 import { isMediaKey } from "@/server/media-url";
 import {
@@ -143,7 +143,7 @@ function filterWhere(f: PackFilter): SQL | undefined {
 
 const ORDER = [asc(packs.position), asc(packs.createdAt), asc(packs.id)] as const;
 
-/** The packs in their order, with how many cards and scenarios each has and whether any order points at it. */
+/** The packs in their order, with how many cards and scenarios each has and whether anybody bought or has it (`packInUse`). */
 export async function listPacks(db: Q, filter: PackFilter = {}) {
   return db
     .select({
@@ -151,7 +151,7 @@ export async function listPacks(db: Q, filter: PackFilter = {}) {
       // (written out: drizzle leaves the table name off columns in a one-table select, see codes.ts)
       cardCount: sql<number>`(select count(*)::int from "cards" c where c."pack_id" = "packs"."id")`,
       scenarioCount: sql<number>`(select count(*)::int from "scenarios" s where s."pack_id" = "packs"."id")`,
-      hasOrders: sql<boolean>`exists (select 1 from "orders" o where o."pack_id" = "packs"."id")`,
+      inUse: sql<boolean>`(exists (select 1 from "orders" o where o."pack_id" = "packs"."id") or exists (select 1 from "order_packs" b where b."pack_id" = "packs"."id") or exists (select 1 from "entitlements" e where e."pack_id" = "packs"."id"))`,
     })
     .from(packs)
     .where(filterWhere(filter))
@@ -203,18 +203,19 @@ export async function setPackFeatured(db: Q, id: string, featured: boolean): Pro
   return rows.length > 0;
 }
 
-/** Has any order (of the pack alone or of a bundle with it) pointed at this pack? */
-export async function packHasOrders(db: Q, id: string): Promise<boolean> {
-  const [[single], [bundled]] = await Promise.all([
+/** Has any order (of the pack alone or of a bundle with it) pointed at this pack, or has anybody it on their account (free, or given by hand)? */
+export async function packInUse(db: Q, id: string): Promise<boolean> {
+  const [[single], [bundled], [held]] = await Promise.all([
     db.select({ id: orders.id }).from(orders).where(eq(orders.packId, id)).limit(1),
     db.select({ id: orderPacks.orderId }).from(orderPacks).where(eq(orderPacks.packId, id)).limit(1),
+    db.select({ id: entitlements.packId }).from(entitlements).where(eq(entitlements.packId, id)).limit(1),
   ]);
-  return !!(single || bundled);
+  return !!(single || bundled || held);
 }
 
-/** A pack may be deleted only while no order points at it (the books keep orders). Cards and scenarios go with it. */
+/** A pack may be deleted only while no order points at it (the books keep orders) and nobody has it. Cards and scenarios go with it. */
 export async function deletePack(db: Q, id: string): Promise<FormResult> {
-  if (await packHasOrders(db, id)) return fail({ _: "Pakil on tellimusi, seda ei saa kustutada. Arhiveeri see." });
+  if (await packInUse(db, id)) return fail({ _: "Pakk on kellegi kontol või tellimuses, seda ei saa kustutada. Peida see poest." });
   await db.delete(packs).where(eq(packs.id, id));
   return { ok: true, value: undefined };
 }

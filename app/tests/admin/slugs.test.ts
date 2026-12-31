@@ -129,7 +129,7 @@ describe("pack order", () => {
     expect(await setPackFeatured(fresh, ids[1], true)).toBe(true);
     await makeOrder(fresh, { packId: ids[0] });
     const after = new Map((await listPacks(fresh)).map((r) => [r.pack.id, r]));
-    expect([after.get(ids[1])!.pack.featured, after.get(ids[0])!.hasOrders, after.get(ids[1])!.hasOrders]).toEqual([true, true, false]);
+    expect([after.get(ids[1])!.pack.featured, after.get(ids[0])!.inUse, after.get(ids[1])!.inUse]).toEqual([true, true, false]);
   });
 });
 

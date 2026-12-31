@@ -25,5 +25,8 @@ export function mockProvider(opts: { referencePrefix: string }): PaymentProvider
     async verifyReturn() {
       return { ok: false, reason: "invalid" } as const;
     },
+    async look() {
+      return null;
+    },
   };
 }

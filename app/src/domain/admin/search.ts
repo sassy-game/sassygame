@@ -148,7 +148,7 @@ export async function searchEverywhere(db: Q, raw: string): Promise<Hit[]> {
       sub: `${o.reference} · ${formatPrice(o.cents, "et")} · ${ORDER_STATUS_LABEL[o.status]}`,
       href: `/admin/orders?q=${encodeURIComponent(o.reference)}#tellimus-${o.id}`,
     })),
-    ...userRows.map((u) => ({ kind: "user" as const, id: u.id, title: u.email, sub: "Konto", href: `/admin/users?q=${encodeURIComponent(u.email)}#konto-${u.id}` })),
+    ...userRows.map((u) => ({ kind: "user" as const, id: u.id, title: u.email, sub: "Konto", href: `/admin/users?konto=${u.id}#konto-${u.id}` })),
     ...codeRows.map((c) => ({ kind: "code" as const, id: c.id, title: c.code, sub: c.note?.trim() || "Sooduskood", href: `/admin/codes#kood-${c.id}` })),
     ...gifts.rows.slice(0, PER_KIND).map(({ card }) => ({
       kind: "gift" as const,

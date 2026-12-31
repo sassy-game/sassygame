@@ -24,7 +24,7 @@ export function CodeForm({ code, creators }: { code: DiscountCode; creators: { i
         />
         <TextInput name="startsAt" type="date" label="Kehtib alates" defaultValue={tallinnDateString(code.startsAt)} hint="Tühi: kohe." />
         <TextInput name="endsAt" type="date" label="Kehtib kuni (kaasa arvatud)" defaultValue={tallinnDateString(code.endsAt)} hint="Tühi: tähtajatu." />
-        <TextInput name="maxUses" label="Kasutusi kokku" defaultValue={code.maxUses} inputMode="numeric" hint="Tühi: piiramatu. Loetakse makstud tellimusi." />
+        <TextInput saveOnBlur name="maxUses" label="Kasutusi kokku" defaultValue={code.maxUses} inputMode="numeric" hint="Tühi: piiramatu. Loetakse makstud tellimusi." />
       </div>
       <CheckInput name="active" label="Aktiivne (kood töötab kassas)" defaultChecked={code.active} />
       <TextArea name="note" label="Märkus (ainult haldusele)" defaultValue={code.note} rows={2} />
